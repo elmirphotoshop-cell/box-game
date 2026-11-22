@@ -335,6 +335,10 @@ const MOVES={
   upL:     {side:0,kind:'upper',   d:12,cost:14,pw:.12,w:.58,ext:.12,rec:.38,name:'левый апперкот'},
   upR:     {side:1,kind:'upper',   d:14,cost:16,pw:.13,w:.62,ext:.13,rec:.42,name:'правый апперкот'}
 };
+/* время до попадания (мс) по уровню скорости: [джеб, кросс, хук, апперкот] */
+const SPEED={5:[90,150,210,240],4:[105,170,235,270],3:[120,190,260,300],2:[135,215,290,335],1:[150,240,320,370]};
+const KIND_I={jab:0,straight:1,hookL:2,hookR:2,upL:3,upR:3};
+const TIER_NAME={5:'пик формы',4:'лёгкая усталость',3:'средний темп',2:'сильная усталость',1:'истощение'};
 const COMBOS=[
   {n:'1-2 (джеб, прямой)',s:[['jab','head'],['straight','head']]},
   {n:'1-1-2',s:[['jab','head'],['jab','head'],['straight','head']]},
@@ -413,12 +417,18 @@ class Fighter{
     this.hp=this.hpMax;this.stamina=100;this.state='idle';this.t=0;this.buf=null;this.queue=[];this.wantBlock=null;this.guardType=null;this.guard=false;
     this.blockHi=0;this.blockLo=0;this.mvx=0;this.mvy=0;this.moveT=0;
     this.kz=0;this.hk=0;this.hs=0;this.guardHit=0;this.atk=null;this.hurtDur=.3;
-    this.think=1.5;this.holdGuard=0;this.reacted=false;this.aim=V(0,2.5,0);this.aimPos=V(0,0,0);
+    this.lastHit=-99;this.think=1.5;this.holdGuard=0;this.reacted=false;this.aim=V(0,2.5,0);this.aimPos=V(0,0,0);
     this.pos.copy(this.start);
     this.root.rotation.set(0,0,0);this.root.position.set(0,0,0);
     this.gp=(this.isP?IDLE_P:IDLE_E).map(v=>v.clone());
   }
   faceWorld(t){this.group.updateMatrixWorld(true);return this.group.localToWorld((t==='body'?BODY_T:HEAD_T).clone());}
+  tier(){
+    if(this.state==='ko')return 1;
+    let t=this.stamina>=80?5:this.stamina>=60?4:this.stamina>=40?3:this.stamina>=20?2:1;
+    if(time-this.lastHit<2.5)t=Math.max(1,t-1); // недавно пропустил удар
+    return t;
+  }
   request(a){
     if(mode!=='fight'||this.state==='ko')return;
     if(this.state==='idle'&&!this.queue.length)this.do(a);else this.buf={act:a,t:.25};
@@ -433,8 +443,12 @@ class Fighter{
       if(this.stamina<M.cost){const e=$('stP');e.classList.remove('empty');void e.offsetWidth;e.classList.add('empty');this.queue=[];return;}
       this.stamina-=M.cost;
     }else{this.stamina-=M.cost*.55;}
+    const tr=this.tier(),ms=SPEED[tr][KIND_I[move]]/1000,ratio=ms/(SPEED[5][KIND_I[move]]/1000);
+    const ext=Math.min(M.ext,ms*.45);
+    // игрок: wind+ext = время из таблицы; соперник: заметный замах, замедляющийся с усталостью
+    const wind=this.isP?ms-ext:M.w*this.windMul*ratio;
     this.state='punch';this.t=0;this.hit=false;
-    this.atk={move,target,kind:M.kind,side:M.side,wind:this.isP?M.pw:M.w*this.windMul,ext:M.ext,rec:M.rec,dmg:this.isP?M.d:M.d*this.dmgMul};
+    this.atk={move,target,kind:M.kind,side:M.side,wind,ext,rec:M.rec*(this.isP?1:1)*(1+(5-tr)*.06),dmg:this.isP?M.d:M.d*this.dmgMul,tier:tr};
     this.aim=this.opp.faceWorld(target);this.aimPos=this.opp.pos.clone();
     if(this.isP)sfx.swing();else sfx.warn();
   }
@@ -442,7 +456,7 @@ class Fighter{
     popText('ГАРД СЛОМАН!',this.isP?null:this.group.localToWorld(V(0,3.6,0)),'#ff8a5a',30);}
   takeHit(dmg,from,counter){
     const target=from.atk.target;
-    this.hp=Math.max(0,this.hp-dmg);
+    this.hp=Math.max(0,this.hp-dmg);this.lastHit=time;
     if(target==='body')this.stamina=Math.max(0,this.stamina-dmg*.9);
     const W=from.aim.clone();
     const armor=!this.isP&&this.state==='punch'&&this.atk.kind==='hook'&&!counter&&dmg<9;
@@ -637,7 +651,7 @@ function setupFighters(){
   enemy.react=Math.min(.55,.08+level*.1);enemy.pAtt=Math.min(.82,.5+level*.08);
   player.hpMax=100;
   player.reset();enemy.reset();
-  $('nE').textContent=cfg.name;$('nP').textContent=nick;
+  $('nE').textContent=cfg.name;$('nP').textContent=nick;lastTier=0;
 }
 function startFight(){
   setupFighters();
@@ -738,6 +752,7 @@ document.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('gesturestart',e=>e.preventDefault());
 
 /* ---------- main loop ---------- */
+let lastTier=0;
 const warnEl=$('warn'),warnT=$('warnT');
 let last=performance.now();
 function constrain(){
@@ -761,7 +776,8 @@ function frame(now){
     hpP.firstElementChild.style.width=(player.hp/player.hpMax*100)+'%';
     hpE.firstElementChild.style.width=(enemy.hp/enemy.hpMax*100)+'%';
     hpP.classList.toggle('low',player.hp/player.hpMax<.3);hpE.classList.toggle('low',enemy.hp/enemy.hpMax<.3);
-    stP.firstElementChild.style.width=player.stamina+'%';stE.firstElementChild.style.width=enemy.stamina+'%';
+    stP.firstElementChild.style.width=player.stamina+'%';
+    const tr=player.tier();if(tr!==lastTier){lastTier=tr;$('nP').textContent=nick+'  ⚡'+tr;$('nP').title=TIER_NAME[tr];}stE.firstElementChild.style.width=enemy.stamina+'%';
     const w=enemy.state==='punch'&&enemy.t<enemy.atk.wind&&mode==='fight';
     if(w){warnT.textContent=enemy.atk.target==='head'?'ГОЛОВА':'КОРПУС';warnEl.style.display='block';}
     else warnEl.style.display='none';
