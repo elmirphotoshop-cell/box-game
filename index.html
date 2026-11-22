@@ -328,12 +328,12 @@ const PLAYER_CFG={skin:0xffc79a,glove:0xe8362d,shorts:0x3a86ff,hair:0x3b2314,boo
 
 /* moves: side 0=left hand,1=right hand */
 const MOVES={
-  jab:     {side:0,kind:'straight',d:5, cost:6, pw:.05,w:.36,ext:.08,rec:.2 ,name:'джеб'},
-  straight:{side:1,kind:'straight',d:9, cost:11,pw:.08,w:.5, ext:.1, rec:.28,name:'прямой'},
-  hookL:   {side:0,kind:'hook',    d:11,cost:13,pw:.11,w:.55,ext:.12,rec:.34,name:'левый хук'},
-  hookR:   {side:1,kind:'hook',    d:12,cost:14,pw:.12,w:.58,ext:.12,rec:.36,name:'правый хук'},
-  upL:     {side:0,kind:'upper',   d:12,cost:14,pw:.12,w:.58,ext:.12,rec:.38,name:'левый апперкот'},
-  upR:     {side:1,kind:'upper',   d:14,cost:16,pw:.13,w:.62,ext:.13,rec:.42,name:'правый апперкот'}
+  jab:     {side:0,kind:'straight',d:5, cost:10, pw:.05,w:.36,ext:.08,rec:.2 ,name:'джеб'},
+  straight:{side:1,kind:'straight',d:9, cost:16,pw:.08,w:.5, ext:.1, rec:.28,name:'прямой'},
+  hookL:   {side:0,kind:'hook',    d:11,cost:20,pw:.11,w:.55,ext:.12,rec:.34,name:'левый хук'},
+  hookR:   {side:1,kind:'hook',    d:12,cost:21,pw:.12,w:.58,ext:.12,rec:.36,name:'правый хук'},
+  upL:     {side:0,kind:'upper',   d:12,cost:22,pw:.12,w:.58,ext:.12,rec:.38,name:'левый апперкот'},
+  upR:     {side:1,kind:'upper',   d:14,cost:25,pw:.13,w:.62,ext:.13,rec:.42,name:'правый апперкот'}
 };
 /* время до попадания (мс) по уровню скорости: [джеб, кросс, хук, апперкот] */
 const SPEED={5:[90,150,210,240],4:[105,170,235,270],3:[120,190,260,300],2:[135,215,290,335],1:[150,240,320,370]};
@@ -442,7 +442,7 @@ class Fighter{
     if(this.isP){
       if(this.stamina<M.cost){const e=$('stP');e.classList.remove('empty');void e.offsetWidth;e.classList.add('empty');this.queue=[];return;}
       this.stamina-=M.cost;
-    }else{this.stamina-=M.cost*.55;}
+    }else{this.stamina-=M.cost*.7;}
     const tr=this.tier(),ms=SPEED[tr][KIND_I[move]]/1000,ratio=ms/(SPEED[5][KIND_I[move]]/1000);
     const ext=Math.min(M.ext,ms*.45);
     // игрок: wind+ext = время из таблицы; соперник: заметный замах, замедляющийся с усталостью
@@ -506,7 +506,7 @@ class Fighter{
     this.group.rotation.y=Math.atan2(-this.f.x,-this.f.z);
     if(this.buf){this.buf.t-=dt;if(this.buf.t<=0)this.buf=null;}
     if(this.state!=='ko'){
-      const regen=this.guard?4:(this.state==='idle'?20:9);
+      const regen=this.guard?3:(this.state==='idle'?11:4);
       this.stamina=Math.min(100,this.stamina+regen*dt);
     }
     this.guardType=(this.state==='idle'&&this.wantBlock&&this.stamina>0)?this.wantBlock:null;
@@ -647,9 +647,9 @@ function setupFighters(){
   if(!player)player=new Fighter(PLAYER_CFG,true,V(0,0,.85),.95);
   enemy=new Fighter(cfg,false,V(0,0,-.85),.97+Math.min(level,3)*.02);
   player.opp=enemy;enemy.opp=player;
-  enemy.hpMax=90+level*25;enemy.dmgMul=1+level*.14;enemy.windMul=Math.max(.62,1-level*.09);
+  enemy.hpMax=170+level*45;enemy.dmgMul=1+level*.14;enemy.windMul=Math.max(.62,1-level*.09);
   enemy.react=Math.min(.55,.08+level*.1);enemy.pAtt=Math.min(.82,.5+level*.08);
-  player.hpMax=100;
+  player.hpMax=130;
   player.reset();enemy.reset();
   $('nE').textContent=cfg.name;$('nP').textContent=nick;lastTier=0;
 }
