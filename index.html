@@ -316,7 +316,7 @@ function redFlash(){flashEl.style.transition='none';flashEl.style.opacity='1';re
 /* ---------- game state ---------- */
 let mode='menu',level=0,hitStop=0,slowT=0,shake=0,time=0,excite=0;
 let player,enemy;
-const RANGE=2.6,MINDIST=1.15,RING=3.9;
+const RANGE=2.5,MINDIST=1.75,RING=3.9;
 
 const LEVELS=[
   {name:'Бублик Боб',skin:0xffc79a,glove:0x2f6bff,shorts:0x2fbf71,hair:0x6a3a1a,boots:0xffffff},
@@ -357,8 +357,8 @@ $('nick').value=nick;
 
 /* ---------- Fighter ---------- */
 const HEAD_T=V(0,2.5,-.8),BODY_T=V(0,1.7,-.72);
-const IDLE_P=[V(-.5,2.12,-.86),V(.5,2.12,-.86)],IDLE_E=[V(-.42,2.25,-.72),V(.42,2.25,-.72)];
-const HI_P=[V(-.4,2.4,-.8),V(.4,2.4,-.8)],HI_E=[V(-.2,2.5,-.8),V(.2,2.5,-.8)];
+const IDLE_P=[V(-.66,1.9,-.9),V(.66,1.9,-.9)],IDLE_E=[V(-.42,2.25,-.72),V(.42,2.25,-.72)];
+const HI_P=[V(-.62,2.15,-.85),V(.62,2.15,-.85)],HI_E=[V(-.2,2.5,-.8),V(.2,2.5,-.8)];
 const LO=[V(-.34,1.75,-.72),V(.34,1.75,-.72)];
 
 class Fighter{
@@ -407,6 +407,7 @@ class Fighter{
       g.add(toon(sph(.31,20,14),this.gm));
       const th=toon(sph(.13),this.gm);th.position.set(i?-.2:.2,.14,-.1);g.add(th);
       const cuff=toon(new THREE.CylinderGeometry(.18,.2,.22,14),0xffffff);cuff.rotation.x=Math.PI/2;cuff.position.z=.3;g.add(cuff);
+      if(this.isP)g.scale.setScalar(.62);
       r.add(g);this.gloves.push(g);
       const a=toon(new THREE.CylinderGeometry(.1,.1,1,10),skin,[1.35,1,1.35]);r.add(a);this.arms.push(a);
     }
@@ -611,7 +612,7 @@ function think(e,p,dt){
   e.moveT-=dt;
   if(e.moveT<=0){
     e.moveT=rand(.5,1.4);e.mvx=pick([-1,-1,0,1,1]);
-    e.mvy=e.dist>1.8?1:(e.dist<1.4?-1:pick([0,0,1,-1]));
+    e.mvy=e.dist>2.3?1:(e.dist<1.95?-1:pick([0,0,1,-1]));
     if(e.stamina<25)e.mvy=-1;
   }
   if(e.holdGuard>0){e.holdGuard-=dt;if(e.holdGuard<=0)e.wantBlock=null;}
@@ -627,7 +628,7 @@ function think(e,p,dt){
   }else if(p.state!=='punch')e.reacted=false;
   if(e.think>0||e.holdGuard>0)return;
   const r=Math.random();
-  if(e.dist<2.3&&e.stamina>30&&r<e.pAtt){
+  if(e.dist<2.35&&e.stamina>30&&r<e.pAtt){
     const pool=level===0?['jab','jab','straight','straight','hookL','hookR']:E_MOVES;
     const move=pick(pool),target=Math.random()<.68?'head':'body';
     e.request({k:'punch',move,target});
@@ -644,8 +645,8 @@ function msg(t,stay){const m=$('msg');m.textContent=t;m.className='';void m.offs
 function setupFighters(){
   if(enemy)enemy.dispose();
   const cfg=LEVELS[Math.min(level,LEVELS.length-1)];
-  if(!player)player=new Fighter(PLAYER_CFG,true,V(0,0,.85),.95);
-  enemy=new Fighter(cfg,false,V(0,0,-.85),.97+Math.min(level,3)*.02);
+  if(!player)player=new Fighter(PLAYER_CFG,true,V(0,0,1),.95);
+  enemy=new Fighter(cfg,false,V(0,0,-1),.97+Math.min(level,3)*.02);
   player.opp=enemy;enemy.opp=player;
   enemy.hpMax=170+level*45;enemy.dmgMul=1+level*.14;enemy.windMul=Math.max(.62,1-level*.09);
   enemy.react=Math.min(.55,.08+level*.1);enemy.pAtt=Math.min(.82,.5+level*.08);
