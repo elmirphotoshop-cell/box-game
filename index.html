@@ -200,7 +200,7 @@ const camera=new THREE.PerspectiveCamera(62,1,.05,90);
 let baseFov=60,fovKick=0;
 function resize(){
   const w=window.innerWidth,h=window.innerHeight;
-  renderer.setSize(w,h,false);camera.aspect=w/h;baseFov=w/h<1.6?72:68;
+  renderer.setSize(w,h,false);camera.aspect=w/h;baseFov=w/h<1.6?74:70;
 }
 window.addEventListener('resize',resize);window.addEventListener('orientationchange',()=>setTimeout(resize,250));
 resize();
@@ -506,12 +506,12 @@ $('nick').value=nick;
 const REGEN_MULT=3;                                   // множитель восстановления стамины (total и burst)
 const PUNCH_SPEED={startup:1.25,active:1.25,recovery:1.6};   // ускорение ударов и возврата в стойку относительно боевой таблицы
 const ARM_P={L1:.85,L2:.85},ARM_E={L1:.8,L2:.78};     // длины сегментов руки: плечо→локоть, локоть→запястье
-const PSH=[V(-.42,2.22,.4),V(.42,2.22,.4)];       // ShoulderPivot игрока: снизу и сбоку от камеры, вне кадра
+const PSH=[V(-.5,2.0,.4),V(.5,2.0,.4)];       // ShoulderPivot игрока: снизу и сбоку от камеры, вне кадра
 const HEAD_T=V(0,2.75,-.85),BODY_T=V(0,1.8,-.72);
 const SH=[V(-.62,2.05,0),V(.62,2.05,0)];
-const IDLE_P=[V(-.45,2.45,-.75),V(.45,2.45,-.75)],IDLE_E=[V(-.44,2.35,-.72),V(.44,2.35,-.72)];
-const HI_P=[V(-.24,2.62,-.8),V(.24,2.62,-.8)],HI_E=[V(-.17,2.68,-.76),V(.17,2.68,-.76)];
-const LO_P=[V(-.34,2.15,-.62),V(.34,2.15,-.62)],LO_E=[V(-.3,1.7,-.62),V(.3,1.7,-.62)];
+const IDLE_P=[V(-.52,2.3,-.8),V(.52,2.3,-.8)],IDLE_E=[V(-.44,2.35,-.72),V(.44,2.35,-.72)];
+const HI_P=[V(-.3,2.52,-.8),V(.3,2.52,-.8)],HI_E=[V(-.17,2.68,-.76),V(.17,2.68,-.76)];
+const LO_P=[V(-.4,2.05,-.62),V(.4,2.05,-.62)],LO_E=[V(-.3,1.7,-.62),V(.3,1.7,-.62)];
 const _m=new THREE.Matrix4(),_zero=V(0,0,0),_f2=V(0,0,0),_a=V(0,0,0),_b=V(0,0,0),_c=V(0,0,0),_d=V(0,0,0),_e=V(0,0,0),_g=V(0,0,0),_h=V(0,0,0),_k=V(0,0,0),_u=V(0,0,0),_w=V(0,0,0),_q=new THREE.Quaternion(),Y=V(0,1,0),Z=V(0,0,1);
 function denyFx(){const e=$('stP');e.classList.remove('empty');void e.offsetWidth;e.classList.add('empty');sfx.buzz();vib([15,30,15]);
   const q=$('q'+lastQ);if(q){q.classList.add('no');setTimeout(()=>q.classList.remove('no'),160);}}
@@ -602,15 +602,15 @@ class Fighter{
     for(let i=0;i<2;i++){
       const sg=i?1:-1;
       const shP=new THREE.Group();shP.position.copy(this.shoulder[i]);r.add(shP);this.shP.push(shP);          // 1. ShoulderPivot
-      shP.add(toon(sph(this.isP?.16:.18),sleeve));
-      shP.add(limb(this.isP?.085:.11,this.isP?.12:.14,L1,1,1,sleeve));                                            //    плечевая кость/бицепс: вперёд от плеча
-      if(this.isP){const back=toon(new THREE.CylinderGeometry(.14,.14,1.6,12),sleeve);back.geometry.rotateX(Math.PI/2);back.geometry.translate(0,0,.8);shP.add(back);} // продолжение плеча за камеру
+      shP.add(toon(sph(this.isP?.22:.18),sleeve));
+      shP.add(limb(this.isP?.14:.12,this.isP?.19:.15,L1,1,1,sleeve));                                            //    плечевая кость/бицепс: вперёд от плеча
+      if(this.isP){const back=toon(new THREE.CylinderGeometry(.24,.24,1.6,12),sleeve);back.geometry.rotateX(Math.PI/2);back.geometry.translate(0,0,.8);shP.add(back);} // продолжение плеча за камеру
       const elP=new THREE.Group();elP.position.set(0,0,-L1);shP.add(elP);this.elP.push(elP);                   // 2. ElbowPivot (на конце плеча)
-      elP.add(toon(sph(this.isP?.1:.12),sleeve));
-      const fa=limb(this.isP?.065:.09,this.isP?.095:.12,L2,1.25,.8,sleeve);elP.add(fa);                        //    предплечье: от локтя вперёд к запястью
+      elP.add(toon(sph(this.isP?.16:.13),sleeve));
+      const fa=limb(this.isP?.105:.1,this.isP?.15:.13,L2,1.3,.8,sleeve);elP.add(fa);                        //    предплечье: от локтя вперёд к запястью
       const stripeC=this.isP?0xff7a1f:0xf2f2f6;
-      const st1=toon(new THREE.BoxGeometry(.1,.025,L2*.85),mat(stripeC));st1.position.set(0,.062,-L2*.5);elP.add(st1);   // полоса на тыле предплечья
-      const st2=toon(new THREE.BoxGeometry(.24,.15,.05),mat(stripeC));st2.position.set(0,0,-L2+.1);elP.add(st2);       // обмотка запястья
+      const st1=toon(new THREE.BoxGeometry(.13,.03,L2*.85),mat(stripeC));st1.position.set(0,.095,-L2*.5);elP.add(st1);   // полоса на тыле предплечья
+      const st2=toon(new THREE.BoxGeometry(.36,.24,.06),mat(stripeC));st2.position.set(0,0,-L2+.1);elP.add(st2);       // обмотка запястья
       const wrP=new THREE.Group();wrP.position.set(0,0,-L2);wrP.rotation.order='YXZ';elP.add(wrP);this.wrP.push(wrP);  // 3. WristPivot (на конце предплечья)
       const g=new THREE.Group();                                                                                // перчатка: пивот строго в запястье, кулак выдвинут вперёд
       const fist=toon(sph(.23,18,14),mat(0x17171a));fist.scale.set(1,.92,1.12);g.add(fist);
