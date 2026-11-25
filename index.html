@@ -39,7 +39,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b1030;font-family:'O
 @keyframes drip{from{transform:translateY(-120px)}to{transform:translateY(105vh)}}
 .br{position:absolute;border-radius:50%;display:none;-webkit-backdrop-filter:blur(var(--b));backdrop-filter:blur(var(--b));
   -webkit-mask-image:radial-gradient(circle,#000 35%,transparent 70%);mask-image:radial-gradient(circle,#000 35%,transparent 70%)}
-#nose{position:absolute;inset:0;opacity:0;background:rgba(255,226,222,.28);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+#nose{position:absolute;inset:0;opacity:0;background:rgba(255,236,232,.12);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 #nose.go{animation:nose 2.5s linear forwards}
 @keyframes nose{0%,72%{opacity:1}100%{opacity:0}}
 #drop{position:absolute;left:50%;bottom:6%;width:22px;height:32px;margin-left:-11px;background:#a30d14;border-radius:50% 50% 50% 50%/62% 62% 38% 38%;opacity:0;box-shadow:inset -4px -4px 0 rgba(0,0,0,.25)}
@@ -441,8 +441,8 @@ const PUNCH_ANIM={
   straight_body:{wind:[0,-.2,.3],contact:[0,0,0],ctrl:null,arc:null,pron:{w:0,e:65,start:.4},glove:{yaw:0,pitch:-15,roll:0},poleW:[.2,-1,.3],poleE:[.4,-1,.2],crouch:.35},
   hook_head:    {wind:[1.0,.28,.4],contact:[.36,-.12,.2],ctrl:null,arc:{phi0:0,phi1:70,rz:.7,dy:.0},pron:{w:20,e:100,start:.05},glove:{yaw:75,pitch:0,roll:0},poleW:[1,.7,.1],poleE:[1,.55,.3],crouch:0},
   hook_body:    {wind:[.95,-.85,.28],contact:[.3,.05,.15],ctrl:null,arc:{phi0:0,phi1:60,rz:.6,dy:-.25},pron:{w:0,e:-45,start:.1},glove:{yaw:40,pitch:15,roll:0},poleW:[1,-.4,.2],poleE:[.9,-.6,.3],crouch:.25},
-  upper_head:   {wind:[.15,-1.3,.35],contact:[0,-.34,.12],ctrl:{mix:.45,x:0,y:-.2,z:-.1},arc:null,pron:{w:-105,e:-105,start:0},glove:{yaw:0,pitch:30,roll:0},poleW:[.4,-1,.7],poleE:[.4,-1,.6],crouch:.2},
-  upper_body:   {wind:[.2,-.95,.25],contact:[0,.05,.1],ctrl:{mix:.5,x:0,y:-.1,z:0},arc:null,pron:{w:-90,e:-90,start:0},glove:{yaw:0,pitch:45,roll:0},poleW:[.4,-1,.7],poleE:[.4,-1,.5],crouch:.32}
+  upper_head:   {wind:[.1,-.85,.2],contact:[0,-.34,.12],ctrl:{mix:.45,x:0,y:-.2,z:-.1},arc:null,pron:{w:-105,e:-105,start:0},glove:{yaw:0,pitch:30,roll:0},poleW:[.3,-1,.1],poleE:[.3,-1,.2],crouch:.2},
+  upper_body:   {wind:[.15,-.7,.2],contact:[0,.05,.1],ctrl:{mix:.5,x:0,y:-.1,z:0},arc:null,pron:{w:-90,e:-90,start:0},glove:{yaw:0,pitch:45,roll:0},poleW:[.3,-1,.1],poleE:[.3,-1,.2],crouch:.32}
 };
 const easeOutBack=(u,c1)=>{const c3=c1+1;return 1+c3*Math.pow(u-1,3)+c1*Math.pow(u-1,2);};
 const easeInOutQuad=easeIO;
@@ -602,15 +602,15 @@ class Fighter{
     for(let i=0;i<2;i++){
       const sg=i?1:-1;
       const shP=new THREE.Group();shP.position.copy(this.shoulder[i]);r.add(shP);this.shP.push(shP);          // 1. ShoulderPivot
-      shP.add(toon(sph(this.isP?.22:.18),sleeve));
-      shP.add(limb(this.isP?.14:.12,this.isP?.19:.15,L1,1,1,sleeve));                                            //    плечевая кость/бицепс: вперёд от плеча
-      if(this.isP){const back=toon(new THREE.CylinderGeometry(.24,.24,1.6,12),sleeve);back.geometry.rotateX(Math.PI/2);back.geometry.translate(0,0,.8);shP.add(back);} // продолжение плеча за камеру
+      shP.add(toon(sph(this.isP?.27:.19),sleeve));
+      shP.add(limb(this.isP?.18:.13,this.isP?.24:.16,L1,1,1,sleeve));                                            //    плечевая кость/бицепс: вперёд от плеча
+      if(this.isP){const back=toon(new THREE.CylinderGeometry(.3,.3,1.6,12),sleeve);back.geometry.rotateX(Math.PI/2);back.geometry.translate(0,0,.8);shP.add(back);} // продолжение плеча за камеру
       const elP=new THREE.Group();elP.position.set(0,0,-L1);shP.add(elP);this.elP.push(elP);                   // 2. ElbowPivot (на конце плеча)
-      elP.add(toon(sph(this.isP?.16:.13),sleeve));
-      const fa=limb(this.isP?.105:.1,this.isP?.15:.13,L2,1.3,.8,sleeve);elP.add(fa);                        //    предплечье: от локтя вперёд к запястью
+      elP.add(toon(sph(this.isP?.21:.14),sleeve));
+      const fa=limb(this.isP?.13:.11,this.isP?.19:.14,L2,1.3,.85,sleeve);elP.add(fa);                        //    предплечье: от локтя вперёд к запястью
       const stripeC=this.isP?0xff7a1f:0xf2f2f6;
-      const st1=toon(new THREE.BoxGeometry(.13,.03,L2*.85),mat(stripeC));st1.position.set(0,.095,-L2*.5);elP.add(st1);   // полоса на тыле предплечья
-      const st2=toon(new THREE.BoxGeometry(.36,.24,.06),mat(stripeC));st2.position.set(0,0,-L2+.1);elP.add(st2);       // обмотка запястья
+      const st1=toon(new THREE.BoxGeometry(.16,.03,L2*.85),mat(stripeC));st1.position.set(0,.125,-L2*.5);elP.add(st1);   // полоса на тыле предплечья
+      const st2=toon(new THREE.BoxGeometry(.44,.3,.06),mat(stripeC));st2.position.set(0,0,-L2+.1);elP.add(st2);       // обмотка запястья
       const wrP=new THREE.Group();wrP.position.set(0,0,-L2);wrP.rotation.order='YXZ';elP.add(wrP);this.wrP.push(wrP);  // 3. WristPivot (на конце предплечья)
       const g=new THREE.Group();                                                                                // перчатка: пивот строго в запястье, кулак выдвинут вперёд
       const fist=toon(sph(.23,18,14),mat(0x17171a));fist.scale.set(1,.92,1.12);g.add(fist);
@@ -879,7 +879,7 @@ class Fighter{
     if(A){
       const an=animFor(A),am=this.isP?1:1.4;
       rx+=(an.rxW*wp+an.rxE*ep*(this.isP?1:.45))*am;ry+=(an.ryW*wp+an.ryE*ep)*am;py+=(an.pyW*wp+an.pyE*ep)*am;
-      {const rg=this.group.worldToLocal(this.aim.clone());const full=Math.sqrt(this.L1*this.L1+this.L2*this.L2-2*this.L1*this.L2*Math.cos(170*Math.PI/180))+.22,need=Math.max(0,(-rg.z+this.shoulder[0].z)-full*(A.kind==='straight'?.93:A.kind==='hook'?.75:.66));lunge=clamp(Math.max(an.lunge,need),0,.85)*(this.isP?1:.5)*ep;}
+      {const rg=this.group.worldToLocal(this.aim.clone());const full=Math.sqrt(this.L1*this.L1+this.L2*this.L2-2*this.L1*this.L2*Math.cos(170*Math.PI/180))+.22,need=Math.max(0,(-rg.z+this.shoulder[0].z)-full*(A.kind==='straight'?.93:A.kind==='hook'?.75:.66));lunge=clamp(Math.max(an.lunge,need),0,A.kind==='straight'?.85:.35)*(this.isP?1:.5)*ep;}
       const cf=PUNCH_ANIM[A.kind+'_'+A.target];
       py-=cf.crouch*am*(wp+ep*.6);rx-=cf.crouch*.4*am*(wp+ep*.6);                    // присед под удар в корпус / апперкот
       if(A.target==='head'&&A.kind!=='upper'){py+=.06*wp;rx+=.05*wp;}
@@ -1161,16 +1161,16 @@ function refreshScreenFx(){
   const cuts={browL:lvl(z.browL||0,CUT_TH),browR:lvl(z.browR||0,CUT_TH),forehead:lvl(z.forehead||0,CUT_TH),cheekL:lvl(z.cheekL||0,CUT_TH),cheekR:lvl(z.cheekR||0,CUT_TH)};
   const bl=lvl((z.eyeL||0)+(z.cheekL||0),BR_TH),br=lvl((z.eyeR||0)+(z.cheekR||0),BR_TH);
   const key=JSON.stringify([cuts,bl,br,window.innerWidth]);if(key===fxKey)return;fxKey=key;
-  cutsEl.innerHTML='';
+  cutsEl.innerHTML='';   // кровь на экране отключена
   const X={browL:28,browR:72,forehead:50,cheekL:13,cheekR:87},dur=(window.innerHeight+130)/80; // 80 px/сек
-  for(const k in cuts){const L=cuts[k];for(let i=0;i<L;i++){
+  for(const k in cuts){const L=0;for(let i=0;i<L;i++){
     const d=document.createElement('div');d.className='cut';
     d.style.left=(X[k]+(i-(L-1)/2)*2.6)+'%';d.style.width=(4+L*2)+'px';d.style.filter='blur('+(L*2)+'px)';
     d.style.animationDuration=dur+'s';d.style.animationDelay=(-Math.random()*dur)+'s';cutsEl.appendChild(d);}}
   setBruise(brL,bl,12);setBruise(brR,br,88);
 }
 window.addEventListener('resize',()=>{fxKey='';refreshScreenFx();});
-function noseFx(){for(const e of[noseEl,dropEl]){e.classList.remove('go');void e.offsetWidth;e.classList.add('go');}}
+function noseFx(){for(const e of[noseEl]){e.classList.remove('go');void e.offsetWidth;e.classList.add('go');}}
 
 let last=performance.now();
 const edge=$('edge');
@@ -1208,7 +1208,7 @@ function frame(now){
   shake=Math.max(0,shake-rdt*1.6);fovKick*=Math.exp(-rdt*10);camPush*=Math.exp(-rdt*9);
   if(player&&enemy){
     const g=player.group;g.updateMatrixWorld(true);
-    const eye=g.localToWorld(V(0,2.75,.25+player.root.position.z*.9));
+    const eye=g.localToWorld(V(0,2.75,.25+player.root.position.z*.5));
     const sh=shake*shake*3,mv=Math.min(1,Math.hypot(player.mvx,player.mvy));
     let ko=0;if(player.state==='ko')ko=easeOut(clamp(player.t/.7,0,1));
     eye.addScaledVector(player.f,camPush);
