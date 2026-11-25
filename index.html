@@ -37,7 +37,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b1030;font-family:'O
 #cuts{position:absolute;inset:0}
 .cut{position:absolute;top:0;height:110px;border-radius:0 0 10px 10px;background:linear-gradient(rgba(150,10,15,0),rgba(175,12,18,.85) 35%,rgba(105,5,10,.92));animation:drip linear infinite}
 @keyframes drip{from{transform:translateY(-120px)}to{transform:translateY(105vh)}}
-.br{position:absolute;border-radius:50%;display:none;-webkit-backdrop-filter:blur(var(--b));backdrop-filter:blur(var(--b));
+.br{position:absolute;border-radius:50%;display:none;-webkit-backdrop-filter:blur(var(--b)) brightness(var(--br));backdrop-filter:blur(var(--b)) brightness(var(--br));
   -webkit-mask-image:radial-gradient(circle,#000 35%,transparent 70%);mask-image:radial-gradient(circle,#000 35%,transparent 70%)}
 #nose{position:absolute;inset:0;opacity:0;background:rgba(255,236,232,.12);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 #nose.go{animation:nose 2.5s linear forwards}
@@ -507,20 +507,16 @@ const MD={
   head:{jab:[220,70,210,28,6,8],straight:[300,75,290,44,10,12],hookL:[340,80,330,52,12,14],hookR:[360,80,350,58,14,15],upL:[380,85,360,62,15,16],upR:[400,85,380,68,16,17]},
   body:{jab:[230,70,220,26,6,8],straight:[310,75,300,42,10,12],hookL:[350,80,340,50,12,14],hookR:[370,80,355,56,14,15],upL:[370,85,350,54,14,15],upR:[390,85,370,60,15,16]}
 };
+const HB={jaw:1.4,organ:1.3};
+const EYE_HITS=[2,4,6];   // число попаданий в один глаз для гематомы 1/2/3 уровня
 const PARRY_WIN=.3,PARRY_COUNTER=.8;   // окно парирования (с до удара) и окно контрудара (с)
 const TOT_MAX=100,BURST_MAX=40,FIGHT_TIME=180;
-const ZN={nose:'НОС',forehead:'ЛОБ',jaw:'ЧЕЛЮСТЬ',cheek:'СКУЛА',eye:'ГЛАЗ',brow:'БРОВЬ',edge:'СКОЛЬЗЯЩИЙ',liver:'ПЕЧЕНЬ',solar:'СОЛНЕЧНОЕ',center:'КОРПУС',edgeB:'БОК'};
+const ZN={head:'ГОЛОВА',nose:'НОС',forehead:'ЛОБ',jaw:'ЧЕЛЮСТЬ',cheek:'СКУЛА',eye:'ГЛАЗ',brow:'БРОВЬ',edge:'СКОЛЬЗЯЩИЙ',liver:'ПЕЧЕНЬ',solar:'СОЛНЕЧНОЕ',center:'КОРПУС',edgeB:'БОК'};
 function pickZone(A){
   const S=A.side?'L':'R';   // правая рука бьёт в левую сторону лица соперника (и наоборот)
   let w;
-  if(A.target==='head'){
-    if(A.kind==='straight')w=[['nose',.26],['forehead',.2],['cheek'+S,.16],['eye'+S,.12],['jaw',.14],['brow'+S,.08],['edge',.04]];
-    else if(A.kind==='hook')w=[['cheek'+S,.26],['eye'+S,.14],['brow'+S,.1],['jaw',.28],['edge',.16],['nose',.06]];
-    else w=[['jaw',.5],['nose',.22],['cheek'+S,.08],['forehead',.06],['edge',.14]];
-  }else{
-    if(A.side===0)w=[['liver',A.kind==='hook'?.5:A.kind==='upper'?.4:.25],['solar',.28],['center',.2],['edgeB',.2]];
-    else w=[['liver',.12],['solar',.3],['center',.28],['edgeB',.3]];
-  }
+  if(A.target==='head')w=[['head',.6],['eye'+S,.1],['eye'+(S==='L'?'R':'L'),.1],['jaw',.2]];   // голова 60% · глаза 20% (по 10% на сторону) · челюсть 20%
+  else w=[['liver',.22],['solar',.22],['center',.56]];                                         // печень и солнечное сплетение — случайные точки
   let sum=0;for(const x of w)sum+=x[1];let r=Math.random()*sum;
   for(const x of w){r-=x[1];if(r<=0)return{name:x[0]};}
   return{name:w[0][0]};
@@ -668,7 +664,7 @@ class Fighter{
   }
   reset(){
     this.headHp=1000;this.bodyHp=1000;this.stamina=TOT_MAX;this.burst=BURST_MAX;this.regenDelay=0;this.regenPause=0;this.burstDelay=0;this.exhaustT=0;this.lockT=0;
-    this.stance=null;this.relT=0;this.swT=0;this.pend=null;this.hits=0;this.zoneDmg={};
+    this.stance=null;this.relT=0;this.swT=0;this.pend=null;this.hits=0;this.zoneDmg={};this.zoneHits={};
     this.guardE=100;this.guardDelay=0;this.guardLock=false;this.rock=0;this.twist=0;this.drop=0;this.koHit=false;this.kv=V(0,0,0);this.pron=[0,0];this.tilt=[[0,0,0],[0,0,0]];this.camRoll=0;this.state='idle';this.t=0;this.buf=null;this.queue=[];this.wantBlock=null;this.guardType=null;this.guard=false;
     this.blockHi=0;this.blockLo=0;this.mvx=0;this.mvy=0;this.moveT=0;this.lastHit=-99;this.lastLanded=-99;
     this.hk=0;this.hs=0;this.hy=0;this.hP={y:0,p:0,r:0,x:0,z:0,u:0};this.hV={y:0,p:0,r:0,x:0,z:0,u:0};this.hunch=0;this.wob=0;this.lift=0;this.flash=0;this.guardHit=0;this.parryT=0;this.pressT=-9;this._pw=null;this.aiParry=false;this.atk=null;this.hurtDur=.3;
@@ -709,7 +705,7 @@ class Fighter{
     popText('ГАРД ПРОБИТ',this.isP?null:this.group.localToWorld(V(0,3.8,0)),'#ff8a5a',30);}
   applyDamage(target,amount,zone){
     if(target==='head')this.headHp=Math.max(0,this.headHp-amount);else this.bodyHp=Math.max(0,this.bodyHp-amount);
-    if(zone)this.zoneDmg[zone]=(this.zoneDmg[zone]||0)+amount;
+    if(zone){this.zoneDmg[zone]=(this.zoneDmg[zone]||0)+amount;this.zoneHits[zone]=(this.zoneHits[zone]||0)+1;}
     return this.headHp<=0||this.bodyHp<=0;
   }
   /* импульс голове: p — запрокидывание назад (+) / кивок вперёд (−), y — поворот, r — наклон к плечу, x/z/u — смещение шеи (вбок/назад/вверх).
@@ -793,7 +789,7 @@ class Fighter{
     let counter=1;
     if(d.state==='punch'&&d.t<d.atk.wind){const pc=d.t/d.atk.wind;counter=pc<=.35?1.25:pc<=.7?1.6:1.4;}
     const z=pickZone(A);
-    const hbm=z.name==='jaw'?1.45:z.name==='liver'?1.5:1;
+    const hbm=z.name==='jaw'?HB.jaw:(z.name==='liver'||z.name==='solar')?HB.organ:1;   // голова 1×, челюсть 1,4×, печень/солнечное 1,3×
     const zm=(z.name==='edge'||z.name==='edgeB')?.75:1;
     let dmg=A.base*counter*hbm*zm*(A.lowSt?.85:1);
     let pm=1;
@@ -1002,8 +998,8 @@ class Fighter{
     this.openM.scale.set(.08+ex.open*.05,.01+ex.open*.1,.04);this.openM.visible=ex.open>.06;
     this.teethM.visible=ex.teeth>.5&&ex.open<.6;
     const pr=(st==='ko'||st==='stun')?.4:1;for(const p of this.pupils)p.scale.setScalar(pr);
-    const zd=this.zoneDmg;
-    const bL=clamp(((zd.eyeL||0)+(zd.cheekL||0))/520,0,1),bR=clamp(((zd.eyeR||0)+(zd.cheekR||0))/520,0,1);
+    const zh=this.zoneHits,zd=this.zoneDmg;
+    const bL=clamp((zh.eyeL||0)/EYE_HITS[2],0,1),bR=clamp((zh.eyeR||0)/EYE_HITS[2],0,1);   // синяки растут по числу попаданий в глаз
     this.bruises[0].scale.set(1.2*bL+.001,.9*bL+.001,.4*bL+.001);this.bruises[1].scale.set(1.2*bR+.001,.9*bR+.001,.4*bR+.001);
     for(const k in this.cuts)this.cuts[k].visible=(zd[k]||0)>=200;
     this.stars.visible=(st==='stun'||st==='ko');
@@ -1240,15 +1236,15 @@ const CUT_TH=[200,350,500],BR_TH=[220,380,520];
 const lvl=(v,th)=>v>=th[2]?3:v>=th[1]?2:v>=th[0]?1:0;
 function setBruise(el,L,cx){
   if(!L){el.style.display='none';return;}
-  const R=[14,22,30][L-1],B=[4,8,12][L-1],A=[.25,.4,.55][L-1],w=window.innerWidth,size=2*R/100*w;
+  const R=[14,22,30][L-1],B=[1.5,2.5,4][L-1],BR=[.92,.84,.76][L-1],A=[.12,.2,.3][L-1],w=window.innerWidth,size=2*R/100*w;
   el.style.display='block';el.style.width=el.style.height=size+'px';el.style.left=(cx/100*w-size/2)+'px';el.style.top=(window.innerHeight*.5-size/2)+'px';
-  el.style.setProperty('--b',B+'px');
-  el.style.background='radial-gradient(circle,rgba(120,20,80,'+A+') 0%,rgba(80,20,110,'+(A*.65)+') 50%,rgba(60,10,90,0) 72%)';
+  el.style.setProperty('--b',B+'px');el.style.setProperty('--br',BR);
+  el.style.background='radial-gradient(circle,rgba(70,20,70,'+A+') 0%,rgba(50,15,80,'+(A*.6)+') 50%,rgba(40,10,70,0) 72%)';
 }
 function refreshScreenFx(){
   const z=player?player.zoneDmg:{};
   const cuts={browL:lvl(z.browL||0,CUT_TH),browR:lvl(z.browR||0,CUT_TH),forehead:lvl(z.forehead||0,CUT_TH),cheekL:lvl(z.cheekL||0,CUT_TH),cheekR:lvl(z.cheekR||0,CUT_TH)};
-  const bl=lvl((z.eyeL||0)+(z.cheekL||0),BR_TH),br=lvl((z.eyeR||0)+(z.cheekR||0),BR_TH);
+  const zh=player?player.zoneHits:{},bl=lvl(zh.eyeL||0,EYE_HITS),br=lvl(zh.eyeR||0,EYE_HITS);
   const key=JSON.stringify([cuts,bl,br,window.innerWidth]);if(key===fxKey)return;fxKey=key;
   cutsEl.innerHTML='';   // кровь на экране отключена
   const X={browL:28,browR:72,forehead:50,cheekL:13,cheekR:87},dur=(window.innerHeight+130)/80; // 80 px/сек
