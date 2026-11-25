@@ -195,8 +195,8 @@ const canvas=$('c');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
 const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x0b0f1e);
-scene.fog=new THREE.Fog(0x0b0f1e,16,46);
+scene.background=new THREE.Color(0x070a16);
+scene.fog=new THREE.Fog(0x070a16,12,38);
 const camera=new THREE.PerspectiveCamera(62,1,.05,90);
 let baseFov=60,fovKick=0;
 function resize(){
@@ -206,10 +206,10 @@ function resize(){
 window.addEventListener('resize',resize);window.addEventListener('orientationchange',()=>setTimeout(resize,250));
 resize();
 
-scene.add(new THREE.HemisphereLight(0x9bb0e8,0x3a3050,.75));
-const key=new THREE.DirectionalLight(0xffe0b0,1.5);key.position.set(2,10,4);scene.add(key);
-const fillL=new THREE.DirectionalLight(0x7a96d8,.55);fillL.position.set(-6,5,-6);scene.add(fillL);
-const rimL=new THREE.DirectionalLight(0xffc890,.5);rimL.position.set(6,4,-5);scene.add(rimL);
+scene.add(new THREE.HemisphereLight(0x5a6aa0,0x1c1830,.3));
+const key=new THREE.DirectionalLight(0xffe0b0,.22);key.position.set(2,10,4);scene.add(key);
+const fillL=new THREE.DirectionalLight(0x7a96d8,.2);fillL.position.set(-6,5,-6);scene.add(fillL);
+const rimL=new THREE.DirectionalLight(0xffc890,.22);rimL.position.set(6,4,-5);scene.add(rimL);
 
 const grad=(()=>{const t=new THREE.DataTexture(new Uint8Array([110,185,255]),3,1,THREE.RedFormat);
   t.minFilter=t.magFilter=THREE.NearestFilter;t.needsUpdate=true;return t;})();
@@ -283,28 +283,29 @@ function buildArena(){
   let bi=0;
   const banner=(x,z,ry)=>{const b=BT[bi++%BT.length];const m=new THREE.Mesh(new THREE.PlaneGeometry(3.4,1.9),new THREE.MeshToonMaterial({map:bannerTex(b[0],b[1],b[2]),gradientMap:grad,side:THREE.DoubleSide}));
     m.position.set(x,7.3,z);m.rotation.y=ry;scene.add(m);};
-  for(const x of[-12,0,12]){banner(x,-13.8,0);banner(x,13.8,Math.PI);}
-  for(const z of[-6,6]){banner(-21.8,z,Math.PI/2);banner(21.8,z,-Math.PI/2);}
   // crowd: circle around the fight zone + bleachers
   const spots=[];
-  [[5.2,34],[6.2,42],[7.2,50]].forEach(([r,n],ri)=>{
+  [[8.2,30],[9.9,36],[11.6,42]].forEach(([r,n],ri)=>{
     for(let i=0;i<n;i++){const a=i/n*Math.PI*2+rand(-.04,.04),rr=r+rand(-.2,.2);spots.push([Math.cos(a)*rr,0,Math.sin(a)*rr,ri]);}});
-  for(const sz of[-1,1])for(let i=0;i<3;i++)for(let x=-15;x<=15;x+=1.25)spots.push([x+rand(-.2,.2),.75*(i+1),sz*(9.6+i*1.6),9]);
+  for(const sz of[-1,1])for(let i=0;i<3;i++)for(let x=-15;x<=15;x+=2.5)spots.push([x+rand(-.3,.3),.75*(i+1),sz*(9.6+i*1.6),9]);
   const n=spots.length;
-  const hm=new THREE.InstancedMesh(sph(.3,10,8),new THREE.MeshToonMaterial({gradientMap:grad}),n);
-  const bm=new THREE.InstancedMesh(new THREE.CylinderGeometry(.26,.34,.7,10),new THREE.MeshToonMaterial({gradientMap:grad}),n);
+  const hm=new THREE.InstancedMesh(sph(.3,16,12),new THREE.MeshLambertMaterial({}),n);
+  const bm=new THREE.InstancedMesh(new THREE.CylinderGeometry(.26,.34,.7,16),new THREE.MeshLambertMaterial({}),n);
   const c=new THREE.Color();
   spots.forEach((s,i)=>{c.setHex(pick([0x6a5040,0x5a4034,0x7a5a48,0x4a3a30]));hm.setColorAt(i,c);
     c.setHex(pick([0x1c2238,0x2a1f36,0x2f2230,0x1d2d38,0x2b2b3a,0x3a2626,0x24344a]));bm.setColorAt(i,c);});
   scene.add(hm);scene.add(bm);
   Object.assign(crowd,{hm,bm,spots,ph:spots.map(()=>Math.random()*6.28),sp:spots.map(()=>rand(3,7)),n});
-  // lamps + light cones + real spotlights
-  for(const [x,z] of[[-4,-4],[4,-4],[-4,4],[4,4],[0,0]]){
-    const lamp=new THREE.Mesh(sph(.35),new THREE.MeshBasicMaterial({color:0xffe6b0}));lamp.position.set(x,9.4,z);scene.add(lamp);
-    const cone=new THREE.Mesh(new THREE.ConeGeometry(3.2,9.2,24,1,true),new THREE.MeshBasicMaterial({color:0xffe0a0,transparent:true,opacity:.07,side:THREE.DoubleSide,depthWrite:false}));
-    cone.position.set(x,4.8,z);scene.add(cone);
-  }
-  const sp=new THREE.SpotLight(0xffe2b0,260,30,.62,.55,2);sp.position.set(0,9.5,0);sp.target.position.set(0,0,0);scene.add(sp);scene.add(sp.target);
+  // кинематографичный прожектор: яркий конус света точно на центр боя, остальной зал в полумраке
+  const lamp=new THREE.Mesh(sph(.45),new THREE.MeshBasicMaterial({color:0xfff0c8}));lamp.position.set(0,9.6,0);scene.add(lamp);
+  const cone=new THREE.Mesh(new THREE.ConeGeometry(4.2,9.4,40,1,true),new THREE.MeshBasicMaterial({color:0xffe6b0,transparent:true,opacity:.085,side:THREE.DoubleSide,depthWrite:false}));
+  cone.position.set(0,4.9,0);scene.add(cone);
+  const cone2=new THREE.Mesh(new THREE.ConeGeometry(2.4,9.4,32,1,true),new THREE.MeshBasicMaterial({color:0xfff2d0,transparent:true,opacity:.06,side:THREE.DoubleSide,depthWrite:false}));
+  cone2.position.set(0,4.9,0);scene.add(cone2);
+  const sp=new THREE.SpotLight(0xffe4b8,640,34,.46,.75,2);sp.position.set(0,9.5,.5);sp.target.position.set(0,0,0);scene.add(sp);scene.add(sp.target);
+  const fl=new THREE.PointLight(0xffd8a0,10,9,2);fl.position.set(0,1.2,0);scene.add(fl);   // мягкая подсветка бойцов снизу-сбоку
+  // кольца еле видны в полумраке
+  for(const sx of[-1,1]){const pl=new THREE.PointLight(0x8aa0d8,26,11,2);pl.position.set(sx*17.5,5.6,0);scene.add(pl);}
 }
 buildArena();
 const dummy=new THREE.Object3D();
@@ -312,8 +313,8 @@ function updateCrowd(time,excite){
   if(!crowd.n)return;
   for(let i=0;i<crowd.n;i++){
     const s=crowd.spots[i],b=Math.abs(Math.sin(time*crowd.sp[i]*(1+excite*1.2)+crowd.ph[i]))*(.04+.22*excite);
-    dummy.position.set(s[0],s[1]+.4+b,s[2]);dummy.updateMatrix();crowd.bm.setMatrixAt(i,dummy.matrix);
-    dummy.position.set(s[0],s[1]+1.05+b,s[2]);dummy.updateMatrix();crowd.hm.setMatrixAt(i,dummy.matrix);
+    dummy.scale.setScalar(2);dummy.position.set(s[0],s[1]+.7+b,s[2]);dummy.updateMatrix();crowd.bm.setMatrixAt(i,dummy.matrix);
+    dummy.scale.setScalar(2);dummy.position.set(s[0],s[1]+1.95+b,s[2]);dummy.updateMatrix();crowd.hm.setMatrixAt(i,dummy.matrix);
   }
   crowd.bm.instanceMatrix.needsUpdate=true;crowd.hm.instanceMatrix.needsUpdate=true;
 }
