@@ -434,14 +434,15 @@ const MOVES={jab:{side:0,kind:'straight'},straight:{side:1,kind:'straight'},hook
    windScale       — множитель амплитуды замаха на конкретный удар (кросс замахивается шире джеба)
    ===================================================================== */
 const PUNCH_ANIM={
-  timing:{windFrac:.18,strikeFrac:.30,recFrac:.50,overshoot:1.0},
-  windScale:{jab:.7,straight:1.5,hookL:1,hookR:1,upL:1,upR:1},
-  straight_head:{wind:[0,.04,.18],contact:[0,0,0],ctrl:null,pron:{w:0,e:90,start:.7},tilt:0,poleW:[.45,-1,.25],poleE:[.75,-.3,0],crouch:0},
-  straight_body:{wind:[0,-.18,.2],contact:[0,0,0],ctrl:null,pron:{w:0,e:60,start:.45},tilt:0,poleW:[.45,-1,.25],poleE:[.55,-.8,.15],crouch:.32},
-  hook_head:    {wind:[.85,.15,.3],contact:[.36,-.12,.2],ctrl:{mix:.5,x:.5,y:0,z:-.3},pron:{w:10,e:90,start:.1},tilt:0,poleW:[1,.5,.1],poleE:[1,.45,.25],crouch:0},
-  hook_body:    {wind:[.75,-.62,.22],contact:[.3,.05,.15],ctrl:{mix:.5,x:.45,y:-.35,z:-.1},pron:{w:0,e:-45,start:.15},tilt:0,poleW:[1,-.3,.2],poleE:[.9,-.55,.3],crouch:.22},
-  upper_head:   {wind:[.1,-.95,.3],contact:[0,-.34,.12],ctrl:{mix:.45,x:0,y:-.15,z:-.1},pron:{w:-90,e:-90,start:0},tilt:0,poleW:[.4,-1,.7],poleE:[.4,-1,.6],crouch:.15},
-  upper_body:   {wind:[.15,-.7,.2],contact:[0,.05,.1],ctrl:{mix:.5,x:0,y:-.1,z:0},pron:{w:-60,e:-50,start:0},tilt:35,poleW:[.4,-1,.7],poleE:[.4,-1,.5],crouch:.3}
+  timing:{windFrac:.18,strikeFrac:.30,recFrac:.50,overshoot:1.2},
+  windScale:{jab:.75,straight:1.5,hookL:1,hookR:1,upL:1,upR:1},
+  // pron.e — пронация(+)/супинация(−) предплечья, glove.{yaw,pitch,roll} — доп. вращение самой перчатки (yaw зеркалится)
+  straight_head:{wind:[0,.08,.3],contact:[0,0,0],ctrl:null,arc:null,pron:{w:0,e:100,start:.6},glove:{yaw:0,pitch:0,roll:0},poleW:[.45,-1,.25],poleE:[.9,-.2,0],crouch:0},
+  straight_body:{wind:[0,-.2,.3],contact:[0,0,0],ctrl:null,arc:null,pron:{w:0,e:65,start:.4},glove:{yaw:0,pitch:-15,roll:0},poleW:[.45,-1,.25],poleE:[.6,-.8,.15],crouch:.35},
+  hook_head:    {wind:[1.0,.28,.4],contact:[.36,-.12,.2],ctrl:null,arc:{phi0:0,phi1:70,rz:.7,dy:.0},pron:{w:20,e:100,start:.05},glove:{yaw:75,pitch:0,roll:0},poleW:[1,.7,.1],poleE:[1,.55,.3],crouch:0},
+  hook_body:    {wind:[.95,-.85,.28],contact:[.3,.05,.15],ctrl:null,arc:{phi0:0,phi1:60,rz:.6,dy:-.25},pron:{w:0,e:-45,start:.1},glove:{yaw:40,pitch:15,roll:0},poleW:[1,-.4,.2],poleE:[.9,-.6,.3],crouch:.25},
+  upper_head:   {wind:[.15,-1.3,.35],contact:[0,-.34,.12],ctrl:{mix:.45,x:0,y:-.2,z:-.1},arc:null,pron:{w:-105,e:-105,start:0},glove:{yaw:0,pitch:30,roll:0},poleW:[.4,-1,.7],poleE:[.4,-1,.6],crouch:.2},
+  upper_body:   {wind:[.2,-.95,.25],contact:[0,.05,.1],ctrl:{mix:.5,x:0,y:-.1,z:0},arc:null,pron:{w:-90,e:-90,start:0},glove:{yaw:0,pitch:45,roll:0},poleW:[.4,-1,.7],poleE:[.4,-1,.5],crouch:.32}
 };
 const easeOutBack=(u,c1)=>{const c3=c1+1;return 1+c3*Math.pow(u-1,3)+c1*Math.pow(u-1,2);};
 const easeInOutQuad=easeIO;
@@ -458,10 +459,10 @@ function punchLambda(A,t){
 /* язык тела каждого удара: W — замах (читаемый телеграф), E — выброс */
 function animFor(A){
   const sg=A.side?1:-1;
-  if(A.kind==='hook')return{off:V(sg*.8,.02,.3),rxW:.1,rxE:-.15,ryW:-sg*.5,ryE:sg*.6,pyW:0,pyE:0,lunge:.12,pole:V(sg*1,.3,.1)};
-  if(A.kind==='upper')return{off:V(sg*.14,-.85,.22),rxW:-.24,rxE:.08,ryW:-sg*.28,ryE:sg*.32,pyW:-.4,pyE:.12,lunge:.16,pole:V(sg*.5,-1,.7)};
-  if(A.move==='jab')return{off:V(0,.0,.34),rxW:.08,rxE:-.18,ryW:.16,ryE:-.3,pyW:0,pyE:0,lunge:.22,pole:V(-.2,-1,.2)};
-  return{off:V(.06,-.4,.65),rxW:.22,rxE:-.3,ryW:-.55,ryE:.65,pyW:0,pyE:0,lunge:.34,pole:V(.25,-1,.25)};
+  if(A.kind==='hook')return{rxW:.1,rxE:-.15,ryW:-sg*.5,ryE:sg*.6,pyW:0,pyE:0,lunge:.12};
+  if(A.kind==='upper')return{rxW:-.24,rxE:.08,ryW:-sg*.28,ryE:sg*.32,pyW:-.4,pyE:.12,lunge:.16};
+  if(A.move==='jab')return{rxW:.08,rxE:-.18,ryW:.16,ryE:-.3,pyW:0,pyE:0,lunge:.22};
+  return{rxW:.22,rxE:-.3,ryW:-.55,ryE:.65,pyW:0,pyE:0,lunge:.34};
 }
 /* [startup мс, active мс, recovery мс, базовый урон, totalStamina, burstStamina] */
 const MD={
@@ -509,7 +510,7 @@ const IDLE_P=[V(-.66,2.2,-.9),V(.66,2.2,-.9)],IDLE_E=[V(-.44,2.35,-.72),V(.44,2.
 const HI_P=[V(-.3,2.52,-.8),V(.3,2.52,-.8)],HI_E=[V(-.17,2.68,-.76),V(.17,2.68,-.76)];
 const LO_P=[V(-.42,2.12,-.66),V(.42,2.12,-.66)],LO_E=[V(-.3,1.7,-.62),V(.3,1.7,-.62)];
 const _m=new THREE.Matrix4(),_zero=V(0,0,0),_f2=V(0,0,0),_a=V(0,0,0),_b=V(0,0,0),_c=V(0,0,0),_d=V(0,0,0),_e=V(0,0,0),_q=new THREE.Quaternion(),Y=V(0,1,0),Z=V(0,0,1);
-function seg(m,a,b){_a.copy(b).sub(a);const l=_a.length()||.001;m.position.copy(a).addScaledVector(_a,.5);m.scale.set(1,l,1);m.quaternion.setFromUnitVectors(Y,_a.divideScalar(l));}
+function seg(m,a,b,keepQ){_a.copy(b).sub(a);const l=_a.length()||.001;m.position.copy(a).addScaledVector(_a,.5);m.scale.set(1,l,1);if(!keepQ)m.quaternion.setFromUnitVectors(Y,_a.divideScalar(l));}
 function denyFx(){const e=$('stP');e.classList.remove('empty');void e.offsetWidth;e.classList.add('empty');sfx.buzz();vib([15,30,15]);
   const q=$('q'+lastQ);if(q){q.classList.add('no');setTimeout(()=>q.classList.remove('no'),160);}}
 
@@ -595,8 +596,12 @@ class Fighter{
     this.upperM=[];this.foreM=[];this.elbowM=[];this.gloves=[];
     const tp=(rt,rb)=>new THREE.CylinderGeometry(rt,rb,1,12);
     for(let i=0;i<2;i++){
-      const ua=toon(tp(this.isP?.15:.14,this.isP?.2:.17),sleeve);r.add(ua);this.upperM.push(ua);
-      const fa=toon(tp(this.isP?.115:.115,this.isP?.16:.14),sleeve);r.add(fa);this.foreM.push(fa);
+      const ua=toon(tp(this.isP?.17:.14,this.isP?.23:.17),sleeve);r.add(ua);this.upperM.push(ua);
+      const fg=tp(this.isP?.115:.115,this.isP?.17:.15);fg.scale(1.35,1,.8);          // плоское предплечье: поворот виден
+      const fa=toon(fg,sleeve);r.add(fa);this.foreM.push(fa);
+      const stripeC=this.isP?0xff7a1f:0xf2f2f6;
+      const st1=toon(new THREE.BoxGeometry(.075,1,.03),mat(stripeC));st1.position.set(.185,0,0);fa.add(st1);   // полоса на тыле предплечья
+      const st2=toon(new THREE.BoxGeometry(.2,.06,.2),mat(stripeC));st2.position.set(0,.42,0);st2.scale.set(1,1,1);fa.add(st2);
       const el=toon(sph(this.isP?.16:.15),sleeve);r.add(el);this.elbowM.push(el);
       add(toon(sph(.2),sleeve),SH[i].x,SH[i].y,SH[i].z,r);
       const g=new THREE.Group();
@@ -605,7 +610,7 @@ class Fighter{
       const cuff=toon(new THREE.CylinderGeometry(.16,.18,.2,12),mat(0x24242a));cuff.rotation.x=Math.PI/2;cuff.position.z=-.24;g.add(cuff);
       for(let k=0;k<4;k++){const f=toon(sph(.055),skinM);f.position.set(-.1+k*.067,-.06,.235);g.add(f);}
       const th=toon(sph(.07),skinM);th.position.set((i?1:-1)*.2,.02,.1);g.add(th);
-      g.scale.setScalar(this.isP?.82:1);
+      g.scale.setScalar(this.isP?.95:1);
       r.add(g);this.gloves.push(g);
     }
     this.stars=new THREE.Group();this.stars.position.y=3.6;this.stars.visible=false;r.add(this.stars);
@@ -614,7 +619,7 @@ class Fighter{
   reset(){
     this.headHp=1000;this.bodyHp=1000;this.stamina=TOT_MAX;this.burst=BURST_MAX;this.regenDelay=0;this.regenPause=0;this.burstDelay=0;this.exhaustT=0;this.lockT=0;
     this.stance=null;this.relT=0;this.swT=0;this.pend=null;this.hits=0;this.zoneDmg={};
-    this.guardE=100;this.guardDelay=0;this.guardLock=false;this.rock=0;this.twist=0;this.drop=0;this.kv=V(0,0,0);this.pron=[0,0];this.tilt=[0,0];this.state='idle';this.t=0;this.buf=null;this.queue=[];this.wantBlock=null;this.guardType=null;this.guard=false;
+    this.guardE=100;this.guardDelay=0;this.guardLock=false;this.rock=0;this.twist=0;this.drop=0;this.kv=V(0,0,0);this.pron=[0,0];this.tilt=[[0,0,0],[0,0,0]];this.camRoll=0;this.state='idle';this.t=0;this.buf=null;this.queue=[];this.wantBlock=null;this.guardType=null;this.guard=false;
     this.blockHi=0;this.blockLo=0;this.mvx=0;this.mvy=0;this.moveT=0;this.lastHit=-99;this.lastLanded=-99;
     this.hk=0;this.hs=0;this.hy=0;this.hunch=0;this.wob=0;this.lift=0;this.flash=0;this.guardHit=0;this.atk=null;this.hurtDur=.3;
     this.think=1.5;this.holdGuard=0;this.reacted=false;this.aim=V(0,2.5,0);this.aimPos=V(0,0,0);
@@ -821,7 +826,7 @@ class Fighter{
     const aa=(L1*L1-L2*L2+d*d)/(2*d),hh=Math.sqrt(Math.max(L1*L1-aa*aa,0));
     const pl=this.pole[i];_d.copy(pl).addScaledVector(_b,-pl.dot(_b));if(_d.lengthSq()<1e-5)_d.set(0,-1,0);_d.normalize();
     _e.copy(S).addScaledVector(_b,aa).addScaledVector(_d,hh); // elbow
-    seg(this.upperM[i],S,_e);seg(this.foreM[i],_e,_c);
+    seg(this.upperM[i],S,_e);seg(this.foreM[i],_e,_c,true);
     this.elbowM[i].position.copy(_e);
     const g=this.gloves[i];g.position.copy(_c);
     _a.copy(_c).sub(_e).normalize();                       // продольная ось предплечья
@@ -830,7 +835,11 @@ class Fighter{
     {const ang=-sgn*this.pron[i]*Math.PI/180,cs=Math.cos(ang),sn=Math.sin(ang);                                    // пронация/супинация вокруг оси предплечья
      _d.copy(_a).cross(_f2);_f2.multiplyScalar(cs).addScaledVector(_d,sn);_f2.normalize();}
     _b.copy(_a).negate();_m.lookAt(_zero,_b,_f2);g.quaternion.setFromRotationMatrix(_m);
-    if(this.tilt[i])g.quaternion.multiply(_q.setFromAxisAngle(V(1,0,0),-this.tilt[i]*Math.PI/180));                 // кисть вперёд
+    // предплечье: ось Y — вдоль руки, ось X — сторона тыльной части кисти (полоса на ней показывает выворот)
+    {const fm=this.foreM[i];_d.copy(_f2).cross(_a);   // Z = X × Y
+     _m.makeBasis(_f2,_a,_d);fm.quaternion.setFromRotationMatrix(_m);}
+    {const gx=this.tilt[i];                                                                                         // доп. вращение перчатки (Euler по трём осям)
+     if(gx[0]||gx[1]||gx[2]){g.quaternion.multiply(_q.setFromEuler(new THREE.Euler(-gx[0]*Math.PI/180,gx[1]*Math.PI/180,gx[2]*Math.PI/180,'YXZ')));}}
     this.gp[i].copy(_c);
   }
   pose(dt){
@@ -907,7 +916,7 @@ class Fighter{
     for(let i=0;i<2;i++){const s=i?1:-1;
       poleT[i].lerp(V(s*.1,-1,-.1),hi);poleT[i].lerp(V(s*.9,-.1,.75),lo);}
     let kk=22;
-    const pronT=[0,0],tiltT=[0,0];
+    const pronT=[0,0],tiltT=[[0,0,0],[0,0,0]];if(!A)this.camRoll=0;
     if(A){
       const i=A.side,sg=i?1:-1,cf=PUNCH_ANIM[A.kind+'_'+A.target],ws=PUNCH_ANIM.windScale[A.move]||1;
       r.updateMatrixWorld(true);
@@ -915,19 +924,25 @@ class Fighter{
       const G0=H[i].clone();
       const Wp=G0.clone().add(V(sg*cf.wind[0]*ws,cf.wind[1]*ws,cf.wind[2]*ws));            // поза замаха
       const C=reach.clone().add(V(sg*cf.contact[0],cf.contact[1],cf.contact[2]));         // точка контакта
-      let P1=null;
+      let P1=null,ell=null;
       if(cf.ctrl){const c=cf.ctrl;P1=Wp.clone().lerp(C,c.mix).add(V(sg*c.x,c.y,c.z));}
-      const path=s=>{                       // траектория выброса: прямая или кривая Безье
+      if(cf.arc){                            // хук: широкая горизонтальная дуга sin/cos от боковой точки к центру
+        const a=cf.arc,f0=a.phi0*Math.PI/180,f1=a.phi1*Math.PI/180,Rx=Math.max(.35,Math.abs(C.x)/Math.cos(f1)),cz=C.z+a.rz*Math.sin(f1);
+        ell=s=>{const ph=f0+(f1-f0)*s;return V(sg*Rx*Math.cos(ph),Wp.y+(C.y-Wp.y)*s+(a.dy||0)*Math.sin(Math.PI*s),cz-a.rz*Math.sin(ph));};}
+      const e0=ell?ell(0):null,e1=ell?ell(1):null;
+      const path=s=>{                       // траектория выброса: прямая / Безье / дуга
+        if(ell){const q=ell(s);return q.add(V(Wp.x-e0.x,Wp.y-e0.y,Wp.z-e0.z).multiplyScalar(1-s)).add(V(C.x-e1.x,C.y-e1.y,C.z-e1.z).multiplyScalar(s));}
         if(!P1)return Wp.clone().lerp(C,s);
         const a=(1-s)*(1-s),b=2*(1-s)*s,c=s*s;return V(Wp.x*a+P1.x*b+C.x*c,Wp.y*a+P1.y*b+C.y*c,Wp.z*a+P1.z*b+C.z*c);};
-      let p,pron,tilt,pw,pe=[0,0,0];
+      let p,pron,gl=[0,0,0];
+      if(A.target==='body'){const o=H[1-i];o.y-=cf.crouch*.7*(wp+ep*.6);}                   // вторая рука тоже опускается (подсед)
       const poleW=V(sg*cf.poleW[0],cf.poleW[1],cf.poleW[2]),poleE=V(sg*cf.poleE[0],cf.poleE[1],cf.poleE[2]);
-      if(lam<=1){p=G0.clone().lerp(Wp,lam);pron=cf.pron.w*lam;tilt=0;poleT[i].lerp(poleW,lam);}
+      if(lam<=1){p=G0.clone().lerp(Wp,lam);pron=cf.pron.w*lam;poleT[i].lerp(poleW,lam);}
       else{
         const sp=lam-1,ramp=smooth01((Math.min(sp,1)-cf.pron.start)/Math.max(.001,1-cf.pron.start));
-        p=path(sp);pron=cf.pron.w+(cf.pron.e-cf.pron.w)*ramp;tilt=cf.tilt*ramp;poleT[i].lerp(poleW,1).lerp(poleE,Math.min(sp,1));
+        p=path(sp);pron=cf.pron.w+(cf.pron.e-cf.pron.w)*ramp;gl=[cf.glove.pitch*ramp,-sg*cf.glove.yaw*ramp,sg*cf.glove.roll*ramp];poleT[i].lerp(poleW,1).lerp(poleE,Math.min(sp,1));
       }
-      H[i]=p;pronT[i]=pron;tiltT[i]=tilt;
+      H[i]=p;pronT[i]=pron;tiltT[i]=gl;this.camRoll=sg*ep;
       kk=400;
     }else if(st==='hurt'){for(const g of H){g.y-=.25;g.z+=.15;}}
     else if(st==='stun'){for(const g of H){g.y-=.65;g.z+=.1;}}
@@ -935,7 +950,7 @@ class Fighter{
     const k=1-Math.exp(-dt*kk),kp=1-Math.exp(-dt*14);
     for(let i=0;i<2;i++){
       this.pole[i].lerp(poleT[i],kp);
-      this.pron[i]+=(pronT[i]-this.pron[i])*(A&&A.side===i?1:kp);this.tilt[i]+=(tiltT[i]-this.tilt[i])*(A&&A.side===i?1:kp);
+      this.pron[i]+=(pronT[i]-this.pron[i])*(A&&A.side===i?1:kp);for(let k3=0;k3<3;k3++)this.tilt[i][k3]+=(tiltT[i][k3]-this.tilt[i][k3])*(A&&A.side===i?1:kp);
       _a.copy(this.gp[i]).lerp(H[i],k);this.armIK(i,_a.clone());
     }
   }
@@ -1184,7 +1199,7 @@ function frame(now){
     eye.y=eye.y*(1-ko)+.5*ko+Math.sin(time*10)*.03*mv-player.blockLo*.2-player.blockHi*.05+player.root.position.y*.6;
     camera.position.set(eye.x+rand(-1,1)*sh*.3,eye.y+rand(-1,1)*sh*.3,eye.z);
     camera.lookAt(enemy.pos.x,2.05+ko*4,enemy.pos.z);
-    camera.rotateX(player.hk*.35-player.hunch*.2+player.rock*.15);camera.rotateY(player.hy*.25);camera.rotateZ(-player.mvx*.04+player.hs*.12+(ko?ko*.5:0));
+    camera.rotateX(player.hk*.35-player.hunch*.2+player.rock*.15);camera.rotateY(player.hy*.25);camera.rotateZ(-player.mvx*.04+player.hs*.12+(ko?ko*.5:0)-player.camRoll*.05);
     if(quake.t<.3){quake.t+=rdt;const f=quake.a*Math.exp(-quake.t*10);
       camera.rotateZ(Math.sin(quake.t*80)*f*.12*Math.PI/180);camera.rotateX(Math.sin(quake.t*95+1)*f*.1*Math.PI/180);camera.rotateY(Math.cos(quake.t*70)*f*.1*Math.PI/180);
       camera.position.x+=Math.sin(quake.t*90)*f*.004;camera.position.y+=Math.cos(quake.t*85)*f*.004;}
