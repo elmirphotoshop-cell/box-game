@@ -515,7 +515,7 @@ const ZN={head:'ГОЛОВА',nose:'НОС',forehead:'ЛОБ',jaw:'ЧЕЛЮСТ�
 function pickZone(A){
   const S=A.side?'L':'R';   // правая рука бьёт в левую сторону лица соперника (и наоборот)
   let w;
-  if(A.target==='head')w=[['head',.6],['eye'+S,.1],['eye'+(S==='L'?'R':'L'),.1],['jaw',.2]];   // голова 60% · глаза 20% (по 10% на сторону) · челюсть 20%
+  if(A.target==='head')w=[['head',.6],['eye'+S,.2],['jaw',.2]];   // голова 60% · глаз 20% (всегда со стороны бьющей руки: левая — левый глаз на экране, правая — правый) · челюсть 20%
   else w=[['liver',.22],['solar',.22],['center',.56]];                                         // печень и солнечное сплетение — случайные точки
   let sum=0;for(const x of w)sum+=x[1];let r=Math.random()*sum;
   for(const x of w){r-=x[1];if(r<=0)return{name:x[0]};}
