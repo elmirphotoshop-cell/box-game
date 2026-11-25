@@ -69,6 +69,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b1030;font-family:'O
 .bb.on{transform:translateY(7px) scale(.95);box-shadow:0 0 0 rgba(0,0,0,.6),inset 0 5px 12px rgba(0,0,0,.5);filter:brightness(1.45) saturate(1.3);outline:4px solid #fff}
 #edge{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .08s}
 #edge.hi{opacity:1;background:linear-gradient(rgba(90,160,255,.6),rgba(90,160,255,0) 30%)}
+#edge.par{opacity:1;background:radial-gradient(ellipse at center,rgba(255,210,70,0) 55%,rgba(255,210,70,.5))}
 #edge.lo{opacity:1;background:linear-gradient(0deg,rgba(255,190,60,.6),rgba(255,190,60,0) 30%)}
 
 /* Floating joystick */
@@ -161,7 +162,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b1030;font-family:'O
 <div id="ov">
   <div class="panel">
     <h1 id="ovT">БОКС-БАМ</h1>
-    <p id="ovP"><b>Справа</b> — удары: тап — джеб/прямой, свайп вбок — хук, вверх — апперкот, вниз — комбо; верх экрана — голова, низ — корпус. <b>Слева</b>: сверху блок (держи, гард не вечен), снизу шаг. Бой 3 мин, HP: голова 1000 + корпус 1000.</p>
+    <p id="ovP"><b>Справа</b> — удары: тап — джеб/прямой, свайп вбок — хук, вверх — апперкот, вниз — комбо; верх экрана — голова, низ — корпус. <b>Слева</b>: сверху блок (держи, гард не вечен), снизу шаг. Нажми блок за 0,3 с до удара — парирование: бей контру! Бой 3 мин, HP: голова 1000 + корпус 1000.</p>
     <div class="cfg">
       <label>Ник<input id="nick" maxlength="12" value="Боксёр"></label>
       <label>Комбо 1 (лев. верх, свайп вниз)<select id="cb0"></select></label>
@@ -347,6 +348,7 @@ const sfx={
   swing(){noise(.2,300,900,.25);},
   hit(){tone('sine',190,45,.22,1);noise(.1,2600,400,.8,'lowpass');tone('square',420,120,.05,.2);},
   big(){tone('sine',150,30,.42,1.2);noise(.25,2800,150,1,'lowpass');tone('triangle',90,40,.3,.8);noise(.5,700,300,.3);},
+  parry(){tone('triangle',1500,2400,.12,.5);tone('square',700,1400,.08,.25);noise(.1,4000,1500,.4,'highpass');},
   block(){tone('square',320,160,.08,.25);noise(.08,3000,1200,.4,'highpass');tone('sine',120,60,.1,.4);},
   bell(){for(let i=0;i<3;i++){tone('sine',1040,1000,.9,.35,i*.28);tone('sine',1560,1500,.6,.15,i*.28);}},
   gong(){tone('sine',1040,1000,1.1,.4);tone('sine',1560,1500,.8,.18);}
@@ -434,7 +436,7 @@ const MOVES={jab:{side:0,kind:'straight'},straight:{side:1,kind:'straight'},hook
    windScale       — множитель амплитуды замаха на конкретный удар (кросс замахивается шире джеба)
    ===================================================================== */
 const PUNCH_ANIM={
-  timing:{windFrac:.18,strikeFrac:.30,recFrac:.50,overshoot:.8},
+  timing:{windFrac:.18,strikeFrac:.24,recFrac:.50,overshoot:1.0},
   windScale:{jab:.75,straight:1.5,hookL:1,hookR:1,upL:1,upR:1},
   // pron.e — пронация(+)/супинация(−) предплечья, glove.{yaw,pitch,roll} — доп. вращение самой перчатки (yaw зеркалится)
   straight_head:{wind:[0,.08,.3],contact:[0,0,0],ctrl:null,arc:null,pron:{w:0,e:150,start:0},glove:{yaw:0,pitch:0,roll:0},poleW:[.2,-1,.3],poleE:[.35,-1,.15],crouch:0},
@@ -445,7 +447,7 @@ const PUNCH_ANIM={
   upper_body:   {wind:[.15,-.7,.2],contact:[0,.05,.1],ctrl:{mix:.5,x:0,y:-.1,z:0},arc:null,pron:{w:-90,e:-90,start:0},glove:{yaw:0,pitch:45,roll:0},poleW:[.3,-1,.1],poleE:[.3,-1,.2],crouch:.32}
 };
 const easeOutBack=(u,c1)=>{const c3=c1+1;return 1+c3*Math.pow(u-1,3)+c1*Math.pow(u-1,2);};
-const easeInOutQuad=u=>{u=clamp(u,0,1);return u*u*u*(u*(u*6-15)+10);};   // smootherstep: нулевая скорость и ускорение на концах
+const easeInOutQuad=u=>{u=clamp(u,0,1);return u<.5?2*u*u:1-2*(1-u)*(1-u);};
 const smooth01=u=>{u=clamp(u,0,1);return u*u*(3-2*u);};
 /* Состояние удара: λ=0 стойка, λ=1 взведённая поза, λ=2 контакт (может чуть перелетать из-за EaseOutBack) */
 function punchLambda(A,t){
@@ -469,6 +471,7 @@ const MD={
   head:{jab:[220,70,210,28,6,8],straight:[300,75,290,44,10,12],hookL:[340,80,330,52,12,14],hookR:[360,80,350,58,14,15],upL:[380,85,360,62,15,16],upR:[400,85,380,68,16,17]},
   body:{jab:[230,70,220,26,6,8],straight:[310,75,300,42,10,12],hookL:[350,80,340,50,12,14],hookR:[370,80,355,56,14,15],upL:[370,85,350,54,14,15],upR:[390,85,370,60,15,16]}
 };
+const PARRY_WIN=.3,PARRY_COUNTER=.8;   // окно парирования (с до удара) и окно контрудара (с)
 const TOT_MAX=100,BURST_MAX=40,FIGHT_TIME=180;
 const ZN={nose:'НОС',forehead:'ЛОБ',jaw:'ЧЕЛЮСТЬ',cheek:'СКУЛА',eye:'ГЛАЗ',brow:'БРОВЬ',edge:'СКОЛЬЗЯЩИЙ',liver:'ПЕЧЕНЬ',solar:'СОЛНЕЧНОЕ',center:'КОРПУС',edgeB:'БОК'};
 function pickZone(A){
@@ -504,7 +507,7 @@ $('nick').value=nick;
 
 /* ---------- Fighter ---------- */
 const REGEN_MULT=3;                                   // множитель восстановления стамины (total и burst)
-const PUNCH_SPEED={startup:1.25,active:1.25,recovery:1.6};   // ускорение ударов и возврата в стойку относительно боевой таблицы
+const PUNCH_SPEED={startup:1.3,active:1.45,recovery:1.8};   // ускорение ударов и возврата в стойку относительно боевой таблицы
 const ARM_P={L1:.85,L2:.85},ARM_E={L1:.8,L2:.78};     // длины сегментов руки: плечо→локоть, локоть→запястье
 const PSH=[V(-.5,2.0,.4),V(.5,2.0,.4)];       // ShoulderPivot игрока: снизу и сбоку от камеры, вне кадра
 const HEAD_T=V(0,2.75,-.85),BODY_T=V(0,1.8,-.72);
@@ -630,7 +633,7 @@ class Fighter{
     this.stance=null;this.relT=0;this.swT=0;this.pend=null;this.hits=0;this.zoneDmg={};
     this.guardE=100;this.guardDelay=0;this.guardLock=false;this.rock=0;this.twist=0;this.drop=0;this.kv=V(0,0,0);this.pron=[0,0];this.tilt=[[0,0,0],[0,0,0]];this.camRoll=0;this.state='idle';this.t=0;this.buf=null;this.queue=[];this.wantBlock=null;this.guardType=null;this.guard=false;
     this.blockHi=0;this.blockLo=0;this.mvx=0;this.mvy=0;this.moveT=0;this.lastHit=-99;this.lastLanded=-99;
-    this.hk=0;this.hs=0;this.hy=0;this.hunch=0;this.wob=0;this.lift=0;this.flash=0;this.guardHit=0;this.atk=null;this.hurtDur=.3;
+    this.hk=0;this.hs=0;this.hy=0;this.hunch=0;this.wob=0;this.lift=0;this.flash=0;this.guardHit=0;this.parryT=0;this.pressT=-9;this._pw=null;this.aiParry=false;this.atk=null;this.hurtDur=.3;
     this.think=1.5;this.holdGuard=0;this.reacted=false;this.aim=V(0,2.5,0);this.aimPos=V(0,0,0);
     this.pos.copy(this.start);
     this.ex={a:.5,by:0,lid:.4,open:0,frown:.35,teeth:0};
@@ -657,7 +660,7 @@ class Fighter{
     this.burst-=D[5];this.burstDelay=.38;this.spend(D[4]);
     const k=(low?1.15:1)/1000;
     this.state='punch';this.t=0;this.hit=false;
-    this.atk={move,target,kind:M.kind,side:M.side,wind:D[0]*k*(this.isP?1:this.windMul)/PUNCH_SPEED.startup,ext:D[1]*k/PUNCH_SPEED.active,rec:D[2]*k/PUNCH_SPEED.recovery,base:D[3]*(this.isP?1:this.dmgMul),lowSt:low};
+    this.atk={move,target,kind:M.kind,side:M.side,wind:D[0]*k*(this.isP?1:this.windMul)/PUNCH_SPEED.startup*(this.parryT>0?.5:1),ext:D[1]*k/PUNCH_SPEED.active,rec:D[2]*k/PUNCH_SPEED.recovery,base:D[3]*(this.isP?1:this.dmgMul),lowSt:low};
     this.aim=this.opp.faceWorld(target);this.aimPos=this.opp.pos.clone();
     if(this.isP)sfx.swing();
     return true;
@@ -701,7 +704,7 @@ class Fighter{
     fovKick=from.isP?(heavy?9:5):(heavy?7:4);camPush=from.isP?.28:-.3;
     burst(W,10+Math.round(dmg/6));shockRing(W,counter>1?0xff6a3c:0xffffff,heavy?1.5:1);
     const label=ZN[zn.replace(/[LR]$/,'')]||'';
-    popText((counter>1?'КОНТРА ×'+counter.toFixed(2)+' · ':'')+label+(this.isP?'':'  −'+Math.round(dmg)),
+    popText((from._pm>1?'КОНТР-УДАР · ':'')+(counter>1?'КОНТРА ×'+counter.toFixed(2)+' · ':'')+label+(this.isP?'':'  −'+Math.round(dmg)),
       this.isP?null:W.clone().add(V(0,.4,0)),counter>1?'#ff6a4a':(zn==='jaw'||zn==='liver'?'#ffb050':'#ffffff'));
     (dmg>=45?sfx.big:sfx.hit)();
     if(heavy||counter>1)whiteFlash(counter>1?.4:.25);
@@ -736,7 +739,19 @@ class Fighter{
     const hbm=z.name==='jaw'?1.45:z.name==='liver'?1.5:1;
     const zm=(z.name==='edge'||z.name==='edgeB')?.75:1;
     let dmg=A.base*counter*hbm*zm*(A.lowSt?.85:1);
+    let pm=1;
+    if(this.parryT>0){pm=A.kind==='hook'?2.6:2.0;dmg*=pm;this.parryT=0;}      // контр-удар после парирования
+    this._pm=pm;
     const need=A.target==='head'?'high':'low';
+    if(d.guardType===need&&d.exhaustT<=0&&(time-d.pressT)<=PARRY_WIN&&(d.isP||d.aiParry)){
+      // ПАРИРОВАНИЕ: блок нажат за ≤0.3 с до удара — прочность и стамина не тратятся, атакующий открыт для контрудара
+      d.parryT=PARRY_COUNTER;d.guardHit=1;d.flash=.1;d.aiParry=false;
+      if(this.state==='punch'){this.state='hurt';this.t=0;this.hurtDur=.75;this.buf=null;this.queue=[];}
+      popText('ПАРИРОВАНИЕ',d.isP?null:W.clone().add(V(0,.5,0)),'#ffd23f',34);burst(W,12,0xffd23f);shockRing(W,0xffd23f,1.4);
+      sfx.parry();whiteFlash(.22);shake=Math.max(shake,.12);hitStop=Math.max(hitStop,.12);vib(d.isP?[0,25,20,25]:12);fovKick=3;
+      if(!d.isP)d.request({k:'punch',move:pick(['hookL','hookR']),target:'head'});
+      return;
+    }
     if(d.guardType===need&&d.exhaustT<=0){
       // чистый блок: пропускает 15%, без эффектов
       const dead=d.applyDamage(A.target,Math.max(.5,dmg*.15),null);
@@ -759,7 +774,8 @@ class Fighter{
     this.group.rotation.y=Math.atan2(-this.f.x,-this.f.z);
     if(this.buf){this.buf.t-=dt;if(this.buf.t<=0)this.buf=null;}
     this.regenDelay=Math.max(0,this.regenDelay-dt);this.regenPause=Math.max(0,this.regenPause-dt);this.burstDelay=Math.max(0,this.burstDelay-dt);
-    this.exhaustT=Math.max(0,this.exhaustT-dt);this.lockT=Math.max(0,this.lockT-dt);
+    this.exhaustT=Math.max(0,this.exhaustT-dt);this.lockT=Math.max(0,this.lockT-dt);this.parryT=Math.max(0,this.parryT-dt);
+    if(this.wantBlock!==this._pw){if(this.wantBlock)this.pressT=time;this._pw=this.wantBlock;}   // момент нажатия блока (для парирования)
     // стойка блока с задержками: рука вниз 120 мс, смена верх/низ 160 мс
     if(this.state==='idle'){
       const want=this.guardLock?null:this.wantBlock;
@@ -891,7 +907,7 @@ class Fighter{
     if(st==='hurt'){const k=Math.sin(clamp(this.t/this.hurtDur,0,1)*Math.PI);rx+=.3*k;py-=.05*k;}
     if(st==='stun'){rx+=.18;rz+=Math.sin(tt*5)*.14;py-=.08;}
     if(st==='ko'){const u=easeOut(clamp(this.t/.7,0,1));rx=1.5*u;py=.12*u;lunge=0;}
-    {const sm=this.sm||(this.sm={rx:0,ry:0,rz:0,py:0,lu:0}),kb=1-Math.exp(-dt*(st==='punch'?34:22));
+    {const sm=this.sm||(this.sm={rx:0,ry:0,rz:0,py:0,lu:0}),kb=1-Math.exp(-dt*(st==='punch'?90:22));
      sm.rx+=(rx-sm.rx)*kb;sm.ry+=(ry-sm.ry)*kb;sm.rz+=(rz-sm.rz)*kb;sm.py+=(py-sm.py)*kb;sm.lu+=(lunge-sm.lu)*kb;
      rx=sm.rx;ry=sm.ry;rz=sm.rz;py=sm.py;lunge=sm.lu;}
     r.rotation.set(rx,ry,rz);r.position.set(0,py,-lunge);
@@ -964,17 +980,17 @@ class Fighter{
       }
       H[i]=p;pronT[i]=pron;tiltT[i]=gl;this.camRoll=sg*ep;
       if(A.kind==='straight'){                                  // вблизи локоть уходит наружу и чуть вверх (анатомия ближнего прямого)
-        const close=clamp((2.35-this.dist)/.55,0,1),fl=close*clamp(wp*.6+ep,0,1);
-        poleT[i].lerp(V(sg*1.6,.45,.1),fl);
+        const close=clamp((2.5-this.dist)/.6,0,1),fl=(.3+.7*close)*clamp(wp*.7+ep,0,1);
+        poleT[i].lerp(V(sg*3.4,1.1,.1),fl);              // большой вектор «наружу-вверх» перевешивает базовое «вниз»
       }
-      kk=75;
+      kk=260;
     }else if(st==='hurt'){for(const g of H){g.y-=.25;g.z+=.15;}}
     else if(st==='stun'){for(const g of H){g.y-=.65;g.z+=.1;}}
     else if(st==='ko'){for(const g of H){g.y-=1.2;g.x*=1.6;}}
-    const k=1-Math.exp(-dt*kk),kp=1-Math.exp(-dt*(A?24:14));
+    const k=1-Math.exp(-dt*kk),kp=1-Math.exp(-dt*(A?40:14));
     for(let i=0;i<2;i++){
       this.pole[i].lerp(poleT[i],kp);
-      const kt=A&&A.side===i?1-Math.exp(-dt*60):kp;this.pron[i]+=(pronT[i]-this.pron[i])*kt;for(let k3=0;k3<3;k3++)this.tilt[i][k3]+=(tiltT[i][k3]-this.tilt[i][k3])*kt;
+      const kt=A&&A.side===i?1-Math.exp(-dt*200):kp;this.pron[i]+=(pronT[i]-this.pron[i])*kt;for(let k3=0;k3<3;k3++)this.tilt[i][k3]+=(tiltT[i][k3]-this.tilt[i][k3])*kt;
       _a.copy(this.gp[i]).lerp(H[i],k);this.armIK(i,_a.clone());
     }
   }
@@ -997,7 +1013,7 @@ function think(e,p,dt){
   if(p.state==='punch'&&p.t<.14){
     if(!e.reacted){e.reacted=true;
       if(Math.random()<e.react){
-        if(Math.random()<.65){e.holdGuard=rand(.5,.9);const need=p.atk.target==='head'?'high':'low';e.wantBlock=Math.random()<.85?need:(need==='high'?'low':'high');}
+        if(Math.random()<.65){e.holdGuard=rand(.5,.9);e.aiParry=Math.random()<.1+.06*level;const need=p.atk.target==='head'?'high':'low';e.wantBlock=Math.random()<.85?need:(need==='high'?'low':'high');}
         else{e.mvx=pick([-1,1]);e.mvy=-1;e.moveT=.5;}
       }
     }
@@ -1207,7 +1223,7 @@ function frame(now){
       st.firstElementChild.style.width=f.stamina+'%';st.classList.toggle('empty',f.exhaustT>0);bu.firstElementChild.style.width=(f.burst/BURST_MAX*100)+'%';};
     hbar(player,hpP,$('hdP'),$('bdP'),stP,$('buP'));hbar(enemy,hpE,$('hdE'),$('bdE'),stE,$('buE'));
     for(const [f,id] of[[player,'gdP'],[enemy,'gdE']]){const g=$(id);g.firstElementChild.style.width=f.guardE+'%';g.classList.toggle('lock',f.guardLock);}
-    edge.className=player.guardType==='high'?'hi':player.guardType==='low'?'lo':'';
+    edge.className=player.parryT>0?'par':player.guardType==='high'?'hi':player.guardType==='low'?'lo':'';
   }
   if(mode==='fight'){timeLeft-=rdt;if(timeLeft<=0){timeLeft=0;timeUp();}}
   {const tl=Math.max(0,Math.ceil(timeLeft)),m=Math.floor(tl/60),sc=tl%60;timerEl.textContent=m+':'+(sc<10?'0':'')+sc;timerEl.classList.toggle('warn',tl<=10&&mode==='fight');}
