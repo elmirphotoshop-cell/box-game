@@ -671,7 +671,7 @@ class Fighter{
     this.stance=null;this.relT=0;this.swT=0;this.pend=null;this.hits=0;this.zoneDmg={};
     this.guardE=100;this.guardDelay=0;this.guardLock=false;this.rock=0;this.twist=0;this.drop=0;this.koHit=false;this.kv=V(0,0,0);this.pron=[0,0];this.tilt=[[0,0,0],[0,0,0]];this.camRoll=0;this.state='idle';this.t=0;this.buf=null;this.queue=[];this.wantBlock=null;this.guardType=null;this.guard=false;
     this.blockHi=0;this.blockLo=0;this.mvx=0;this.mvy=0;this.moveT=0;this.lastHit=-99;this.lastLanded=-99;
-    this.hk=0;this.hs=0;this.hy=0;this.hunch=0;this.wob=0;this.lift=0;this.flash=0;this.guardHit=0;this.parryT=0;this.pressT=-9;this._pw=null;this.aiParry=false;this.atk=null;this.hurtDur=.3;
+    this.hk=0;this.hs=0;this.hy=0;this.hP={y:0,p:0,r:0,x:0,z:0,u:0};this.hV={y:0,p:0,r:0,x:0,z:0,u:0};this.hunch=0;this.wob=0;this.lift=0;this.flash=0;this.guardHit=0;this.parryT=0;this.pressT=-9;this._pw=null;this.aiParry=false;this.atk=null;this.hurtDur=.3;
     this.think=1.5;this.holdGuard=0;this.reacted=false;this.aim=V(0,2.5,0);this.aimPos=V(0,0,0);
     this.pos.copy(this.start);
     this.ex={a:.5,by:0,lid:.4,open:0,frown:.35,teeth:0};
@@ -712,6 +712,12 @@ class Fighter{
     if(zone)this.zoneDmg[zone]=(this.zoneDmg[zone]||0)+amount;
     return this.headHp<=0||this.bodyHp<=0;
   }
+  /* импульс голове: p — запрокидывание назад (+) / кивок вперёд (−), y — поворот, r — наклон к плечу, x/z/u — смещение шеи (вбок/назад/вверх).
+     Пружина с затуханием даёт естественный «отлёт» с лёгким перелётом и возвратом. */
+  headKick(p,y,r,x,z,u){const H=this.hP,V_=this.hV,k=1;
+    p*=.68;y*=.7;r*=.75;   // анатомические пределы шеи
+    V_.p+=p*23;V_.y+=y*23;V_.r+=r*23;V_.x+=x*23;V_.z+=z*23;V_.u+=u*23;
+    H.p+=p*.3;H.y+=y*.3;H.r+=r*.3;H.x+=x*.3;H.z+=z*.3;H.u+=u*.3;}
   takeHit(dmg,from,counter,z){
     const A=from.atk,target=A.target,body=target==='body',s=A.side?1:-1,cm=counter>1?1.3:1,zn=z.name;
     const dead=this.applyDamage(target,dmg,zn);
@@ -723,18 +729,31 @@ class Fighter{
     const jm=zn==='jaw'?1.25:1;
     const fa=from.f,sweep=V(-fa.z,0,fa.x).multiplyScalar(A.side?-1:1);   // рука бьёт «поперёк»: правая — влево от атакующего
     let back=0,lat=0;
+    // реакция головы по анатомии: удар сбоку — голова уходит вбок (от бьющей руки) с наклоном к плечу и откатом шеи,
+    // прямой — голова откидывается назад (подбородок вверх), апперкот — резко вверх, в корпус — кивок вперёд.
+    const hm=(.65+clamp(dmg/70,0,1.4)*.55)*cm,sd=-s;   // sd: +1 = вправо от атакующего... голова уходит в сторону, противоположную руке
+    const zb=zn.replace(/[LR]$/,'');
+    let hp_=0,hy_=0,hr_=0,hx_=0,hz_=0,hu_=0;
     if(body){
       const liv=zn==='liver';
-      this.hunch=(A.kind==='upper'?.95:A.kind==='hook'?.8:.7)*(liv?1.25:1)*cm;this.hk=-.35;this.hs=-s*.1;this.hy=-s*.15;
+      this.hunch=(A.kind==='upper'?.95:A.kind==='hook'?.8:.7)*(liv?1.25:1)*cm;
       this.drop=(liv?.34:.14)*cm;this.rock=-.1;
+      hp_=-.55*(liv?1.3:1);hr_=A.kind==='hook'?sd*.35:sd*.1;hy_=sd*.15;hu_=-.04;
       if(A.kind==='hook'){lat=.14;this.twist=-s*.3;}else if(A.kind==='upper'){this.lift=.14;back=.08;}else back=liv?.03:.06;
     }else if(A.kind==='hook'){                    // хук: голова и корпус уходят вбок, а не назад
-      this.hy=-s*1.05*cm*jm;this.hs=-s*.5*cm;this.hk=.12;this.twist=-s*.55*cm;this.hunch=.1;lat=.3*cm;back=.03;
-    }else if(A.kind==='upper'){                   // апперкот: голова вверх, тело на носки
-      this.hk=1.15*cm*jm;this.hy=-s*.2;this.hs=-s*.15;this.lift=.3;this.rock=.5*cm;back=.14;
+      const w={jaw:[1.55,.65,.14,.16],cheek:[1.2,.55,.1,.12],eye:[1.15,.5,.1,.12],brow:[1.1,.5,.1,.11],nose:[1.0,.4,.3,.1],forehead:[.9,.35,.15,.09],edge:[.7,.3,.05,.07]}[zb]||[1,.5,.1,.1];
+      hy_=sd*w[0];hr_=sd*w[1];hp_=w[2];hx_=-sd*w[3];hz_=.05;
+      this.twist=-s*.55*cm;this.hunch=.1;lat=.3*cm;back=.03;
+    }else if(A.kind==='upper'){                   // апперкот: голова вверх, шея вытягивается, тело на носки
+      const w={jaw:[1.6,.28,.2],nose:[1.25,.25,.15],cheek:[1.1,.3,.2],forehead:[.9,.2,.1],edge:[.7,.2,.1]}[zb]||[1.1,.25,.15];
+      hp_=w[0];hy_=sd*w[1];hr_=sd*w[2];hu_=.1;hz_=.08;
+      this.lift=.3;this.rock=.5*cm;back=.14;
     }else{                                        // джеб/прямой: голова откидывается назад
-      this.hk=.8*cm*jm;this.hy=-s*.25;this.hs=-s*.15;this.rock=.32*cm;this.hunch=.05;back=.24*cm;
+      const w={nose:[1.05,.3,.12],forehead:[.95,.28,.1],jaw:[.85,.55,.25],cheek:[.65,.6,.3],eye:[.7,.55,.28],brow:[.7,.5,.25],edge:[.4,.5,.2]}[zb]||[.8,.4,.15];
+      hp_=w[0];hy_=sd*w[1];hr_=sd*w[2];hx_=-sd*.04;hz_=.14*w[0];
+      this.rock=.32*cm;this.hunch=.05;back=.24*cm;
     }
+    this.headKick(hp_*hm,hy_*hm,hr_*hm,hx_*hm,hz_*hm,hu_*hm);
     const sc=.6+pw*.6;
     this.bump(back*sc,lat*sc,sweep);this.pos.x+=(-this.f.x*back+sweep.x*lat)*sc*.5;this.pos.z+=(-this.f.z*back+sweep.z*lat)*sc*.5;
     hitStop=Math.max(hitStop,.06+pw*.07+(counter>1?.04:0));
@@ -919,7 +938,9 @@ class Fighter{
     this.shadow.position.set(this.group.position.x,.03,this.group.position.z);
     this.group.updateMatrixWorld(true);
     const k8=Math.min(1,dt*8);
-    this.hk-=this.hk*k8;this.hs-=this.hs*Math.min(1,dt*6);this.hy-=this.hy*Math.min(1,dt*7);this.hunch-=this.hunch*Math.min(1,dt*5);
+    {const H=this.hP,Vh=this.hV,n=3,h=Math.min(dt,.05)/n;                    // пружина головы/шеи (полуявный Эйлер, 3 подшага)
+      for(let q=0;q<n;q++)for(const k in H){const K=k==='p'?170:190,C=k==='p'?12:11;Vh[k]+=(-K*H[k]-C*Vh[k])*h;H[k]+=Vh[k]*h;}
+      this.hk=H.p;this.hy=H.y;this.hs=H.r;}this.hunch-=this.hunch*Math.min(1,dt*5);
     this.wob-=this.wob*Math.min(1,dt*3.5);this.rock-=this.rock*Math.min(1,dt*5);this.twist-=this.twist*Math.min(1,dt*6);this.drop-=this.drop*Math.min(1,dt*3.5);this.lift-=this.lift*Math.min(1,dt*7);this.flash=Math.max(0,this.flash-dt);
     // фазы удара: λ (0 стойка · 1 замах · 2 контакт)
     let wp=0,ep=0,lam=0,A=null;
@@ -955,6 +976,7 @@ class Fighter{
      rx=sm.rx;ry=sm.ry;rz=sm.rz;py=sm.py;lunge=sm.lu;}
     r.rotation.set(rx,ry,rz);r.position.set(0,py,-lunge);
     // head
+    this.head.position.set(this.hP.x,2.58+this.hP.u,this.hP.z);
     this.head.rotation.set(this.hk-this.hunch*.4+(st==='stun'?.25:0)+(st==='ko'?.3:0)-hi*.25-lo*.32-(tired?-.1:0),this.hy,this.hs+(st==='stun'?Math.sin(tt*5)*.25:0));
     // flash on hit
     const fl=this.flash>0?this.flash*4:0;for(const m of this.flashMats)m.emissive.setRGB(fl*.7,fl*.65,fl*.55);
@@ -1283,7 +1305,7 @@ function frame(now){
     camera.position.set(eye.x+rand(-1,1)*sh*.3,eye.y+rand(-1,1)*sh*.3,eye.z);
     camera.lookAt(enemy.pos.x,2.05+ko*4,enemy.pos.z);
     {const sw=player.sway||0;camera.translateX(sw*.11);camera.rotateZ(-sw*.05);camera.rotateX(-Math.abs(sw)*.03);camera.rotateY(-sw*.02);}   // небольшая тряска в сторону бьющей руки
-    camera.rotateX(player.hk*.35-player.hunch*.2+player.rock*.15);camera.rotateY(player.hy*.25);camera.rotateZ(-player.mvx*.04+player.hs*.12+(ko?ko*.5:0)-player.camRoll*.05);
+    camera.rotateX(clamp(player.hk,-1,1.4)*.3-player.hunch*.2+player.rock*.15);camera.rotateY(clamp(player.hy,-1.5,1.5)*.2);camera.rotateZ(-player.mvx*.04+player.hs*.12+(ko?ko*.5:0)-player.camRoll*.05);
     if(quake.t<.3){quake.t+=rdt;const f=quake.a*Math.exp(-quake.t*10);
       camera.rotateZ(Math.sin(quake.t*80)*f*.12*Math.PI/180);camera.rotateX(Math.sin(quake.t*95+1)*f*.1*Math.PI/180);camera.rotateY(Math.cos(quake.t*70)*f*.1*Math.PI/180);
       camera.position.x+=Math.sin(quake.t*90)*f*.004;camera.position.y+=Math.cos(quake.t*85)*f*.004;}
