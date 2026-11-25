@@ -15,6 +15,32 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b1030;font-family:'A
 #c{position:fixed;inset:0;width:100%;height:100%;display:block}
 
 /* HUD */
+.sub{display:flex;gap:4px;margin-top:3px}
+.mb{flex:1;position:relative;height:11px;border:2px solid #000;border-radius:6px;background:#3a2a4a;overflow:hidden}
+.mb::after{content:attr(data-l);position:absolute;left:4px;top:-1px;font-size:8px;line-height:11px;color:#fff;text-shadow:0 1px 0 #000}
+.mb i{display:block;height:100%;width:100%}
+.mb.hd i{background:linear-gradient(#ff9aa8,#d83a5a)}.mb.bd i{background:linear-gradient(#ffc27a,#e0781f)}
+#hudR .mb i{margin-left:auto}
+.srow{display:flex;gap:4px;margin-top:3px}.srow .sbar{margin-top:0;flex:7}.srow .sbar.bst{flex:3}
+.sbar.bst i{background:linear-gradient(#9fe0ff,#2f86e0)}
+.sbar.empty i{background:linear-gradient(#ff8a5a,#e0281f)}
+#timer{position:fixed;top:max(6px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);color:#fff;font-size:clamp(20px,6.5vh,32px);
+  -webkit-text-stroke:2px #000;paint-order:stroke fill;text-shadow:0 3px 0 #000;pointer-events:none;z-index:3}
+#timer.warn{color:#ff5a3c;animation:blink .35s infinite alternate}
+@keyframes blink{to{transform:translateX(-50%) scale(1.18)}}
+/* screen damage fx */
+#fxs{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#cuts{position:absolute;inset:0}
+.cut{position:absolute;top:0;height:110px;border-radius:0 0 10px 10px;background:linear-gradient(rgba(150,10,15,0),rgba(175,12,18,.85) 35%,rgba(105,5,10,.92));animation:drip linear infinite}
+@keyframes drip{from{transform:translateY(-120px)}to{transform:translateY(105vh)}}
+.br{position:absolute;border-radius:50%;display:none;-webkit-backdrop-filter:blur(var(--b));backdrop-filter:blur(var(--b));
+  -webkit-mask-image:radial-gradient(circle,#000 35%,transparent 70%);mask-image:radial-gradient(circle,#000 35%,transparent 70%)}
+#nose{position:absolute;inset:0;opacity:0;background:rgba(255,226,222,.28);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+#nose.go{animation:nose 2.5s linear forwards}
+@keyframes nose{0%,72%{opacity:1}100%{opacity:0}}
+#drop{position:absolute;left:50%;bottom:6%;width:22px;height:32px;margin-left:-11px;background:#a30d14;border-radius:50% 50% 50% 50%/62% 62% 38% 38%;opacity:0;box-shadow:inset -4px -4px 0 rgba(0,0,0,.25)}
+#drop.go{animation:dropa 2.5s ease-in forwards}
+@keyframes dropa{0%{opacity:0;transform:translateY(-30px) scale(.4)}8%{opacity:1;transform:none}72%{opacity:1;transform:translateY(18px) scale(1.1)}100%{opacity:0;transform:translateY(60px) scale(.9)}}
 .hud{position:fixed;top:0;width:34%;pointer-events:none;padding-top:max(6px,env(safe-area-inset-top))}
 #hudL{left:max(12px,env(safe-area-inset-left))}
 #hudR{right:max(12px,env(safe-area-inset-right));text-align:right}
@@ -29,7 +55,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b1030;font-family:'A
 @keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 
 /* Block (hold): two separate buttons */
-#blk{position:fixed;left:max(12px,env(safe-area-inset-left));top:max(62px,calc(env(safe-area-inset-top) + 56px));display:flex;flex-direction:column;gap:16px;z-index:3}
+#blk{position:fixed;left:max(12px,env(safe-area-inset-left));top:max(100px,calc(env(safe-area-inset-top) + 94px));display:flex;flex-direction:column;gap:16px;z-index:3}
 .bb{width:clamp(76px,21vh,104px);height:clamp(52px,14vh,70px);border:4px solid #000;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;
   color:#fff;font-size:clamp(12px,3.6vh,17px);line-height:1.05;text-shadow:0 2px 0 rgba(0,0,0,.6);touch-action:none;
   box-shadow:0 6px 0 rgba(0,0,0,.55),inset 0 5px 0 rgba(255,255,255,.28);transition:transform .05s,box-shadow .05s,filter .05s}
@@ -61,7 +87,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b1030;font-family:'A
 #zone .h{top:50%;left:0;right:0;height:2px}
 .q{position:absolute;width:50%;height:50%;pointer-events:none;display:flex;align-items:flex-end;justify-content:center;padding-bottom:7px;
   color:rgba(255,255,255,.4);font-size:clamp(9px,2.7vh,13px);text-align:center;line-height:1.2;text-shadow:0 1px 0 #000}
-.q.t{top:0;align-items:flex-start;padding:max(58px,12vh) 0 0}
+.q.t{top:0;align-items:flex-start;padding:max(100px,26vh) 0 0}
 .q.l{left:0}.q.r{left:50%}.q.b{top:50%}
 .q.dn{background:rgba(255,255,255,.2);transition:none}
 .q.hit{background:rgba(255,225,74,.42);transition:none}
@@ -107,9 +133,14 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b1030;font-family:'A
 <body>
 <canvas id="c"></canvas>
 
-<div class="hud" id="hudL"><div class="name" id="nP">Боксёр</div><div class="bar" id="hpP"><i></i></div><div class="sbar" id="stP"><i></i></div></div>
-<div class="hud" id="hudR"><div class="name" id="nE">Соперник</div><div class="bar" id="hpE"><i></i></div><div class="sbar" id="stE"><i></i></div></div>
-
+<div id="fxs"><div id="cuts"></div><div class="br" id="brL"></div><div class="br" id="brR"></div><div id="nose"></div><div id="drop"></div></div>
+<div class="hud" id="hudL"><div class="name" id="nP">Боксёр</div><div class="bar" id="hpP"><i></i></div>
+  <div class="sub"><div class="mb hd" id="hdP" data-l="ГОЛОВА"><i></i></div><div class="mb bd" id="bdP" data-l="КОРПУС"><i></i></div></div>
+  <div class="srow"><div class="sbar" id="stP"><i></i></div><div class="sbar bst" id="buP"><i></i></div></div></div>
+<div id="timer">3:00</div>
+<div class="hud" id="hudR"><div class="name" id="nE">Соперник</div><div class="bar" id="hpE"><i></i></div>
+  <div class="sub"><div class="mb hd" id="hdE" data-l="ГОЛОВА"><i></i></div><div class="mb bd" id="bdE" data-l="КОРПУС"><i></i></div></div>
+  <div class="srow"><div class="sbar" id="stE"><i></i></div><div class="sbar bst" id="buE"><i></i></div></div></div>
 <div id="flash"></div><div id="wflash"></div><div id="edge"></div>
 <div id="msg"></div>
 
@@ -127,7 +158,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b1030;font-family:'A
   <div class="panel">
     <h1 id="ovT">БОКС-БАМ!</h1>
     <p id="ovP"><b>Справа</b> — удары: тап — джеб/прямой, свайп вбок — хук, вверх — апперкот, вниз — комбо. Верхняя половина — в голову, нижняя — в корпус.<br>
-    <b>Слева сверху</b> — блок (держи), <b>слева снизу</b> — шаги. Читай соперника по движениям: замах, присед, поворот корпуса — и блокируй нужную зону или отходи.</p>
+    <b>Слева сверху</b> — блок (держи), <b>слева снизу</b> — шаги. Бой 3 минуты: HP головы 1000 + корпуса 1000 — обнули любое из них или будь здоровее к гонгу. Читай соперника по движениям: замах, присед, поворот корпуса — и блокируй нужную зону или отходи.</p>
     <div class="cfg">
       <label>Ник<input id="nick" maxlength="12" value="Боксёр"></label>
       <label>Комбо 1 (лев. верх, свайп вниз)<select id="cb0"></select></label>
@@ -366,7 +397,7 @@ function redFlash(){flashEl.style.transition='none';flashEl.style.opacity='1';re
 function whiteFlash(a){wflash.style.transition='none';wflash.style.opacity=a;requestAnimationFrame(()=>{wflash.style.transition='opacity .18s';wflash.style.opacity='0';});}
 
 /* ---------- game state ---------- */
-let mode='menu',level=0,hitStop=0,slowT=0,shake=0,time=0,excite=0,camPush=0,lastQ=0;
+let lastResult=null,timeLeft=180,mode='menu',level=0,hitStop=0,slowT=0,shake=0,time=0,excite=0,camPush=0,lastQ=0;
 let player,enemy;
 const RANGE=2.5,MINDIST=1.75,ARENA_R=3.7;
 
@@ -378,18 +409,7 @@ const LEVELS=[
 ];
 const PLAYER_CFG={skin:0xffc79a,hoodie:0x1b1c20,pants:0x4a4d57,hair:0x3b2314,beard:0xd9c9a5,shoes:0x9a9ca4};
 
-/* время до попадания (мс) по уровню скорости: [джеб, кросс, хук, апперкот] */
-const SPEED={5:[90,150,210,240],4:[105,170,235,270],3:[120,190,260,300],2:[135,215,290,335],1:[150,240,320,370]};
-const KIND_I={jab:0,straight:1,hookL:2,hookR:2,upL:3,upR:3};
-const TIER_NAME={5:'пик формы',4:'лёгкая усталость',3:'средний темп',2:'сильная усталость',1:'истощение'};
-const MOVES={
-  jab:     {side:0,kind:'straight',d:5, cost:10,pw:.05,w:.36,ext:.08,rec:.2 },
-  straight:{side:1,kind:'straight',d:9, cost:16,pw:.08,w:.5, ext:.1, rec:.28},
-  hookL:   {side:0,kind:'hook',    d:11,cost:20,pw:.11,w:.55,ext:.12,rec:.34},
-  hookR:   {side:1,kind:'hook',    d:12,cost:21,pw:.12,w:.58,ext:.12,rec:.36},
-  upL:     {side:0,kind:'upper',   d:12,cost:22,pw:.12,w:.58,ext:.12,rec:.38},
-  upR:     {side:1,kind:'upper',   d:14,cost:25,pw:.13,w:.62,ext:.13,rec:.42}
-};
+const MOVES={jab:{side:0,kind:'straight'},straight:{side:1,kind:'straight'},hookL:{side:0,kind:'hook'},hookR:{side:1,kind:'hook'},upL:{side:0,kind:'upper'},upR:{side:1,kind:'upper'}};
 /* язык тела каждого удара: W — замах (читаемый телеграф), E — выброс */
 function animFor(A){
   const sg=A.side?1:-1;
@@ -397,6 +417,28 @@ function animFor(A){
   if(A.kind==='upper')return{off:V(sg*.14,-.85,.22),rxW:-.24,rxE:.08,ryW:-sg*.28,ryE:sg*.32,pyW:-.4,pyE:.12,lunge:.16,pole:V(sg*.5,-1,.7)};
   if(A.move==='jab')return{off:V(0,.0,.34),rxW:.08,rxE:-.18,ryW:.16,ryE:-.3,pyW:0,pyE:0,lunge:.22,pole:V(-.2,-1,.2)};
   return{off:V(.06,-.4,.65),rxW:.22,rxE:-.3,ryW:-.55,ryE:.65,pyW:0,pyE:0,lunge:.34,pole:V(.25,-1,.25)};
+}
+/* [startup мс, active мс, recovery мс, базовый урон, totalStamina, burstStamina] */
+const MD={
+  head:{jab:[220,70,210,28,6,8],straight:[300,75,290,44,10,12],hookL:[340,80,330,52,12,14],hookR:[360,80,350,58,14,15],upL:[380,85,360,62,15,16],upR:[400,85,380,68,16,17]},
+  body:{jab:[230,70,220,26,6,8],straight:[310,75,300,42,10,12],hookL:[350,80,340,50,12,14],hookR:[370,80,355,56,14,15],upL:[370,85,350,54,14,15],upR:[390,85,370,60,15,16]}
+};
+const TOT_MAX=100,BURST_MAX=40,FIGHT_TIME=180;
+const ZN={nose:'НОС',forehead:'ЛОБ',jaw:'ЧЕЛЮСТЬ',cheek:'СКУЛА',eye:'ГЛАЗ',brow:'БРОВЬ',edge:'СКОЛЬЗЯЩИЙ',liver:'ПЕЧЕНЬ',solar:'СОЛНЕЧНОЕ',center:'КОРПУС',edgeB:'БОК'};
+function pickZone(A){
+  const S=A.side?'L':'R';   // правая рука бьёт в левую сторону лица соперника (и наоборот)
+  let w;
+  if(A.target==='head'){
+    if(A.kind==='straight')w=[['nose',.26],['forehead',.2],['cheek'+S,.16],['eye'+S,.12],['jaw',.14],['brow'+S,.08],['edge',.04]];
+    else if(A.kind==='hook')w=[['cheek'+S,.26],['eye'+S,.14],['brow'+S,.1],['jaw',.28],['edge',.16],['nose',.06]];
+    else w=[['jaw',.5],['nose',.22],['cheek'+S,.08],['forehead',.06],['edge',.14]];
+  }else{
+    if(A.side===0)w=[['liver',A.kind==='hook'?.5:A.kind==='upper'?.4:.25],['solar',.28],['center',.2],['edgeB',.2]];
+    else w=[['liver',.12],['solar',.3],['center',.28],['edgeB',.3]];
+  }
+  let sum=0;for(const x of w)sum+=x[1];let r=Math.random()*sum;
+  for(const x of w){r-=x[1];if(r<=0)return{name:x[0]};}
+  return{name:w[0][0]};
 }
 const COMBOS=[
   {n:'1-2 (джеб, прямой)',s:[['jab','head'],['straight','head']]},
@@ -436,9 +478,11 @@ class Fighter{
     this.shadow=new THREE.Mesh(new THREE.CircleGeometry(.8*scale,24),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.38,depthWrite:false}));
     this.shadow.rotation.x=-Math.PI/2;scene.add(this.shadow);
     if(isP){this.bodyG.visible=false;this.shadow.visible=false;}
-    this.hpMax=100;this.dmgMul=1;this.windMul=1;this.react=.1;this.pAtt=.5;
+    this.dmgMul=1;this.windMul=1;this.react=.1;this.pAtt=.5;
     this.reset();
   }
+  get hp(){return this.headHp+this.bodyHp;}
+  get hpMax(){return 2000;}
   fm(c){const m=own(c);this.flashMats.push(m);return m;}
   build(){
     const c=this.cfg,r=this.root;
@@ -494,9 +538,13 @@ class Fighter{
     // goatee
     const gt=toon(sph(.12),mat(c.beard));gt.scale.set(1.15,1.25,.7);add(gt,0,-.47,-.44,head);
     for(const s of[-1,1]){const m=toon(new THREE.BoxGeometry(.14,.035,.04),mat(c.beard));m.position.set(s*.085,-.16,-.55);m.rotation.z=-s*.25;head.add(m);}
-    // bruise (grows as hp drops)
-    this.bruise=toon(sph(.13),new THREE.MeshToonMaterial({color:0x7a3a8a,gradientMap:grad,transparent:true,opacity:.75}));
-    this.bruise.scale.set(1.2,.9,.4);this.bruise.position.set(.27,.04,-.52);head.add(this.bruise);
+    // bruises / cuts grow with accumulated zone damage
+    this.bruises=[];this.cuts={};
+    for(const s of[-1,1]){const b=toon(sph(.13),new THREE.MeshToonMaterial({color:0x7a3a8a,gradientMap:grad,transparent:true,opacity:.78}));
+      b.scale.set(.001,.001,.001);b.position.set(s*.27,.05,-.5);head.add(b);this.bruises.push(b);}
+    const cutM=new THREE.MeshToonMaterial({color:0x9a0d14,gradientMap:grad});
+    for(const [k,x,y] of[['browL',-.2,.33],['browR',.2,.33],['forehead',0,.46],['cheekL',-.3,-.1],['cheekR',.3,-.1]]){
+      const c=toon(new THREE.BoxGeometry(.13,.028,.03),cutM);c.position.set(x,y,-.55);c.rotation.z=x>0?-.4:x<0?.4:0;c.visible=false;head.add(c);this.cuts[k]=c;}
     // ARMS (IK, two bones) + fingerless gloves
     const sleeve=this.isP?skinM:hoodM;
     this.upperM=[];this.foreM=[];this.elbowM=[];this.gloves=[];
@@ -519,7 +567,8 @@ class Fighter{
     for(let i=0;i<3;i++){const s=new THREE.Mesh(new THREE.OctahedronGeometry(.13),new THREE.MeshBasicMaterial({color:0xffe14a}));s.userData.a=i*2.1;this.stars.add(s);}
   }
   reset(){
-    this.hp=this.hpMax;this.stamina=100;this.state='idle';this.t=0;this.buf=null;this.queue=[];this.wantBlock=null;this.guardType=null;this.guard=false;
+    this.headHp=1000;this.bodyHp=1000;this.stamina=TOT_MAX;this.burst=BURST_MAX;this.regenDelay=0;this.regenPause=0;this.burstDelay=0;this.exhaustT=0;this.lockT=0;
+    this.stance=null;this.relT=0;this.swT=0;this.pend=null;this.hits=0;this.zoneDmg={};this.state='idle';this.t=0;this.buf=null;this.queue=[];this.wantBlock=null;this.guardType=null;this.guard=false;
     this.blockHi=0;this.blockLo=0;this.mvx=0;this.mvy=0;this.moveT=0;this.lastHit=-99;this.lastLanded=-99;
     this.kz=0;this.hk=0;this.hs=0;this.hy=0;this.hunch=0;this.wob=0;this.lift=0;this.flash=0;this.guardHit=0;this.atk=null;this.hurtDur=.3;
     this.think=1.5;this.holdGuard=0;this.reacted=false;this.aim=V(0,2.5,0);this.aimPos=V(0,0,0);
@@ -529,69 +578,76 @@ class Fighter{
     const idle=this.isP?IDLE_P:IDLE_E;this.gp=idle.map(v=>v.clone());
     this.pole=[V(-.45,-1,.25),V(.45,-1,.25)];
   }
-  tier(){
-    if(this.state==='ko')return 1;
-    let t=this.stamina>=80?5:this.stamina>=60?4:this.stamina>=40?3:this.stamina>=20?2:1;
-    if(time-this.lastHit<2.5)t=Math.max(1,t-1);
-    return t;
-  }
   faceWorld(t){this.group.updateMatrixWorld(true);return this.group.localToWorld((t==='body'?BODY_T:HEAD_T).clone());}
+  canPunch(move,target){const D=MD[target][move];return this.exhaustT<=0&&this.stamina>0&&this.burst>=D[5];}
   request(a){
     if(mode!=='fight'||this.state==='ko')return;
-    if(this.state==='idle'&&!this.queue.length)this.do(a);else this.buf={act:a,t:.25};
+    if(this.state==='idle'&&this.lockT<=0&&!this.queue.length)this.do(a);else this.buf={act:a,t:.4};
   }
   do(a){
     if(a.k==='punch')this.punch(a.move,a.target);
     else if(a.k==='combo'){const s=a.seq;this.queue=s.slice(1).map(x=>({move:x[0],target:x[1]}));this.punch(s[0][0],s[0][1]);}
   }
+  spend(n){this.stamina=Math.max(0,this.stamina-n);this.regenDelay=.65;if(this.stamina<=0&&this.exhaustT<=0)this.setExhausted();}
+  setExhausted(){this.exhaustT=1.2;this.buf=null;this.queue=[];if(this.isP)popText('УСТАЛ!',null,'#ffb36a',34);}
   punch(move,target){
-    const M=MOVES[move];
-    if(this.isP){
-      if(this.stamina<M.cost){this.queue=[];denyFx();return;}
-      this.stamina-=M.cost;
-    }else this.stamina-=M.cost*.7;
-    const tr=this.tier(),ms=SPEED[tr][KIND_I[move]]/1000,ratio=ms/(SPEED[5][KIND_I[move]]/1000);
-    const ext=Math.min(M.ext,ms*.45);
-    const wind=this.isP?ms-ext:M.w*this.windMul*ratio;
+    const M=MOVES[move],D=MD[target][move];
+    if(!this.canPunch(move,target)){this.queue=[];if(this.isP)denyFx();return false;}
+    const low=this.stamina<25;
+    this.burst-=D[5];this.burstDelay=.38;this.spend(D[4]);
+    const k=(low?1.15:1)/1000;
     this.state='punch';this.t=0;this.hit=false;
-    this.atk={move,target,kind:M.kind,side:M.side,wind,ext,rec:M.rec*(1+(5-tr)*.06),dmg:this.isP?M.d:M.d*this.dmgMul,tier:tr};
+    this.atk={move,target,kind:M.kind,side:M.side,wind:D[0]*k*(this.isP?1:this.windMul),ext:D[1]*k,rec:D[2]*k,base:D[3]*(this.isP?1:this.dmgMul),lowSt:low};
     this.aim=this.opp.faceWorld(target);this.aimPos=this.opp.pos.clone();
     if(this.isP)sfx.swing();
+    return true;
   }
-  stun(d=1.1){this.state='stun';this.t=0;this.stunDur=d;this.buf=null;this.queue=[];
+  stun(d=.7){this.state='stun';this.t=0;this.stunDur=d;this.buf=null;this.queue=[];
     popText('ГАРД СЛОМАН!',this.isP?null:this.group.localToWorld(V(0,3.8,0)),'#ff8a5a',30);}
-  takeHit(dmg,from,counter){
-    const A=from.atk,target=A.target,body=target==='body',s=A.side?1:-1,m=counter?1.3:1;
-    this.hp=Math.max(0,this.hp-dmg);this.lastHit=time;from.lastLanded=time;
-    if(body)this.stamina=Math.max(0,this.stamina-dmg*.9);
-    const W=from.aim.clone(),heavy=dmg>=10;
-    const armor=!this.isP&&this.state==='punch'&&this.atk.kind==='hook'&&!counter&&dmg<9;
-    // реакция тела и головы зависит от типа удара
-    this.flash=.16;this.wob=Math.min(.35,.12+dmg*.016)*m;
-    if(body){this.hunch=(A.kind==='upper'?.95:.75)*m;this.hk=-.3;this.hs=-s*.12;this.hy=-s*.2;}
-    else if(A.kind==='hook'){this.hy=-s*1.05*m;this.hs=-s*.5*m;this.hk=.2;this.hunch=.15;}
-    else if(A.kind==='upper'){this.hk=1.15*m;this.hy=-s*.2;this.hs=-s*.15;this.lift=.28;this.hunch=0;}
-    else{this.hk=.85*m;this.hy=-s*.3;this.hs=-s*.2;this.hunch=.1;}
-    const push=(.18+dmg*.02)*m;this.pos.x-=this.f.x*push;this.pos.z-=this.f.z*push;this.kz=.18+dmg*.02;
-    // ощущение попадания
-    hitStop=Math.max(hitStop,(heavy?.13:.075)+(counter?.04:0));
-    shake=Math.max(shake,.14+dmg*.025+(counter?.1:0));
-    fovKick=from.isP?(heavy?9:5):(heavy?7:4);camPush=from.isP?.28:-.3;
-    burst(W,10+Math.floor(dmg*1.2));shockRing(W,counter?0xff6a3c:0xffffff,heavy?1.5:1);
-    popText((counter?'КОНТРА!':(body?pick(['УХ!','ДЫХ!','ПУФ!']):pick(['БАМ!','ПОУ!','ХРЯСЬ!','БУМ!','ТЫЩ!'])))+(this.isP?'':'  -'+Math.round(dmg)),
-      this.isP?null:W.clone().add(V(0,.4,0)),counter?'#ff5a3c':'#ffe14a',counter?46:undefined);
-    (heavy?sfx.big:sfx.hit)();
-    if(heavy||counter)whiteFlash(counter?.45:.28);
-    if(this.isP){redFlash();vib(heavy?[0,70,30,40]:35);}else vib(heavy?[0,45]:20);
-    excite=Math.min(1,excite+.4);
-    if(this.hp<=0){this.ko();return;}
-    if(!armor){this.state='hurt';this.t=0;this.hurtDur=.32+dmg*.014;this.buf=null;this.queue=[];}
+  applyDamage(target,amount,zone){
+    if(target==='head')this.headHp=Math.max(0,this.headHp-amount);else this.bodyHp=Math.max(0,this.bodyHp-amount);
+    if(zone)this.zoneDmg[zone]=(this.zoneDmg[zone]||0)+amount;
+    return this.headHp<=0||this.bodyHp<=0;
   }
-  ko(){
+  takeHit(dmg,from,counter,z){
+    const A=from.atk,target=A.target,body=target==='body',s=A.side?1:-1,cm=counter>1?1.3:1,zn=z.name;
+    const dead=this.applyDamage(target,dmg,zn);
+    this.lastHit=time;from.lastLanded=time;from.hits++;
+    if(zn==='liver'){this.burst=Math.max(0,this.burst-15);this.regenPause=Math.max(this.regenPause,1.5);}
+    const W=from.aim.clone(),pw=clamp(dmg/70,0,1.5),heavy=dmg>=60;
+    const armor=!this.isP&&this.state==='punch'&&this.atk.kind==='hook'&&counter<=1&&dmg<55;
+    this.flash=.16;this.wob=Math.min(.35,.12+dmg*.003)*cm;
+    const jm=zn==='jaw'?1.25:1;
+    if(body){this.hunch=(A.kind==='upper'?.95:.75)*cm*(zn==='liver'?1.2:1);this.hk=-.3;this.hs=-s*.12;this.hy=-s*.2;}
+    else if(A.kind==='hook'){this.hy=-s*1.05*cm*jm;this.hs=-s*.5*cm;this.hk=.2;this.hunch=.15;}
+    else if(A.kind==='upper'){this.hk=1.15*cm*jm;this.hy=-s*.2;this.hs=-s*.15;this.lift=.28;this.hunch=0;}
+    else{this.hk=.85*cm*jm;this.hy=-s*.3;this.hs=-s*.2;this.hunch=.1;}
+    const push=(.16+pw*.22)*cm;this.pos.x-=this.f.x*push;this.pos.z-=this.f.z*push;this.kz=.16+pw*.3;
+    hitStop=Math.max(hitStop,.06+pw*.07+(counter>1?.04:0));
+    shake=Math.max(shake,.12+pw*.3+(counter>1?.1:0));
+    fovKick=from.isP?(heavy?9:5):(heavy?7:4);camPush=from.isP?.28:-.3;
+    burst(W,10+Math.round(dmg/6));shockRing(W,counter>1?0xff6a3c:0xffffff,heavy?1.5:1);
+    const label=ZN[zn.replace(/[LR]$/,'')]||'';
+    popText((counter>1?'КОНТРА ×'+counter.toFixed(2):label)+(this.isP?'':'  −'+Math.round(dmg)),
+      this.isP?null:W.clone().add(V(0,.4,0)),counter>1?'#ff5a3c':(zn==='jaw'||zn==='liver'?'#ff9f45':'#ffe14a'),counter>1?38:undefined);
+    (dmg>=45?sfx.big:sfx.hit)();
+    if(heavy||counter>1)whiteFlash(counter>1?.4:.25);
+    if(this.isP){
+      redFlash();vib(heavy?[0,70,30,40]:35);
+      if(dmg>=65||(zn==='jaw'&&counter>=1.25)){quake.a=clamp((dmg-50)*.35,4,24);quake.t=0;}
+      if(zn==='nose')noseFx();
+      refreshScreenFx();
+    }else vib(heavy?[0,45]:20);
+    excite=Math.min(1,excite+.4);
+    if(dead){this.ko(target);return;}
+    if(!armor){this.state='hurt';this.t=0;this.hurtDur=.3+Math.min(.3,dmg*.005);this.buf=null;this.queue=[];}
+  }
+  ko(target){
     this.state='ko';this.t=0;this.buf=null;this.queue=[];this.wantBlock=null;
     mode='over';slowT=1.4;this.opp.wantBlock=null;
+    lastResult={winner:this.isP?'enemy':'player',how:target==='head'?'ko':'tko'};
     shake=.6;hitStop=.22;sfx.bell();whiteFlash(.6);vib([0,120,60,200]);
-    const m=$('msg');m.textContent=this.isP?'НОКАУТ…':'НОКАУТ!';m.className='';void m.offsetWidth;m.className='stay';
+    const m=$('msg');m.textContent=target==='head'?'НОКАУТ!':'ТЕХ. НОКАУТ!';m.className='';void m.offsetWidth;m.className='stay';
     setTimeout(endFight,2300);
   }
   resolve(){
@@ -600,19 +656,27 @@ class Fighter{
     const far=this.dist>RANGE;
     const offline=Math.hypot(d.pos.x-this.aimPos.x,d.pos.z-this.aimPos.z)>.6;
     if(far||offline){popText(far?'ДАЛЕКО!':'МИМО!',this.isP?W.clone().add(V(0,.5,0)):null,'#9fe8ff',28);sfx.whoosh();return;}
-    const counter=d.state==='punch'&&d.t<d.atk.wind;
-    const dmg=A.dmg*(A.target==='body'?.75:1)*(counter?1.45:1);
+    // counterMult: фаза startup удара защищающегося
+    let counter=1;
+    if(d.state==='punch'&&d.t<d.atk.wind){const pc=d.t/d.atk.wind;counter=pc<=.35?1.25:pc<=.7?1.6:1.4;}
+    const z=pickZone(A);
+    const hbm=z.name==='jaw'?1.45:z.name==='liver'?1.5:1;
+    const zm=(z.name==='edge'||z.name==='edgeB')?.75:1;
+    let dmg=A.base*counter*hbm*zm*(A.lowSt?.85:1);
     const need=A.target==='head'?'high':'low';
-    if(d.guardType===need){
-      d.stamina-=A.dmg*2.4;d.guardHit=1;d.kz=.14;d.wob=.1;d.flash=.08;
-      d.hp=Math.max(1,d.hp-dmg*.1);
+    if(d.guardType===need&&d.exhaustT<=0){
+      // чистый блок: пропускает 15%, без эффектов
+      const dead=d.applyDamage(A.target,Math.max(.5,dmg*.15),null);
+      d.spend(8+Math.round(A.base*.16));d.guardHit=1;d.kz=.12;d.wob=.1;d.flash=.08;this.hit_blocked=true;
       popText('БЛОК!',d.isP?null:W.clone().add(V(0,.4,0)),'#ffffff',30);burst(W,7,0xffffff);shockRing(W,0x9fd0ff,.8);sfx.block();
       shake=Math.max(shake,.1);hitStop=Math.max(hitStop,.05);vib(d.isP?25:12);fovKick=2;
-      this.atk.rec+=.12;
-      if(d.stamina<=0){d.stamina=0;d.stun(d.isP?1.0:1.3);}
+      if(d.isP)camPush=.08;
+      if(dead){d.ko(A.target);return;}
+      if(d.stamina<=0)d.stun(.7);
       return;
     }
-    d.takeHit(dmg,this,counter);
+    if(d.guardType===need&&d.exhaustT>0)dmg*=1.25;   // блок пробит усталостью
+    d.takeHit(dmg,this,counter,z);
   }
   update(dt){
     this.t+=dt;
@@ -621,38 +685,66 @@ class Fighter{
     if(this.dist>1e-3)this.f.divideScalar(this.dist);
     this.group.rotation.y=Math.atan2(-this.f.x,-this.f.z);
     if(this.buf){this.buf.t-=dt;if(this.buf.t<=0)this.buf=null;}
-    if(this.state!=='ko'){
-      const regen=this.guard?3:(this.state==='idle'?11:4);
-      this.stamina=Math.min(100,this.stamina+regen*dt);
-    }
-    this.guardType=(this.state==='idle'&&this.wantBlock&&this.stamina>0)?this.wantBlock:null;
-    this.guard=!!this.guardType;
+    this.regenDelay=Math.max(0,this.regenDelay-dt);this.regenPause=Math.max(0,this.regenPause-dt);this.burstDelay=Math.max(0,this.burstDelay-dt);
+    this.exhaustT=Math.max(0,this.exhaustT-dt);this.lockT=Math.max(0,this.lockT-dt);
+    // стойка блока с задержками: рука вниз 120 мс, смена верх/низ 160 мс
+    if(this.state==='idle'){
+      const want=this.wantBlock;
+      if(this.swT>0){this.swT-=dt;if(this.swT<=0){this.stance=this.pend;this.pend=null;}}
+      else if(this.relT>0){this.relT-=dt;if(this.relT<=0)this.stance=null;}
+      else if(want!==this.stance){
+        if(!this.stance&&want)this.stance=want;
+        else if(this.stance&&!want){this.relT=.12;this.lockT=Math.max(this.lockT,.12);}
+        else if(this.stance&&want){this.stance=null;this.swT=.16;this.pend=want;this.lockT=Math.max(this.lockT,.16);}
+      }
+    }else{this.stance=null;this.relT=0;this.swT=0;this.pend=null;}
+    this.guardType=this.stance;this.guard=!!this.stance;
     const kk=Math.min(1,dt*18);
     this.blockHi+=((this.guardType==='high'?1:0)-this.blockHi)*kk;
     this.blockLo+=((this.guardType==='low'?1:0)-this.blockLo)*kk;
     this.guardHit=Math.max(0,this.guardHit-dt*6);
+    // стамина: реген
+    if(this.state!=='ko'){
+      const moving=this.mvx||this.mvy;
+      let rate=7.5;
+      if(this.state==='punch')rate=0;
+      else if(this.guard||this.wantBlock)rate=1.5;
+      else if(moving)rate=4.5;
+      if(this.regenDelay<=0&&this.regenPause<=0)this.stamina=Math.min(TOT_MAX,this.stamina+rate*dt);
+      if(this.burstDelay<=0)this.burst=Math.min(BURST_MAX,this.burst+22*dt);
+    }
+    // скорость передвижения (м/с × 0.6 = ед. арены)
     let sp=0;
-    if(this.state==='idle')sp=this.guard?.55:1;else if(this.state==='punch')sp=.3;
+    if(this.state==='idle')sp=(this.guard||this.swT>0||this.relT>0)?.6:1;
+    else if(this.state==='punch')sp=this.t<this.atk.wind+this.atk.ext?.45:1;
     if(sp>0&&(this.mvx||this.mvy)){
       const rx=-this.f.z,rz=this.f.x;
-      let mx=rx*this.mvx+this.f.x*this.mvy,mz=rz*this.mvx+this.f.z*this.mvy;
+      const vx=this.mvx,vy=this.mvy>0?this.mvy*.9:this.mvy*.75;
+      let mx=rx*vx+this.f.x*vy,mz=rz*vx+this.f.z*vy;
       const l=Math.hypot(mx,mz);if(l>1){mx/=l;mz/=l;}
-      this.pos.x+=mx*2.5*sp*dt;this.pos.z+=mz*2.5*sp*dt;
+      const lowF=this.stamina<25?.65+.35*(this.stamina/25):1;
+      const spd=4.2*.6*sp*lowF;
+      this.pos.x+=mx*spd*dt;this.pos.z+=mz*spd*dt;
     }
     switch(this.state){
       case 'idle':
-        if(this.queue.length){const n=this.queue.shift();this.punch(n.move,n.target);}
-        else if(this.buf){const a=this.buf.act;this.buf=null;this.do(a);}
+        if(this.lockT<=0){
+          if(this.queue.length){const n=this.queue.shift();this.punch(n.move,n.target);}
+          else if(this.buf){const a=this.buf.act;this.buf=null;this.do(a);}
+        }
         break;
       case 'punch':{
-        const A=this.atk,t=this.t;
-        if(t>=A.wind+A.ext){
-          if(!this.hit){this.hit=true;this.resolve();if(this.state!=='punch')break;}
-          if(t>=A.wind+A.ext+A.rec){this.state='idle';this.t=0;}
+        const A=this.atk,t=this.t,end=A.wind+A.ext+A.rec;
+        if(!this.hit&&t>=A.wind+A.ext*.5){this.hit=true;this.resolve();if(this.state!=='punch')break;}
+        // окно комбо-отмены: через 75 мс после начала recovery
+        if(t>=A.wind+A.ext+.075&&t<end){
+          if(this.queue.length){const n=this.queue[0];if(this.canPunch(n.move,n.target)){this.queue.shift();this.punch(n.move,n.target);break;}else this.queue=[];}
+          else if(this.buf){const a=this.buf.act;this.buf=null;this.do(a);if(this.state==='punch'&&this.t===0)break;}
         }
+        if(t>=end){this.state='idle';this.t=0;}
         break;}
       case 'hurt':if(this.t>=this.hurtDur){this.state='idle';this.t=0;}break;
-      case 'stun':if(this.t>=this.stunDur){this.state='idle';this.t=0;this.stamina=Math.max(this.stamina,35);}break;
+      case 'stun':if(this.t>=this.stunDur){this.state='idle';this.t=0;}break;
     }
     this.pose(dt);
   }
@@ -690,7 +782,7 @@ class Fighter{
     let rx=0,ry=0,rz=0,py=0,lunge=0;
     const moving=Math.min(1,Math.hypot(this.mvx,this.mvy)),hi=this.blockHi,lo=this.blockLo,bl=Math.max(hi,lo);
     py=Math.abs(Math.sin(tt*(6+moving*4)))*.05*(1-bl);
-    const tired=this.stamina<20&&st!=='ko';
+    const tired=(this.stamina<20||this.exhaustT>0)&&st!=='ko';
     if(tired){rx+=.12;py-=.05;}
     py-=lo*.22+hi*.07;rx-=hi*.16+lo*.34;rx+=this.guardHit*.14;
     if(A){
@@ -731,7 +823,10 @@ class Fighter{
     this.openM.scale.set(.08+ex.open*.05,.01+ex.open*.1,.04);this.openM.visible=ex.open>.06;
     this.teethM.visible=ex.teeth>.5&&ex.open<.6;
     const pr=(st==='ko'||st==='stun')?.4:1;for(const p of this.pupils)p.scale.setScalar(pr);
-    const bs=clamp((1-lowHp)*1.4,0,1);this.bruise.scale.set(1.2*bs+.001,.9*bs+.001,.4*bs+.001);
+    const zd=this.zoneDmg;
+    const bL=clamp(((zd.eyeL||0)+(zd.cheekL||0))/520,0,1),bR=clamp(((zd.eyeR||0)+(zd.cheekR||0))/520,0,1);
+    this.bruises[0].scale.set(1.2*bL+.001,.9*bL+.001,.4*bL+.001);this.bruises[1].scale.set(1.2*bR+.001,.9*bR+.001,.4*bR+.001);
+    for(const k in this.cuts)this.cuts[k].visible=(zd[k]||0)>=200;
     this.stars.visible=(st==='stun'||st==='ko');
     if(this.stars.visible)this.stars.children.forEach(s=>{const a=time*4+s.userData.a;s.position.set(Math.cos(a)*.55,Math.sin(a*2)*.05,Math.sin(a)*.55);});
     // gloves targets (root-local)
@@ -791,7 +886,7 @@ function think(e,p,dt){
   }else if(p.state!=='punch')e.reacted=false;
   if(e.think>0||e.holdGuard>0)return;
   const r=Math.random();
-  if(e.dist<2.35&&e.stamina>30&&r<e.pAtt){
+  if(e.dist<2.35&&e.stamina>25&&e.burst>=18&&e.exhaustT<=0&&r<e.pAtt){
     const pool=level===0?['jab','jab','straight','straight','hookL','hookR']:E_MOVES;
     const move=pick(pool),target=Math.random()<.68?'head':'body';
     e.request({k:'punch',move,target});
@@ -810,11 +905,11 @@ function setupFighters(){
   if(!player)player=new Fighter(PLAYER_CFG,true,V(0,0,1),.95);
   enemy=new Fighter(cfg,false,V(0,0,-1),.97+Math.min(level,3)*.02);
   player.opp=enemy;enemy.opp=player;
-  enemy.hpMax=170+level*45;enemy.dmgMul=1+level*.14;enemy.windMul=Math.max(.62,1-level*.09);
+  enemy.dmgMul=1+level*.1;enemy.windMul=Math.max(.85,1.25-level*.12);
   enemy.react=Math.min(.55,.08+level*.1);enemy.pAtt=Math.min(.82,.5+level*.08);
-  player.hpMax=130;
   player.reset();enemy.reset();
-  $('nE').textContent=cfg.name;$('nP').textContent=nick;lastTier=0;
+  timeLeft=FIGHT_TIME;lastResult=null;fxKey='';refreshScreenFx();
+  $('nE').textContent=cfg.name;$('nP').textContent=nick;
 }
 function startFight(){
   setupFighters();
@@ -823,10 +918,25 @@ function startFight(){
   msg('РАУНД '+(level+1));
   setTimeout(()=>{if(mode!=='intro')return;msg('БОЙ!');sfx.gong();mode='fight';enemy.think=1.4;},1300);
 }
+function timeUp(){
+  mode='over';slowT=.8;sfx.bell();
+  const pp=player.hp/2000,ep=enemy.hp/2000;
+  if(Math.abs(pp-ep)>=.0005)lastResult={winner:pp>ep?'player':'enemy',how:'pts',pp,ep};
+  else if(player.hits!==enemy.hits)lastResult={winner:player.hits>enemy.hits?'player':'enemy',how:'acc',pp,ep};
+  else lastResult={winner:null,how:'draw',pp,ep};
+  msg('ВРЕМЯ!',true);setTimeout(endFight,1800);
+}
 function endFight(){
-  const won=enemy.state==='ko';
-  $('ovT').textContent=won?'ПОБЕДА!':'НОКАУТ…';
-  $('ovP').innerHTML=won?('Ты нокаутировал соперника <b>'+enemy.cfg.name+'</b>!<br>Следующий будет сильнее.'):'Соперник оказался сильнее. Читай его движения, блокируй нужную зону, отходи шагом и бей в окно после его удара!';
+  const r=lastResult||{winner:null,how:'draw'},won=r.winner==='player',draw=r.winner===null;
+  const pc=Math.round((r.pp||0)*100),ec=Math.round((r.ep||0)*100);
+  let t,d;
+  if(r.how==='ko'){t=won?'ПОБЕДА НОКАУТОМ!':'НОКАУТ…';d=won?'Ты отправил <b>'+enemy.cfg.name+'</b> в нокаут ударом в голову.':'Тебя нокаутировали ударом в голову.';}
+  else if(r.how==='tko'){t=won?'ТЕХНИЧЕСКИЙ НОКАУТ!':'ТЕХ. НОКАУТ…';d=won?'Корпус соперника не выдержал — победа техническим нокаутом.':'Твой корпус не выдержал.';}
+  else if(r.how==='pts'){t=won?'ПОБЕДА ПО ОЧКАМ':'ПОРАЖЕНИЕ ПО ОЧКАМ';d='Время вышло. Остаток HP: ты '+pc+'% — соперник '+ec+'%.';}
+  else if(r.how==='acc'){t=won?'ПОБЕДА ПО ОЧКАМ':'ПОРАЖЕНИЕ ПО ОЧКАМ';d='HP равны ('+pc+'%), решили точные попадания: '+player.hits+' против '+enemy.hits+'.';}
+  else{t='НИЧЬЯ';d='Время вышло: HP и точные попадания равны.';}
+  $('ovT').textContent=t;
+  $('ovP').innerHTML=d+(won?'<br>Следующий соперник будет сильнее.':'<br>Читай замахи, блокируй нужную зону, бей в окно после его удара!');
   $('ovB').textContent=won?'СЛЕДУЮЩИЙ БОЙ':'РЕВАНШ';
   $('ov').classList.add('end');$('ov').classList.remove('hide');
   $('msg').className='';
@@ -923,7 +1033,36 @@ document.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('gesturestart',e=>e.preventDefault());
 
 /* ---------- main loop ---------- */
-let lastTier=0,last=performance.now();
+/* ---------- screen damage fx (cuts, bruises, nose, quake) ---------- */
+const cutsEl=$('cuts'),brL=$('brL'),brR=$('brR'),noseEl=$('nose'),dropEl=$('drop'),timerEl=$('timer');
+let fxKey='';
+const quake={a:0,t:9};
+const CUT_TH=[200,350,500],BR_TH=[220,380,520];
+const lvl=(v,th)=>v>=th[2]?3:v>=th[1]?2:v>=th[0]?1:0;
+function setBruise(el,L,cx){
+  if(!L){el.style.display='none';return;}
+  const R=[14,22,30][L-1],B=[4,8,12][L-1],A=[.25,.4,.55][L-1],w=window.innerWidth,size=2*R/100*w;
+  el.style.display='block';el.style.width=el.style.height=size+'px';el.style.left=(cx/100*w-size/2)+'px';el.style.top=(window.innerHeight*.5-size/2)+'px';
+  el.style.setProperty('--b',B+'px');
+  el.style.background='radial-gradient(circle,rgba(120,20,80,'+A+') 0%,rgba(80,20,110,'+(A*.65)+') 50%,rgba(60,10,90,0) 72%)';
+}
+function refreshScreenFx(){
+  const z=player?player.zoneDmg:{};
+  const cuts={browL:lvl(z.browL||0,CUT_TH),browR:lvl(z.browR||0,CUT_TH),forehead:lvl(z.forehead||0,CUT_TH),cheekL:lvl(z.cheekL||0,CUT_TH),cheekR:lvl(z.cheekR||0,CUT_TH)};
+  const bl=lvl((z.eyeL||0)+(z.cheekL||0),BR_TH),br=lvl((z.eyeR||0)+(z.cheekR||0),BR_TH);
+  const key=JSON.stringify([cuts,bl,br,window.innerWidth]);if(key===fxKey)return;fxKey=key;
+  cutsEl.innerHTML='';
+  const X={browL:28,browR:72,forehead:50,cheekL:13,cheekR:87},dur=(window.innerHeight+130)/80; // 80 px/сек
+  for(const k in cuts){const L=cuts[k];for(let i=0;i<L;i++){
+    const d=document.createElement('div');d.className='cut';
+    d.style.left=(X[k]+(i-(L-1)/2)*2.6)+'%';d.style.width=(4+L*2)+'px';d.style.filter='blur('+(L*2)+'px)';
+    d.style.animationDuration=dur+'s';d.style.animationDelay=(-Math.random()*dur)+'s';cutsEl.appendChild(d);}}
+  setBruise(brL,bl,12);setBruise(brR,br,88);
+}
+window.addEventListener('resize',()=>{fxKey='';refreshScreenFx();});
+function noseFx(){for(const e of[noseEl,dropEl]){e.classList.remove('go');void e.offsetWidth;e.classList.add('go');}}
+
+let last=performance.now();
 const edge=$('edge');
 function constrain(){
   const lim=f=>{const d=Math.hypot(f.pos.x,f.pos.z);if(d>ARENA_R){f.pos.x*=ARENA_R/d;f.pos.z*=ARENA_R/d;}};
@@ -944,13 +1083,15 @@ function frame(now){
     if(mode==='fight')think(enemy,player,dt);
     else{enemy.mvx=enemy.mvy=0;if(mode!=='over'){player.wantBlock=null;player.mvx=player.mvy=0;}}
     player.update(dt);enemy.update(dt);constrain();
-    hpP.firstElementChild.style.width=(player.hp/player.hpMax*100)+'%';
-    hpE.firstElementChild.style.width=(enemy.hp/enemy.hpMax*100)+'%';
-    hpP.classList.toggle('low',player.hp/player.hpMax<.3);hpE.classList.toggle('low',enemy.hp/enemy.hpMax<.3);
-    stP.firstElementChild.style.width=player.stamina+'%';stE.firstElementChild.style.width=enemy.stamina+'%';
-    const tr=player.tier();if(tr!==lastTier){lastTier=tr;$('nP').textContent=nick+'  ⚡'+tr;$('nP').title=TIER_NAME[tr];}
+    const hbar=(f,hp,hd,bd,st,bu)=>{
+      hp.firstElementChild.style.width=(f.hp/20)+'%';hp.classList.toggle('low',f.hp/2000<.3);
+      hd.firstElementChild.style.width=(f.headHp/10)+'%';bd.firstElementChild.style.width=(f.bodyHp/10)+'%';
+      st.firstElementChild.style.width=f.stamina+'%';st.classList.toggle('empty',f.exhaustT>0);bu.firstElementChild.style.width=(f.burst/BURST_MAX*100)+'%';};
+    hbar(player,hpP,$('hdP'),$('bdP'),stP,$('buP'));hbar(enemy,hpE,$('hdE'),$('bdE'),stE,$('buE'));
     edge.className=player.guardType==='high'?'hi':player.guardType==='low'?'lo':'';
   }
+  if(mode==='fight'){timeLeft-=rdt;if(timeLeft<=0){timeLeft=0;timeUp();}}
+  {const tl=Math.max(0,Math.ceil(timeLeft)),m=Math.floor(tl/60),sc=tl%60;timerEl.textContent=m+':'+(sc<10?'0':'')+sc;timerEl.classList.toggle('warn',tl<=10&&mode==='fight');}
   updateParts(rdt);updateCrowd(time,excite);
   // first-person camera
   shake=Math.max(0,shake-rdt*1.6);fovKick*=Math.exp(-rdt*10);camPush*=Math.exp(-rdt*9);
@@ -964,6 +1105,9 @@ function frame(now){
     camera.position.set(eye.x+rand(-1,1)*sh*.3,eye.y+rand(-1,1)*sh*.3,eye.z);
     camera.lookAt(enemy.pos.x,2.05+ko*4,enemy.pos.z);
     camera.rotateX(player.hk*.35-player.hunch*.2);camera.rotateY(player.hy*.25);camera.rotateZ(-player.mvx*.04+player.hs*.12+(ko?ko*.5:0));
+    if(quake.t<.3){quake.t+=rdt;const f=quake.a*Math.exp(-quake.t*10);
+      camera.rotateZ(Math.sin(quake.t*80)*f*.12*Math.PI/180);camera.rotateX(Math.sin(quake.t*95+1)*f*.1*Math.PI/180);camera.rotateY(Math.cos(quake.t*70)*f*.1*Math.PI/180);
+      camera.position.x+=Math.sin(quake.t*90)*f*.004;camera.position.y+=Math.cos(quake.t*85)*f*.004;}
     camera.fov=baseFov+fovKick;camera.updateProjectionMatrix();
   }
   renderer.render(scene,camera);
@@ -971,7 +1115,7 @@ function frame(now){
 
 setupFighters();
 requestAnimationFrame(frame);
-window.__game={get player(){return player;},get enemy(){return enemy;},get mode(){return mode;},startFight,fire,THREE};
+window.__game={get player(){return player;},get enemy(){return enemy;},get mode(){return mode;},get result(){return lastResult;},startFight,fire,THREE,fx:{refreshScreenFx,noseFx,quake,timeUp,pickZone}};
 })();
 </script>
 </body>
