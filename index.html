@@ -503,7 +503,9 @@ for(let i=0;i<4;i++){const s=$('cb'+i);COMBOS.forEach((c,j)=>{const o=document.c
 $('nick').value=nick;
 
 /* ---------- Fighter ---------- */
-const L1=.74,L2=.72;
+const REGEN_MULT=3;                                   // множитель восстановления стамины (total и burst)
+const PUNCH_SPEED={startup:1.25,active:1.25,recovery:1.6};   // ускорение ударов и возврата в стойку относительно боевой таблицы
+const ARM_P={L1:.98,L2:.96},ARM_E={L1:.8,L2:.78};     // длины сегментов руки (игрок длиннее — не видно начала плеча)
 const HEAD_T=V(0,2.75,-.85),BODY_T=V(0,1.8,-.72);
 const SH=[V(-.62,2.05,0),V(.62,2.05,0)];
 const IDLE_P=[V(-.66,2.2,-.9),V(.66,2.2,-.9)],IDLE_E=[V(-.44,2.35,-.72),V(.44,2.35,-.72)];
@@ -516,7 +518,7 @@ function denyFx(){const e=$('stP');e.classList.remove('empty');void e.offsetWidt
 
 class Fighter{
   constructor(cfg,isP,pos,scale){
-    this.cfg=cfg;this.isP=isP;this.start=pos.clone();this.pos=pos.clone();this.S=scale;this.ph=Math.random()*6;
+    this.cfg=cfg;this.isP=isP;this.L1=(isP?ARM_P:ARM_E).L1;this.L2=(isP?ARM_P:ARM_E).L2;this.start=pos.clone();this.pos=pos.clone();this.S=scale;this.ph=Math.random()*6;
     this.f=V(0,0,isP?-1:1);this.dist=2;this.flashMats=[];
     this.group=new THREE.Group();this.group.scale.setScalar(scale);
     this.root=new THREE.Group();this.group.add(this.root);
@@ -604,6 +606,7 @@ class Fighter{
       const st2=toon(new THREE.BoxGeometry(.2,.06,.2),mat(stripeC));st2.position.set(0,.42,0);st2.scale.set(1,1,1);fa.add(st2);
       const el=toon(sph(this.isP?.16:.15),sleeve);r.add(el);this.elbowM.push(el);
       add(toon(sph(.2),sleeve),SH[i].x,SH[i].y,SH[i].z,r);
+      if(this.isP){const ex=toon(tp(.23,.27),sleeve);r.add(ex);this.extM=this.extM||[];this.extM.push(ex);}   // продолжение плеча за камеру
       const g=new THREE.Group();
       const fist=toon(sph(.23,18,14),mat(0x17171a));fist.scale.set(1,.92,1.12);g.add(fist);
       const pad=toon(new THREE.BoxGeometry(.34,.09,.22),mat(0x2c2c32));pad.position.set(0,.2,.02);g.add(pad);
@@ -648,7 +651,7 @@ class Fighter{
     this.burst-=D[5];this.burstDelay=.38;this.spend(D[4]);
     const k=(low?1.15:1)/1000;
     this.state='punch';this.t=0;this.hit=false;
-    this.atk={move,target,kind:M.kind,side:M.side,wind:D[0]*k*(this.isP?1:this.windMul),ext:D[1]*k,rec:D[2]*k,base:D[3]*(this.isP?1:this.dmgMul),lowSt:low};
+    this.atk={move,target,kind:M.kind,side:M.side,wind:D[0]*k*(this.isP?1:this.windMul)/PUNCH_SPEED.startup,ext:D[1]*k/PUNCH_SPEED.active,rec:D[2]*k/PUNCH_SPEED.recovery,base:D[3]*(this.isP?1:this.dmgMul),lowSt:low};
     this.aim=this.opp.faceWorld(target);this.aimPos=this.opp.pos.clone();
     if(this.isP)sfx.swing();
     return true;
@@ -764,7 +767,7 @@ class Fighter{
     }else{this.stance=null;this.relT=0;this.swT=0;this.pend=null;}
     this.guardType=this.stance;this.guard=!!this.stance;
     // блок нельзя держать вечно: удержание и пропущенные удары расходуют прочность гарда
-    if(this.guard){this.guardE=Math.max(0,this.guardE-12*dt);this.guardDelay=.5;if(this.guardE<=0)this.guardBreak();}
+    if(this.guard){if(this.guardE<=0)this.guardBreak();}     // удержание блока прочность не тратит — только пропущенные удары
     else if(this.guardDelay>0)this.guardDelay-=dt;
     else this.guardE=Math.min(100,this.guardE+16*dt);
     if(this.guardLock&&this.guardE>=30)this.guardLock=false;
@@ -775,12 +778,12 @@ class Fighter{
     // стамина: реген
     if(this.state!=='ko'){
       const moving=this.mvx||this.mvy;
-      let rate=7.5;
+      let rate=7.5*REGEN_MULT;
       if(this.state==='punch')rate=0;
-      else if(this.guard||this.wantBlock)rate=1.5;
-      else if(moving)rate=4.5;
+      else if(this.guard||this.wantBlock)rate=1.5*REGEN_MULT;
+      else if(moving)rate=4.5*REGEN_MULT;
       if(this.regenDelay<=0&&this.regenPause<=0)this.stamina=Math.min(TOT_MAX,this.stamina+rate*dt);
-      if(this.burstDelay<=0)this.burst=Math.min(BURST_MAX,this.burst+22*dt);
+      if(this.burstDelay<=0)this.burst=Math.min(BURST_MAX,this.burst+22*REGEN_MULT*dt);
     }
     // скорость передвижения (м/с × 0.6 = ед. арены)
     let sp=0;
@@ -819,7 +822,7 @@ class Fighter{
   }
   armIK(i,hand){
     const S=SH[i];
-    _a.copy(hand).sub(S);let d=_a.length();const maxD=L1+L2-.03;
+    _a.copy(hand).sub(S);let d=_a.length();const L1=this.L1,L2=this.L2,maxD=L1+L2-.03;
     if(d>maxD){_a.multiplyScalar(maxD/d);d=maxD;}else if(d<.3){if(d<1e-4)_a.set(0,0,-1);_a.setLength(.3);d=.3;}
     _b.copy(_a).divideScalar(d);               // dir
     _c.copy(S).add(_a);                         // clamped hand
@@ -827,6 +830,7 @@ class Fighter{
     const pl=this.pole[i];_d.copy(pl).addScaledVector(_b,-pl.dot(_b));if(_d.lengthSq()<1e-5)_d.set(0,-1,0);_d.normalize();
     _e.copy(S).addScaledVector(_b,aa).addScaledVector(_d,hh); // elbow
     seg(this.upperM[i],S,_e);seg(this.foreM[i],_e,_c,true);
+    if(this.extM){_d.set(S.x+(i?.3:-.3),S.y-1.1,S.z+1.7);seg(this.extM[i],_d,S);}
     this.elbowM[i].position.copy(_e);
     const g=this.gloves[i];g.position.copy(_c);
     _a.copy(_c).sub(_e).normalize();                       // продольная ось предплечья
@@ -864,7 +868,7 @@ class Fighter{
     if(A){
       const an=animFor(A),am=this.isP?1:1.4;
       rx+=(an.rxW*wp+an.rxE*ep*(this.isP?1:.45))*am;ry+=(an.ryW*wp+an.ryE*ep)*am;py+=(an.pyW*wp+an.pyE*ep)*am;
-      {const rg=this.group.worldToLocal(this.aim.clone());const need=Math.max(0,-rg.z-(A.kind==='straight'?1.28:A.kind==='hook'?.98:.92));lunge=clamp(Math.max(an.lunge,need),0,.85)*(this.isP?1:.5)*ep;}
+      {const rg=this.group.worldToLocal(this.aim.clone());const kR=(this.L1+this.L2)/1.46,need=Math.max(0,-rg.z-kR*(A.kind==='straight'?1.28:A.kind==='hook'?.98:.92));lunge=clamp(Math.max(an.lunge,need),0,.85)*(this.isP?1:.5)*ep;}
       const cf=PUNCH_ANIM[A.kind+'_'+A.target];
       py-=cf.crouch*am*(wp+ep*.6);rx-=cf.crouch*.4*am*(wp+ep*.6);                    // присед под удар в корпус / апперкот
       if(A.target==='head'&&A.kind!=='upper'){py+=.06*wp;rx+=.05*wp;}
