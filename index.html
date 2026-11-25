@@ -960,6 +960,10 @@ class Fighter{
         p=path(sp);pron=cf.pron.w+(cf.pron.e-cf.pron.w)*ramp;gl=[cf.glove.pitch*ramp,-sg*cf.glove.yaw*ramp,sg*cf.glove.roll*ramp];poleT[i].lerp(poleW,1).lerp(poleE,Math.min(sp,1));
       }
       H[i]=p;pronT[i]=pron;tiltT[i]=gl;this.camRoll=sg*ep;
+      if(A.kind==='straight'){                                  // вблизи локоть уходит наружу и чуть вверх (анатомия ближнего прямого)
+        const close=clamp((2.35-this.dist)/.55,0,1),fl=close*clamp(wp*.6+ep,0,1);
+        poleT[i].lerp(V(sg*1.6,.45,.1),fl);
+      }
       kk=400;
     }else if(st==='hurt'){for(const g of H){g.y-=.25;g.z+=.15;}}
     else if(st==='stun'){for(const g of H){g.y-=.65;g.z+=.1;}}
