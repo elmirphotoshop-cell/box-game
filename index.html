@@ -613,11 +613,24 @@ class Fighter{
       const st2=toon(new THREE.BoxGeometry(.44,.3,.06),mat(stripeC));st2.position.set(0,0,-L2+.1);elP.add(st2);       // обмотка запястья
       const wrP=new THREE.Group();wrP.position.set(0,0,-L2);wrP.rotation.order='YXZ';elP.add(wrP);this.wrP.push(wrP);  // 3. WristPivot (на конце предплечья)
       const g=new THREE.Group();                                                                                // перчатка: пивот строго в запястье, кулак выдвинут вперёд
-      const fist=toon(sph(.23,18,14),mat(0x17171a));fist.scale.set(1,.92,1.12);g.add(fist);
-      const pad=toon(new THREE.BoxGeometry(.34,.09,.22),mat(0x2c2c32));pad.position.set(0,.2,.02);g.add(pad);
-      const cuff=toon(new THREE.CylinderGeometry(.16,.18,.2,12),mat(0x24242a));cuff.rotation.x=Math.PI/2;cuff.position.z=-.24;g.add(cuff);
-      for(let k=0;k<4;k++){const f=toon(sph(.055),skinM);f.position.set(-.1+k*.067,-.06,.235);g.add(f);}
-      const th=toon(sph(.07),skinM);th.position.set((i?1:-1)*.2,.02,.1);g.add(th);
+      const GM=mat(0x1a1a1f),GL=mat(0x34343c),AC=mat(this.isP?0xff7a1f:0xe8e8ee),DK=mat(0x0b0b0e),sg2=i?1:-1;
+      const body=toon(sph(.25,24,18),GM);body.scale.set(1.02,.92,1.12);body.position.z=-.02;g.add(body);          // основное тело
+      const front=toon(sph(.2,20,14),GM);front.scale.set(1.18,.88,.8);front.position.set(0,-.01,.17);g.add(front);  // ударная поверхность
+      const top=toon(sph(.22,20,14),GL);top.scale.set(.9,.5,1.05);top.position.set(0,.13,.0);g.add(top);           // верхняя накладка (светлее)
+      for(let k=0;k<4;k++){const kn=toon(sph(.085,12,10),GM);kn.scale.set(1,1,.9);kn.position.set(-.135+k*.09,.0,.3);g.add(kn);}  // костяшки-валики
+      for(let k=0;k<3;k++){const sm=toon(new THREE.BoxGeometry(.012,.2,.03),DK);sm.position.set(-.09+k*.09,.0,.332);g.add(sm);}     // швы между пальцами
+      const seam=toon(new THREE.BoxGeometry(.5,.016,.016),DK);seam.position.set(0,.17,.06);g.add(seam);              // шов поперёк
+      const seam2=toon(new THREE.BoxGeometry(.016,.016,.34),DK);seam2.position.set(0,.235,-.02);g.add(seam2);        // шов вдоль
+      const logo=toon(new THREE.CylinderGeometry(.065,.065,.02,16),AC);logo.position.set(0,.215,-.06);g.add(logo);    // логотип на тыльной стороне
+      const palmP=toon(sph(.14,14,10),GL);palmP.scale.set(1.2,.55,.9);palmP.position.set(0,-.17,.04);g.add(palmP);     // ладонная накладка
+      for(let k=0;k<4;k++){const f=toon(sph(.056,12,10),skinM);f.scale.set(1,.85,1.2);f.position.set(-.1+k*.067,-.1,.3);g.add(f);} // открытые кончики пальцев
+      const th=new THREE.Group();th.position.set(sg2*.22,.0,.08);th.rotation.set(0,sg2*.25,sg2*-.3);g.add(th);           // большой палец: две секции
+      const th1=toon(sph(.11,14,10),GM);th1.scale.set(.9,.85,1.25);th.add(th1);
+      const th2=toon(sph(.085,12,10),GM);th2.position.set(sg2*-.02,.015,.13);th.add(th2);
+      const th3=toon(sph(.05,10,8),skinM);th3.position.set(sg2*-.025,.02,.2);th.add(th3);
+      const cuff=toon(new THREE.CylinderGeometry(.18,.2,.26,18),GM);cuff.rotation.x=Math.PI/2;cuff.position.z=-.25;g.add(cuff);   // манжета
+      const strap=toon(new THREE.CylinderGeometry(.205,.205,.09,18),AC);strap.rotation.x=Math.PI/2;strap.position.z=-.22;g.add(strap);  // липучка
+      const tape=toon(new THREE.CylinderGeometry(.19,.19,.05,18),mat(0xf2f2f6));tape.rotation.x=Math.PI/2;tape.position.z=-.36;g.add(tape); // белая лента
       g.rotation.y=Math.PI;g.position.z=-FIST;g.scale.setScalar(this.isP?.95:1);                                // костяшки смотрят вдоль -Z руки
       wrP.add(g);this.gloves.push(g);
     }
