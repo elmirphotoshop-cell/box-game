@@ -829,7 +829,7 @@ class Fighter{
         break;
       case 'punch':{
         const A=this.atk,t=this.t,end=A.wind+A.ext+A.rec;
-        if(!this.hit&&t>=A.wind+A.ext*.9){this.hit=true;this.resolve();if(this.state!=='punch')break;}
+        if(!this.hit&&t>=A.wind+A.ext*.9){this.hit=true;this.swayK=(this.swayK||0)+(A.side?1:-1)*.5;this.resolve();if(this.state!=='punch')break;}
         // окно комбо-отмены: через 75 мс после начала recovery
         if(t>=A.wind+A.ext+.075&&t<end){
           if(this.queue.length){const n=this.queue[0];if(this.canPunch(n.move,n.target)){this.queue.shift();this.punch(n.move,n.target);break;}else this.queue=[];}
@@ -886,6 +886,11 @@ class Fighter{
     // фазы удара: λ (0 стойка · 1 замах · 2 контакт)
     let wp=0,ep=0,lam=0,A=null;
     if(st==='punch'){A=this.atk;lam=punchLambda(A,this.t);wp=lam<=1?lam:clamp(2-lam,0,1);ep=clamp(lam-1,0,1);}
+    // тряска головы/камеры при ударе: в сторону бьющей руки (правая — вправо, левая — влево), небольшая
+    {const sgp=A?(A.side?1:-1):0,tgt=A?sgp*Math.sin(Math.min(1,ep)*Math.PI*.5)*(A.kind==='straight'?.8:A.kind==='hook'?1:.7):0;
+     this.swayT=(this.swayT||0);this.swayK=(this.swayK||0)*Math.exp(-dt*14);
+     this.swayT+=(tgt-this.swayT)*(1-Math.exp(-dt*(A?60:16)));
+     this.sway=this.swayT+this.swayK;}
     // body
     let rx=0,ry=0,rz=0,py=0,lunge=0;
     const moving=Math.min(1,Math.hypot(this.mvx,this.mvy)),hi=this.blockHi,lo=this.blockLo,bl=Math.max(hi,lo);
@@ -1239,6 +1244,7 @@ function frame(now){
     eye.y=eye.y*(1-ko)+.5*ko+Math.sin(time*10)*.03*mv-player.blockLo*.2-player.blockHi*.05+player.root.position.y*.6;
     camera.position.set(eye.x+rand(-1,1)*sh*.3,eye.y+rand(-1,1)*sh*.3,eye.z);
     camera.lookAt(enemy.pos.x,2.05+ko*4,enemy.pos.z);
+    {const sw=player.sway||0;camera.translateX(sw*.045);camera.rotateZ(-sw*.022);camera.rotateX(-Math.abs(sw)*.012);}   // небольшая тряска в сторону бьющей руки
     camera.rotateX(player.hk*.35-player.hunch*.2+player.rock*.15);camera.rotateY(player.hy*.25);camera.rotateZ(-player.mvx*.04+player.hs*.12+(ko?ko*.5:0)-player.camRoll*.05);
     if(quake.t<.3){quake.t+=rdt;const f=quake.a*Math.exp(-quake.t*10);
       camera.rotateZ(Math.sin(quake.t*80)*f*.12*Math.PI/180);camera.rotateX(Math.sin(quake.t*95+1)*f*.1*Math.PI/180);camera.rotateY(Math.cos(quake.t*70)*f*.1*Math.PI/180);
