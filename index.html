@@ -516,6 +516,8 @@ const IDLE_P=[V(-.52,2.3,-.8),V(.52,2.3,-.8)],IDLE_E=[V(-.44,2.35,-.72),V(.44,2.
 const HI_P=[V(-.3,2.52,-.8),V(.3,2.52,-.8)],HI_E=[V(-.17,2.68,-.76),V(.17,2.68,-.76)];
 const LO_P=[V(-.4,2.05,-.62),V(.4,2.05,-.62)],LO_E=[V(-.3,1.7,-.62),V(.3,1.7,-.62)];
 const _m=new THREE.Matrix4(),_zero=V(0,0,0),_f2=V(0,0,0),_a=V(0,0,0),_b=V(0,0,0),_c=V(0,0,0),_d=V(0,0,0),_e=V(0,0,0),_g=V(0,0,0),_h=V(0,0,0),_k=V(0,0,0),_u=V(0,0,0),_w=V(0,0,0),_q=new THREE.Quaternion(),Y=V(0,1,0),Z=V(0,0,1);
+/* резкое падение: ускорение вниз (как под действием гравитации), удар о пол и короткий отскок */
+function koFall(t){const D=.3;if(t<D){const u=t/D;return{a:u*u*u,b:0};}const q=t-D;return{a:1,b:.35*Math.exp(-q*11)*Math.abs(Math.sin(q*17))};}
 function denyFx(){const e=$('stP');e.classList.remove('empty');void e.offsetWidth;e.classList.add('empty');sfx.buzz();vib([15,30,15]);
   const q=$('q'+lastQ);if(q){q.classList.add('no');setTimeout(()=>q.classList.remove('no'),160);}}
 
@@ -631,7 +633,7 @@ class Fighter{
   reset(){
     this.headHp=1000;this.bodyHp=1000;this.stamina=TOT_MAX;this.burst=BURST_MAX;this.regenDelay=0;this.regenPause=0;this.burstDelay=0;this.exhaustT=0;this.lockT=0;
     this.stance=null;this.relT=0;this.swT=0;this.pend=null;this.hits=0;this.zoneDmg={};
-    this.guardE=100;this.guardDelay=0;this.guardLock=false;this.rock=0;this.twist=0;this.drop=0;this.kv=V(0,0,0);this.pron=[0,0];this.tilt=[[0,0,0],[0,0,0]];this.camRoll=0;this.state='idle';this.t=0;this.buf=null;this.queue=[];this.wantBlock=null;this.guardType=null;this.guard=false;
+    this.guardE=100;this.guardDelay=0;this.guardLock=false;this.rock=0;this.twist=0;this.drop=0;this.koHit=false;this.kv=V(0,0,0);this.pron=[0,0];this.tilt=[[0,0,0],[0,0,0]];this.camRoll=0;this.state='idle';this.t=0;this.buf=null;this.queue=[];this.wantBlock=null;this.guardType=null;this.guard=false;
     this.blockHi=0;this.blockLo=0;this.mvx=0;this.mvy=0;this.moveT=0;this.lastHit=-99;this.lastLanded=-99;
     this.hk=0;this.hs=0;this.hy=0;this.hunch=0;this.wob=0;this.lift=0;this.flash=0;this.guardHit=0;this.parryT=0;this.pressT=-9;this._pw=null;this.aiParry=false;this.atk=null;this.hurtDur=.3;
     this.think=1.5;this.holdGuard=0;this.reacted=false;this.aim=V(0,2.5,0);this.aimPos=V(0,0,0);
@@ -720,7 +722,7 @@ class Fighter{
   }
   ko(target){
     this.state='ko';this.t=0;this.buf=null;this.queue=[];this.wantBlock=null;
-    mode='over';slowT=1.4;this.opp.wantBlock=null;
+    mode='over';slowT=.45;this.opp.wantBlock=null;
     lastResult={winner:this.isP?'enemy':'player',how:target==='head'?'ko':'tko'};
     shake=.6;hitStop=.22;sfx.bell();whiteFlash(.6);vib([0,120,60,200]);
     const m=$('msg');m.textContent=target==='head'?'НОКАУТ!':'ТЕХ. НОКАУТ!';m.className='';void m.offsetWidth;m.className='stay';
@@ -911,8 +913,8 @@ class Fighter{
     if(this.isP){rx*=.25;ry*=.12;rz*=.3;}   // от первого лица корпус не крутится — иначе руки уезжают в сторону от камеры
     if(st==='hurt'){const k=Math.sin(clamp(this.t/this.hurtDur,0,1)*Math.PI);rx+=.3*k;py-=.05*k;}
     if(st==='stun'){rx+=.18;rz+=Math.sin(tt*5)*.14;py-=.08;}
-    if(st==='ko'){const u=easeOut(clamp(this.t/.7,0,1));rx=1.5*u;py=.12*u;lunge=0;}
-    {const sm=this.sm||(this.sm={rx:0,ry:0,rz:0,py:0,lu:0}),kb=1-Math.exp(-dt*(st==='punch'?90:22));
+    if(st==='ko'){const f=koFall(this.t);rx=1.5*f.a;py=.12*f.a+f.b*.25;lunge=0;if(!this.koHit&&this.t>=.3){this.koHit=true;shake=Math.max(shake,.45);if(this.isP)vib([0,80]);burst(this.group.position.clone().setY(.3),14,0xffffff);sfx.big();}}
+    {const sm=this.sm||(this.sm={rx:0,ry:0,rz:0,py:0,lu:0}),kb=st==='ko'?1:1-Math.exp(-dt*(st==='punch'?90:22));
      sm.rx+=(rx-sm.rx)*kb;sm.ry+=(ry-sm.ry)*kb;sm.rz+=(rz-sm.rz)*kb;sm.py+=(py-sm.py)*kb;sm.lu+=(lunge-sm.lu)*kb;
      rx=sm.rx;ry=sm.ry;rz=sm.rz;py=sm.py;lunge=sm.lu;}
     r.rotation.set(rx,ry,rz);r.position.set(0,py,-lunge);
@@ -1239,12 +1241,12 @@ function frame(now){
     const g=player.group;g.updateMatrixWorld(true);
     const eye=g.localToWorld(V(0,2.75,.25+player.root.position.z*.5));
     const sh=shake*shake*3,mv=Math.min(1,Math.hypot(player.mvx,player.mvy));
-    let ko=0;if(player.state==='ko')ko=easeOut(clamp(player.t/.7,0,1));
+    let ko=0;if(player.state==='ko')ko=koFall(player.t).a;
     eye.addScaledVector(player.f,camPush);
     eye.y=eye.y*(1-ko)+.5*ko+Math.sin(time*10)*.03*mv-player.blockLo*.2-player.blockHi*.05+player.root.position.y*.6;
     camera.position.set(eye.x+rand(-1,1)*sh*.3,eye.y+rand(-1,1)*sh*.3,eye.z);
     camera.lookAt(enemy.pos.x,2.05+ko*4,enemy.pos.z);
-    {const sw=player.sway||0;camera.translateX(sw*.045);camera.rotateZ(-sw*.022);camera.rotateX(-Math.abs(sw)*.012);}   // небольшая тряска в сторону бьющей руки
+    {const sw=player.sway||0;camera.translateX(sw*.11);camera.rotateZ(-sw*.05);camera.rotateX(-Math.abs(sw)*.03);camera.rotateY(-sw*.02);}   // небольшая тряска в сторону бьющей руки
     camera.rotateX(player.hk*.35-player.hunch*.2+player.rock*.15);camera.rotateY(player.hy*.25);camera.rotateZ(-player.mvx*.04+player.hs*.12+(ko?ko*.5:0)-player.camRoll*.05);
     if(quake.t<.3){quake.t+=rdt;const f=quake.a*Math.exp(-quake.t*10);
       camera.rotateZ(Math.sin(quake.t*80)*f*.12*Math.PI/180);camera.rotateX(Math.sin(quake.t*95+1)*f*.1*Math.PI/180);camera.rotateY(Math.cos(quake.t*70)*f*.1*Math.PI/180);
