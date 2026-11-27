@@ -19,8 +19,8 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:'Oswald','Roboto Cond
 
 /* HUD */
 .sub{display:flex;gap:4px;margin-top:3px}
-.mb{flex:1;position:relative;height:11px;border:2px solid #000;border-radius:6px;background:#3a2a4a;overflow:hidden}
-.mb::after{content:attr(data-l);position:absolute;left:4px;top:-1px;font-size:8px;line-height:11px;color:#fff;text-shadow:0 1px 0 #000}
+.mb{flex:1;position:relative;height:14px;border:2px solid #000;border-radius:8px;box-shadow:inset 0 2px 3px rgba(0,0,0,.6);background:#3a2a4a;overflow:hidden}
+.mb::after{content:attr(data-l);position:absolute;left:6px;top:0;font-size:8px;line-height:10px;letter-spacing:1px;color:#fff;text-shadow:0 1px 0 #000}
 .mb i{display:block;height:100%;width:100%}
 .mb.hd i{background:linear-gradient(#ff9aa8,#d83a5a)}.mb.bd i{background:linear-gradient(#ffc27a,#e0781f)}
 .gbar{height:6px;margin-top:3px;border:2px solid #000;border-radius:5px;background:#3a2a4a;overflow:hidden}
@@ -37,8 +37,8 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:'Oswald','Roboto Cond
 @keyframes pool{from{opacity:.75}to{opacity:1}}
 @keyframes cutin{from{transform:scale(1.8) rotate(-12deg);opacity:0}to{transform:none;opacity:1}}
 .srow{display:flex;gap:4px;margin-top:3px}.srow .sbar{margin-top:0;flex:7}.srow .sbar.bst{flex:3}
-.sbar.bst i{background:linear-gradient(#9fe0ff,#2f86e0)}
-.sbar.empty i{background:linear-gradient(#ff8a5a,#e0281f)}
+.sbar.bst i{background:linear-gradient(#d4f2ff,#5cb8ff 45%,#2468e0);box-shadow:0 0 8px rgba(70,170,255,.7)}
+.sbar.empty i{background:linear-gradient(#ffb0a0,#ff4a3a 50%,#c0180f);box-shadow:0 0 10px rgba(255,60,40,.9)}
 #timer{position:fixed;top:max(6px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);color:#fff;font-size:clamp(20px,6.5vh,32px);
   -webkit-text-stroke:2px #000;paint-order:stroke fill;text-shadow:0 3px 0 #000;pointer-events:none;z-index:3}
 #timer.warn{color:#ff5a3c;animation:blink .35s infinite alternate}
@@ -64,9 +64,18 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:'Oswald','Roboto Cond
 .bar i{display:block;height:100%;width:100%;background:linear-gradient(#9dff6a,#2fb81f);transition:width .12s}
 .bar.low i{background:linear-gradient(#ffb36a,#e0281f)}
 #hudR .bar i,#hudR .sbar i{margin-left:auto}
-.sbar{height:9px;margin-top:4px;border:2px solid #000;border-radius:8px;background:#3a2a4a;overflow:hidden}
-.sbar i{display:block;height:100%;width:100%;background:linear-gradient(#ffe46a,#ffa11e)}
+.sbar{position:relative;height:13px;margin-top:4px;border:2px solid #000;border-radius:9px;background:linear-gradient(#1a1230,#2c2148);overflow:hidden;box-shadow:inset 0 2px 4px rgba(0,0,0,.7),0 2px 0 rgba(0,0,0,.4)}
+.sbar i{position:relative;display:block;height:100%;width:100%;border-radius:7px;background:linear-gradient(#fff08a,#ffc13a 45%,#ff8f1a);box-shadow:0 0 8px rgba(255,190,50,.65);transition:width .14s ease-out,filter .2s}
+.sbar i::before{content:'';position:absolute;left:3px;right:3px;top:1px;height:36%;border-radius:6px;background:linear-gradient(rgba(255,255,255,.75),rgba(255,255,255,.05))}   /* глянцевый блик */
+.sbar::after{content:attr(data-l);position:absolute;left:6px;top:0;bottom:0;display:flex;align-items:center;font-size:8px;font-weight:700;letter-spacing:1px;color:rgba(255,255,255,.9);text-shadow:0 1px 1px #000,0 0 3px #000;pointer-events:none;
+}
+#hudR .sbar::after{left:auto;right:6px}
+.sbar{background-image:linear-gradient(#1a1230,#2c2148)}
+.sbar .ticks{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(90deg,transparent 0 calc(20% - 1px),rgba(0,0,0,.35) calc(20% - 1px) 20%)}
+.sbar.low i{background:linear-gradient(#ffd0a0,#ff7a2a 50%,#e0381a);box-shadow:0 0 10px rgba(255,90,30,.8);animation:lowp .6s ease-in-out infinite alternate}
+@keyframes lowp{to{filter:brightness(1.35)}}
 .sbar.empty{animation:shake .25s}
+.sbar.empty i{animation:none}
 @keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 
 /* Block (hold): two separate buttons */
@@ -229,11 +238,11 @@ body:not(.inmenu) .gear,body.incust .gear,body.inctl .gear{display:none}
 <div id="fxs"><div id="cuts"></div><div id="scut"></div><div class="br" id="brL"></div><div class="br" id="brR"></div><div id="nose"></div><div id="drop"></div></div>
 <div class="hud" id="hudL"><div class="name" id="nP">Боксёр</div><div class="bar" id="hpP"><i></i></div>
   <div class="sub"><div class="mb hd" id="hdP" data-l="ГОЛОВА"><i></i></div><div class="mb bd" id="bdP" data-l="КОРПУС"><i></i></div></div>
-  <div class="srow"><div class="sbar" id="stP"><i></i></div><div class="sbar bst" id="buP"><i></i></div></div><div class="gbar" id="gdP"><i></i></div></div>
+  <div class="srow"><div class="sbar" id="stP" data-l="СТАМИНА"><i></i><span class="ticks"></span></div><div class="sbar bst" id="buP" data-l="РЫВОК"><i></i><span class="ticks"></span></div></div><div class="gbar" id="gdP"><i></i></div></div>
 <div id="timer">3:00</div>
 <div class="hud" id="hudR"><div class="name" id="nE">Соперник</div><div class="bar" id="hpE"><i></i></div>
   <div class="sub"><div class="mb hd" id="hdE" data-l="ГОЛОВА"><i></i></div><div class="mb bd" id="bdE" data-l="КОРПУС"><i></i></div></div>
-  <div class="srow"><div class="sbar" id="stE"><i></i></div><div class="sbar bst" id="buE"><i></i></div></div><div class="gbar" id="gdE"><i></i></div></div>
+  <div class="srow"><div class="sbar" id="stE" data-l="СТАМИНА"><i></i><span class="ticks"></span></div><div class="sbar bst" id="buE" data-l="РЫВОК"><i></i><span class="ticks"></span></div></div><div class="gbar" id="gdE"><i></i></div></div>
 <div id="bars"><i></i><i></i></div><div id="flash"></div><div id="wflash"></div><div id="edge"></div>
 <div id="msg"></div>
 
@@ -1872,7 +1881,7 @@ function frame(now){
     const hbar=(f,hp,hd,bd,st,bu)=>{
       hp.firstElementChild.style.width=(f.hp/20)+'%';hp.classList.toggle('low',f.hp/2000<.3);
       hd.firstElementChild.style.width=(f.headHp/10)+'%';bd.firstElementChild.style.width=(f.bodyHp/10)+'%';
-      st.firstElementChild.style.width=f.stamina+'%';st.classList.toggle('empty',f.exhaustT>0);bu.firstElementChild.style.width=(f.burst/BURST_MAX*100)+'%';};
+      st.firstElementChild.style.width=f.stamina+'%';st.classList.toggle('empty',f.exhaustT>0);st.classList.toggle('low',f.stamina<25&&f.exhaustT<=0);bu.classList.toggle('low',f.burst<10);bu.firstElementChild.style.width=(f.burst/BURST_MAX*100)+'%';};
     hbar(player,hpP,$('hdP'),$('bdP'),stP,$('buP'));hbar(enemy,hpE,$('hdE'),$('bdE'),stE,$('buE'));
     for(const f of[player,enemy])if(f.cutsDirty){f.cutsDirty=false;if(f===player)renderScreenCuts(f);}
     for(const [f,id] of[[player,'gdP'],[enemy,'gdE']]){const g=$(id);g.firstElementChild.style.width=f.guardE+'%';g.classList.toggle('lock',f.guardLock);}
