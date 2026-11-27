@@ -1771,7 +1771,7 @@ function frame(now){
 
 setupFighters();
 requestAnimationFrame(frame);
-window.__pv=pv;window.__crowd=crowdAu;window.__game={get player(){return player;},get enemy(){return enemy;},get mode(){return mode;},get result(){return lastResult;},startFight,fire,THREE,fx:{refreshScreenFx,noseFx,quake,timeUp,pickZone}};
+window.__pv=pv;window.__crowd=crowdAu;window.__dbl=()=>cine.double;Object.defineProperty(window,'__camera',{get:()=>camera});window.__game={get player(){return player;},get enemy(){return enemy;},get mode(){return mode;},get result(){return lastResult;},startFight,fire,THREE,fx:{refreshScreenFx,noseFx,quake,timeUp,pickZone}};
 })();
 </script>
 </body>
