@@ -101,9 +101,12 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:'Oswald','Roboto Cond
 #zone .ln{display:none}
 /* светящийся белый прицел: линии идут от края до края экрана, центр — центр зоны ударов */
 #xh{position:fixed;inset:0;pointer-events:none;z-index:1}
-#xh i{position:absolute;background:#fff;border-radius:2px;box-shadow:0 0 4px 1px rgba(255,255,255,.95),0 0 12px 3px rgba(190,225,255,.7),0 0 26px 6px rgba(120,190,255,.4)}
-#xh .v{left:72.5%;top:50%;width:2px;height:clamp(42px,14.6vh,65px);margin:calc(clamp(42px,14.6vh,65px)/-2) 0 0 -1px;opacity:.85}
-#xh .h{top:50%;left:72.5%;height:2px;width:clamp(42px,14.6vh,65px);margin:-1px 0 0 calc(clamp(42px,14.6vh,65px)/-2);opacity:.85}
+#xh i{position:absolute;border-radius:2px}
+/* линии с плавным затуханием к краям (fade out) и свечением через drop-shadow, чтобы свечение тоже затухало */
+#xh .v,#xh .h{filter:drop-shadow(0 0 3px rgba(255,255,255,.95)) drop-shadow(0 0 9px rgba(160,210,255,.7)) drop-shadow(0 0 18px rgba(110,180,255,.4))}
+#xh .v{left:72.5%;top:50%;width:2px;height:clamp(59px,20.4vh,91px);margin:calc(clamp(59px,20.4vh,91px)/-2) 0 0 -1px;background:linear-gradient(to bottom,rgba(255,255,255,0),#fff 32%,#fff 68%,rgba(255,255,255,0));opacity:.9}
+#xh .h{top:50%;left:72.5%;height:2px;width:clamp(59px,20.4vh,91px);margin:-1px 0 0 calc(clamp(59px,20.4vh,91px)/-2);background:linear-gradient(to right,rgba(255,255,255,0),#fff 32%,#fff 68%,rgba(255,255,255,0));opacity:.9}
+#xh .c{background:#fff;box-shadow:0 0 4px 1px rgba(255,255,255,.95),0 0 10px 3px rgba(160,210,255,.6)}
 #xh .c{left:72.5%;top:50%;width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;opacity:.95}
 .q{position:absolute;width:50%;height:50%;pointer-events:none;display:flex;align-items:flex-end;justify-content:center;padding-bottom:7px;
   color:rgba(255,255,255,.4);font-size:clamp(9px,2.7vh,13px);text-align:center;line-height:1.2;text-shadow:0 1px 0 #000}
@@ -1397,12 +1400,12 @@ function applyCineCam(rdt){
   const f=V(E.x-P.x,0,E.z-P.z);if(f.lengthSq()<1e-6)f.set(0,0,-1);f.normalize();
   const ra=V(-f.z,0,f.x),t=cine.rt,k=clamp(t/4.5,0,1),vr=cine.variant;
   let sgn=cine.side?1:-1,dist,back,h,look,fov,roll;
-  if(vr===1){dist=3.4-.8*k;back=-.7;h=5.4-1.0*k;look=V(M.x+f.x*.2,.5,M.z+f.z*.2);fov=56-4*k;roll=0;}         // сверху: камера над боем, взгляд вниз
+  if(vr===1){dist=5.6-.9*k;back=-.9;h=7.4-.9*k;look=V(M.x+f.x*.2,.9,M.z+f.z*.2);fov=66-4*k;roll=0;}         // сверху: камера над боем, взгляд вниз
   else if(vr===2){dist=3.9-.7*k;back=-.3+.3*k;h=1.5+.15*k;look=V(M.x+f.x*.5,1.8,M.z+f.z*.5);fov=48-4*k;roll=.03;}  // сбоку вблизи: голова соперника крупно
   else{dist=6.2-1.6*easeOut(k);back=-1.6+.8*k;h=.3+.35*k;look=V(M.x+f.x*.25,1.55+.1*k,M.z+f.z*.25);fov=58-4*k;roll=.05;}   // снизу (классика)
   const place=(sg,d)=>M.clone().addScaledVector(ra,sg*d).addScaledVector(f,back);
   // камера не должна оказываться в толпе/на трибунах (иначе чёрный экран): выбираем сторону, где ближе к центру зала, и ужимаем дистанцию
-  const LIM=6.4;
+  const LIM=vr===1?9.2:6.4;                                 // верхняя камера висит над толпой, ей можно дальше от центра
   let pos=place(sgn,dist),alt=place(-sgn,dist);
   if(Math.hypot(alt.x,alt.z)+.01<Math.hypot(pos.x,pos.z)){pos=alt;sgn=-sgn;}
   for(let i=0;i<8&&Math.hypot(pos.x,pos.z)>LIM&&dist>1.8;i++){dist-=.4;pos=place(sgn,dist);}
