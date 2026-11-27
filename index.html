@@ -142,6 +142,7 @@ body.inmenu .hud,body.inmenu #blk,body.inmenu #zone,body.inmenu #joyZone,body.in
 .ttl small{display:block;font-size:.3em;letter-spacing:6px;color:#9fc4ff;font-weight:500;margin-top:6px;text-shadow:none}
 .mbtn{font:inherit;font-weight:700;font-size:clamp(20px,6.8vh,30px);letter-spacing:2px;color:#fff;border:none;border-radius:16px;padding:clamp(10px,3.4vh,16px) 22px;cursor:pointer;touch-action:manipulation;
   background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.06));border:2px solid rgba(160,200,255,.55);box-shadow:0 6px 0 rgba(0,10,40,.6),0 0 24px rgba(60,130,255,.25);text-shadow:0 2px 0 rgba(0,0,0,.4);transition:transform .08s,box-shadow .08s,filter .15s}
+.mbtn#mCust{background:linear-gradient(180deg,#14337f,#071a52);border-color:#6aa0ff;box-shadow:0 6px 0 rgba(0,8,34,.75),0 0 22px rgba(30,90,220,.35)}
 .mbtn.main{background:linear-gradient(180deg,#4aa0ff,#1c54d8);border-color:#cfe4ff}
 .mbtn:active{transform:translateY(5px);box-shadow:0 1px 0 rgba(0,10,40,.6),0 0 24px rgba(60,130,255,.25);filter:brightness(1.15)}
 #cust{align-items:stretch;justify-content:flex-end}
@@ -759,39 +760,63 @@ class Fighter{
     const head=this.head=new THREE.Group();head.position.set(0,2.75,0);body.add(head);
     const skull=toon(sph(.57,28,20),skinM);skull.scale.set(1,.96,.99);head.add(skull);
     for(const s of[-1,1])add(toon(sph(.11),skinM),s*.55,-.02,.02,head);
-    // ---- причёски: buzz / curly / wavy / long / dreads (все по центру головы, не смещены назад) ----
-    {const hs=c.hairStyle||'curly',hcol=new THREE.Color(c.hair),hmat=mat(c.hair);seed=5;
-     const hmD=new THREE.MeshToonMaterial({color:c.hair,gradientMap:grad,side:THREE.DoubleSide});
-     const shell=(rad,thetaLen,tilt,y,z)=>{const g=new THREE.SphereGeometry(rad,28,18,0,Math.PI*2,0,thetaLen),m=new THREE.Mesh(g,hmD);m.rotation.x=tilt;m.position.set(0,y,z);head.add(m);return m;};
-     const hairY=z=>z<-.2?.3:(z<.1?.0:-.2);                                   // линия роста: выше на лбу, ниже на затылке
+    // ---- причёски: buzz / curly / wavy / long (шторы) / dreads — по центру головы, с тональными слоями для детализации ----
+    {const hs=c.hairStyle||'curly',base=new THREE.Color(c.hair);seed=5;
+     const tone=(f)=>{const t=base.clone();if(f<0)t.multiplyScalar(1+f);else t.lerp(new THREE.Color(0xffffff),f);return mat(t.getHex());};
+     const hmat=mat(c.hair),hmD=tone(-.4),hmL=tone(.09),hmL2=tone(.045);
+     const dbl=col=>new THREE.MeshToonMaterial({color:col,gradientMap:grad,side:THREE.DoubleSide});
+     const hmC=dbl(c.hair),hmCD=dbl(base.clone().multiplyScalar(.62).getHex());
+     const shell=(m,rad,thetaLen,tilt,y,z)=>{const g=new THREE.SphereGeometry(rad,32,20,0,Math.PI*2,0,thetaLen),mm=new THREE.Mesh(g,m);mm.rotation.x=tilt;mm.position.set(0,y,z);head.add(mm);return mm;};
+     const hairY=z=>z<-.2?.3:(z<.1?.0:-.2);
      const pt=(th,ph,r)=>V(r*Math.sin(th)*Math.cos(ph),r*Math.cos(th)*.97,r*Math.sin(th)*Math.sin(ph));
      const ok=v=>v.y>hairY(v.z);
-     if(hs==='buzz'){shell(.545,1.5,.35,.03,.01);}
-     else if(hs==='curly'){
-       shell(.56,1.5,.3,.04,.01);
-       for(let i=0;i<46;i++){const v=pt(Math.acos(1-srand()*1.0),srand()*Math.PI*2,.54);if(!ok(v)||(v.z<-.25&&v.y<.5))continue;
-         const cu=toon(sph(.1+srand()*.07,10,8),hmat);cu.position.copy(v);cu.position.y+=.05;head.add(cu);}
-       for(const [x,y] of[[-.2,.52],[0,.56],[.2,.52],[-.34,.4],[.34,.4]]){const bg=toon(sph(.1,10,8),hmat);bg.position.set(x,y,-.36);head.add(bg);}   // кудряшки на лбу
+     const pickT=()=>pick([hmat,hmat,hmD,hmL2,hmL]);
+     const ell=(m,r,sx,sy,sz,pos,rx,ry,rz)=>{const e=toon(sph(r,10,8),m);e.scale.set(sx,sy,sz);e.position.copy(pos);e.rotation.set(rx||0,ry||0,rz||0);head.add(e);return e;};
+     if(hs==='buzz'){
+       shell(hmCD,.538,1.72,.35,.03,.01);                                   // «фейд» — тёмная кромка вокруг висков и затылка
+       shell(hmC,.546,1.5,.35,.03,.01);
+       for(const sx of[-1,1])ell(hmD,.06,.8,1.9,.7,V(sx*.505,.04,-.06));       // бачки
+       for(let i=0;i<22;i++){const v=pt(Math.acos(1-srand()*.8),srand()*Math.PI*2,.553);if(ok(v)&&!(v.z<-.25&&v.y<.5))ell(i%3?hmD:hmL2,.04,1.4,.5,1,v,0,srand()*3,0);}   // фактура щетины
+     }else if(hs==='curly'){
+       shell(hmCD,.55,1.55,.3,.04,.01);shell(hmC,.57,1.45,.3,.05,.01);
+       for(let i=0;i<90;i++){const v=pt(Math.acos(1-srand()*1.02),srand()*Math.PI*2,.545+srand()*.03);if(!ok(v)||(v.z<-.25&&v.y<.5))continue;
+         const r=.075+srand()*.075;ell(pickT(),r,1,.9+srand()*.3,1,v.clone().add(V(0,.05,0)),srand()*3,srand()*3,0);}
+       for(let i=0;i<34;i++){const v=pt(Math.acos(1-srand()*.7),srand()*Math.PI*2,.6);if(!ok(v)||(v.z<-.2&&v.y<.5))continue;ell(hmL,.055,1,1,1,v.clone().add(V(0,.04,0)));}   // верхние блики
+       for(const [x,y] of[[-.26,.52],[-.1,.57],[.08,.57],[.24,.52],[-.38,.4],[.38,.4],[0,.5]])ell(pickT(),.095,1,.95,.9,V(x,y,-.37));      // кудряшки на лбу
+       for(let i=0;i<10;i++){const a2=Math.PI/2+(i-4.5)*.22;ell(pickT(),.1,1,1,1,V(Math.cos(a2)*.5,-.1-.06*(i%2),Math.sin(a2)*.5));}        // кудри на затылке
      }else if(hs==='wavy'){
-       shell(.56,1.55,.3,.04,.01);
-       for(const [th,n] of[[.35,5],[.7,9],[1.05,12],[1.35,13]])for(let k=0;k<n;k++){
-         const ph=k/n*Math.PI*2,v=pt(th,ph,.545);if(!ok(v)||(v.z<-.25&&v.y<.5))continue;
-         const w=toon(sph(.13,12,8),hmat);w.scale.set(1.7,.6,1.05);w.position.copy(v);w.position.y+=.045+Math.sin(k*1.7+th*4)*.03;w.rotation.y=-ph+Math.PI/2;w.rotation.z=Math.sin(k*1.3)*.4;head.add(w);}
-       for(const s2 of[-1,1]){const sb=toon(sph(.12,10,8),hmat);sb.scale.set(.6,1.8,.7);sb.position.set(s2*.5,-.12,.0);sb.rotation.z=s2*.15;head.add(sb);}   // волнистые виски
-       for(const [x,y,r] of[[-.18,.5,.3],[.05,.54,-.2],[.25,.48,.25]]){const fr=toon(sph(.12,10,8),hmat);fr.scale.set(1.6,.55,.9);fr.position.set(x,y,-.38);fr.rotation.z=r;head.add(fr);}   // чёлка волной
+       shell(hmCD,.55,1.55,.3,.04,.01);shell(hmC,.565,1.5,.3,.05,.01);
+       const rows=[[.28,3],[.52,6],[.78,9],[1.02,11],[1.24,13],[1.44,14]];
+       rows.forEach(([th,n],ri)=>{for(let k=0;k<n;k++){
+         const ph=k/n*Math.PI*2+ri*.2,v=pt(th,ph,.56);if(!ok(v)||(v.z<-.25&&v.y<.5))continue;
+         const w=toon(sph(.14,12,8),pickT());w.scale.set(1.8,.55,1.1);w.position.copy(v);w.position.y+=.045+Math.sin(k*1.7+th*4)*.035;w.rotation.set(Math.sin(k)*.2,-ph+Math.PI/2,Math.sin(k*1.3)*.45);head.add(w);}});
+       for(const sx of[-1,1]){for(let i=0;i<3;i++)ell(pickT(),.11,.7,1.8,.8,V(sx*(.5+i*.012),-.08-i*.12,.02+i*.07),0,0,sx*(.12+i*.04));}   // волнистые виски
+       for(const [x,y,r] of[[-.26,.5,.4],[-.06,.55,.1],[.12,.55,-.15],[.28,.48,-.4]])ell(pickT(),.12,1.6,.5,.9,V(x,y,-.39),0,0,r);              // чёлка волной
      }else if(hs==='long'){
-       shell(.56,1.55,.3,.05,.01);
-       const back=toon(sph(.5,18,14),hmat);back.scale.set(1.0,.95,.5);back.position.set(0,-.3,.3);head.add(back);                // занавес сзади до плеч
-       for(const s2 of[-1,1]){const sd=toon(sph(.2,12,10),hmat);sd.scale.set(.6,2.1,.6);sd.position.set(s2*.5,-.28,.02);sd.rotation.z=s2*.06;head.add(sd);}   // пряди по бокам лица
-       for(const [x,y,r] of[[-.22,.52,.35],[.0,.55,0],[.22,.52,-.35]]){const fr=toon(sph(.13,10,8),hmat);fr.scale.set(1.5,.6,.9);fr.position.set(x,y,-.4);fr.rotation.z=r;head.add(fr);}
+       // «шторы»: пробор по центру, два занавеса прядей обрамляют лицо и падают до плеч
+       shell(hmCD,.545,1.58,.28,.04,.01);shell(hmC,.56,1.5,.28,.05,.01);
+       const part=toon(new THREE.BoxGeometry(.018,.02,.5),mat(base.clone().multiplyScalar(.45).getHex()));part.position.set(0,.545,-.12);part.rotation.x=.12;head.add(part);   // линия пробора
+       for(const sx of[-1,1])for(let st=0;st<9;st++){
+         const j=st/8,ph=sx>0?(-Math.PI/2+.5+j*1.25):(-Math.PI/2-.5-j*1.25);          // от лба к затылку вдоль головы
+         const rt=pt(.38,ph,.545),m1=pt(.95,ph,.575),m2=pt(1.32,ph,.6),lo=pt(1.5,ph,.61),
+               pts=[rt,m1,m2,V(lo.x*1.0,-.18,lo.z*(j<.4?1.04:1)),V(lo.x*1.03,-.55-.1*(1-j),lo.z*(j<.4?1.06:1)),V(lo.x*.98,-.78-.05*(1-j)+.05,lo.z*(j<.4?1.04:1))];
+         const crv=new THREE.CatmullRomCurve3(pts),r=.062+(1-Math.abs(j-.5)*1.4)*.012,tm=pickT(),
+               tube=new THREE.Mesh(new THREE.TubeGeometry(crv,18,r,6,false),tm);head.add(tube);
+         const tip=toon(sph(r*.85,8,6),tm);tip.position.copy(pts[5]);head.add(tip);
+         if(st%2===0){const crv2=new THREE.CatmullRomCurve3(pts.map(q=>V(q.x*1.035,q.y,q.z*1.02)));head.add(new THREE.Mesh(new THREE.TubeGeometry(crv2,18,r*.62,5,false),hmL2));}   // внешний слой для объёма
+       }
+       const back=toon(sph(.5,18,14),hmD);back.scale.set(1.02,.95,.5);back.position.set(0,-.3,.32);head.add(back);                       // затылок под шторами
+       for(let i=0;i<9;i++){const a2=Math.PI/2+(i-4)*.3;ell(pickT(),.1,.8,3.4,.6,V(Math.cos(a2)*.5,-.35,Math.sin(a2)*.5+.04));}
      }else if(hs==='dreads'){
-       shell(.55,1.45,.3,.05,.01);
-       const dd=(v,len,rad)=>{const n=v.clone().normalize(),d1=n.clone().multiplyScalar(.8).add(V(0,-.2,0)).normalize(),p1=v.clone().addScaledVector(d1,.2);
-         const d2=V(n.x*.25,-1,n.z*.25).normalize(),p2=p1.clone().addScaledVector(d2,len);
-         const mk=(a,b,r0,r1)=>{const dir=b.clone().sub(a),l=dir.length(),c1=toon(new THREE.CylinderGeometry(r1,r0,l,8),hmat);c1.position.copy(a).addScaledVector(dir,.5);c1.quaternion.setFromUnitVectors(Y,dir.divideScalar(l));head.add(c1);};
-         mk(v,p1,rad,rad);mk(p1,p2,rad,rad*.8);const tip=toon(sph(rad*.82,8,6),hmat);tip.position.copy(p2);head.add(tip);};
-       for(let i=0;i<26;i++){const th=.25+srand()*1.25,ph=srand()*Math.PI*2,v=pt(th,ph,.53);if(!ok(v)||(v.z<-.2&&v.y<.55))continue;dd(v,.35+srand()*.5,.05);}
-       for(const x of[-.4,.4])dd(V(x,.32,-.3),.28,.045);   // короткие дреды у висков спереди
+       shell(hmCD,.55,1.45,.3,.05,.01);
+       const ring=new THREE.MeshToonMaterial({color:0xc8b070,gradientMap:grad});
+       const dd=(v,len,rad,kink)=>{const n=v.clone().normalize(),d1=n.clone().multiplyScalar(.85).add(V(0,-.15,0)).normalize(),p1=v.clone().addScaledVector(d1,.16);
+         const d2=V(n.x*.45+kink,-1,n.z*.45).normalize(),p2=p1.clone().addScaledVector(d2,len*.5),d3=V(n.x*.15-kink*.7,-1,n.z*.15+kink*.5).normalize(),p3=p2.clone().addScaledVector(d3,len*.5);
+         const tm=pickT(),mk=(a,b2,r0,r1)=>{const dir=b2.clone().sub(a),l=dir.length(),cy=toon(new THREE.CylinderGeometry(r1,r0,l,8),tm);cy.position.copy(a).addScaledVector(dir,.5);cy.quaternion.setFromUnitVectors(Y,dir.divideScalar(l));head.add(cy);};
+         mk(v,p1,rad,rad);mk(p1,p2,rad,rad*.95);mk(p2,p3,rad*.95,rad*.8);const tip=toon(sph(rad*.82,8,6),hmD);tip.position.copy(p3);head.add(tip);
+         if(srand()<.3){const rg=toon(new THREE.TorusGeometry(rad*1.02,rad*.28,6,10),ring);rg.position.copy(p2).addScaledVector(d3,-.06);rg.quaternion.setFromUnitVectors(Z,d3.clone().normalize());head.add(rg);}};   // кольца-зажимы
+       let made=0;for(let i=0;i<120&&made<42;i++){const th=.22+srand()*1.3,ph=srand()*Math.PI*2,v=pt(th,ph,.535);if(!ok(v)||(v.z<-.2&&v.y<.55))continue;dd(v,.38+srand()*.5,.044+srand()*.012,(srand()-.5)*.25);made++;}
+       for(const x of[-.42,-.32,.32,.42])dd(V(x,.3+srand()*.05,-.3+srand()*.08),.3+srand()*.14,.04,0);
      }
     }
     // face (-z)
