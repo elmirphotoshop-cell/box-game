@@ -34,11 +34,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b1030;font-family:'O
 @keyframes flow{to{stroke-dashoffset:0}}
 @keyframes bead{0%{transform:translateY(-2px);opacity:.2}30%{opacity:1}100%{transform:translateY(5px);opacity:.9}}
 @keyframes pool{from{opacity:.75}to{opacity:1}}
-.cutrow{display:flex;gap:2px;margin-top:2px;min-height:40px;pointer-events:none}#hudR .cutrow{justify-content:flex-end}
-.cutrow svg{width:34px;height:40px;filter:drop-shadow(0 1px 0 #000);animation:cutin .35s ease-out}
-.cutrow svg .dr{animation:cdrip 1.8s ease-in infinite}
 @keyframes cutin{from{transform:scale(1.8) rotate(-12deg);opacity:0}to{transform:none;opacity:1}}
-@keyframes cdrip{0%{transform:translateY(-1px)}60%{transform:translateY(2px)}100%{transform:translateY(-1px)}}
 .srow{display:flex;gap:4px;margin-top:3px}.srow .sbar{margin-top:0;flex:7}.srow .sbar.bst{flex:3}
 .sbar.bst i{background:linear-gradient(#9fe0ff,#2f86e0)}
 .sbar.empty i{background:linear-gradient(#ff8a5a,#e0281f)}
@@ -73,7 +69,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b1030;font-family:'O
 @keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 
 /* Block (hold): two separate buttons */
-#blk{position:fixed;left:max(12px,env(safe-area-inset-left));top:max(134px,calc(env(safe-area-inset-top) + 128px));display:flex;flex-direction:column;gap:16px;z-index:3}
+#blk{position:fixed;left:max(12px,env(safe-area-inset-left));top:max(112px,calc(env(safe-area-inset-top) + 106px));display:flex;flex-direction:column;gap:16px;z-index:3}
 .bb{width:clamp(76px,21vh,104px);height:clamp(52px,14vh,70px);border:4px solid #000;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;
   color:#fff;font-size:clamp(12px,3.6vh,17px);line-height:1.05;text-shadow:0 2px 0 rgba(0,0,0,.6);touch-action:none;
   box-shadow:0 6px 0 rgba(0,0,0,.55),inset 0 5px 0 rgba(255,255,255,.28);transition:transform .05s,box-shadow .05s,filter .05s}
@@ -155,11 +151,11 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b1030;font-family:'O
 <div id="fxs"><div id="cuts"></div><div id="scut"></div><div class="br" id="brL"></div><div class="br" id="brR"></div><div id="nose"></div><div id="drop"></div></div>
 <div class="hud" id="hudL"><div class="name" id="nP">Боксёр</div><div class="bar" id="hpP"><i></i></div>
   <div class="sub"><div class="mb hd" id="hdP" data-l="ГОЛОВА"><i></i></div><div class="mb bd" id="bdP" data-l="КОРПУС"><i></i></div></div>
-  <div class="srow"><div class="sbar" id="stP"><i></i></div><div class="sbar bst" id="buP"><i></i></div></div><div class="gbar" id="gdP"><i></i></div><div class="cutrow" id="ctP"></div></div>
+  <div class="srow"><div class="sbar" id="stP"><i></i></div><div class="sbar bst" id="buP"><i></i></div></div><div class="gbar" id="gdP"><i></i></div></div>
 <div id="timer">3:00</div>
 <div class="hud" id="hudR"><div class="name" id="nE">Соперник</div><div class="bar" id="hpE"><i></i></div>
   <div class="sub"><div class="mb hd" id="hdE" data-l="ГОЛОВА"><i></i></div><div class="mb bd" id="bdE" data-l="КОРПУС"><i></i></div></div>
-  <div class="srow"><div class="sbar" id="stE"><i></i></div><div class="sbar bst" id="buE"><i></i></div></div><div class="gbar" id="gdE"><i></i></div><div class="cutrow" id="ctE"></div></div>
+  <div class="srow"><div class="sbar" id="stE"><i></i></div><div class="sbar bst" id="buE"><i></i></div></div><div class="gbar" id="gdE"><i></i></div></div>
 <div id="flash"></div><div id="wflash"></div><div id="edge"></div>
 <div id="msg"></div>
 
@@ -1298,7 +1294,6 @@ function refreshScreenFx(){
 window.addEventListener('resize',()=>{fxKey='';refreshScreenFx();});
 function noseFx(){for(const e of[noseEl]){e.classList.remove('go');void e.offsetWidth;e.classList.add('go');}}
 
-const CUT_SVG='<svg viewBox="0 0 40 48"><path d="M4 12 L11 8 L16 13 L22 7 L28 12 L36 6 L34 11 L29 15 L22 11 L17 17 L11 12 Z" fill="#7a0a12"/><path d="M6 12 L11 10 L16 15 L22 9 L28 14 L34 9" stroke="#e03040" stroke-width="1.1" fill="none"/><path class="dr" d="M18 17 Q16 26 19 33 Q22 26 20 17 Z" fill="#a50f1a"/><circle class="dr" cx="19" cy="37" r="3.2" fill="#8a0c16"/><circle cx="18" cy="36" r=".9" fill="#ffc4c8"/></svg>';
 /* большая сечка на экране игрока: рваная рана у края экрана, лужа, потёки с каплями */
 function cutSVG(i,seed){
   let sd=seed*9301+i*49297+233;const r=()=>{sd=(sd*9301+49297)%233280;return sd/233280;};
@@ -1327,7 +1322,6 @@ function renderScreenCuts(f){
     for(let i=0;i<n;i++)svg+=cutSVG(i,(f.cutSeed||1)+(side==='R'?97:0));
     el.insertAdjacentHTML('beforeend','<div class="sc '+side+'">'+svg+'</div>');}
 }
-function renderCuts(f,el){el.innerHTML='';const n=f.cutN.L+f.cutN.R;for(let i=0;i<n;i++)el.insertAdjacentHTML('beforeend',CUT_SVG);}
 let last=performance.now();
 const edge=$('edge');
 function constrain(){
@@ -1354,7 +1348,7 @@ function frame(now){
       hd.firstElementChild.style.width=(f.headHp/10)+'%';bd.firstElementChild.style.width=(f.bodyHp/10)+'%';
       st.firstElementChild.style.width=f.stamina+'%';st.classList.toggle('empty',f.exhaustT>0);bu.firstElementChild.style.width=(f.burst/BURST_MAX*100)+'%';};
     hbar(player,hpP,$('hdP'),$('bdP'),stP,$('buP'));hbar(enemy,hpE,$('hdE'),$('bdE'),stE,$('buE'));
-    for(const [f,id] of[[player,'ctP'],[enemy,'ctE']])if(f.cutsDirty){f.cutsDirty=false;renderCuts(f,$(id));if(f===player)renderScreenCuts(f);}
+    for(const f of[player,enemy])if(f.cutsDirty){f.cutsDirty=false;if(f===player)renderScreenCuts(f);}
     for(const [f,id] of[[player,'gdP'],[enemy,'gdE']]){const g=$(id);g.firstElementChild.style.width=f.guardE+'%';g.classList.toggle('lock',f.guardLock);}
     edge.className=player.parryT>0?'par':player.guardType==='high'?'hi':player.guardType==='low'?'lo':'';
   }
