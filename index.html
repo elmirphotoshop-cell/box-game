@@ -1235,14 +1235,13 @@ class Fighter{
     if(st==='hurt'){const k=Math.sin(clamp(this.t/this.hurtDur,0,1)*Math.PI);rx+=.3*k;py-=.05*k;}
     if(st==='stun'){rx+=.18;rz+=Math.sin(tt*5)*.14;py-=.08;}
     if(st==='ko'&&this.koType==='body'){
-      // нокаут в корпус: хватается за живот, складывается пополам, оседает на колени и валится на бок
-      const t=this.t,fold=easeOut(clamp(t/.4,0,1)),sink=easeIO(clamp((t-.35)/.5,0,1)),top=Math.pow(clamp((t-.85)/.4,0,1),2);
-      const bounce=t>1.25?.07*Math.exp(-(t-1.25)*9)*Math.abs(Math.sin((t-1.25)*18)):0;
-      const th=-1.1*fold-.3*sink+.55*top,H0=1.12,hipY=H0-.62*sink+.1*top+bounce;     // складывается в поясе: пивот — таз, стопы остаются на полу
-      rx=th;rz=this.koSide*1.45*top;ry=this.koSide*.4*fold;py=hipY-H0*Math.cos(th);lunge=H0*Math.sin(th)-.0;
-      this._koLeg=-th;
-      if(!this.koHit&&t>=1.15){this.koHit=true;shake=Math.max(shake,.4);if(this.isP)vib([0,80]);burst(this.group.position.clone().setY(.3),14,0xffffff);sfx.big();}
-      if(this.legs){this.legs[0].rotation.x=-th+.25+1.15*sink-.5*top;this.legs[1].rotation.x=-th-.2+1.0*sink-.4*top;this.legs[0].position.y=1.12;this.legs[1].position.y=1.12;}
+      // нокаут в корпус: хватается за живот, слегка сгибается и валится ПРЯМО НА БОК (вправо или влево), удерживая живот
+      const t=this.t,fold=easeOut(clamp(t/.3,0,1)),fall=Math.pow(clamp((t-.25)/.6,0,1),2.1),
+            bounce=t>.85?.06*Math.exp(-(t-.85)*10)*Math.abs(Math.sin((t-.85)*20)):0,th=-.55*fold,H0=1.12;
+      rx=th;rz=this.koSide*1.52*fall;ry=this.koSide*.1*fold;
+      py=(H0-H0*Math.cos(th))*-1-.1*fold+.5*fall+bounce;lunge=H0*Math.sin(th);
+      if(!this.koHit&&t>=.85){this.koHit=true;shake=Math.max(shake,.4);if(this.isP)vib([0,80]);burst(this.group.position.clone().setY(.3),14,0xffffff);sfx.big();}
+      if(this.legs){const bk=.5*fold+.35*fall;this.legs[0].rotation.x=-th+.25+bk;this.legs[1].rotation.x=-th-.2+bk*.9;this.legs[0].position.y=1.12;this.legs[1].position.y=1.12;}
     }else if(st==='ko'){const f=koFall(this.t);rx=1.5*f.a;py=.12*f.a+f.b*.25;lunge=0;if(!this.koHit&&this.t>=.3){this.koHit=true;shake=Math.max(shake,.45);if(this.isP)vib([0,80]);burst(this.group.position.clone().setY(.3),14,0xffffff);sfx.big();}}
     {const sm=this.sm||(this.sm={rx:0,ry:0,rz:0,py:0,lu:0}),kb=st==='ko'?1:1-Math.exp(-dt*(st==='punch'?90:22));
      sm.rx+=(rx-sm.rx)*kb;sm.ry+=(ry-sm.ry)*kb;sm.rz+=(rz-sm.rz)*kb;sm.py+=(py-sm.py)*kb;sm.lu+=(lunge-sm.lu)*kb;
@@ -1693,7 +1692,7 @@ function frame(now){
     const g=player.group;g.updateMatrixWorld(true);
     const eye=g.localToWorld(V(0,2.75,.25+player.root.position.z*.5));
     const sh=shake*shake*3,mv=Math.min(1,Math.hypot(player.mvx,player.mvy));
-    let ko=0;if(player.state==='ko')ko=player.koType==='body'?clamp(player.t/1.1,0,1)*clamp(player.t/1.1,0,1):koFall(player.t).a;
+    let ko=0;if(player.state==='ko')ko=player.koType==='body'?Math.pow(clamp(player.t/.85,0,1),2):koFall(player.t).a;
     eye.addScaledVector(player.f,camPush);
     eye.y=eye.y*(1-ko)+.5*ko+Math.abs(Math.sin(player.stepPh))*.05*player.stepAmp-.05-player.blockLo*.2-player.blockHi*.05+player.root.position.y*.6;
     camera.position.set(eye.x+rand(-1,1)*sh*.3,eye.y+rand(-1,1)*sh*.3,eye.z);
