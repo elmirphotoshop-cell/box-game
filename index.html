@@ -697,12 +697,19 @@ class Fighter{
     const add=(m,x,y,z,p)=>{m.position.set(x,y,z);p.add(m);return m;};
     const body=this.bodyG=new THREE.Group();r.add(body);
     // legs: baggy cargo pants + sneakers
-    this.legs=[];
-    for(const s of[-1,1]){                                    // нога на шарнире в бедре — для стойки и шагов
+    this.legs=[];this.knees=[];this.ankles=[];
+    const pantsL=new THREE.Color(c.pants).lerp(new THREE.Color(0xffffff),.08).getHex();
+    for(const s of[-1,1]){                                    // нога: бедро → КОЛЕНО (шарнир) → голень → лодыжка → кроссовок
       const lg=new THREE.Group();lg.position.set(s*.27,1.12,0);body.add(lg);this.legs.push(lg);
-      add(toon(new THREE.CylinderGeometry(.21,.27,1.0,12),mat(c.pants)),0,-.5,0,lg);
-      add(toon(new THREE.BoxGeometry(.07,.3,.22),mat(0x33363f)),s*.23,-.42,-.03,lg);
-      const shoe=toon(sph(.25),mat(c.shoes));shoe.scale.set(1,.55,1.55);add(shoe,0,-.96,-.1,lg);
+      const th=toon(new THREE.CylinderGeometry(.26,.225,.58,14),mat(c.pants));th.position.y=-.28;lg.add(th);                      // бедро (мешковатые карго)
+      add(toon(new THREE.BoxGeometry(.07,.3,.22),mat(0x33363f)),s*.235,-.27,-.03,lg);                                         // карман на бедре
+      const kn=new THREE.Group();kn.position.y=-.55;lg.add(kn);this.knees.push(kn);
+      kn.add(toon(sph(.225,16,12),mat(c.pants)));                                                                              // коленный сустав
+      const cap=toon(sph(.17,14,10),mat(pantsL));cap.scale.set(1,1.1,.7);cap.position.set(0,.01,-.15);kn.add(cap);              // выступающая коленная чашечка (складка штанины)
+      const sh=toon(new THREE.CylinderGeometry(.215,.25,.5,14),mat(c.pants));sh.position.y=-.25;kn.add(sh);                      // голень, расширяется книзу
+      const cuff=toon(new THREE.CylinderGeometry(.265,.265,.08,14),mat(pantsL));cuff.position.y=-.47;kn.add(cuff);              // низ штанины
+      const an=new THREE.Group();an.position.y=-.5;kn.add(an);this.ankles.push(an);
+      const shoe=toon(sph(.25),mat(c.shoes));shoe.scale.set(1,.55,1.55);shoe.position.set(0,.08,-.1);an.add(shoe);
     }
     const hips=toon(sph(.56),mat(c.pants));hips.scale.set(1,.7,.78);add(hips,0,1.2,0,body);
     // hoodie
@@ -1169,12 +1176,18 @@ class Fighter{
     {const target=clamp((this.mvSpd||0)/3.8,0,1);this.stepAmp=(this.stepAmp||0)+(target-(this.stepAmp||0))*Math.min(1,dt*10);
      this.stepPh=(this.stepPh||0)+dt*(this.mvSpd||0)*3.9;
      const amp=this.stepAmp,ph=this.stepPh,legs=this.legs;
-     if(legs){                                                              // стойка: левая нога вперёд, правая сзади, ноги на ширине плеч; шаг — маятник бёдер с подъёмом стопы
-       const lead=.34,trail=-.3,sw=.5*amp;
-       const aL=lead+Math.sin(ph)*sw,aR=trail+Math.sin(ph+Math.PI)*sw;
-       legs[0].rotation.x=aL;legs[1].rotation.x=aR;legs[0].rotation.y=-.12;legs[1].rotation.y=-.35;   // стопы повёрнуты: правая — почти поперёк
-       legs[0].position.y=1.12+Math.max(0,Math.cos(ph))*.1*amp;legs[1].position.y=1.12+Math.max(0,Math.cos(ph+Math.PI))*.1*amp;
-       legs[0].position.x=-.3;legs[1].position.x=.3;
+     if(legs){                                                              // правосторонняя стойка + цикл шага с работой коленей
+       const T=.58-.03,S=.5,sw=.5*amp,flex=(a,kk)=>T*Math.cos(a)+S*Math.cos(a-kk);
+       const base=[{a:.3,k:.1},{a:-.24,k:.2}];                           // левая вперёд (почти прямая), правая сзади (согнута, на носке)
+       let reach=[0,0];
+       for(let i=0;i<2;i++){
+         const phi=ph+i*Math.PI,swing=Math.max(0,Math.cos(phi)),                // swing>0 — нога переносится вперёд
+               a=base[i].a+Math.sin(phi)*sw,k=base[i].k+swing*.5*amp;
+         legs[i].rotation.x=a;legs[i].rotation.y=i?-.35:-.12;legs[i].position.x=i?.3:-.3;legs[i].position.y=1.12;
+         this.knees[i].rotation.x=-k;
+         this.ankles[i].rotation.x=-(a-k)+(i?.3:0)*(1-amp)+swing*.35*amp;        // стопа остаётся ровной на полу, носок слегка поднят при переносе
+         reach[i]=flex(a,k);}
+       const hi_=Math.max(reach[0],reach[1]);this.legDrop=Math.max(0,(T+S)-hi_);this.bodyG.position.y=-this.legDrop; // таз опускается так, чтобы опорная стопа стояла на полу
      }}
     py=(Math.abs(Math.sin(this.stepPh*1))*.06*this.stepAmp+Math.abs(Math.sin(tt*5))*.025*(1-this.stepAmp))*(1-bl);
     const tired=(this.stamina<20||this.exhaustT>0)&&st!=='ko';
@@ -1200,7 +1213,7 @@ class Fighter{
       rx=th;rz=this.koSide*1.52*fall;ry=this.koSide*.1*fold;
       py=(H0-H0*Math.cos(th))*-1-.1*fold+.5*fall+bounce;lunge=H0*Math.sin(th);
       if(!this.koHit&&t>=.85){this.koHit=true;shake=Math.max(shake,.4);if(this.isP)vib([0,80]);burst(this.group.position.clone().setY(.3),14,0xffffff);sfx.big();}
-      if(this.legs){const bk=.5*fold+.35*fall;this.legs[0].rotation.x=-th+.25+bk;this.legs[1].rotation.x=-th-.2+bk*.9;this.legs[0].position.y=1.12;this.legs[1].position.y=1.12;}
+      if(this.legs){const bk=.5*fold+.35*fall;this.legs[0].rotation.x=-th+.25+bk;this.legs[1].rotation.x=-th-.2+bk*.9;this.legs[0].position.y=1.12;this.legs[1].position.y=1.12;this.bodyG.position.y=0;this.knees[0].rotation.x=-(.5+1.0*fold+.4*fall);this.knees[1].rotation.x=-(.7+.9*fold+.4*fall);this.ankles[0].rotation.x=0;this.ankles[1].rotation.x=0;}
     }else if(st==='ko'){const f=koFall(this.t);rx=1.5*f.a;py=.12*f.a+f.b*.25;lunge=0;if(!this.koHit&&this.t>=.3){this.koHit=true;shake=Math.max(shake,.45);if(this.isP)vib([0,80]);burst(this.group.position.clone().setY(.3),14,0xffffff);sfx.big();}}
     {const sm=this.sm||(this.sm={rx:0,ry:0,rz:0,py:0,lu:0}),kb=st==='ko'?1:1-Math.exp(-dt*(st==='punch'?90:22));
      sm.rx+=(rx-sm.rx)*kb;sm.ry+=(ry-sm.ry)*kb;sm.rz+=(rz-sm.rz)*kb;sm.py+=(py-sm.py)*kb;sm.lu+=(lunge-sm.lu)*kb;
