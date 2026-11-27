@@ -753,7 +753,6 @@ class Fighter{
       add(toon(new THREE.CylinderGeometry(.21,.27,1.0,12),mat(c.pants)),0,-.5,0,lg);
       add(toon(new THREE.BoxGeometry(.07,.3,.22),mat(0x33363f)),s*.23,-.42,-.03,lg);
       const shoe=toon(sph(.25),mat(c.shoes));shoe.scale.set(1,.55,1.55);add(shoe,0,-.96,-.1,lg);
-      add(toon(new THREE.BoxGeometry(.5,.07,.85),mat(0xf2f2f2)),0,-1.07,-.1,lg);
     }
     const hips=toon(sph(.56),mat(c.pants));hips.scale.set(1,.7,.78);add(hips,0,1.2,0,body);
     // hoodie
