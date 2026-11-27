@@ -675,7 +675,10 @@ const HI_P=[V(-.24,2.64,-.6),V(.22,2.62,-.52)],HI_E=[V(-.22,2.62,-.84),V(.22,2.6
 const LO_P=[V(-.38,2.02,-.66),V(.34,1.98,-.56)],LO_E=[V(-.28,1.74,-.62),V(.28,1.72,-.54)];   // блок корпуса: руки прижаты к рёбрам, без приседа
 const _m=new THREE.Matrix4(),_zero=V(0,0,0),_f2=V(0,0,0),_a=V(0,0,0),_b=V(0,0,0),_c=V(0,0,0),_d=V(0,0,0),_e=V(0,0,0),_g=V(0,0,0),_h=V(0,0,0),_k=V(0,0,0),_u=V(0,0,0),_w=V(0,0,0),_q=new THREE.Quaternion(),Y=V(0,1,0),Z=V(0,0,1);
 /* резкое падение: ускорение вниз (как под действием гравитации), удар о пол и короткий отскок */
-function koFall(t){const D=.3;if(t<D){const u=t/D;return{a:u*u*u,b:0};}const q=t-D;return{a:1,b:.35*Math.exp(-q*11)*Math.abs(Math.sin(q*17))};}
+/* падение в нокаут в голову: подкашиваются колени → валится назад с ускорением → удар об пол и 2 отскока → расслабленная поза */
+function koParts(t){const buckle=easeOut(clamp(t/.3,0,1)),topple=Math.pow(clamp((t-.22)/.62,0,1),1.8),q=t-.86,
+  bounce=q>0?.1*Math.exp(-q*8)*Math.abs(Math.sin(q*15)):0,settle=clamp((t-.86)/.9,0,1);return{buckle,topple,bounce,settle};}
+function koFall(t){const k=koParts(t);return{a:k.topple,b:k.bounce};}
 function denyFx(){const e=$('stP');e.classList.remove('empty');void e.offsetWidth;e.classList.add('empty');sfx.buzz();vib([15,30,15]);
   const q=$('q'+lastQ);if(q){q.classList.add('no');setTimeout(()=>q.classList.remove('no'),160);}}
 
@@ -876,7 +879,7 @@ class Fighter{
     this.think=1.5;this.holdGuard=0;this.reacted=false;this.aim=V(0,2.5,0);this.aimPos=V(0,0,0);
     this.pos.copy(this.start);
     this.ex={a:.5,by:0,lid:.4,open:0,frown:.35,teeth:0};
-    this.root.rotation.set(0,0,0);this.root.position.set(0,0,0);
+    this.root.rotation.set(0,0,0);this.root.position.set(0,0,0);if(this.legs)for(const lg of this.legs)lg.rotation.z=0;
     const idle=this.isP?IDLE_P:IDLE_E;this.gp=idle.map(v=>v.clone());
     this.pole=[V(-.15,-1,.3),V(.15,-1,.3)];
   }
@@ -1225,14 +1228,23 @@ class Fighter{
       py=(H0-H0*Math.cos(th))*-1-.1*fold+.5*fall+bounce;lunge=H0*Math.sin(th);
       if(!this.koHit&&t>=.85){this.koHit=true;shake=Math.max(shake,.4);if(this.isP)vib([0,80]);burst(this.group.position.clone().setY(.3),14,0xffffff);sfx.big();}
       if(this.legs){const bk=.5*fold+.35*fall;this.legs[0].rotation.x=-th+.25+bk;this.legs[1].rotation.x=-th-.2+bk*.9;this.legs[0].position.y=1.12;this.legs[1].position.y=1.12;this.bodyG.position.y=0;this.knees[0].rotation.x=-(.5+1.0*fold+.4*fall);this.knees[1].rotation.x=-(.7+.9*fold+.4*fall);this.ankles[0].rotation.x=0;this.ankles[1].rotation.x=0;}
-    }else if(st==='ko'){const f=koFall(this.t);rx=1.5*f.a;py=.12*f.a+f.b*.25;lunge=0;if(!this.koHit&&this.t>=.3){this.koHit=true;shake=Math.max(shake,.45);if(this.isP)vib([0,80]);burst(this.group.position.clone().setY(.3),14,0xffffff);sfx.big();}}
+    }else if(st==='ko'){
+      const k=koParts(this.t),sd=this.koSide||1,sw=Math.sin(this.t*7)*.08*(1-k.topple);
+      rx=-.12*k.buckle*(1-Math.min(1,k.topple*2))+1.5*k.topple-.05*k.bounce*8;          // сначала чуть вперёд (колени подкосились), затем назад
+      rz=sd*(.12*k.buckle+.22*k.topple)+sw;ry=sd*.45*k.topple;                            // заваливается на бок и разворачивается
+      py=-.24*k.buckle*(1-k.topple)+.12*k.topple+k.bounce;lunge=-.35*k.topple;            // оседает, затем отъезжает назад при падении
+      if(this.legs){const kb=.95*k.buckle*(1-k.topple*.7);this.legs[0].rotation.x=.3+.25*k.buckle-.25*k.topple;this.legs[1].rotation.x=-.2+.15*k.buckle+.2*k.topple;
+        this.legs[0].rotation.z=-.05-.18*k.settle*sd;this.legs[1].rotation.z=.05+.22*k.settle*sd;                                    // ноги расходятся
+        this.knees[0].rotation.x=-kb;this.knees[1].rotation.x=-(kb*1.1+.1*k.settle);this.ankles[0].rotation.x=0;this.ankles[1].rotation.x=0;this.bodyG.position.y=0;this.legs[0].position.y=1.12;this.legs[1].position.y=1.12;}
+      if(!this.koHit&&this.t>=.84){this.koHit=true;shake=Math.max(shake,.5);if(this.isP)vib([0,80]);burst(this.group.position.clone().setY(.3),16,0xffffff);sfx.big();}
+    }
     {const sm=this.sm||(this.sm={rx:0,ry:0,rz:0,py:0,lu:0}),kb=st==='ko'?1:1-Math.exp(-dt*(st==='punch'?90:22));
      sm.rx+=(rx-sm.rx)*kb;sm.ry+=(ry-sm.ry)*kb;sm.rz+=(rz-sm.rz)*kb;sm.py+=(py-sm.py)*kb;sm.lu+=(lunge-sm.lu)*kb;
      rx=sm.rx;ry=sm.ry;rz=sm.rz;py=sm.py;lunge=sm.lu;}
     r.rotation.set(rx,ry,rz);r.position.set(0,py,-lunge);
     // head
     this.head.position.set(this.hP.x,2.58+this.hP.u,this.hP.z);
-    this.head.rotation.set(this.hk-this.hunch*.4+(st==='stun'?.25:0)+(st==='ko'?(this.koType==='body'?-.55:.3):0)-hi*.12-lo*.1-(tired?-.1:0),this.hy,this.hs+(st==='stun'?Math.sin(tt*5)*.25:0));
+    this.head.rotation.set(this.hk-this.hunch*.4+(st==='stun'?.25:0)+(st==='ko'?(this.koType==='body'?-.55:.25+.7*koParts(this.t).topple-.5*koParts(this.t).bounce*5):0)-hi*.12-lo*.1-(tired?-.1:0),this.hy,this.hs+(st==='stun'?Math.sin(tt*5)*.25:0)+(st==='ko'&&this.koType!=='body'?(this.koSide||1)*.5*koParts(this.t).topple:0));
     // flash on hit
     const fl=this.flash>0?this.flash*4:0;for(const m of this.flashMats)m.emissive.setRGB(fl*.7,fl*.65,fl*.55);
     // face expression
@@ -1309,7 +1321,7 @@ class Fighter{
     }else if(st==='hurt'){for(const g of H){g.y-=.25;g.z+=.15;}}
     else if(st==='stun'){for(const g of H){g.y-=.65;g.z+=.1;}}
     else if(st==='ko'&&this.koType==='body'){H[0]=V(-.2,1.5,-.5);H[1]=V(.2,1.42,-.5);}   // обе руки к животу
-    else if(st==='ko'){for(const g of H){g.y-=1.2;g.x*=1.6;}}
+    else if(st==='ko'){const k=koParts(this.t);H[0]=V(-.85-.35*k.settle,1.55-.5*k.buckle-.35*k.topple,-.3+.5*k.topple);H[1]=V(.85+.35*k.settle,1.5-.5*k.buckle-.35*k.topple,-.3+.5*k.topple);}   // руки обмякают и раскидываются
     const k=1-Math.exp(-dt*kk),kp=1-Math.exp(-dt*(A?40:14));
     for(let i=0;i<2;i++){
       this.pole[i].lerp(poleT[i],kp);
