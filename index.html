@@ -706,10 +706,10 @@ class Fighter{
       const kn=new THREE.Group();kn.position.y=-.55;lg.add(kn);this.knees.push(kn);
       kn.add(toon(sph(.225,16,12),mat(c.pants)));                                                                              // коленный сустав
       const cap=toon(sph(.17,14,10),mat(pantsL));cap.scale.set(1,1.1,.7);cap.position.set(0,.01,-.15);kn.add(cap);              // выступающая коленная чашечка (складка штанины)
-      const sh=toon(new THREE.CylinderGeometry(.215,.25,.5,14),mat(c.pants));sh.position.y=-.25;kn.add(sh);                      // голень, расширяется книзу
-      const cuff=toon(new THREE.CylinderGeometry(.265,.265,.08,14),mat(pantsL));cuff.position.y=-.47;kn.add(cuff);              // низ штанины
-      const an=new THREE.Group();an.position.y=-.5;kn.add(an);this.ankles.push(an);
-      const shoe=toon(sph(.25),mat(c.shoes));shoe.scale.set(1,.55,1.55);shoe.position.set(0,.08,-.1);an.add(shoe);
+      const sh=toon(new THREE.CylinderGeometry(.215,.245,.44,14),mat(c.pants));sh.position.y=-.22;kn.add(sh);                      // голень, расширяется книзу
+      const cuff=toon(new THREE.CylinderGeometry(.27,.27,.07,14),mat(pantsL));cuff.position.y=-.41;kn.add(cuff);              // низ штанины
+      const an=new THREE.Group();an.position.y=-.44;kn.add(an);this.ankles.push(an);
+      const shoe=toon(sph(.25),mat(c.shoes));shoe.scale.set(.84,.5,1.5);shoe.position.set(0,-.01,-.14);an.add(shoe);   // кроссовок вынесен вперёд и ниже штанины — не врезается в голень
     }
     const hips=toon(sph(.56),mat(c.pants));hips.scale.set(1,.7,.78);add(hips,0,1.2,0,body);
     // hoodie
@@ -1083,18 +1083,17 @@ class Fighter{
     }
     // скорость передвижения (м/с × 0.6 = ед. арены)
     this._px=this.pos.x;this._pz=this.pos.z;
-    let sp=0;this.mvSpd=0;
+    let sp=0;
     if(this.state==='idle')sp=(this.guard||this.swT>0||this.relT>0)?.6:1;
     else if(this.state==='punch')sp=this.t<this.atk.wind+this.atk.ext?.45:1;
-    if(sp>0&&(this.mvx||this.mvy)){
-      const rx=-this.f.z,rz=this.f.x;
-      const vx=this.mvx,vy=this.mvy>0?this.mvy*.9:this.mvy*.75;
-      let mx=rx*vx+this.f.x*vy,mz=rz*vx+this.f.z*vy;
-      const l=Math.hypot(mx,mz);if(l>1){mx/=l;mz/=l;}
+    {   // плавный разгон и торможение: ввод не сразу превращается в скорость
+      const rx=-this.f.z,rz=this.f.x,vx=sp>0?this.mvx:0,vy=sp>0?(this.mvy>0?this.mvy*.9:this.mvy*.75):0;
+      let tx=rx*vx+this.f.x*vy,tz=rz*vx+this.f.z*vy;const l=Math.hypot(tx,tz);if(l>1){tx/=l;tz/=l;}
       const lowF=this.stamina<25?.65+.35*(this.stamina/25):1;
-      let near=1;{const toO=(mx*this.f.x+mz*this.f.z);if(toO>0)near=1-clamp((SOFT-(this.dist-MINDIST))/SOFT,0,1)*clamp(toO,0,1)*.85;}   // у барьера шаг вперёд плавно замедляется
-      const spd=4.2*.9*sp*lowF*near;                                  // скорость увеличена в 1,5 раза
-      this.pos.x+=mx*spd*dt;this.pos.z+=mz*spd*dt;this.mvSpd=Math.hypot(mx,mz)*spd;
+      let near=1;{const toO=(tx*this.f.x+tz*this.f.z);if(toO>0)near=1-clamp((SOFT-(this.dist-MINDIST))/SOFT,0,1)*clamp(toO,0,1)*.85;}
+      const spd=4.2*.9*sp*lowF*near,hasIn=(tx||tz),k=1-Math.exp(-dt*(hasIn?7:10));    // разгон ~0.15 с, торможение ~0.1 с
+      this.sx=(this.sx||0)+(tx*spd-(this.sx||0))*k;this.sz=(this.sz||0)+(tz*spd-(this.sz||0))*k;
+      this.pos.x+=this.sx*dt;this.pos.z+=this.sz*dt;this.mvSpd=Math.hypot(this.sx,this.sz);
     }
     if(dt>1e-4){const mv_=this.mvx||this.mvy;this.vx=mv_?(this.pos.x-this._px)/dt:0;this.vz=mv_?(this.pos.z-this._pz)/dt:0;}else{this.vx=this.vz=0;}
     switch(this.state){
@@ -1173,16 +1172,18 @@ class Fighter{
     // body
     let rx=0,ry=0,rz=0,py=0,lunge=0;
     const moving=Math.min(1,Math.hypot(this.mvx,this.mvy)),hi=this.blockHi,lo=this.blockLo,bl=Math.max(hi,lo);
-    {const target=clamp((this.mvSpd||0)/3.8,0,1);this.stepAmp=(this.stepAmp||0)+(target-(this.stepAmp||0))*Math.min(1,dt*10);
-     this.stepPh=(this.stepPh||0)+dt*(this.mvSpd||0)*3.9;
+    {const target=clamp((this.mvSpd||0)/3.8,0,1);this.stepAmp=(this.stepAmp||0)+(target-(this.stepAmp||0))*(1-Math.exp(-dt*5));
+     this.stepPh=(this.stepPh||0)+dt*(this.mvSpd||0)*3.2;
      const amp=this.stepAmp,ph=this.stepPh,legs=this.legs;
      if(legs){                                                              // правосторонняя стойка + цикл шага с работой коленей
-       const T=.58-.03,S=.5,sw=.5*amp,flex=(a,kk)=>T*Math.cos(a)+S*Math.cos(a-kk);
+       const T=.58-.03,S=.44,sw=.5*amp,flex=(a,kk)=>T*Math.cos(a)+S*Math.cos(a-kk);
        const base=[{a:.3,k:.1},{a:-.24,k:.2}];                           // левая вперёд (почти прямая), правая сзади (согнута, на носке)
        let reach=[0,0];
        for(let i=0;i<2;i++){
-         const phi=ph+i*Math.PI,swing=Math.max(0,Math.cos(phi)),                // swing>0 — нога переносится вперёд
+         let phi=ph+i*Math.PI,swing=Math.sin(Math.max(0,Math.cos(phi))*Math.PI/2),   // swing>0 — нога переносится вперёд (плавная кривая)
                a=base[i].a+Math.sin(phi)*sw,k=base[i].k+swing*.5*amp;
+         const ls=this.lsm||(this.lsm=[{a:a,k:k},{a:a,k:k}]),kl=1-Math.exp(-dt*16);ls[i].a+=(a-ls[i].a)*kl;ls[i].k+=(k-ls[i].k)*kl;
+         a=ls[i].a;k=ls[i].k;
          legs[i].rotation.x=a;legs[i].rotation.y=i?-.35:-.12;legs[i].position.x=i?.3:-.3;legs[i].position.y=1.12;
          this.knees[i].rotation.x=-k;
          this.ankles[i].rotation.x=-(a-k)+(i?.3:0)*(1-amp)+swing*.35*amp;        // стопа остаётся ровной на полу, носок слегка поднят при переносе
