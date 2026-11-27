@@ -625,7 +625,7 @@ class Fighter{
     for(const s of[-1,1]){const m=toon(new THREE.BoxGeometry(.14,.035,.04),mat(c.beard));m.position.set(s*.085,-.16,-.55);m.rotation.z=-s*.25;head.add(m);}
     // bruises / cuts grow with accumulated zone damage
     this.bruises=[];this.cuts={};
-    for(const s of[-1,1]){const b=toon(sph(.13),new THREE.MeshToonMaterial({color:0x7a3a8a,gradientMap:grad,transparent:true,opacity:.78}));
+    for(const s of[-1,1]){const b=toon(sph(.13),new THREE.MeshToonMaterial({color:0x5a1f6e,gradientMap:grad,transparent:true,opacity:.92}));
       b.scale.set(.001,.001,.001);b.position.set(s*.27,.05,-.5);head.add(b);this.bruises.push(b);}
     const cutM=new THREE.MeshToonMaterial({color:0x9a0d14,gradientMap:grad});
     for(const [k,x,y] of[['browL',-.2,.33],['browR',.2,.33],['forehead',0,.46],['cheekL',-.3,-.1],['cheekR',.3,-.1]]){
@@ -1000,7 +1000,8 @@ class Fighter{
     const pr=(st==='ko'||st==='stun')?.4:1;for(const p of this.pupils)p.scale.setScalar(pr);
     const zh=this.zoneHits,zd=this.zoneDmg;
     const bL=clamp((zh.eyeL||0)/EYE_HITS[2],0,1),bR=clamp((zh.eyeR||0)/EYE_HITS[2],0,1);   // синяки растут по числу попаданий в глаз
-    this.bruises[0].scale.set(1.2*bL+.001,.9*bL+.001,.4*bL+.001);this.bruises[1].scale.set(1.2*bR+.001,.9*bR+.001,.4*bR+.001);
+    this.bruises[0].scale.set(2.1*bL+.001,1.6*bL+.001,.55*bL+.001);this.bruises[1].scale.set(2.1*bR+.001,1.6*bR+.001,.55*bR+.001);
+    this.lids[0].scale.y=Math.max(this.lids[0].scale.y,.12+.5*bL);this.lids[1].scale.y=Math.max(this.lids[1].scale.y,.12+.5*bR);   // опухшее веко прикрывает глаз
     for(const k in this.cuts)this.cuts[k].visible=(zd[k]||0)>=200;
     this.stars.visible=(st==='stun'||st==='ko');
     if(this.stars.visible)this.stars.children.forEach(s=>{const a=time*4+s.userData.a;s.position.set(Math.cos(a)*.55,Math.sin(a*2)*.05,Math.sin(a)*.55);});
@@ -1236,10 +1237,10 @@ const CUT_TH=[200,350,500],BR_TH=[220,380,520];
 const lvl=(v,th)=>v>=th[2]?3:v>=th[1]?2:v>=th[0]?1:0;
 function setBruise(el,L,cx){
   if(!L){el.style.display='none';return;}
-  const R=[14,22,30][L-1],B=[1.5,2.5,4][L-1],BR=[.92,.84,.76][L-1],A=[.12,.2,.3][L-1],w=window.innerWidth,size=2*R/100*w;
+  const R=[20,30,40][L-1],B=[3,5,8][L-1],BR=[.84,.7,.56][L-1],A=[.3,.45,.62][L-1],w=window.innerWidth,size=2*R/100*w;
   el.style.display='block';el.style.width=el.style.height=size+'px';el.style.left=(cx/100*w-size/2)+'px';el.style.top=(window.innerHeight*.5-size/2)+'px';
   el.style.setProperty('--b',B+'px');el.style.setProperty('--br',BR);
-  el.style.background='radial-gradient(circle,rgba(70,20,70,'+A+') 0%,rgba(50,15,80,'+(A*.6)+') 50%,rgba(40,10,70,0) 72%)';
+  el.style.background='radial-gradient(circle,rgba(60,12,60,'+A+') 0%,rgba(70,18,90,'+(A*.75)+') 45%,rgba(90,40,60,'+(A*.35)+') 62%,rgba(40,10,70,0) 76%)';
 }
 function refreshScreenFx(){
   const z=player?player.zoneDmg:{};
