@@ -1349,6 +1349,7 @@ function startCine(att){
   const d=getDouble();d.reset();d.cine=true;d.group.visible=true;d.shadow.visible=true;d.pos.copy(player.pos);d.opp=enemy;d.stamina=100;d.burst=40;
   player.group.visible=false;player.mvx=player.mvy=0;player.wantBlock=null;
   enemy.holdGuard=0;enemy.wantBlock=null;enemy.buf=null;enemy.queue=[];enemy.mvx=enemy.mvy=0;
+  for(const f of[d,enemy])f.group.traverse(o=>{o.frustumCulled=false;});   // в катсцене бойцов не отсекает по пирамиде видимости
   d.state='punch';d.atk=att.atk;d.t=att.t;d.hit=true;d.aim=att.aim.clone();d.aimPos=att.aimPos.clone();   // двойник повторяет уже нанесённый удар с момента контакта
 }
 function endCine(resetCool){
@@ -1741,6 +1742,8 @@ function frame(now){
   if(cine.on){
     cine.rt+=rdt;if(cine.koT===null&&enemy.state==='ko')cine.koT=0;if(cine.koT!==null)cine.koT+=rdt;
     const d=cine.double;d.pos.copy(player.pos);d.update(dt);
+    d.group.visible=true;d.shadow.visible=true;enemy.group.visible=true;player.group.visible=false;   // страховка: бойцы всегда видимы в катсцене
+    d.group.updateMatrixWorld(true);enemy.group.updateMatrixWorld(true);
     if(cine.koT===null&&player.state!=='punch'&&cine.rt>.4)endCine(true);   // удар не закончился нокаутом (блок/промах) — возвращаем управление
   }
   updateSweat(dt);
