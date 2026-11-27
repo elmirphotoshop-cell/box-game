@@ -997,7 +997,7 @@ class Fighter{
   ko(target){
     this.state='ko';this.t=0;this.koType=target;this.koSide=Math.random()<.5?-1:1;this.buf=null;this.queue=[];this.wantBlock=null;
     if(target==='body')sfx.groan();
-    if(this.opp.isP&&!cine.on&&this.opp.atk)startCine(this.opp);
+    if(this.opp.isP&&!cine.on&&this.opp.atk){try{startCine(this.opp);}catch(e){try{endCine(false);}catch(_){}}}   // сбой катсцены не должен ломать нокаут
     mode='over';slowT=1.1;this.opp.wantBlock=null;
     lastResult={winner:this.isP?'enemy':'player',how:target==='head'?'ko':'tko'};
     crowdAu.pulse=1;shake=.6;hitStop=.22;sfx.bell();whiteFlash(.6);vib([0,120,60,200]);
@@ -1359,12 +1359,22 @@ function endCine(resetCool){
 }
 function cineScale(){return enemy&&enemy.state==='ko'?clamp(.1+(cine.koT||0)/5.5,.1,1):.1;}
 function applyCineCam(rdt){
-  const P=player.pos,E=enemy.pos,M=V((P.x+E.x)/2,0,(P.z+E.z)/2),f=V(E.x-P.x,0,E.z-P.z).normalize(),ra=V(-f.z,0,f.x),sgn=cine.side?1:-1;
-  const t=cine.rt,k=clamp(t/4.5,0,1),dist=6.2-1.6*easeOut(k),h=.3+.35*k;
-  const pos=M.clone().addScaledVector(ra,sgn*dist).addScaledVector(f,-1.6+.8*k);pos.y=h;
+  const P=player.pos,E=enemy.pos,M=V((P.x+E.x)/2,0,(P.z+E.z)/2);
+  const f=V(E.x-P.x,0,E.z-P.z);if(f.lengthSq()<1e-6)f.set(0,0,-1);f.normalize();
+  const ra=V(-f.z,0,f.x),t=cine.rt,k=clamp(t/4.5,0,1),h=.3+.35*k;
+  let dist=6.2-1.6*easeOut(k),sgn=cine.side?1:-1;
+  const place=(sg,d)=>M.clone().addScaledVector(ra,sg*d).addScaledVector(f,-1.6+.8*k);
+  // камера не должна оказываться в толпе/на трибунах (иначе чёрный экран): выбираем сторону, где ближе к центру зала, и ужимаем дистанцию
+  const LIM=6.4;
+  let pos=place(sgn,dist),alt=place(-sgn,dist);
+  if(Math.hypot(alt.x,alt.z)+.01<Math.hypot(pos.x,pos.z)){pos=alt;sgn=-sgn;}
+  for(let i=0;i<8&&Math.hypot(pos.x,pos.z)>LIM&&dist>2.6;i++){dist-=.5;pos=place(sgn,dist);}
+  if(Math.hypot(pos.x,pos.z)>LIM){const r=Math.hypot(pos.x,pos.z);pos.x*=LIM/r;pos.z*=LIM/r;}
+  pos.y=h;
   const sh=shake*shake*3;
   camera.position.set(pos.x+rand(-1,1)*sh*.25,pos.y+rand(-1,1)*sh*.25,pos.z);
   camera.lookAt(M.x+f.x*.25,1.55+.1*k,M.z+f.z*.25);camera.rotateZ(sgn*.05);
+  if(!isFinite(camera.position.x+camera.position.y+camera.position.z)){camera.position.set(0,1.2,5);camera.lookAt(0,1.5,0);}   // страховка от NaN
   camera.fov=58-4*k+fovKick;camera.updateProjectionMatrix();
 }
 /* ---------- AI ---------- */
@@ -1754,7 +1764,7 @@ function frame(now){
       camera.position.x+=Math.sin(quake.t*90)*f*.004;camera.position.y+=Math.cos(quake.t*85)*f*.004;}
     camera.fov=baseFov+fovKick;camera.updateProjectionMatrix();
   }
-  if(cine.on&&player&&enemy)applyCineCam(rdt);
+  if(cine.on&&player&&enemy){try{applyCineCam(rdt);}catch(e){endCine(false);}}
   if(window.__dbgCam){camera.position.set(...window.__dbgCam.p);camera.lookAt(...window.__dbgCam.l);camera.fov=45;camera.updateProjectionMatrix();}
   renderer.render(scene,camera);
 }
