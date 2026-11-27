@@ -397,7 +397,7 @@ function startCrowd(){
   const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=4200;
   const hs=ac.createBiquadFilter();hs.type='highshelf';hs.frequency.value=2500;hs.gain.value=-4;
   const comp=ac.createDynamicsCompressor();comp.threshold.value=-30;comp.knee.value=18;comp.ratio.value=4;comp.attack.value=.01;comp.release.value=.25;
-  const mk=ac.createGain();mk.gain.value=2.6;                              // компрессор + усиление: толпа плотная и громкая
+  const mk=ac.createGain();mk.gain.value=2.0;                              // компрессор + усиление: толпа плотная и громкая
   // короткая «зальная» реверберация из затухающего шума
   const rl=Math.floor(ac.sampleRate*1.4),ir=ac.createBuffer(2,rl,ac.sampleRate);
   for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<rl;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/rl,2.6);}
