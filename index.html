@@ -166,6 +166,11 @@ body.inmenu .hud,body.inmenu #blk,body.inmenu #zone,body.inmenu #joyZone,body.in
 .hint{position:absolute;left:max(24px,env(safe-area-inset-left));bottom:max(16px,env(safe-area-inset-bottom));color:#cfe0ff;font-size:clamp(12px,3.6vh,16px);letter-spacing:1px;opacity:.85;pointer-events:none;text-shadow:0 2px 0 rgba(0,0,0,.5)}
 .hint b{color:#fff}
 .back{align-self:flex-start;padding:8px 18px!important;font-size:clamp(14px,4.4vh,20px)!important}
+/* катсцена финального удара */
+#bars i{position:fixed;left:0;right:0;height:0;background:#000;z-index:8;pointer-events:none;transition:height .5s ease-out}
+#bars i:first-child{top:0}#bars i:last-child{bottom:0}
+body.cine #bars i{height:11vh}
+body.cine .hud,body.cine #blk,body.cine #zone,body.cine #joyZone,body.cine #joy,body.cine #timer{display:none}
 /* Overlay menu */
 #ov{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(15,8,35,.65);z-index:10;padding:8px}
 #ov.hide{display:none}
@@ -201,7 +206,7 @@ body.inmenu .hud,body.inmenu #blk,body.inmenu #zone,body.inmenu #joyZone,body.in
 <div class="hud" id="hudR"><div class="name" id="nE">Соперник</div><div class="bar" id="hpE"><i></i></div>
   <div class="sub"><div class="mb hd" id="hdE" data-l="ГОЛОВА"><i></i></div><div class="mb bd" id="bdE" data-l="КОРПУС"><i></i></div></div>
   <div class="srow"><div class="sbar" id="stE"><i></i></div><div class="sbar bst" id="buE"><i></i></div></div><div class="gbar" id="gdE"><i></i></div></div>
-<div id="flash"></div><div id="wflash"></div><div id="edge"></div>
+<div id="bars"><i></i><i></i></div><div id="flash"></div><div id="wflash"></div><div id="edge"></div>
 <div id="msg"></div>
 
 <div id="zone">
@@ -600,6 +605,7 @@ function redFlash(){flashEl.style.transition='none';flashEl.style.opacity='1';re
 function whiteFlash(a){wflash.style.transition='none';wflash.style.opacity=a;requestAnimationFrame(()=>{wflash.style.transition='opacity .18s';wflash.style.opacity='0';});}
 
 /* ---------- game state ---------- */
+const cine={on:false,rt:0,att:null,koT:null,side:0,cool:0,double:null};
 let lastResult=null,timeLeft=180,mode='menu',level=0,hitStop=0,slowT=0,shake=0,time=0,excite=0,camPush=0,lastQ=0;
 let player,enemy;
 const RANGE=2.5,MINDIST=1.75,ARENA_R=3.7;
@@ -941,6 +947,7 @@ class Fighter{
     this.atk={move,target,kind:M.kind,side:M.side,wind:D[0]*k*(this.isP?1:this.windMul)/PUNCH_SPEED.startup*(this.parryT>0?.5:1),ext:D[1]*k/PUNCH_SPEED.active,rec:D[2]*k/PUNCH_SPEED.recovery,base:D[3]*(this.isP?1:this.dmgMul),lowSt:low};
     this.aim=this.opp.faceWorld(target);this.aimPos=this.opp.pos.clone();
     if(this.isP)sfx.swing();
+    if(this.isP&&!this.cine&&mode==='fight'&&!cine.on&&time>cine.cool&&lethalCheck(this))startCine(this);
     return true;
   }
   guardBreak(){this.guardE=0;this.guardLock=true;this.guardDelay=1.6;this.stun(.9);}
@@ -1004,7 +1011,13 @@ class Fighter{
       hp_=w[0];hy_=sd*w[1];hr_=sd*w[2];hx_=-sd*.04;hz_=.14*w[0];
       this.rock=.32*cm;this.hunch=.05;back=.24*cm;
     }
-    this.headKick(hp_*hm,hy_*hm,hr_*hm,hx_*hm,hz_*hm,hu_*hm);
+    const cb=cine.on&&from.isP?1.9:1;
+    this.headKick(hp_*hm*cb,hy_*hm*cb,hr_*hm*cb,hx_*hm*cb,hz_*hm*cb,hu_*hm*cb);
+    if(cine.on&&from.isP){
+      const hd=this.head.getWorldPosition(V(0,0,0));hitStop=Math.max(hitStop,.4);fovKick=Math.max(fovKick,10);whiteFlash(.5);
+      if(!body){sweatBurst(hd,from.f.clone().multiplyScalar(1).add(V(sd*(A.kind==='hook'?1.2:.3),.1,0)),90);shockRing(hd,0xffffff,2.2);}
+      else sweatBurst(this.group.localToWorld(V(0,1.8,-.4)),from.f.clone(),30);
+    }
     const sc=.6+pw*.6;
     this.bump(back*sc,lat*sc,sweep);this.pos.x+=(-this.f.x*back+sweep.x*lat)*sc*.5;this.pos.z+=(-this.f.z*back+sweep.z*lat)*sc*.5;
     hitStop=Math.max(hitStop,.06+pw*.07+(counter>1?.04:0));
@@ -1033,9 +1046,10 @@ class Fighter{
     lastResult={winner:this.isP?'enemy':'player',how:target==='head'?'ko':'tko'};
     crowdAu.pulse=1;shake=.6;hitStop=.22;sfx.bell();whiteFlash(.6);vib([0,120,60,200]);
     const m=$('msg');m.textContent=target==='head'?'НОКАУТ!':'ТЕХ. НОКАУТ!';m.className='';void m.offsetWidth;m.className='stay';
-    setTimeout(endFight,2300);
+    setTimeout(endFight,cine.on?5200:2300);   // катсцена идёт в слоумо — даём досмотреть падение
   }
   resolve(){
+    if(this.cine)return;                       // двойник в катсцене урон не наносит — это делает настоящий игрок
     const d=this.opp,A=this.atk,W=this.aim;
     if(d.state==='ko')return;
     const far=this.dist>RANGE;
@@ -1337,9 +1351,57 @@ class Fighter{
   dispose(){scene.remove(this.group);scene.remove(this.shadow);}
 }
 
+/* ---------- КАТСЦЕНА финального удара ---------- */
+const sweatMat=new THREE.MeshBasicMaterial({color:0xffffff});
+const sweat=[];for(let i=0;i<110;i++){const m=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),sweatMat);m.visible=false;scene.add(m);sweat.push({m,v:V(0,0,0),life:0,max:1,sz:.07,spin:V(0,0,0)});}
+function sweatBurst(origin,dir,n){                    // белые «пиксели» пота разлетаются от головы по направлению удара
+  let k=0;for(const q of sweat){if(q.life>0)continue;if(k++>=n)break;
+    q.m.visible=true;q.m.position.copy(origin).add(V(rand(-.18,.18),rand(-.12,.2),rand(-.18,.18)));
+    q.v.copy(dir).multiplyScalar(rand(1.6,5.5)).add(V(rand(-2.2,2.2),rand(.4,3.2),rand(-2.2,2.2)));
+    q.sz=rand(.04,.1);q.max=q.life=rand(1.3,2.3);q.spin.set(rand(-9,9),rand(-9,9),rand(-9,9));q.m.scale.setScalar(q.sz);}
+}
+function updateSweat(dt){for(const q of sweat){if(q.life<=0)continue;q.life-=dt;if(q.life<=0){q.m.visible=false;continue;}
+  q.v.y-=3.2*dt;q.v.multiplyScalar(1-dt*.35);q.m.position.addScaledVector(q.v,dt);q.m.rotation.x+=q.spin.x*dt;q.m.rotation.y+=q.spin.y*dt;
+  q.m.scale.setScalar(q.sz*Math.min(1,q.life/(q.max*.35)));}}
+function lethalCheck(att){
+  const A=att.atk,d=att.opp;if(!d||d.state==='ko')return false;
+  if(d.guardType===(A.target==='head'?'high':'low'))return false;
+  const dm=A.base*(A.lowSt?.85:1),rem=A.target==='head'?d.headHp:d.bodyHp;
+  return rem<=dm||(d.headHp+d.bodyHp)<=dm;
+}
+function getDouble(){            // «двойник» игрока: полная модель с его кастомизацией (худи, стрижка, перчатки) для катсцены
+  if(cine.double&&cine.double.lookKey!==lookKey()){cine.double.dispose();cine.double=null;}
+  if(!cine.double){const d=new Fighter(playerCfg(),false,V(0,0,0),.95);d.cine=true;d.lookKey=lookKey();d.group.visible=false;d.shadow.visible=false;cine.double=d;}
+  return cine.double;
+}
+function startCine(att){
+  cine.on=true;cine.rt=0;cine.att=att;cine.koT=null;cine.side=att.atk.side;
+  document.body.classList.add('cine');
+  const d=getDouble();d.reset();d.cine=true;d.group.visible=true;d.shadow.visible=true;d.pos.copy(player.pos);d.opp=enemy;d.stamina=100;d.burst=40;
+  player.group.visible=false;player.mvx=player.mvy=0;player.wantBlock=null;
+  enemy.holdGuard=0;enemy.wantBlock=null;enemy.buf=null;enemy.queue=[];enemy.mvx=enemy.mvy=0;
+  d.punch(att.atk.move,att.atk.target);
+}
+function endCine(resetCool){
+  if(!cine.on)return;cine.on=false;document.body.classList.remove('cine');
+  if(cine.double){cine.double.group.visible=false;cine.double.shadow.visible=false;}
+  if(player)player.group.visible=true;
+  if(resetCool)cine.cool=time+8;
+}
+function cineScale(){return enemy&&enemy.state==='ko'?clamp(.3+(cine.koT||0)/2.2,.3,1):.18;}
+function applyCineCam(rdt){
+  const P=player.pos,E=enemy.pos,M=V((P.x+E.x)/2,0,(P.z+E.z)/2),f=V(E.x-P.x,0,E.z-P.z).normalize(),ra=V(-f.z,0,f.x),sgn=cine.side?1:-1;
+  const t=cine.rt,k=clamp(t/4.5,0,1),dist=6.2-1.6*easeOut(k),h=.3+.35*k;
+  const pos=M.clone().addScaledVector(ra,sgn*dist).addScaledVector(f,-1.6+.8*k);pos.y=h;
+  const sh=shake*shake*3;
+  camera.position.set(pos.x+rand(-1,1)*sh*.25,pos.y+rand(-1,1)*sh*.25,pos.z);
+  camera.lookAt(M.x+f.x*.25,1.55+.1*k,M.z+f.z*.25);camera.rotateZ(sgn*.05);
+  camera.fov=58-4*k+fovKick;camera.updateProjectionMatrix();
+}
 /* ---------- AI ---------- */
 const E_MOVES=['jab','jab','straight','straight','hookL','hookR','upL','upR'];
 function think(e,p,dt){
+  if(cine.on){e.wantBlock=null;e.holdGuard=0;e.mvx=e.mvy=0;e.think=Math.max(e.think,.6);return;}
   if(mode!=='fight'||e.state==='ko'||p.state==='ko'){e.wantBlock=null;e.holdGuard=0;e.mvx=e.mvy=0;return;}
   e.moveT-=dt;
   if(e.moveT<=0){
@@ -1374,6 +1436,7 @@ function think(e,p,dt){
 const hpP=$('hpP'),hpE=$('hpE'),stP=$('stP'),stE=$('stE');
 function msg(t,stay){const m=$('msg');m.textContent=t;m.className='';void m.offsetWidth;m.className=stay?'stay':'show';}
 function setupFighters(){
+  endCine(false);cine.cool=0;
   if(enemy)enemy.dispose();
   const cfg=LEVELS[Math.min(level,LEVELS.length-1)];
   if(player&&player.lookKey!==lookKey()){player.dispose();player=null;}
@@ -1402,6 +1465,7 @@ function timeUp(){
   msg('ВРЕМЯ',true);setTimeout(endFight,1800);
 }
 function endFight(){
+  endCine(false);
   const r=lastResult||{winner:null,how:'draw'},won=r.winner==='player',draw=r.winner===null;
   const pc=Math.round((r.pp||0)*100),ec=Math.round((r.ep||0)*100);
   let t,d;
@@ -1667,6 +1731,7 @@ function frame(now){
   const rdt=dt;
   if(hitStop>0){hitStop-=dt;dt*=.05;}
   else if(slowT>0){slowT-=dt;dt*=.35;}
+  if(cine.on)dt*=cineScale();
   time+=dt;excite=Math.max(0,excite-dt*.15);
   if(appScr!=='game'){updPreview(rdt);const ar=window.innerWidth/window.innerHeight;if(custCam.aspect!==ar){custCam.aspect=ar;custCam.updateProjectionMatrix();}
     renderer.render(custScene,custCam);return;}
@@ -1685,6 +1750,12 @@ function frame(now){
   }
   if(mode==='fight'){timeLeft-=rdt;if(timeLeft<=0){timeLeft=0;timeUp();}}
   {const tl=Math.max(0,Math.ceil(timeLeft)),m=Math.floor(tl/60),sc=tl%60;timerEl.textContent=m+':'+(sc<10?'0':'')+sc;timerEl.classList.toggle('warn',tl<=10&&mode==='fight');}
+  if(cine.on){
+    cine.rt+=rdt;if(cine.koT===null&&enemy.state==='ko')cine.koT=0;if(cine.koT!==null)cine.koT+=rdt;
+    const d=cine.double;d.pos.copy(player.pos);d.update(dt);
+    if(cine.koT===null&&player.state!=='punch'&&cine.rt>.4)endCine(true);   // удар не закончился нокаутом (блок/промах) — возвращаем управление
+  }
+  updateSweat(dt);
   updateParts(rdt);updateCrowd(time,excite);crowdUpdate(rdt,excite);updateDust(time,rdt);
   // first-person camera
   shake=Math.max(0,shake-rdt*1.6);fovKick*=Math.exp(-rdt*10);camPush*=Math.exp(-rdt*9);
@@ -1705,6 +1776,7 @@ function frame(now){
       camera.position.x+=Math.sin(quake.t*90)*f*.004;camera.position.y+=Math.cos(quake.t*85)*f*.004;}
     camera.fov=baseFov+fovKick;camera.updateProjectionMatrix();
   }
+  if(cine.on&&player&&enemy)applyCineCam(rdt);
   if(window.__dbgCam){camera.position.set(...window.__dbgCam.p);camera.lookAt(...window.__dbgCam.l);camera.fov=45;camera.updateProjectionMatrix();}
   renderer.render(scene,camera);
 }
