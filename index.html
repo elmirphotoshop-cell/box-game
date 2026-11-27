@@ -365,11 +365,17 @@ function updateCrowd(time,excite){
 }
 
 /* ---------- audio ---------- */
-let ac=null,noiseBuf=null;
+let ac=null,noiseBuf=null,sfxBus=null,masterIn=null;
 function initAudio(){
   if(ac){if(ac.state==='suspended')ac.resume();return;}
   try{
-    ac=new (window.AudioContext||window.webkitAudioContext)();setTimeout(startCrowd,50);
+    ac=new (window.AudioContext||window.webkitAudioContext)();
+    // мастер-цепочка: эффекты и толпа идут в РАЗНЫЕ шины, затем общий лимитер — суммарный сигнал не клипует и не «схлопывается»
+    sfxBus=ac.createGain();sfxBus.gain.value=.9;
+    masterIn=ac.createGain();masterIn.gain.value=1;
+    const lim=ac.createDynamicsCompressor();lim.threshold.value=-8;lim.knee.value=6;lim.ratio.value=14;lim.attack.value=.003;lim.release.value=.12;
+    sfxBus.connect(masterIn);masterIn.connect(lim);lim.connect(ac.destination);
+    setTimeout(startCrowd,50);
     noiseBuf=ac.createBuffer(1,ac.sampleRate*.5,ac.sampleRate);
     const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
   }catch(e){ac=null;}
@@ -379,17 +385,22 @@ function noise(dur,f0,f1,gain,type='bandpass'){
   const s=ac.createBufferSource();s.buffer=noiseBuf;
   const f=ac.createBiquadFilter();f.type=type;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+dur);f.Q.value=1.2;
   const g=ac.createGain();g.gain.setValueAtTime(gain,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);
-  s.connect(f);f.connect(g);g.connect(ac.destination);s.start(t);s.stop(t+dur);
+  s.connect(f);f.connect(g);g.connect(sfxBus);s.start(t);s.stop(t+dur);
 }
 function tone(type,f0,f1,dur,gain,delay=0){
   if(!ac)return;const t=ac.currentTime+delay;
   const o=ac.createOscillator();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);
   const g=ac.createGain();g.gain.setValueAtTime(gain,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);
-  o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+dur+.02);
+  o.connect(g);g.connect(sfxBus);o.start(t);o.stop(t+dur+.02);
 }
 /* толпа: десятки наложенных голосов — гласные с тремя формантами, хор из двух слегка расстроенных генераторов,
    дыхательный шум (придыхание), выкрики, хлопки и «волны» реакции на сильные события. Без ровного шумового фона. */
-const crowdAu={pulse:0,prev:0,bus:null,next:0,swell:0};
+const MAX_VOICES=16;
+const crowdAu={pulse:0,prev:0,bus:null,next:0,swell:0,out:null,active:[],nsrc:null};
+function duckCrowd(depth=.45,rel=.35){            // при ударе/эффекте толпа на мгновение уходит на фон, и звуки не накладываются
+  if(!ac||!crowdAu.out)return;const t=ac.currentTime,g=crowdAu.out.gain;
+  g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(.8*depth,t+.02);g.linearRampToValueAtTime(.8,t+rel);
+}
 const VOWELS=[[800,1150,2800],[650,1080,2600],[400,800,2500],[500,1900,2700],[300,2300,3000],[350,610,2400]];   // а, о/э, у, э, и, о
 function startCrowd(){
   if(!ac||crowdAu.bus)return;
@@ -402,30 +413,31 @@ function startCrowd(){
   const rl=Math.floor(ac.sampleRate*1.4),ir=ac.createBuffer(2,rl,ac.sampleRate);
   for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<rl;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/rl,2.6);}
   const conv=ac.createConvolver();conv.buffer=ir;const wet=ac.createGain();wet.gain.value=.38;const dry=ac.createGain();dry.gain.value=.85;
-  bus.connect(lp);lp.connect(hs);hs.connect(comp);comp.connect(mk);mk.connect(dry);mk.connect(conv);conv.connect(wet);dry.connect(ac.destination);wet.connect(ac.destination);
-  crowdAu.bus=bus;
+  const out=ac.createGain();out.gain.value=.8;                              // выход толпы: сюда применяется «приглушение» при ударах
+  bus.connect(lp);lp.connect(hs);hs.connect(comp);comp.connect(mk);mk.connect(dry);mk.connect(conv);conv.connect(wet);dry.connect(out);wet.connect(out);out.connect(masterIn);
+  // один общий источник шума для придыхания всех голосов
+  const nsrc=ac.createBufferSource();nsrc.buffer=noiseBuf;nsrc.loop=true;nsrc.start();crowdAu.nsrc=nsrc;
+  crowdAu.bus=bus;crowdAu.out=out;crowdAu.active=[];
 }
 function voice(t,dur,f0,vow,gain,shout){
+  const A=crowdAu.active,now=ac.currentTime;while(A.length&&A[0]<now)A.shift();
+  if(A.length>=MAX_VOICES)return;A.push(t+dur+.08);A.sort((x,y)=>x-y);   // лимит одновременных голосов — не перегружаем аудиопоток
   const mix=ac.createGain();
-  // два слегка расстроенных генератора = «хор»
-  for(const det of[-1,1]){
-    const o=ac.createOscillator();o.type='sawtooth';const f=f0*(1+(Math.random()-.5)*.05);
-    o.frequency.setValueAtTime(f*(1+det*.004),t);
-    o.frequency.linearRampToValueAtTime(f*(shout?1.2:1.05+(Math.random()-.5)*.1)*(1+det*.004),t+dur*.55);
-    o.frequency.linearRampToValueAtTime(f*(shout?.9:.97)*(1+det*.004),t+dur);
-    const vib=ac.createOscillator(),vg=ac.createGain();vib.frequency.value=4.2+Math.random()*3;vg.gain.value=f*.02;vib.connect(vg);vg.connect(o.frequency);
-    o.connect(mix);o.start(t);vib.start(t);o.stop(t+dur+.05);vib.stop(t+dur+.05);
-  }
-  // придыхание: полосовой шум на форманте
-  const ns=ac.createBufferSource();ns.buffer=noiseBuf;ns.loop=true;const ng=ac.createGain();ng.gain.value=shout?.55:.3;ns.connect(ng);ng.connect(mix);ns.start(t,Math.random()*.3);ns.stop(t+dur+.05);
+  const o=ac.createOscillator();o.type='sawtooth';const f=f0*(1+(Math.random()-.5)*.05);
+  o.frequency.setValueAtTime(f,t);o.frequency.linearRampToValueAtTime(f*(shout?1.2:1.05+(Math.random()-.5)*.1),t+dur*.55);o.frequency.linearRampToValueAtTime(f*(shout?.9:.97),t+dur);
+  const vib=ac.createOscillator(),vg=ac.createGain();vib.frequency.value=4.2+Math.random()*3;vg.gain.value=f*.02;vib.connect(vg);vg.connect(o.frequency);
+  o.connect(mix);o.start(t);vib.start(t);o.stop(t+dur+.05);vib.stop(t+dur+.05);
+  const ng=ac.createGain();ng.gain.value=shout?.5:.28;crowdAu.nsrc.connect(ng);ng.connect(mix);setTimeout(()=>{try{crowdAu.nsrc.disconnect(ng);}catch(_){}},(dur+.3+(t-now))*1000);
   const g=ac.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(gain,t+dur*.2);g.gain.setValueAtTime(gain,t+dur*.5);g.gain.linearRampToValueAtTime(0,t+dur);
-  for(let k=0;k<3;k++){
+  const nf=shout?3:2;
+  for(let k=0;k<nf;k++){
     const fl=ac.createBiquadFilter();fl.type='bandpass';fl.frequency.value=vow[k]*(.9+Math.random()*.2);fl.Q.value=shout?(k?7:5):(k?6:4);
     const fg=ac.createGain();fg.gain.value=[1,.7,.28][k];mix.connect(fl);fl.connect(fg);fg.connect(g);
   }
   const pan=ac.createStereoPanner?ac.createStereoPanner():null;if(pan){pan.pan.value=Math.random()*2-1;g.connect(pan);pan.connect(crowdAu.bus);}else g.connect(crowdAu.bus);
 }
 function clap(t,gain){
+  if(crowdAu.claps>6)return;crowdAu.claps=(crowdAu.claps||0)+1;setTimeout(()=>{crowdAu.claps--;},120);
   const s=ac.createBufferSource();s.buffer=noiseBuf;const f=ac.createBiquadFilter();f.type='bandpass';f.frequency.value=1500+Math.random()*2200;f.Q.value=.8;
   const g=ac.createGain();g.gain.setValueAtTime(gain,t);g.gain.exponentialRampToValueAtTime(.001,t+.06);s.connect(f);f.connect(g);g.connect(crowdAu.bus);s.start(t,Math.random()*.3);s.stop(t+.07);
 }
@@ -440,11 +452,11 @@ function crowdUpdate(dt,ex){
   if(!crowdAu.bus)return;
   const now=ac.currentTime;
   crowdAu.pulse*=Math.exp(-dt*1.2);
-  if(crowdAu.pulse>.35&&crowdAu.pulse>crowdAu.prev+.12&&now>crowdAu.swell){crowdAu.swell=now+.6;crowdBurst(now,9+Math.round(crowdAu.pulse*9),crowdAu.pulse);}
+  if(crowdAu.pulse>.35&&crowdAu.pulse>crowdAu.prev+.12&&now>crowdAu.swell){crowdAu.swell=now+.6;crowdBurst(now,6+Math.round(crowdAu.pulse*5),crowdAu.pulse);}
   crowdAu.prev=crowdAu.pulse;
   if(now>crowdAu.next){
     const intensity=.3+.5*ex+.9*crowdAu.pulse;
-    const n=3+Math.floor(Math.random()*3+intensity*5);                  // постоянная «масса» голосов
+    const n=2+Math.floor(Math.random()*2+intensity*3);                  // постоянная «масса» голосов
     for(let i=0;i<n;i++){
       const male=Math.random()<.62,f0=male?92+Math.random()*75:165+Math.random()*115,shout=Math.random()<.16+crowdAu.pulse*.5;
       voice(now+Math.random()*.3,shout?.5+Math.random()*.6:.3+Math.random()*.55,shout?f0*1.45:f0,pick(shout?[VOWELS[0],VOWELS[1],VOWELS[3]]:VOWELS),(.016+Math.random()*.016)*(shout?1.5:1)*(.65+intensity*.6),shout);
@@ -460,10 +472,10 @@ const sfx={
   buzz(){tone('sawtooth',150,80,.14,.22);},
   whoosh(){noise(.16,500,2000,.35);},
   swing(){noise(.2,300,900,.25);},
-  hit(){tone('sine',190,45,.22,1);noise(.1,2600,400,.8,'lowpass');tone('square',420,120,.05,.2);},
-  big(){tone('sine',150,30,.42,1.2);noise(.25,2800,150,1,'lowpass');tone('triangle',90,40,.3,.8);noise(.5,700,300,.3);},
-  parry(){tone('triangle',1500,2400,.12,.5);tone('square',700,1400,.08,.25);noise(.1,4000,1500,.4,'highpass');},
-  block(){tone('square',320,160,.08,.25);noise(.08,3000,1200,.4,'highpass');tone('sine',120,60,.1,.4);},
+  hit(){duckCrowd(.5,.3);tone('sine',190,45,.22,1);noise(.1,2600,400,.8,'lowpass');tone('square',420,120,.05,.2);},
+  big(){duckCrowd(.5,.3);tone('sine',150,30,.42,1.2);noise(.25,2800,150,1,'lowpass');tone('triangle',90,40,.3,.8);noise(.5,700,300,.3);},
+  parry(){duckCrowd(.5,.3);tone('triangle',1500,2400,.12,.5);tone('square',700,1400,.08,.25);noise(.1,4000,1500,.4,'highpass');},
+  block(){duckCrowd(.5,.3);tone('square',320,160,.08,.25);noise(.08,3000,1200,.4,'highpass');tone('sine',120,60,.1,.4);},
   bell(){for(let i=0;i<3;i++){tone('sine',1040,1000,.9,.35,i*.28);tone('sine',1560,1500,.6,.15,i*.28);}},
   gong(){tone('sine',1040,1000,1.1,.4);tone('sine',1560,1500,.8,.18);}
 };
