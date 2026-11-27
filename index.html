@@ -20,28 +20,41 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:'Oswald','Roboto Cond
 /* HUD */
 .sub,.srow{display:flex;flex-direction:column;gap:8px}
 .sub{margin-top:5px}
-/* стиль-концепт: тёмно-синяя шкала с голубой рамкой, глянцевая заливка, крупная иконка слева */
-.xb{position:relative;height:16px;margin-left:30px;padding:2px;border:2px solid #4b92e6;border-radius:10px;background:linear-gradient(#060927,#171a4c);
-  box-shadow:inset 0 2px 5px rgba(0,0,0,.8),0 0 9px rgba(60,130,255,.3)}
-#hudR .xb{margin-left:0;margin-right:30px}
-.xb i{position:relative;display:block;height:100%;width:100%;border-radius:6px;transition:width .14s ease-out,filter .2s}
-.xb i::before{content:'';position:absolute;left:3px;right:3px;top:1px;height:38%;border-radius:5px;background:linear-gradient(rgba(255,255,255,.7),rgba(255,255,255,.05))}
+/* DUCT TAPE & GRAFFITI: кусок серого армированного скотча с рваными краями и яркая граффити-заливка, которая брызжет и «течёт» вниз */
+.xb{--c:#ff7a00;position:relative;height:22px;margin-left:34px;padding:4px 5px;filter:drop-shadow(0 3px 0 rgba(0,0,0,.65))}
+#hudR .xb{margin-left:0;margin-right:34px}
+.xb::before{content:'';position:absolute;inset:0;z-index:0;
+  background:
+   repeating-linear-gradient(0deg,rgba(0,0,0,.09) 0 1px,transparent 1px 3px),
+   repeating-linear-gradient(90deg,rgba(255,255,255,.1) 0 1px,transparent 1px 3px),
+   linear-gradient(105deg,transparent 30%,rgba(255,255,255,.22) 44%,transparent 58%),
+   linear-gradient(#c9cbcd,#9a9c9f 55%,#868889);
+  clip-path:polygon(0% 22%,1.8% 0,4% 14%,6.5% 0,100% 0,98.6% 18%,100% 36%,97.8% 56%,100% 76%,98.4% 100%,3% 100%,0% 84%,2.2% 62%,0% 42%)}
+#hudR .xb::before{clip-path:polygon(0% 0,94% 0,97% 14%,100% 0,100% 24%,98% 44%,100% 64%,97.6% 84%,100% 100%,6% 100%,2.6% 80%,0% 60%,2% 38%,0% 16%)}
+.xb::after{content:'';position:absolute;left:0;right:0;top:0;height:6px;z-index:0;background:linear-gradient(rgba(255,255,255,.35),transparent);pointer-events:none}   /* блик на скотче */
+.xb i{position:relative;z-index:1;display:block;height:100%;width:100%;min-width:0;border-radius:7px;background:var(--c);filter:url(#spray);transition:width .14s ease-out,filter .2s;box-shadow:0 0 6px var(--c)}
 #hudR .xb i{margin-left:auto}
-.xb .ic{position:absolute;left:-31px;top:50%;width:24px;height:24px;margin-top:-12px;overflow:visible}
-#hudR .xb .ic{left:auto;right:-31px}
-.xb.st i{background:linear-gradient(#ecff9a,#9cf51c 50%,#56c20a);box-shadow:0 0 9px rgba(150,255,40,.65)}
-.xb.st .ic{color:#b8ff3a;filter:drop-shadow(0 0 4px rgba(150,255,40,.85))}
-.xb.hd i{background:linear-gradient(#ffb4c0,#f0476a 50%,#c01f48);box-shadow:0 0 9px rgba(255,80,110,.6)}
-.xb.hd .ic{color:#ffe6ea;filter:drop-shadow(0 0 4px rgba(255,80,110,.9))}
-.xb.bd i{background:linear-gradient(#ffd9a0,#ff9a2e 50%,#d9650a);box-shadow:0 0 9px rgba(255,150,40,.6)}
-.xb.bd .ic{color:#ffe2bd;filter:drop-shadow(0 0 4px rgba(255,150,40,.9))}
-.xb.low i{background:linear-gradient(#ffd0a0,#ff7a2a 50%,#e0381a);box-shadow:0 0 10px rgba(255,90,30,.8);animation:lowp .6s ease-in-out infinite alternate}
-@keyframes lowp{to{filter:brightness(1.35)}}
+/* потёки краски — висят ниже заливки */
+.xb i b{position:absolute;top:55%;width:4px;background:var(--c);border-radius:2px 2px 3px 3px;transform-origin:top;animation:gdrip 3.4s ease-in-out infinite}
+.xb i b::after{content:'';position:absolute;left:50%;bottom:-3px;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:var(--c)}
+.xb i .d1{right:3%;height:12px}.xb i .d2{right:34%;height:8px;animation-delay:-1.2s;width:3px}.xb i .d3{right:66%;height:14px;animation-delay:-2.3s}
+#hudR .xb i .d1{right:auto;left:3%}#hudR .xb i .d2{right:auto;left:34%}#hudR .xb i .d3{right:auto;left:66%}
+@keyframes gdrip{0%,100%{transform:scaleY(.85)}50%{transform:scaleY(1.2)}}
+/* брызги краски вокруг */
+.xb .sp{position:absolute;inset:-6px -4px -10px;z-index:2;pointer-events:none;background:
+  radial-gradient(circle at 12% 18%,var(--c) 0 1.6px,transparent 2px),radial-gradient(circle at 24% 94%,var(--c) 0 1.2px,transparent 1.7px),radial-gradient(circle at 46% 8%,var(--c) 0 1.3px,transparent 1.8px),
+  radial-gradient(circle at 63% 100%,var(--c) 0 1.8px,transparent 2.3px),radial-gradient(circle at 81% 14%,var(--c) 0 1.2px,transparent 1.7px),radial-gradient(circle at 92% 88%,var(--c) 0 1.5px,transparent 2px)}
+.xb .ic{position:absolute;z-index:3;left:-36px;top:50%;width:30px;height:30px;margin-top:-17px;overflow:visible;color:var(--c);transform:rotate(-9deg);filter:drop-shadow(1.5px 2px 0 #000)}
+#hudR .xb .ic{left:auto;right:-36px;transform:rotate(9deg)}
+.xb.st{--c:#9dff00}.xb.hd{--c:#ff3b3b}.xb.bd{--c:#ff7a00}
+.xb.low i{animation:lowp .5s ease-in-out infinite alternate}
+@keyframes lowp{to{filter:url(#spray) brightness(1.5)}}
 .xb.empty{animation:shake .25s}
-.xb.empty i{animation:none;background:linear-gradient(#ffb0a0,#ff4a3a 50%,#c0180f);box-shadow:0 0 10px rgba(255,60,40,.9)}
+.xb.empty i{--c:#ff2200;animation:none}
 .srow{margin-top:5px}
-.gbar{height:6px;margin-top:6px;border:2px solid #000;border-radius:5px;background:#3a2a4a;overflow:hidden}
-.gbar i{display:block;height:100%;width:100%;background:linear-gradient(#e8f4ff,#8fb8e8)}.gbar.lock i{background:#e0281f}
+.gbar{height:7px;margin:8px 0 0 34px;border-radius:2px;background:repeating-linear-gradient(90deg,#8c8e91 0 3px,#9a9c9f 3px 6px);overflow:hidden;filter:drop-shadow(0 2px 0 rgba(0,0,0,.6))}
+#hudR .gbar{margin:8px 34px 0 0}
+.gbar i{display:block;height:100%;width:100%;background:#f4f4f4}.gbar.lock i{background:#e0281f}
 #hudR .gbar i,#hudR .mb i{margin-left:auto}
 .sc{position:absolute;top:0;bottom:0;width:32vw;max-width:340px;pointer-events:none;animation:scin .5s ease-out}
 .sc.L{left:0}.sc.R{right:0;transform:scaleX(-1)}
@@ -232,21 +245,23 @@ body:not(.inmenu) .gear,body.incust .gear,body.inctl .gear{display:none}
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-<symbol id="ic-bolt" viewBox="0 0 24 24"><path d="M14.5 1 4 13.8h6.2L8.2 23 20.4 9.6h-6.6L16.8 1z" fill="currentColor" stroke="#0a1a04" stroke-width="1.8" stroke-linejoin="round"/></symbol>
-<symbol id="ic-skull" viewBox="0 0 24 24"><path d="M12 1.8c-5 0-8.5 3.4-8.5 8 0 2.8 1.4 4.8 3.4 6V21h10.2v-5.2c2-1.2 3.4-3.2 3.4-6 0-4.6-3.5-8-8.5-8z" fill="currentColor" stroke="#2a0509" stroke-width="1.6" stroke-linejoin="round"/><circle cx="8.6" cy="10.6" r="2.4" fill="#2a0509"/><circle cx="15.4" cy="10.6" r="2.4" fill="#2a0509"/><path d="M12 13.2l-1.5 2.7h3z" fill="#2a0509"/><path d="M9.4 17.9v2.8M12 17.9v2.8M14.6 17.9v2.8" stroke="#2a0509" stroke-width="1.2" stroke-linecap="round"/></symbol>
-<symbol id="ic-ribs" viewBox="0 0 24 24"><g fill="none" stroke-linecap="round"><g stroke="#3a1500" stroke-width="4.6"><path d="M12 2v20"/><path d="M12 6C8 5 5 6.5 3.5 9.5M12 6c4-1 7 .5 8.5 3.5"/><path d="M12 10.5C8 9.5 5 11 3.8 14M12 10.5c4-1 7 .5 8.2 3.5"/><path d="M12 15C8.5 14 6.2 15.5 5.2 18M12 15c3.5-1 5.8.5 6.8 3"/></g><g stroke="currentColor" stroke-width="2.4"><path d="M12 2v20"/><path d="M12 6C8 5 5 6.5 3.5 9.5M12 6c4-1 7 .5 8.5 3.5"/><path d="M12 10.5C8 9.5 5 11 3.8 14M12 10.5c4-1 7 .5 8.2 3.5"/><path d="M12 15C8.5 14 6.2 15.5 5.2 18M12 15c3.5-1 5.8.5 6.8 3"/></g></g></symbol>
+<filter id="spray" x="-12%" y="-60%" width="124%" height="320%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3.2" xChannelSelector="R" yChannelSelector="G" result="d"/><feGaussianBlur in="d" stdDeviation=".35"/></filter>
+<filter id="spray-i" x="-20%" y="-20%" width="140%" height="160%"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="9" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.6" xChannelSelector="R" yChannelSelector="G"/></filter>
+<symbol id="ic-bolt" viewBox="0 0 24 24" style="overflow:visible"><g filter="url(#spray-i)"><path d="M14.5 1 4 13.8h6.2L8.2 23 20.4 9.6h-6.6L16.8 1z" fill="currentColor" stroke="#0c0c0c" stroke-width="2.4" stroke-linejoin="round" paint-order="stroke"/><path d="M13.2 3.6 8 11.4" stroke="#fff" stroke-opacity=".55" stroke-width="1.2" stroke-linecap="round"/><path d="M9 22.4v3a1 1 0 0 0 2 0v-3z" fill="currentColor"/><circle cx="10" cy="26.4" r="1.3" fill="currentColor"/></g></symbol>
+<symbol id="ic-skull" viewBox="0 0 24 24" style="overflow:visible"><g filter="url(#spray-i)"><path d="M12 1.8c-5 0-8.5 3.4-8.5 8 0 2.8 1.4 4.8 3.4 6V21h10.2v-5.2c2-1.2 3.4-3.2 3.4-6 0-4.6-3.5-8-8.5-8z" fill="currentColor" stroke="#0c0c0c" stroke-width="2.4" stroke-linejoin="round" paint-order="stroke"/><circle cx="8.6" cy="10.6" r="2.5" fill="#0c0c0c"/><circle cx="15.4" cy="10.6" r="2.5" fill="#0c0c0c"/><path d="M12 13.2l-1.5 2.7h3z" fill="#0c0c0c"/><path d="M9.4 17.9v2.8M12 17.9v2.8M14.6 17.9v2.8" stroke="#0c0c0c" stroke-width="1.3" stroke-linecap="round"/><path d="M6 4.5 8.4 3" stroke="#fff" stroke-opacity=".55" stroke-width="1.2" stroke-linecap="round"/><path d="M15 21v3.6a1 1 0 0 0 2 0V21z" fill="currentColor"/><circle cx="16" cy="25.4" r="1.3" fill="currentColor"/></g></symbol>
+<symbol id="ic-ribs" viewBox="0 0 24 24" style="overflow:visible"><g filter="url(#spray-i)" fill="none" stroke-linecap="round"><g stroke="#0c0c0c" stroke-width="5"><path d="M12 2v20"/><path d="M12 6C8 5 5 6.5 3.5 9.5M12 6c4-1 7 .5 8.5 3.5"/><path d="M12 10.5C8 9.5 5 11 3.8 14M12 10.5c4-1 7 .5 8.2 3.5"/><path d="M12 15C8.5 14 6.2 15.5 5.2 18M12 15c3.5-1 5.8.5 6.8 3"/></g><g stroke="currentColor" stroke-width="2.6"><path d="M12 2v20"/><path d="M12 6C8 5 5 6.5 3.5 9.5M12 6c4-1 7 .5 8.5 3.5"/><path d="M12 10.5C8 9.5 5 11 3.8 14M12 10.5c4-1 7 .5 8.2 3.5"/><path d="M12 15C8.5 14 6.2 15.5 5.2 18M12 15c3.5-1 5.8.5 6.8 3"/></g><path d="M5 18.8v3.2a1 1 0 0 0 2 0v-3.2z" fill="currentColor" stroke="none"/><circle cx="6" cy="23" r="1.3" fill="currentColor" stroke="none"/></g></symbol>
 </defs></svg>
 <div id="custBg"><i class="sh2"></i><i class="sh1"></i><i class="st"></i></div>
 <canvas id="c"></canvas>
 
 <div id="fxs"><div id="cuts"></div><div id="scut"></div><div class="br" id="brL"></div><div class="br" id="brR"></div><div id="nose"></div><div id="drop"></div></div>
 <div class="hud" id="hudL"><div class="name" id="nP">Боксёр</div>
-  <div class="sub"><div class="xb hp hd" id="hdP"><i></i><svg class="ic"><use href="#ic-skull"/></svg></div><div class="xb hp bd" id="bdP"><i></i><svg class="ic"><use href="#ic-ribs"/></svg></div></div>
-  <div class="srow"><div class="xb st" id="stP"><i></i><svg class="ic"><use href="#ic-bolt"/></svg></div></div><div class="gbar" id="gdP"><i></i></div></div>
+  <div class="sub"><div class="xb hp hd" id="hdP"><i><b class="d1"></b><b class="d2"></b><b class="d3"></b></i><span class="sp"></span><svg class="ic"><use href="#ic-skull"/></svg></div><div class="xb hp bd" id="bdP"><i><b class="d1"></b><b class="d2"></b><b class="d3"></b></i><span class="sp"></span><svg class="ic"><use href="#ic-ribs"/></svg></div></div>
+  <div class="srow"><div class="xb st" id="stP"><i><b class="d1"></b><b class="d2"></b><b class="d3"></b></i><span class="sp"></span><svg class="ic"><use href="#ic-bolt"/></svg></div></div><div class="gbar" id="gdP"><i></i></div></div>
 <div id="timer">3:00</div>
 <div class="hud" id="hudR"><div class="name" id="nE">Соперник</div>
-  <div class="sub"><div class="xb hp hd" id="hdE"><i></i><svg class="ic"><use href="#ic-skull"/></svg></div><div class="xb hp bd" id="bdE"><i></i><svg class="ic"><use href="#ic-ribs"/></svg></div></div>
-  <div class="srow"><div class="xb st" id="stE"><i></i><svg class="ic"><use href="#ic-bolt"/></svg></div></div><div class="gbar" id="gdE"><i></i></div></div>
+  <div class="sub"><div class="xb hp hd" id="hdE"><i><b class="d1"></b><b class="d2"></b><b class="d3"></b></i><span class="sp"></span><svg class="ic"><use href="#ic-skull"/></svg></div><div class="xb hp bd" id="bdE"><i><b class="d1"></b><b class="d2"></b><b class="d3"></b></i><span class="sp"></span><svg class="ic"><use href="#ic-ribs"/></svg></div></div>
+  <div class="srow"><div class="xb st" id="stE"><i><b class="d1"></b><b class="d2"></b><b class="d3"></b></i><span class="sp"></span><svg class="ic"><use href="#ic-bolt"/></svg></div></div><div class="gbar" id="gdE"><i></i></div></div>
 <div id="bars"><i></i><i></i></div><div id="flash"></div><div id="wflash"></div><div id="edge"></div>
 <div id="msg"></div>
 
