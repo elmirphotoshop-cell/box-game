@@ -255,7 +255,7 @@ body.cine .hud,body.cine #blk,body.cine #zone,body.cine #joyZone,body.cine #joy,
 <div id="rot"><span>📱</span>Поверни телефон горизонтально</div>
 
 <script src="lib/three.min.js"></script>
-<script src="lib/three.min.js"></script>
+<script src="assets/crowd.js"></script>
 <script>
 (()=>{
 'use strict';
@@ -464,85 +464,25 @@ function tone(type,f0,f1,dur,gain,delay=0){
 }
 /* толпа: десятки наложенных голосов — гласные с тремя формантами, хор из двух слегка расстроенных генераторов,
    дыхательный шум (придыхание), выкрики, хлопки и «волны» реакции на сильные события. Без ровного шумового фона. */
-/* ТОЛПА. Чтобы звук не «рвался», толпа заранее ПРЕДРЕНДЕРИТСЯ в буферы (OfflineAudioContext) и играется целыми дорожками:
-   1) бесшовная петля-«фон» из десятков наложенных голосов; 2) одноразовые «рёвы» (оооо!/аааа! + хлопки) на события.
-   В бою не создаётся ни одного голоса — только плавная громкость и запуск готового рёва. */
-const crowdAu={pulse:0,prev:0,bed:null,out:null,cheers:[],lastCheer:0,ready:false};
-const VOWELS=[[800,1150,2800],[650,1080,2600],[400,800,2500],[500,1900,2700],[300,2300,3000],[350,610,2400]];   // а, о/э, у, э, и, о
-let CR_SR=44100;   // частота предрендера = частоте контекста (ставится в startCrowd): без передискретизации нет «цифровых» артефактов
-function offVoice(oc,dest,nbuf,t,dur,f0,vow,gain,shout,pan){
-  const mix=oc.createGain(),o=oc.createOscillator();o.type='sawtooth';const f=f0*(1+(Math.random()-.5)*.05);
-  o.frequency.setValueAtTime(f,t);o.frequency.linearRampToValueAtTime(f*(shout?1.2:1.05+(Math.random()-.5)*.1),t+dur*.55);o.frequency.linearRampToValueAtTime(f*(shout?.9:.97),t+dur);
-  const vib=oc.createOscillator(),vg=oc.createGain();vib.frequency.value=4.2+Math.random()*3;vg.gain.value=f*.02;vib.connect(vg);vg.connect(o.frequency);
-  o.connect(mix);o.start(t);vib.start(t);o.stop(t+dur+.05);vib.stop(t+dur+.05);
-  const ns=oc.createBufferSource();ns.buffer=nbuf;ns.loop=true;const ng=oc.createGain();ng.gain.value=shout?.5:.28;ns.connect(ng);ng.connect(mix);ns.start(t,Math.random()*.3);ns.stop(t+dur+.05);
-  const g=oc.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(gain,t+dur*.22);g.gain.setValueAtTime(gain,t+dur*.5);g.gain.linearRampToValueAtTime(0,t+dur);
-  for(let k=0;k<3;k++){const fl=oc.createBiquadFilter();fl.type='bandpass';fl.frequency.value=vow[k]*(.9+Math.random()*.2);fl.Q.value=shout?(k?7:5):(k?6:4);
-    const fg=oc.createGain();fg.gain.value=[1,.7,.28][k];mix.connect(fl);fl.connect(fg);fg.connect(g);}
-  const pn=oc.createStereoPanner?oc.createStereoPanner():null;if(pn){pn.pan.value=pan;g.connect(pn);pn.connect(dest);}else g.connect(dest);
-}
-function offClap(oc,dest,nbuf,t,gain){
-  const s=oc.createBufferSource();s.buffer=nbuf;const f=oc.createBiquadFilter();f.type='bandpass';f.frequency.value=900+Math.random()*900;f.Q.value=.45;
-  const g=oc.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(gain,t+.004);g.gain.exponentialRampToValueAtTime(.001,t+.07);s.connect(f);f.connect(g);g.connect(dest);s.start(t,Math.random()*.3);s.stop(t+.08);   // атака 4 мс — без щелчков
-}
-function renderCrowd(len,pad,fill,peak){            // len — итоговая длина, pad — «хвост», накладываемый на начало для бесшовной петли
-  const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!OC)return Promise.resolve(null);
-  const total=len+pad,oc=new OC(2,Math.ceil(total*CR_SR),CR_SR);
-  const nb=oc.createBuffer(1,CR_SR,CR_SR),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
-  const lp=oc.createBiquadFilter();lp.type='lowpass';lp.frequency.value=3800;lp.Q.value=.5;const hs=oc.createBiquadFilter();hs.type='highshelf';hs.frequency.value=2500;hs.gain.value=-4;
-  lp.connect(hs);hs.connect(oc.destination);fill(oc,lp,nb);
-  return new Promise(res=>{
-    const done=buf=>{const ch=[],n=Math.ceil(len*CR_SR),out=ac.createBuffer(2,n,CR_SR);
-      for(let c=0;c<2;c++){const src=buf.getChannelData(c),dst=out.getChannelData(c);for(let i=0;i<n;i++)dst[i]=src[i];
-        if(pad>0)for(let i=0;i<Math.ceil(pad*CR_SR)&&i<n;i++)dst[i]+=src[n+i]||0;}   // хвост добавляется к началу: петля без шва
-      let mx=0;for(let c=0;c<2;c++){const d=out.getChannelData(c);for(let i=0;i<n;i++)mx=Math.max(mx,Math.abs(d[i]));}
-      const k=mx>0?peak/mx:1,fi=Math.floor(.03*CR_SR);for(let c=0;c<2;c++){const d=out.getChannelData(c);for(let i=0;i<n;i++)d[i]*=k;
-        if(pad===0)for(let i=0;i<fi;i++){const w=i/fi;d[i]*=w;d[n-1-i]*=w;}}   // нормализация уровня и мягкие края рёвов
-      res(out);};
-    try{const pr=oc.startRendering();if(pr&&pr.then)pr.then(done).catch(()=>res(null));else oc.oncomplete=e=>done(e.renderedBuffer);}catch(e){res(null);}
-  });
-}
+/* ТОЛПА: настоящая запись (assets/crowd.mp3, зациклена с кроссфейдом). Громкость плавно следует за накалом боя. */
+const crowdAu={pulse:0,prev:0,bed:null,out:null,ready:false,cheers:[]};
 function startCrowd(){
-  if(!ac||crowdAu.out)return;CR_SR=ac.sampleRate;
-  const out=ac.createGain();out.gain.value=1;
-  const mk=ac.createGain();mk.gain.value=2.0;                                   // «громкость 2,0»
-  const rl=Math.floor(ac.sampleRate*1.2),ir=ac.createBuffer(2,rl,ac.sampleRate);
-  for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<rl;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/rl,2.6);}
-  const conv=ac.createConvolver();conv.buffer=ir;
-  out.connect(mk);mk.connect(masterIn);                                        // вся толпа — одной шиной в мастер (с лимитером)
-  crowdAu.out=out;
-  const wetG=ac.createGain();wetG.gain.value=.3;out.connect(conv);conv.connect(wetG);wetG.connect(mk);
-  // фон: 12 с, бесшовная петля
-  renderCrowd(12,2.5,(oc,dest,nb)=>{
-    for(let t=0;t<14.5;t+=.07+Math.random()*.09){
-      const male=Math.random()<.62,f0=male?92+Math.random()*75:165+Math.random()*115,shout=Math.random()<.1;
-      offVoice(oc,dest,nb,t,shout?.5+Math.random()*.6:.4+Math.random()*.9,shout?f0*1.45:f0,pick(shout?[VOWELS[0],VOWELS[1],VOWELS[3]]:VOWELS),(.011+Math.random()*.011)*(shout?1.4:1),shout,Math.random()*2-1);}
-  },.22).then(buf=>{
-    if(!buf||!ac)return;
-    const src=ac.createBufferSource();src.buffer=buf;src.loop=true;const g=ac.createGain();g.gain.value=.0;src.connect(g);g.connect(out);src.start();
-    crowdAu.bed=g;crowdAu.bedBuf=buf;crowdAu.ready=true;
-  });
-  // три разных «рёва» на события (2.8 с), выбираются случайно
-  for(let k=0;k<3;k++)renderCrowd(2.8,0,(oc,dest,nb)=>{
-    for(let i=0;i<34;i++){const male=Math.random()<.6,f0=(male?100+Math.random()*60:180+Math.random()*100)*1.15,sh=Math.random()<.55,t=Math.random()*.5;
-      offVoice(oc,dest,nb,t,.9+Math.random()*1.2,sh?f0*1.35:f0,pick([VOWELS[0],VOWELS[1],VOWELS[5],VOWELS[2]]),.02+Math.random()*.02,sh,Math.random()*2-1);}
-    for(let i=0;i<7;i++)offClap(oc,dest,nb,.15+Math.random()*1.4,.02+Math.random()*.02);
-  },.42).then(buf=>{if(buf)crowdAu.cheers.push(buf);});
+  if(!ac||crowdAu.out||!window.CROWD_B64)return;
+  const out=ac.createGain();out.gain.value=1;const mk=ac.createGain();mk.gain.value=1.0;out.connect(mk);mk.connect(masterIn);crowdAu.out=out;
+  try{
+    const bin=atob(window.CROWD_B64),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
+    const dec=ac.decodeAudioData(u8.buffer,buf=>{
+      const src=ac.createBufferSource();src.buffer=buf;src.loop=true;const g=ac.createGain();g.gain.value=.0;src.connect(g);g.connect(out);src.start();
+      crowdAu.bed=g;crowdAu.ready=true;},()=>{});
+    if(dec&&dec.catch)dec.catch(()=>{});
+  }catch(e){}
 }
-function playCheer(power){
-  if(!ac||!crowdAu.cheers.length||!crowdAu.out)return;
-  const t=ac.currentTime;if(t-crowdAu.lastCheer<1.4)return;crowdAu.lastCheer=t;
-  const src=ac.createBufferSource();src.buffer=pick(crowdAu.cheers);const g=ac.createGain();
-  const peak=.55+.5*clamp(power,0,1);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+.18);g.gain.setValueAtTime(peak,t+.9);g.gain.linearRampToValueAtTime(0,t+2.7);
-  src.connect(g);g.connect(crowdAu.out);src.start(t);
-}
+function playCheer(){}      // реакции толпы теперь через громкость записи
 function duckCrowd(){}
 function crowdUpdate(dt,ex){
   if(!crowdAu.ready||!ac)return;
-  crowdAu.pulse*=Math.exp(-dt*1.2);
-  if(crowdAu.pulse>.35&&crowdAu.pulse>crowdAu.prev+.12)playCheer(crowdAu.pulse);
-  crowdAu.prev=crowdAu.pulse;
-  crowdAu.bed.gain.setTargetAtTime(.55+.5*clamp(ex,0,1)+.35*crowdAu.pulse,ac.currentTime,.6);   // плавно, без ступенек
+  crowdAu.pulse*=Math.exp(-dt*1.2);crowdAu.prev=crowdAu.pulse;
+  crowdAu.bed.gain.setTargetAtTime(.6+.45*clamp(ex,0,1)+.4*crowdAu.pulse,ac.currentTime,.5);   // плавно: тише в спокойные моменты, громче на ударах
 }
 const sfx={
   groan(){tone('sawtooth',150,70,.5,.28);tone('sine',110,55,.6,.35);noise(.4,500,200,.35,'lowpass');},
@@ -1043,11 +983,11 @@ class Fighter{
     this.state='ko';this.t=0;this.koType=target;this.koSide=Math.random()<.5?-1:1;this.buf=null;this.queue=[];this.wantBlock=null;
     if(target==='body')sfx.groan();
     if(this.opp.isP&&!cine.on&&this.opp.atk)startCine(this.opp);
-    mode='over';slowT=.45;this.opp.wantBlock=null;
+    mode='over';slowT=1.1;this.opp.wantBlock=null;
     lastResult={winner:this.isP?'enemy':'player',how:target==='head'?'ko':'tko'};
     crowdAu.pulse=1;shake=.6;hitStop=.22;sfx.bell();whiteFlash(.6);vib([0,120,60,200]);
     const m=$('msg');m.textContent=target==='head'?'НОКАУТ!':'ТЕХ. НОКАУТ!';m.className='';void m.offsetWidth;m.className='stay';
-    setTimeout(endFight,cine.on?5200:2300);   // катсцена идёт в слоумо — даём досмотреть падение
+    setTimeout(endFight,cine.on?8200:3200);   // катсцена идёт в слоумо — даём досмотреть падение
   }
   resolve(){
     if(this.cine)return;                       // двойник в катсцене урон не наносит — это делает настоящий игрок
@@ -1389,7 +1329,7 @@ function endCine(resetCool){
   if(player)player.group.visible=true;
   if(resetCool)cine.cool=time+8;
 }
-function cineScale(){return enemy&&enemy.state==='ko'?clamp(.3+(cine.koT||0)/2.2,.3,1):.18;}
+function cineScale(){return enemy&&enemy.state==='ko'?clamp(.1+(cine.koT||0)/5.5,.1,1):.1;}
 function applyCineCam(rdt){
   const P=player.pos,E=enemy.pos,M=V((P.x+E.x)/2,0,(P.z+E.z)/2),f=V(E.x-P.x,0,E.z-P.z).normalize(),ra=V(-f.z,0,f.x),sgn=cine.side?1:-1;
   const t=cine.rt,k=clamp(t/4.5,0,1),dist=6.2-1.6*easeOut(k),h=.3+.35*k;
@@ -1732,7 +1672,7 @@ function frame(now){
   if(window.innerHeight>window.innerWidth)dt=0;
   const rdt=dt;
   if(hitStop>0){hitStop-=dt;dt*=.05;}
-  else if(slowT>0){slowT-=dt;dt*=.35;}
+  else if(slowT>0){slowT-=dt;dt*=.22;}
   if(cine.on)dt*=cineScale();
   time+=dt;excite=Math.max(0,excite-dt*.15);
   if(appScr!=='game'){updPreview(rdt);const ar=window.innerWidth/window.innerHeight;if(custCam.aspect!==ar){custCam.aspect=ar;custCam.updateProjectionMatrix();}
