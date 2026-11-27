@@ -276,7 +276,7 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x04060d);
 scene.fog=new THREE.Fog(0x04060d,11,34);
-const camera=new THREE.PerspectiveCamera(62,1,.05,90);
+const camera=new THREE.PerspectiveCamera(62,1,.12,90);
 let baseFov=60,fovKick=0;
 function resize(){
   const w=window.innerWidth,h=window.innerHeight;
@@ -549,7 +549,10 @@ function whiteFlash(a){wflash.style.transition='none';wflash.style.opacity=a;req
 const cine={on:false,rt:0,att:null,koT:null,side:0,cool:0,double:null};
 let lastResult=null,timeLeft=180,mode='menu',level=0,hitStop=0,slowT=0,shake=0,time=0,excite=0,camPush=0,lastQ=0;
 let player,enemy;
-const RANGE=2.5,MINDIST=1.75,ARENA_R=3.7;
+/* Дальность ударов по замеру: вытянутый джеб/прямой достаёт лицо вплоть до ~2.9 (руки + подача корпуса), хуки и апперкоты ~2.5.
+   Барьер MINDIST — жёсткая окружность вокруг бойца: ближе подойти нельзя, камера и перчатки не заходят в модель соперника. */
+const RANGE_BY={jab:2.9,straight:2.9,hookL:2.5,hookR:2.5,upL:2.5,upR:2.5};
+const MINDIST=1.9,SOFT=.4,ARENA_R=3.7;
 
 const LEVELS=[
   {name:'Бублик Боб',skin:0xffc79a,hoodie:0x1b1c20,pants:0x4a4d57,hair:0x4a2c17,beard:0xd9c9a5,shoes:0x9a9ca4},
@@ -993,7 +996,7 @@ class Fighter{
     if(this.cine)return;                       // двойник в катсцене урон не наносит — это делает настоящий игрок
     const d=this.opp,A=this.atk,W=this.aim;
     if(d.state==='ko')return;
-    const far=this.dist>RANGE;
+    const far=this.dist>(RANGE_BY[A.move]||2.5);
     const offline=Math.hypot(d.pos.x-this.aimPos.x,d.pos.z-this.aimPos.z)>.6;
     if(far||offline){popText(far?'ДАЛЕКО':'МИМО',this.isP?W.clone().add(V(0,.5,0)):null,'#9fe8ff',28);sfx.whoosh();return;}
     // counterMult: фаза startup удара защищающегося
@@ -1082,7 +1085,8 @@ class Fighter{
       let mx=rx*vx+this.f.x*vy,mz=rz*vx+this.f.z*vy;
       const l=Math.hypot(mx,mz);if(l>1){mx/=l;mz/=l;}
       const lowF=this.stamina<25?.65+.35*(this.stamina/25):1;
-      const spd=4.2*.9*sp*lowF;                                  // скорость увеличена в 1,5 раза
+      let near=1;{const toO=(mx*this.f.x+mz*this.f.z);if(toO>0)near=1-clamp((SOFT-(this.dist-MINDIST))/SOFT,0,1)*clamp(toO,0,1)*.85;}   // у барьера шаг вперёд плавно замедляется
+      const spd=4.2*.9*sp*lowF*near;                                  // скорость увеличена в 1,5 раза
       this.pos.x+=mx*spd*dt;this.pos.z+=mz*spd*dt;this.mvSpd=Math.hypot(mx,mz)*spd;
     }
     if(dt>1e-4){const mv_=this.mvx||this.mvy;this.vx=mv_?(this.pos.x-this._px)/dt:0;this.vz=mv_?(this.pos.z-this._pz)/dt:0;}else{this.vx=this.vz=0;}
@@ -1661,10 +1665,18 @@ let last=performance.now();
 const edge=$('edge');
 function constrain(){
   const lim=f=>{const d=Math.hypot(f.pos.x,f.pos.z);if(d>ARENA_R){f.pos.x*=ARENA_R/d;f.pos.z*=ARENA_R/d;}};
+  for(let it=0;it<3;it++){                                   // барьер: жёсткая минимальная дистанция между бойцами
+    lim(player);lim(enemy);
+    const dx=enemy.pos.x-player.pos.x,dz=enemy.pos.z-player.pos.z,d=Math.hypot(dx,dz)||1e-3;
+    if(d>=MINDIST)break;
+    const nx=dx/d,nz=dz/d,need=MINDIST-d;
+    const pm=Math.hypot(player.pos.x-player._px,player.pos.z-player._pz),em=Math.hypot(enemy.pos.x-enemy._px,enemy.pos.z-enemy._pz);
+    let wp=pm>em+1e-4?.85:em>pm+1e-4?.15:.5;                 // отодвигается в основном тот, кто подошёл
+    player.pos.x-=nx*need*wp;player.pos.z-=nz*need*wp;enemy.pos.x+=nx*need*(1-wp);enemy.pos.z+=nz*need*(1-wp);
+  }
   lim(player);lim(enemy);
-  const dx=enemy.pos.x-player.pos.x,dz=enemy.pos.z-player.pos.z,d=Math.hypot(dx,dz)||1e-3;
-  if(d<MINDIST){const push=(MINDIST-d)/2,nx=dx/d,nz=dz/d;
-    player.pos.x-=nx*push;player.pos.z-=nz*push;enemy.pos.x+=nx*push;enemy.pos.z+=nz*push;lim(player);lim(enemy);}
+  const d2=Math.hypot(enemy.pos.x-player.pos.x,enemy.pos.z-player.pos.z);   // если оба у стены — жёстко выталкиваем игрока вдоль линии
+  if(d2<MINDIST-.01){const nx=(enemy.pos.x-player.pos.x)/(d2||1),nz=(enemy.pos.z-player.pos.z)/(d2||1);player.pos.x=enemy.pos.x-nx*MINDIST;player.pos.z=enemy.pos.z-nz*MINDIST;}
 }
 function frame(now){
   requestAnimationFrame(frame);
