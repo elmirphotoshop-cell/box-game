@@ -140,6 +140,7 @@ body.incust #custBg{background:linear-gradient(125deg,#010614,#06205a,#030c2e,#0
 @keyframes bgflow{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
 @keyframes blob1{to{transform:translate(28vmax,16vmax) scale(1.2)}}
 @keyframes blob2{to{transform:translate(-30vmax,-14vmax) scale(1.25)}}
+body.inmenu #fxs,body.inmenu #flash,body.inmenu #wflash,body.inmenu #edge,body.inmenu #msg,body.inmenu .fx,body.inmenu .rp{display:none!important}
 body.inmenu .hud,body.inmenu #blk,body.inmenu #zone,body.inmenu #joyZone,body.inmenu #joy,body.inmenu #timer{display:none}
 .scr{position:fixed;inset:0;z-index:12;display:flex;pointer-events:none}
 .scr.hide{display:none}
@@ -1631,6 +1632,7 @@ function updPreview(dt){
 }
 function showScr(n){
   appScr=n;
+  if(n!=='game'){try{$('scut').innerHTML='';if(player)player.cutN={L:0,R:0};if(enemy)enemy.cutN={L:0,R:0};endCine(false);}catch(_){}}   // экранные эффекты (сечки, гематомы) не переживают выход в меню
   $('menu').classList.toggle('hide',n!=='main');$('cust').classList.toggle('hide',n!=='cust');
   document.body.classList.toggle('inmenu',n!=='game');document.body.classList.toggle('incust',n==='cust');
   if(n!=='game')$('ov').classList.add('hide');
