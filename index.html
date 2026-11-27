@@ -98,9 +98,13 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:'Oswald','Roboto Cond
 
 /* Punch zone */
 #zone{position:fixed;right:0;top:0;bottom:0;left:45%;touch-action:none}
-#zone .ln{position:absolute;background:rgba(255,255,255,.22);pointer-events:none}
-#zone .v{left:50%;top:0;bottom:0;width:2px}
-#zone .h{top:50%;left:0;right:0;height:2px}
+#zone .ln{display:none}
+/* светящийся белый прицел: линии идут от края до края экрана, центр — центр зоны ударов */
+#xh{position:fixed;inset:0;pointer-events:none;z-index:1}
+#xh i{position:absolute;background:#fff;border-radius:2px;box-shadow:0 0 4px 1px rgba(255,255,255,.95),0 0 12px 3px rgba(190,225,255,.7),0 0 26px 6px rgba(120,190,255,.4)}
+#xh .v{left:72.5%;top:0;bottom:0;width:2px;margin-left:-1px;opacity:.45}
+#xh .h{top:50%;left:0;right:0;height:2px;margin-top:-1px;opacity:.45}
+#xh .c{left:72.5%;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;opacity:.9}
 .q{position:absolute;width:50%;height:50%;pointer-events:none;display:flex;align-items:flex-end;justify-content:center;padding-bottom:7px;
   color:rgba(255,255,255,.4);font-size:clamp(9px,2.7vh,13px);text-align:center;line-height:1.2;text-shadow:0 1px 0 #000}
 .q.t{top:0;align-items:flex-start;padding:max(112px,29vh) 0 0}
@@ -108,7 +112,7 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:'Oswald','Roboto Cond
 .q.dn{background:rgba(255,255,255,.2);transition:none}
 .q.hit{background:rgba(255,225,74,.42);transition:none}
 .q.no{background:rgba(255,60,60,.45);transition:none}
-.q{transition:background .25s}
+.q{transition:background .25s;font-size:0!important;color:transparent!important;text-shadow:none!important}
 
 /* FX */
 .fx{position:fixed;transform:translate(-50%,-50%);font-size:clamp(18px,5.8vh,30px);font-weight:700;color:#fff;pointer-events:none;white-space:nowrap;
@@ -141,7 +145,7 @@ body.incust #custBg{background:linear-gradient(125deg,#010614,#06205a,#030c2e,#0
 @keyframes blob1{to{transform:translate(28vmax,16vmax) scale(1.2)}}
 @keyframes blob2{to{transform:translate(-30vmax,-14vmax) scale(1.25)}}
 body.inmenu #fxs,body.inmenu #flash,body.inmenu #wflash,body.inmenu #edge,body.inmenu #msg,body.inmenu .fx,body.inmenu .rp{display:none!important}
-body.inmenu .hud,body.inmenu #blk,body.inmenu #zone,body.inmenu #joyZone,body.inmenu #joy,body.inmenu #timer{display:none}
+body.inmenu #xh,body.inmenu .hud,body.inmenu #blk,body.inmenu #zone,body.inmenu #joyZone,body.inmenu #joy,body.inmenu #timer{display:none}
 .scr{position:fixed;inset:0;z-index:12;display:flex;pointer-events:none}
 .scr.hide{display:none}
 .scr .pn{pointer-events:auto}
@@ -171,7 +175,7 @@ body.inmenu .hud,body.inmenu #blk,body.inmenu #zone,body.inmenu #joyZone,body.in
 #bars i{position:fixed;left:0;right:0;height:0;background:#000;z-index:8;pointer-events:none;transition:height .5s ease-out}
 #bars i:first-child{top:0}#bars i:last-child{bottom:0}
 body.cine #bars i{height:11vh}
-body.cine .hud,body.cine #blk,body.cine #zone,body.cine #joyZone,body.cine #joy,body.cine #timer{display:none}
+body.cine #xh,body.cine .hud,body.cine #blk,body.cine #zone,body.cine #joyZone,body.cine #joy,body.cine #timer{display:none}
 /* Overlay menu */
 #ov{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(15,8,35,.65);z-index:10;padding:8px}
 #ov.hide{display:none}
@@ -210,8 +214,8 @@ body.cine .hud,body.cine #blk,body.cine #zone,body.cine #joyZone,body.cine #joy,
 <div id="bars"><i></i><i></i></div><div id="flash"></div><div id="wflash"></div><div id="edge"></div>
 <div id="msg"></div>
 
+<div id="xh"><i class="v"></i><i class="h"></i><i class="c"></i></div>
 <div id="zone">
-  <div class="ln v"></div><div class="ln h"></div>
   <div class="q t l" id="q0">Л · ГОЛОВА</div><div class="q t r" id="q1">П · ГОЛОВА</div>
   <div class="q b l" id="q2">Л · КОРПУС</div><div class="q b r" id="q3">П · КОРПУС</div>
 </div>
