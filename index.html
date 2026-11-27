@@ -152,6 +152,8 @@ body.inmenu .hud,body.inmenu #blk,body.inmenu #zone,body.inmenu #joyZone,body.in
 .sw{display:flex;gap:10px;flex-wrap:wrap}
 .sw button{width:clamp(34px,9vh,44px);height:clamp(34px,9vh,44px);border-radius:50%;border:3px solid rgba(255,255,255,.35);cursor:pointer;touch-action:manipulation;padding:0;box-shadow:0 3px 0 rgba(0,0,0,.45);transition:transform .08s}
 .sw button.on{border-color:#fff;transform:scale(1.14);box-shadow:0 0 0 3px #3a8bff,0 3px 0 rgba(0,0,0,.45)}
+.chips{display:flex;gap:7px;flex-wrap:wrap}.chips button{font:inherit;font-weight:500;font-size:clamp(12px,3.6vh,15px);letter-spacing:1px;color:#fff;background:rgba(255,255,255,.1);border:2px solid rgba(160,200,255,.4);border-radius:12px;padding:5px 11px;cursor:pointer;touch-action:manipulation}
+.chips button.on{background:linear-gradient(180deg,#4aa0ff,#1c54d8);border-color:#fff}
 .hint{position:absolute;left:max(24px,env(safe-area-inset-left));bottom:max(16px,env(safe-area-inset-bottom));color:#cfe0ff;font-size:clamp(12px,3.6vh,16px);letter-spacing:1px;opacity:.85;pointer-events:none;text-shadow:0 2px 0 rgba(0,0,0,.5)}
 .hint b{color:#fff}
 .back{align-self:flex-start;padding:8px 18px!important;font-size:clamp(14px,4.4vh,20px)!important}
@@ -214,6 +216,7 @@ body.inmenu .hud,body.inmenu #blk,body.inmenu #zone,body.inmenu #joyZone,body.in
   <div class="hint">↔ <b>Крути персонажа</b> пальцем влево и вправо</div>
   <div class="panel2 pn">
     <h2>КАСТОМИЗАЦИЯ</h2>
+    <div><h3>ПРИЧЁСКА</h3><div class="chips" id="swHr"></div></div>
     <div><h3>ХУДИ</h3><div class="sw" id="swH"></div></div>
     <div><h3>ПЕРЧАТКИ · ЦВЕТ</h3><div class="sw" id="swG"></div></div>
     <div><h3>ПЕРЧАТКИ · ПОЛОСА</h3><div class="sw" id="swA"></div></div>
@@ -602,11 +605,12 @@ const LEVELS=[
 const HOODIES={black:{n:'Чёрное',c:0x1b1c20,str:0xffffff},white:{n:'Белое',c:0xf1f1f4,str:0x8a8a96}};
 const GLOVE_COL={black:{n:'Чёрные',c:0x1c1c22},red:{n:'Красные',c:0xc9202c},blue:{n:'Синие',c:0x2459d6},white:{n:'Белые',c:0xf0f0f2},gold:{n:'Золотые',c:0xe0a800},green:{n:'Зелёные',c:0x1fa84a}};
 const GLOVE_ACC={orange:{n:'Оранжевая',c:0xff7a1f},white:{n:'Белая',c:0xf2f2f6},red:{n:'Красная',c:0xe0283a},cyan:{n:'Голубая',c:0x2ec4ff},black:{n:'Чёрная',c:0x15151a}};
-let look={hoodie:'black',glove:'black',acc:'orange'};
-try{const l=JSON.parse(localStorage.getItem('bb_look')||'null');if(l){if(HOODIES[l.hoodie])look.hoodie=l.hoodie;if(GLOVE_COL[l.glove])look.glove=l.glove;if(GLOVE_ACC[l.acc])look.acc=l.acc;}}catch(_){}
+const HAIRS={buzz:'Бэйзкат',curly:'Кудряшки',wavy:'Волнистые',long:'Длинные',dreads:'Дреды'};
+let look={hoodie:'black',glove:'black',acc:'orange',hair:'buzz'};
+try{const l=JSON.parse(localStorage.getItem('bb_look')||'null');if(l){if(HOODIES[l.hoodie])look.hoodie=l.hoodie;if(GLOVE_COL[l.glove])look.glove=l.glove;if(GLOVE_ACC[l.acc])look.acc=l.acc;if(HAIRS[l.hair])look.hair=l.hair;}}catch(_){}
 function playerCfg(){const h=HOODIES[look.hoodie];
-  return{skin:0xffc79a,hoodie:h.c,strC:h.str,pants:0x16161a,hair:0x1a130e,hairStyle:'buzz',beard:null,shoes:0xffffff,gloveC:GLOVE_COL[look.glove].c,gloveA:GLOVE_ACC[look.acc].c};}
-const lookKey=()=>look.hoodie+'|'+look.glove+'|'+look.acc;
+  return{skin:0xffc79a,hoodie:h.c,strC:h.str,pants:0x16161a,hair:0x1a130e,hairStyle:look.hair,calm:true,beard:null,shoes:0xffffff,gloveC:GLOVE_COL[look.glove].c,gloveA:GLOVE_ACC[look.acc].c};}
+const lookKey=()=>look.hoodie+'|'+look.glove+'|'+look.acc+'|'+look.hair;
 
 const MOVES={jab:{side:0,kind:'straight'},straight:{side:1,kind:'straight'},hookL:{side:0,kind:'hook'},hookR:{side:1,kind:'hook'},upL:{side:0,kind:'upper'},upR:{side:1,kind:'upper'}};
 /* =====================================================================
@@ -755,19 +759,40 @@ class Fighter{
     const head=this.head=new THREE.Group();head.position.set(0,2.75,0);body.add(head);
     const skull=toon(sph(.57,28,20),skinM);skull.scale.set(1,.96,.99);head.add(skull);
     for(const s of[-1,1])add(toon(sph(.11),skinM),s*.55,-.02,.02,head);
-    if(c.hairStyle==='buzz'){                               // «бэйзкат»: короткая стрижка — тонкая шапка по контуру черепа
-      const hm0=mat(c.hair),cap=toon(sph(.55,26,18),hm0);cap.position.set(0,.06,.05);cap.scale.set(1.0,.96,1.02);head.add(cap);
-    }else{
-    // fluffy curly hair
-    const hm=mat(c.hair);seed=5;
-    const base=toon(sph(.55,16,12),hm);base.position.set(0,.14,.1);base.scale.set(1.03,.95,1);head.add(base);
-    for(let i=0;i<30;i++){
-      const th=Math.acos(1-srand()*1.05),ph=srand()*Math.PI*2;
-      const d=V(Math.sin(th)*Math.cos(ph),Math.cos(th),Math.sin(th)*Math.sin(ph));
-      if(d.z<-.2&&d.y<.62)continue;
-      const cu=toon(sph(.17+srand()*.08,10,8),hm);cu.position.copy(d).multiplyScalar(.55);cu.position.y+=.06;head.add(cu);
-    }
-    for(const [x,y] of[[-.25,.5],[0,.54],[.25,.5],[-.12,.6],[.14,.6]]){const bg=toon(sph(.14,10,8),hm);bg.position.set(x,y,-.36);head.add(bg);}
+    // ---- причёски: buzz / curly / wavy / long / dreads (все по центру головы, не смещены назад) ----
+    {const hs=c.hairStyle||'curly',hcol=new THREE.Color(c.hair),hmat=mat(c.hair);seed=5;
+     const hmD=new THREE.MeshToonMaterial({color:c.hair,gradientMap:grad,side:THREE.DoubleSide});
+     const shell=(rad,thetaLen,tilt,y,z)=>{const g=new THREE.SphereGeometry(rad,28,18,0,Math.PI*2,0,thetaLen),m=new THREE.Mesh(g,hmD);m.rotation.x=tilt;m.position.set(0,y,z);head.add(m);return m;};
+     const hairY=z=>z<-.2?.3:(z<.1?.0:-.2);                                   // линия роста: выше на лбу, ниже на затылке
+     const pt=(th,ph,r)=>V(r*Math.sin(th)*Math.cos(ph),r*Math.cos(th)*.97,r*Math.sin(th)*Math.sin(ph));
+     const ok=v=>v.y>hairY(v.z);
+     if(hs==='buzz'){shell(.545,1.5,.35,.03,.01);}
+     else if(hs==='curly'){
+       shell(.56,1.5,.3,.04,.01);
+       for(let i=0;i<46;i++){const v=pt(Math.acos(1-srand()*1.0),srand()*Math.PI*2,.54);if(!ok(v)||(v.z<-.25&&v.y<.5))continue;
+         const cu=toon(sph(.1+srand()*.07,10,8),hmat);cu.position.copy(v);cu.position.y+=.05;head.add(cu);}
+       for(const [x,y] of[[-.2,.52],[0,.56],[.2,.52],[-.34,.4],[.34,.4]]){const bg=toon(sph(.1,10,8),hmat);bg.position.set(x,y,-.36);head.add(bg);}   // кудряшки на лбу
+     }else if(hs==='wavy'){
+       shell(.56,1.55,.3,.04,.01);
+       for(const [th,n] of[[.35,5],[.7,9],[1.05,12],[1.35,13]])for(let k=0;k<n;k++){
+         const ph=k/n*Math.PI*2,v=pt(th,ph,.545);if(!ok(v)||(v.z<-.25&&v.y<.5))continue;
+         const w=toon(sph(.13,12,8),hmat);w.scale.set(1.7,.6,1.05);w.position.copy(v);w.position.y+=.045+Math.sin(k*1.7+th*4)*.03;w.rotation.y=-ph+Math.PI/2;w.rotation.z=Math.sin(k*1.3)*.4;head.add(w);}
+       for(const s2 of[-1,1]){const sb=toon(sph(.12,10,8),hmat);sb.scale.set(.6,1.8,.7);sb.position.set(s2*.5,-.12,.0);sb.rotation.z=s2*.15;head.add(sb);}   // волнистые виски
+       for(const [x,y,r] of[[-.18,.5,.3],[.05,.54,-.2],[.25,.48,.25]]){const fr=toon(sph(.12,10,8),hmat);fr.scale.set(1.6,.55,.9);fr.position.set(x,y,-.38);fr.rotation.z=r;head.add(fr);}   // чёлка волной
+     }else if(hs==='long'){
+       shell(.56,1.55,.3,.05,.01);
+       const back=toon(sph(.5,18,14),hmat);back.scale.set(1.0,.95,.5);back.position.set(0,-.3,.3);head.add(back);                // занавес сзади до плеч
+       for(const s2 of[-1,1]){const sd=toon(sph(.2,12,10),hmat);sd.scale.set(.6,2.1,.6);sd.position.set(s2*.5,-.28,.02);sd.rotation.z=s2*.06;head.add(sd);}   // пряди по бокам лица
+       for(const [x,y,r] of[[-.22,.52,.35],[.0,.55,0],[.22,.52,-.35]]){const fr=toon(sph(.13,10,8),hmat);fr.scale.set(1.5,.6,.9);fr.position.set(x,y,-.4);fr.rotation.z=r;head.add(fr);}
+     }else if(hs==='dreads'){
+       shell(.55,1.45,.3,.05,.01);
+       const dd=(v,len,rad)=>{const n=v.clone().normalize(),d1=n.clone().multiplyScalar(.8).add(V(0,-.2,0)).normalize(),p1=v.clone().addScaledVector(d1,.2);
+         const d2=V(n.x*.25,-1,n.z*.25).normalize(),p2=p1.clone().addScaledVector(d2,len);
+         const mk=(a,b,r0,r1)=>{const dir=b.clone().sub(a),l=dir.length(),c1=toon(new THREE.CylinderGeometry(r1,r0,l,8),hmat);c1.position.copy(a).addScaledVector(dir,.5);c1.quaternion.setFromUnitVectors(Y,dir.divideScalar(l));head.add(c1);};
+         mk(v,p1,rad,rad);mk(p1,p2,rad,rad*.8);const tip=toon(sph(rad*.82,8,6),hmat);tip.position.copy(p2);head.add(tip);};
+       for(let i=0;i<26;i++){const th=.25+srand()*1.25,ph=srand()*Math.PI*2,v=pt(th,ph,.53);if(!ok(v)||(v.z<-.2&&v.y<.55))continue;dd(v,.35+srand()*.5,.05);}
+       for(const x of[-.4,.4])dd(V(x,.32,-.3),.28,.045);   // короткие дреды у висков спереди
+     }
     }
     // face (-z)
     this.brows=[];this.lids=[];this.pupils=[];
@@ -1199,8 +1224,9 @@ class Fighter{
     // face expression
     const ex=this.ex;
     let ta=.5,tby=0,tlid=.4,topen=0,tfrown=.35,tteeth=0;
+    if(this.cfg.calm){ta=0;tlid=.5;tfrown=0;}                    // «покер-фейс»: брови горизонтально, расслабленный взгляд, ровный рот
     const lowHp=this.hp/this.hpMax;
-    const rage=!this.isP&&(lowHp<.4||time-this.lastLanded<1.3);
+    const rage=!this.isP&&!this.cfg.calm&&(lowHp<.4||time-this.lastLanded<1.3);
     if(rage){ta=.9;tlid=.52;tfrown=.8;tteeth=1;topen=.12;}
     if(tired){tlid=.55;tfrown=.1;topen=.25;ta=.3;}
     if(st==='punch'){topen=.38;ta=.8;tteeth=1;}
@@ -1486,6 +1512,8 @@ function buildSwatches(){
     for(const k in map){const b=document.createElement('button');b.style.background='#'+map[k].c.toString(16).padStart(6,'0');b.title=map[k].n;if(look[key]===k)b.className='on';
       b.addEventListener('click',()=>{initAudio();sfx.tap();vib(8);look[key]=k;try{localStorage.setItem('bb_look',JSON.stringify(look));}catch(_){}
         buildSwatches();buildPreview();});el.appendChild(b);}};
+  {const el=$('swHr');el.innerHTML='';for(const k in HAIRS){const b=document.createElement('button');b.textContent=HAIRS[k];if(look.hair===k)b.className='on';
+     b.addEventListener('click',()=>{initAudio();sfx.tap();vib(8);look.hair=k;try{localStorage.setItem('bb_look',JSON.stringify(look));}catch(_){}buildSwatches();buildPreview();});el.appendChild(b);}}
   mk('swH',HOODIES,'hoodie');mk('swG',GLOVE_COL,'glove');mk('swA',GLOVE_ACC,'acc');
 }
 $('mStart').addEventListener('click',()=>{initAudio();sfx.tap();vib(12);showScr('game');$('ov').classList.remove('hide');});
