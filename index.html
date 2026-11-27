@@ -631,7 +631,11 @@ const MD={
 const HB={jaw:1.4,organ:1.3};
 const CUT_CHANCE=.2;      // шанс сечки при ударе в голову навстречу движению
 const EYE_HITS=[2,4,6];   // число попаданий в один глаз для гематомы 1/2/3 уровня
-const PARRY_WIN=.3,PARRY_COUNTER=.8;   // окно парирования (с до удара) и окно контрудара (с)
+/* МНОЖИТЕЛИ ВСТРЕЧНОГО ПОПАДАНИЯ: зависят от того, на каком моменте ЧУЖОГО удара ты по нему попал.
+   В первые 65 мс чужого удара — ×5 (если он бьёт джебом — ×3); в последние 80 мс — ×3 (джеб — ×2).
+   После парирования нужно начать СВОЙ удар за 200 мс — тогда он ×2. */
+const CH_EARLY={ms:65,mult:5,jab:3},CH_LATE={ms:80,mult:3,jab:2},PARRY_MULT=2;
+const PARRY_WIN=.3,PARRY_COUNTER=.2;   // окно парирования (с до удара) и окно контрудара (с)
 const TOT_MAX=100,BURST_MAX=40,FIGHT_TIME=180;
 const ZN={head:'ГОЛОВА',nose:'НОС',forehead:'ЛОБ',jaw:'ЧЕЛЮСТЬ',cheek:'СКУЛА',eye:'ГЛАЗ',brow:'БРОВЬ',edge:'СКОЛЬЗЯЩИЙ',liver:'ПЕЧЕНЬ',solar:'СОЛНЕЧНОЕ',center:'КОРПУС',edgeB:'БОК'};
 function pickZone(A){
@@ -895,7 +899,8 @@ class Fighter{
     this.burst-=D[5];this.burstDelay=.38;this.spend(D[4]);
     const k=(low?1.15:1)/1000;
     this.state='punch';this.t=0;this.hit=false;
-    this.atk={move,target,kind:M.kind,side:M.side,wind:D[0]*k*(this.isP?1:this.windMul)/PUNCH_SPEED.startup*(this.parryT>0?.5:1),ext:D[1]*k/PUNCH_SPEED.active,rec:D[2]*k/PUNCH_SPEED.recovery,base:D[3]*(this.isP?1:this.dmgMul),lowSt:low};
+    const pr=this.parryT>0;if(pr)this.parryT=0;     // окно 200 мс: удар должен быть НАЧАТ в него
+    this.atk={parry:pr,move,target,kind:M.kind,side:M.side,wind:D[0]*k*(this.isP?1:this.windMul)/PUNCH_SPEED.startup*(pr?.5:1),ext:D[1]*k/PUNCH_SPEED.active,rec:D[2]*k/PUNCH_SPEED.recovery,base:D[3]*(this.isP?1:this.dmgMul),lowSt:low};
     this.aim=this.opp.faceWorld(target);this.aimPos=this.opp.pos.clone();
     if(this.isP)sfx.swing();
     return true;
@@ -975,7 +980,7 @@ class Fighter{
     fovKick=from.isP?(heavy?9:5):(heavy?7:4);camPush=from.isP?.28:-.3;
     burst(W,10+Math.round(dmg/6));shockRing(W,counter>1?0xff6a3c:0xffffff,heavy?1.5:1);
     const label=ZN[zn.replace(/[LR]$/,'')]||'';
-    popText((from._pm>1?'КОНТР-УДАР · ':'')+(counter>1?'КОНТРА ×'+counter.toFixed(2)+' · ':'')+label+(this.isP?'':'  −'+Math.round(dmg)),
+    popText((from._pm>1?'ПОСЛЕ ПАРИРОВАНИЯ ×'+from._pm+' · ':'')+(counter>1?'КОНТРА ×'+(+counter.toFixed(2))+' · ':'')+label+(this.isP?'':'  −'+Math.round(dmg)),
       this.isP?null:W.clone().add(V(0,.4,0)),counter>1?'#ff6a4a':(zn==='jaw'||zn==='liver'?'#ffb050':'#ffffff'));
     (dmg>=45?sfx.big:sfx.hit)();
     if(heavy||counter>1)whiteFlash(counter>1?.4:.25);
@@ -1008,13 +1013,18 @@ class Fighter{
     if(far||offline){popText(far?'ДАЛЕКО':'МИМО',this.isP?W.clone().add(V(0,.5,0)):null,'#9fe8ff',28);sfx.whoosh();return;}
     // counterMult: фаза startup удара защищающегося
     let counter=1;
-    if(d.state==='punch'&&d.t<d.atk.wind){const pc=d.t/d.atk.wind;counter=pc<=.35?1.25:pc<=.7?1.6:1.4;}
+    if(d.state==='punch'){
+      const da=d.atk,tot=da.wind+da.ext+da.rec,isJab=da.move==='jab';
+      if(d.t<=CH_EARLY.ms/1000)counter=isJab?CH_EARLY.jab:CH_EARLY.mult;                 // самое начало чужого удара
+      else if(d.t>=tot-CH_LATE.ms/1000)counter=isJab?CH_LATE.jab:CH_LATE.mult;             // самый конец чужого удара
+      else if(d.t<da.wind){const pc=d.t/da.wind;counter=pc<=.7?1.6:1.4;}                    // остальной замах — прежний встречный бонус
+    }
     const z=pickZone(A);
     const hbm=z.name==='jaw'?HB.jaw:(z.name==='liver'||z.name==='solar')?HB.organ:1;   // голова 1×, челюсть 1,4×, печень/солнечное 1,3×
     const zm=(z.name==='edge'||z.name==='edgeB')?.75:1;
     let dmg=A.base*counter*hbm*zm*(A.lowSt?.85:1);
     let pm=1;
-    if(this.parryT>0){pm=A.kind==='hook'?2.6:2.0;dmg*=pm;this.parryT=0;}      // контр-удар после парирования
+    if(A.parry){pm=PARRY_MULT;dmg*=pm;}      // удар, начатый в течение 200 мс после парирования
     this._pm=pm;
     const need=A.target==='head'?'high':'low';
     if(d.guardType===need&&d.exhaustT<=0&&(time-d.pressT)<=PARRY_WIN&&(d.isP||d.aiParry)){
