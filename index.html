@@ -1386,6 +1386,14 @@ function endFight(){
   $('msg').className='';
   ovAction=won?()=>{level++;startFight();}:()=>{startFight();};
 }
+/* полноэкранный режим: запрашивается при ПЕРВОМ касании в меню (браузер разрешает только по жесту пользователя) */
+let fsTries=0;
+function goFullscreen(){
+  const de=document.documentElement;if(document.fullscreenElement||document.webkitFullscreenElement)return;
+  try{const rq=de.requestFullscreen||de.webkitRequestFullscreen;if(!rq)return;
+    Promise.resolve(rq.call(de,{navigationUI:'hide'})).then(()=>{try{return screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape');}catch(_){}}).catch(()=>{});}catch(_){}
+}
+for(const ev of['pointerup','click','keydown'])document.addEventListener(ev,()=>{if(fsTries++<4)goFullscreen();},true);
 let ovAction=()=>{
   nick=($('nick').value||'Боксёр').trim().slice(0,12)||'Боксёр';
   comboSel=[0,1,2,3].map(i=>+$('cb'+i).value);
@@ -1394,8 +1402,7 @@ let ovAction=()=>{
 };
 $('ovB').addEventListener('click',()=>{
   initAudio();sfx.tap();vib(12);
-  try{const de=document.documentElement;const p=de.requestFullscreen?de.requestFullscreen():null;
-    Promise.resolve(p).then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')).catch(()=>{});}catch(_){}
+  goFullscreen();
   ovAction();
 });
 
