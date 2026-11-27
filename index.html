@@ -400,7 +400,7 @@ function tone(type,f0,f1,dur,gain,delay=0){
    В бою не создаётся ни одного голоса — только плавная громкость и запуск готового рёва. */
 const crowdAu={pulse:0,prev:0,bed:null,out:null,cheers:[],lastCheer:0,ready:false};
 const VOWELS=[[800,1150,2800],[650,1080,2600],[400,800,2500],[500,1900,2700],[300,2300,3000],[350,610,2400]];   // а, о/э, у, э, и, о
-const CR_SR=22050;
+let CR_SR=44100;   // частота предрендера = частоте контекста (ставится в startCrowd): без передискретизации нет «цифровых» артефактов
 function offVoice(oc,dest,nbuf,t,dur,f0,vow,gain,shout,pan){
   const mix=oc.createGain(),o=oc.createOscillator();o.type='sawtooth';const f=f0*(1+(Math.random()-.5)*.05);
   o.frequency.setValueAtTime(f,t);o.frequency.linearRampToValueAtTime(f*(shout?1.2:1.05+(Math.random()-.5)*.1),t+dur*.55);o.frequency.linearRampToValueAtTime(f*(shout?.9:.97),t+dur);
@@ -413,27 +413,28 @@ function offVoice(oc,dest,nbuf,t,dur,f0,vow,gain,shout,pan){
   const pn=oc.createStereoPanner?oc.createStereoPanner():null;if(pn){pn.pan.value=pan;g.connect(pn);pn.connect(dest);}else g.connect(dest);
 }
 function offClap(oc,dest,nbuf,t,gain){
-  const s=oc.createBufferSource();s.buffer=nbuf;const f=oc.createBiquadFilter();f.type='bandpass';f.frequency.value=1500+Math.random()*2200;f.Q.value=.8;
-  const g=oc.createGain();g.gain.setValueAtTime(gain,t);g.gain.exponentialRampToValueAtTime(.001,t+.06);s.connect(f);f.connect(g);g.connect(dest);s.start(t,Math.random()*.3);s.stop(t+.07);
+  const s=oc.createBufferSource();s.buffer=nbuf;const f=oc.createBiquadFilter();f.type='bandpass';f.frequency.value=900+Math.random()*900;f.Q.value=.45;
+  const g=oc.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(gain,t+.004);g.gain.exponentialRampToValueAtTime(.001,t+.07);s.connect(f);f.connect(g);g.connect(dest);s.start(t,Math.random()*.3);s.stop(t+.08);   // атака 4 мс — без щелчков
 }
 function renderCrowd(len,pad,fill,peak){            // len — итоговая длина, pad — «хвост», накладываемый на начало для бесшовной петли
   const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!OC)return Promise.resolve(null);
   const total=len+pad,oc=new OC(2,Math.ceil(total*CR_SR),CR_SR);
   const nb=oc.createBuffer(1,CR_SR,CR_SR),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
-  const lp=oc.createBiquadFilter();lp.type='lowpass';lp.frequency.value=4200;const hs=oc.createBiquadFilter();hs.type='highshelf';hs.frequency.value=2500;hs.gain.value=-4;
+  const lp=oc.createBiquadFilter();lp.type='lowpass';lp.frequency.value=3800;lp.Q.value=.5;const hs=oc.createBiquadFilter();hs.type='highshelf';hs.frequency.value=2500;hs.gain.value=-4;
   lp.connect(hs);hs.connect(oc.destination);fill(oc,lp,nb);
   return new Promise(res=>{
     const done=buf=>{const ch=[],n=Math.ceil(len*CR_SR),out=ac.createBuffer(2,n,CR_SR);
       for(let c=0;c<2;c++){const src=buf.getChannelData(c),dst=out.getChannelData(c);for(let i=0;i<n;i++)dst[i]=src[i];
         if(pad>0)for(let i=0;i<Math.ceil(pad*CR_SR)&&i<n;i++)dst[i]+=src[n+i]||0;}   // хвост добавляется к началу: петля без шва
       let mx=0;for(let c=0;c<2;c++){const d=out.getChannelData(c);for(let i=0;i<n;i++)mx=Math.max(mx,Math.abs(d[i]));}
-      const k=mx>0?peak/mx:1;for(let c=0;c<2;c++){const d=out.getChannelData(c);for(let i=0;i<n;i++)d[i]*=k;}   // нормализация уровня
+      const k=mx>0?peak/mx:1,fi=Math.floor(.03*CR_SR);for(let c=0;c<2;c++){const d=out.getChannelData(c);for(let i=0;i<n;i++)d[i]*=k;
+        if(pad===0)for(let i=0;i<fi;i++){const w=i/fi;d[i]*=w;d[n-1-i]*=w;}}   // нормализация уровня и мягкие края рёвов
       res(out);};
     try{const pr=oc.startRendering();if(pr&&pr.then)pr.then(done).catch(()=>res(null));else oc.oncomplete=e=>done(e.renderedBuffer);}catch(e){res(null);}
   });
 }
 function startCrowd(){
-  if(!ac||crowdAu.out)return;
+  if(!ac||crowdAu.out)return;CR_SR=ac.sampleRate;
   const out=ac.createGain();out.gain.value=1;
   const mk=ac.createGain();mk.gain.value=2.0;                                   // «громкость 2,0»
   const rl=Math.floor(ac.sampleRate*1.2),ir=ac.createBuffer(2,rl,ac.sampleRate);
@@ -447,17 +448,16 @@ function startCrowd(){
     for(let t=0;t<14.5;t+=.07+Math.random()*.09){
       const male=Math.random()<.62,f0=male?92+Math.random()*75:165+Math.random()*115,shout=Math.random()<.1;
       offVoice(oc,dest,nb,t,shout?.5+Math.random()*.6:.4+Math.random()*.9,shout?f0*1.45:f0,pick(shout?[VOWELS[0],VOWELS[1],VOWELS[3]]:VOWELS),(.011+Math.random()*.011)*(shout?1.4:1),shout,Math.random()*2-1);}
-    for(let i=0;i<40;i++)offClap(oc,dest,nb,Math.random()*14,.03+Math.random()*.04);
   },.22).then(buf=>{
     if(!buf||!ac)return;
     const src=ac.createBufferSource();src.buffer=buf;src.loop=true;const g=ac.createGain();g.gain.value=.0;src.connect(g);g.connect(out);src.start();
-    crowdAu.bed=g;crowdAu.ready=true;
+    crowdAu.bed=g;crowdAu.bedBuf=buf;crowdAu.ready=true;
   });
   // три разных «рёва» на события (2.8 с), выбираются случайно
   for(let k=0;k<3;k++)renderCrowd(2.8,0,(oc,dest,nb)=>{
     for(let i=0;i<34;i++){const male=Math.random()<.6,f0=(male?100+Math.random()*60:180+Math.random()*100)*1.15,sh=Math.random()<.55,t=Math.random()*.5;
       offVoice(oc,dest,nb,t,.9+Math.random()*1.2,sh?f0*1.35:f0,pick([VOWELS[0],VOWELS[1],VOWELS[5],VOWELS[2]]),.02+Math.random()*.02,sh,Math.random()*2-1);}
-    for(let i=0;i<16;i++)offClap(oc,dest,nb,.1+Math.random()*1.4,.06+Math.random()*.06);
+    for(let i=0;i<7;i++)offClap(oc,dest,nb,.15+Math.random()*1.4,.02+Math.random()*.02);
   },.42).then(buf=>{if(buf)crowdAu.cheers.push(buf);});
 }
 function playCheer(power){
