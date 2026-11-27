@@ -386,12 +386,12 @@ function buildArena(){
   Object.assign(crowd,{tm,sm,hm,hr,al,ar,spots,ph:spots.map(()=>Math.random()*6.28),sp:spots.map(()=>rand(3,7)),cheer:spots.map(()=>Math.random()<.45),wd:spots.map(()=>rand(.9,1.15)),n});
   // кинематографичный прожектор: яркий конус света точно на центр боя, остальной зал в полумраке
   const lamp=new THREE.Mesh(sph(.45),new THREE.MeshBasicMaterial({color:0xfff0c8}));lamp.position.set(0,9.6,0);scene.add(lamp);
-  const cone=new THREE.Mesh(new THREE.ConeGeometry(4.2,9.4,40,1,true),new THREE.MeshBasicMaterial({color:0xffe6b0,transparent:true,opacity:.068,side:THREE.DoubleSide,depthWrite:false}));
+  const cone=new THREE.Mesh(new THREE.ConeGeometry(4.2,9.4,40,1,true),new THREE.MeshBasicMaterial({color:0xffe6b0,transparent:true,opacity:.048,side:THREE.DoubleSide,depthWrite:false}));
   cone.position.set(0,4.9,0);scene.add(cone);
   const cone2=new THREE.Mesh(new THREE.ConeGeometry(2.4,9.4,32,1,true),new THREE.MeshBasicMaterial({color:0xfff2d0,transparent:true,opacity:.048,side:THREE.DoubleSide,depthWrite:false}));
   cone2.position.set(0,4.9,0);scene.add(cone2);
-  const sp=new THREE.SpotLight(0xffe4b8,512,34,.46,.75,2);sp.position.set(0,9.5,.5);sp.target.position.set(0,0,0);scene.add(sp);scene.add(sp.target);
-  const fl=new THREE.PointLight(0xffd8a0,8,9,2);fl.position.set(0,1.2,0);scene.add(fl);   // мягкая подсветка бойцов снизу-сбоку
+  const sp=new THREE.SpotLight(0xffe4b8,358,34,.46,.75,2);   // центральный прожектор −30%sp.position.set(0,9.5,.5);sp.target.position.set(0,0,0);scene.add(sp);scene.add(sp.target);
+  const fl=new THREE.PointLight(0xffd8a0,5.6,9,2);fl.position.set(0,1.2,0);scene.add(fl);   // мягкая подсветка бойцов снизу-сбоку
   // кольца еле видны в полумраке
   for(const sx of[-1,1]){const pl=new THREE.PointLight(0x8aa0d8,18,11,2);pl.position.set(sx*17.5,5.6,0);scene.add(pl);}
 }
@@ -546,7 +546,8 @@ function redFlash(){flashEl.style.transition='none';flashEl.style.opacity='1';re
 function whiteFlash(a){wflash.style.transition='none';wflash.style.opacity=a;requestAnimationFrame(()=>{wflash.style.transition='opacity .18s';wflash.style.opacity='0';});}
 
 /* ---------- game state ---------- */
-const cine={on:false,rt:0,att:null,koT:null,side:0,cool:0,double:null};
+let CINE_CHANCE=.5;       // шанс, что нокаут сопровождается катсценой
+const cine={variant:0,on:false,rt:0,att:null,koT:null,side:0,cool:0,double:null};
 let lastResult=null,timeLeft=180,mode='menu',level=0,hitStop=0,slowT=0,shake=0,time=0,excite=0,camPush=0,lastQ=0;
 let player,enemy;
 /* Дальность ударов по замеру: вытянутый джеб/прямой достаёт лицо вплоть до ~2.9 (руки + подача корпуса), хуки и апперкоты ~2.5.
@@ -1000,12 +1001,12 @@ class Fighter{
   ko(target){
     this.state='ko';this.t=0;this.koType=target;this.koSide=Math.random()<.5?-1:1;this.buf=null;this.queue=[];this.wantBlock=null;
     if(target==='body')sfx.groan();
-    if(this.opp.isP&&!cine.on&&this.opp.atk){try{startCine(this.opp);}catch(e){try{endCine(false);}catch(_){}}}   // сбой катсцены не должен ломать нокаут
+    if(this.opp.isP&&!cine.on&&this.opp.atk&&Math.random()<CINE_CHANCE){try{startCine(this.opp);}catch(e){try{endCine(false);}catch(_){}}}   // сбой катсцены не должен ломать нокаут
     mode='over';slowT=1.1;this.opp.wantBlock=null;
     lastResult={winner:this.isP?'enemy':'player',how:target==='head'?'ko':'tko'};
     crowdAu.pulse=1;shake=.6;hitStop=.22;sfx.bell();whiteFlash(.6);vib([0,120,60,200]);
     const m=$('msg');m.textContent=target==='head'?'НОКАУТ!':'ТЕХ. НОКАУТ!';m.className='';void m.offsetWidth;m.className='stay';
-    setTimeout(endFight,cine.on?8200:3200);   // катсцена идёт в слоумо — даём досмотреть падение
+    clearTimeout(window.__endT);window.__endT=setTimeout(endFight,cine.on?8200:3200);   // катсцена идёт в слоумо — даём досмотреть падение
   }
   resolve(){
     if(this.cine)return;                       // двойник в катсцене урон не наносит — это делает настоящий игрок
@@ -1356,6 +1357,7 @@ function getDouble(){            // «двойник» игрока: полна�
   return cine.double;
 }
 function startCine(att){
+  cine.variant=Math.floor(Math.random()*3);   // 0 — снизу (классика), 1 — сверху, 2 — сбоку вблизи
   cine.on=true;cine.rt=0;cine.att=att;cine.koT=null;cine.side=att.atk.side;
   document.body.classList.add('cine');
   const d=getDouble();d.reset();d.cine=true;d.group.visible=true;d.shadow.visible=true;d.pos.copy(player.pos);d.opp=enemy;d.stamina=100;d.burst=40;
@@ -1374,21 +1376,24 @@ function cineScale(){return enemy&&enemy.state==='ko'?clamp(.1+(cine.koT||0)/5.5
 function applyCineCam(rdt){
   const P=player.pos,E=enemy.pos,M=V((P.x+E.x)/2,0,(P.z+E.z)/2);
   const f=V(E.x-P.x,0,E.z-P.z);if(f.lengthSq()<1e-6)f.set(0,0,-1);f.normalize();
-  const ra=V(-f.z,0,f.x),t=cine.rt,k=clamp(t/4.5,0,1),h=.3+.35*k;
-  let dist=6.2-1.6*easeOut(k),sgn=cine.side?1:-1;
-  const place=(sg,d)=>M.clone().addScaledVector(ra,sg*d).addScaledVector(f,-1.6+.8*k);
+  const ra=V(-f.z,0,f.x),t=cine.rt,k=clamp(t/4.5,0,1),vr=cine.variant;
+  let sgn=cine.side?1:-1,dist,back,h,look,fov,roll;
+  if(vr===1){dist=3.4-.8*k;back=-.7;h=5.4-1.0*k;look=V(M.x+f.x*.2,.5,M.z+f.z*.2);fov=56-4*k;roll=0;}         // сверху: камера над боем, взгляд вниз
+  else if(vr===2){dist=3.9-.7*k;back=-.3+.3*k;h=1.5+.15*k;look=V(M.x+f.x*.5,1.8,M.z+f.z*.5);fov=48-4*k;roll=.03;}  // сбоку вблизи: голова соперника крупно
+  else{dist=6.2-1.6*easeOut(k);back=-1.6+.8*k;h=.3+.35*k;look=V(M.x+f.x*.25,1.55+.1*k,M.z+f.z*.25);fov=58-4*k;roll=.05;}   // снизу (классика)
+  const place=(sg,d)=>M.clone().addScaledVector(ra,sg*d).addScaledVector(f,back);
   // камера не должна оказываться в толпе/на трибунах (иначе чёрный экран): выбираем сторону, где ближе к центру зала, и ужимаем дистанцию
   const LIM=6.4;
   let pos=place(sgn,dist),alt=place(-sgn,dist);
   if(Math.hypot(alt.x,alt.z)+.01<Math.hypot(pos.x,pos.z)){pos=alt;sgn=-sgn;}
-  for(let i=0;i<8&&Math.hypot(pos.x,pos.z)>LIM&&dist>2.6;i++){dist-=.5;pos=place(sgn,dist);}
+  for(let i=0;i<8&&Math.hypot(pos.x,pos.z)>LIM&&dist>1.8;i++){dist-=.4;pos=place(sgn,dist);}
   if(Math.hypot(pos.x,pos.z)>LIM){const r=Math.hypot(pos.x,pos.z);pos.x*=LIM/r;pos.z*=LIM/r;}
   pos.y=h;
   const sh=shake*shake*3;
   camera.position.set(pos.x+rand(-1,1)*sh*.25,pos.y+rand(-1,1)*sh*.25,pos.z);
-  camera.lookAt(M.x+f.x*.25,1.55+.1*k,M.z+f.z*.25);camera.rotateZ(sgn*.05);
+  camera.lookAt(look);camera.rotateZ(sgn*roll);
   if(!isFinite(camera.position.x+camera.position.y+camera.position.z)){camera.position.set(0,1.2,5);camera.lookAt(0,1.5,0);}   // страховка от NaN
-  camera.fov=58-4*k+fovKick;camera.updateProjectionMatrix();
+  camera.fov=fov+fovKick;camera.updateProjectionMatrix();
 }
 /* ---------- AI ---------- */
 const E_MOVES=['jab','jab','straight','straight','hookL','hookR','upL','upR'];
@@ -1428,6 +1433,7 @@ function think(e,p,dt){
 const hpP=$('hpP'),hpE=$('hpE'),stP=$('stP'),stE=$('stE');
 function msg(t,stay){const m=$('msg');m.textContent=t;m.className='';void m.offsetWidth;m.className=stay?'stay':'show';}
 function setupFighters(){
+  clearTimeout(window.__endT);
   endCine(false);cine.cool=0;
   if(enemy)enemy.dispose();
   const cfg=LEVELS[Math.min(level,LEVELS.length-1)];
@@ -1786,7 +1792,7 @@ function frame(now){
 
 setupFighters();
 requestAnimationFrame(frame);
-window.__pv=pv;window.__crowd=crowdAu;window.__dbl=()=>cine.double;Object.defineProperty(window,'__camera',{get:()=>camera});window.__game={get player(){return player;},get enemy(){return enemy;},get mode(){return mode;},get result(){return lastResult;},startFight,fire,THREE,fx:{refreshScreenFx,noseFx,quake,timeUp,pickZone}};
+window.__pv=pv;window.__crowd=crowdAu;window.__dbl=()=>cine.double;window.__cineSet=v=>{cine.variant=v;};window.__cineChance=v=>{CINE_CHANCE=v;};Object.defineProperty(window,'__camera',{get:()=>camera});window.__game={get player(){return player;},get enemy(){return enemy;},get mode(){return mode;},get result(){return lastResult;},startFight,fire,THREE,fx:{refreshScreenFx,noseFx,quake,timeUp,pickZone}};
 })();
 </script>
 </body>
