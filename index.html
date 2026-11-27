@@ -25,6 +25,11 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b1030;font-family:'O
 .gbar{height:6px;margin-top:3px;border:2px solid #000;border-radius:5px;background:#3a2a4a;overflow:hidden}
 .gbar i{display:block;height:100%;width:100%;background:linear-gradient(#e8f4ff,#8fb8e8)}.gbar.lock i{background:#e0281f}
 #hudR .gbar i,#hudR .mb i{margin-left:auto}
+.cutrow{display:flex;gap:2px;margin-top:2px;min-height:40px;pointer-events:none}#hudR .cutrow{justify-content:flex-end}
+.cutrow svg{width:34px;height:40px;filter:drop-shadow(0 1px 0 #000);animation:cutin .35s ease-out}
+.cutrow svg .dr{animation:cdrip 1.8s ease-in infinite}
+@keyframes cutin{from{transform:scale(1.8) rotate(-12deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes cdrip{0%{transform:translateY(-1px)}60%{transform:translateY(2px)}100%{transform:translateY(-1px)}}
 .srow{display:flex;gap:4px;margin-top:3px}.srow .sbar{margin-top:0;flex:7}.srow .sbar.bst{flex:3}
 .sbar.bst i{background:linear-gradient(#9fe0ff,#2f86e0)}
 .sbar.empty i{background:linear-gradient(#ff8a5a,#e0281f)}
@@ -59,7 +64,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b1030;font-family:'O
 @keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 
 /* Block (hold): two separate buttons */
-#blk{position:fixed;left:max(12px,env(safe-area-inset-left));top:max(112px,calc(env(safe-area-inset-top) + 106px));display:flex;flex-direction:column;gap:16px;z-index:3}
+#blk{position:fixed;left:max(12px,env(safe-area-inset-left));top:max(134px,calc(env(safe-area-inset-top) + 128px));display:flex;flex-direction:column;gap:16px;z-index:3}
 .bb{width:clamp(76px,21vh,104px);height:clamp(52px,14vh,70px);border:4px solid #000;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;
   color:#fff;font-size:clamp(12px,3.6vh,17px);line-height:1.05;text-shadow:0 2px 0 rgba(0,0,0,.6);touch-action:none;
   box-shadow:0 6px 0 rgba(0,0,0,.55),inset 0 5px 0 rgba(255,255,255,.28);transition:transform .05s,box-shadow .05s,filter .05s}
@@ -141,11 +146,11 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b1030;font-family:'O
 <div id="fxs"><div id="cuts"></div><div class="br" id="brL"></div><div class="br" id="brR"></div><div id="nose"></div><div id="drop"></div></div>
 <div class="hud" id="hudL"><div class="name" id="nP">Боксёр</div><div class="bar" id="hpP"><i></i></div>
   <div class="sub"><div class="mb hd" id="hdP" data-l="ГОЛОВА"><i></i></div><div class="mb bd" id="bdP" data-l="КОРПУС"><i></i></div></div>
-  <div class="srow"><div class="sbar" id="stP"><i></i></div><div class="sbar bst" id="buP"><i></i></div></div><div class="gbar" id="gdP"><i></i></div></div>
+  <div class="srow"><div class="sbar" id="stP"><i></i></div><div class="sbar bst" id="buP"><i></i></div></div><div class="gbar" id="gdP"><i></i></div><div class="cutrow" id="ctP"></div></div>
 <div id="timer">3:00</div>
 <div class="hud" id="hudR"><div class="name" id="nE">Соперник</div><div class="bar" id="hpE"><i></i></div>
   <div class="sub"><div class="mb hd" id="hdE" data-l="ГОЛОВА"><i></i></div><div class="mb bd" id="bdE" data-l="КОРПУС"><i></i></div></div>
-  <div class="srow"><div class="sbar" id="stE"><i></i></div><div class="sbar bst" id="buE"><i></i></div></div><div class="gbar" id="gdE"><i></i></div></div>
+  <div class="srow"><div class="sbar" id="stE"><i></i></div><div class="sbar bst" id="buE"><i></i></div></div><div class="gbar" id="gdE"><i></i></div><div class="cutrow" id="ctE"></div></div>
 <div id="flash"></div><div id="wflash"></div><div id="edge"></div>
 <div id="msg"></div>
 
@@ -508,6 +513,7 @@ const MD={
   body:{jab:[230,70,220,26,6,8],straight:[310,75,300,42,10,12],hookL:[350,80,340,50,12,14],hookR:[370,80,355,56,14,15],upL:[370,85,350,54,14,15],upR:[390,85,370,60,15,16]}
 };
 const HB={jaw:1.4,organ:1.3};
+const CUT_CHANCE=.2;      // шанс сечки при ударе в голову навстречу движению
 const EYE_HITS=[2,4,6];   // число попаданий в один глаз для гематомы 1/2/3 уровня
 const PARRY_WIN=.3,PARRY_COUNTER=.8;   // окно парирования (с до удара) и окно контрудара (с)
 const TOT_MAX=100,BURST_MAX=40,FIGHT_TIME=180;
@@ -666,7 +672,7 @@ class Fighter{
   }
   reset(){
     this.headHp=1000;this.bodyHp=1000;this.stamina=TOT_MAX;this.burst=BURST_MAX;this.regenDelay=0;this.regenPause=0;this.burstDelay=0;this.exhaustT=0;this.lockT=0;
-    this.stance=null;this.relT=0;this.swT=0;this.pend=null;this.hits=0;this.zoneDmg={};this.zoneHits={};
+    this.stance=null;this.relT=0;this.swT=0;this.pend=null;this.hits=0;this.zoneDmg={};this.zoneHits={};this.cutN={L:0,R:0};this.vx=0;this.vz=0;this.cutsDirty=true;
     this.guardE=100;this.guardDelay=0;this.guardLock=false;this.rock=0;this.twist=0;this.drop=0;this.koHit=false;this.kv=V(0,0,0);this.pron=[0,0];this.tilt=[[0,0,0],[0,0,0]];this.camRoll=0;this.state='idle';this.t=0;this.buf=null;this.queue=[];this.wantBlock=null;this.guardType=null;this.guard=false;
     this.blockHi=0;this.blockLo=0;this.mvx=0;this.mvy=0;this.moveT=0;this.lastHit=-99;this.lastLanded=-99;
     this.hk=0;this.hs=0;this.hy=0;this.hP={y:0,p:0,r:0,x:0,z:0,u:0};this.hV={y:0,p:0,r:0,x:0,z:0,u:0};this.hunch=0;this.wob=0;this.lift=0;this.flash=0;this.guardHit=0;this.parryT=0;this.pressT=-9;this._pw=null;this.aiParry=false;this.atk=null;this.hurtDur=.3;
@@ -719,6 +725,17 @@ class Fighter{
   takeHit(dmg,from,counter,z){
     const A=from.atk,target=A.target,body=target==='body',s=A.side?1:-1,cm=counter>1?1.3:1,zn=z.name;
     const dead=this.applyDamage(target,dmg,zn);
+    // СЕЧКА: удар в голову (голова/глаз/челюсть), защищающийся двигается джойстиком НАВСТРЕЧУ траектории удара → шанс 20%
+    if(target==='head'){
+      const fa0=from.f,ra=V(-fa0.z,0,fa0.x),dirT=A.side?-1:1,tx=ra.x*dirT,tz=ra.z*dirT;      // боковое направление полёта кулака (внутрь от стороны руки)
+      const sp_=Math.hypot(this.vx,this.vz),against=sp_>.5?-(this.vx*tx+this.vz*tz)/sp_:0;   // >0 — идёт навстречу удару
+      if(against>.35&&Math.random()<CUT_CHANCE){
+        const side=A.side?'L':'R';
+        if(this.cutN[side]<3){this.cutN[side]++;this.cutsDirty=true;
+          popText('СЕЧКА',this.isP?null:from.aim.clone().add(V(0,.8,0)),'#ff4a3c',34);
+          if(this.isP)vib([0,40,30,40]);}
+      }
+    }
     this.lastHit=time;from.lastLanded=time;from.hits++;
     if(zn==='liver'){this.burst=Math.max(0,this.burst-15);this.regenPause=Math.max(this.regenPause,1.5);}
     const W=from.aim.clone(),pw=clamp(dmg/70,0,1.5),heavy=dmg>=60;
@@ -863,6 +880,7 @@ class Fighter{
       if(this.burstDelay<=0)this.burst=Math.min(BURST_MAX,this.burst+22*REGEN_MULT*dt);
     }
     // скорость передвижения (м/с × 0.6 = ед. арены)
+    this._px=this.pos.x;this._pz=this.pos.z;
     let sp=0;this.mvSpd=0;
     if(this.state==='idle')sp=(this.guard||this.swT>0||this.relT>0)?.6:1;
     else if(this.state==='punch')sp=this.t<this.atk.wind+this.atk.ext?.45:1;
@@ -875,6 +893,7 @@ class Fighter{
       const spd=4.2*.9*sp*lowF;                                  // скорость увеличена в 1,5 раза
       this.pos.x+=mx*spd*dt;this.pos.z+=mz*spd*dt;this.mvSpd=Math.hypot(mx,mz)*spd;
     }
+    if(dt>1e-4){const mv_=this.mvx||this.mvy;this.vx=mv_?(this.pos.x-this._px)/dt:0;this.vz=mv_?(this.pos.z-this._pz)/dt:0;}else{this.vx=this.vz=0;}
     switch(this.state){
       case 'idle':
         if(this.lockT<=0){
@@ -1014,7 +1033,7 @@ class Fighter{
     const bL=clamp((zh.eyeL||0)/EYE_HITS[2],0,1),bR=clamp((zh.eyeR||0)/EYE_HITS[2],0,1);   // синяки растут по числу попаданий в глаз
     this.bruises[0].scale.set(2.1*bL+.001,1.6*bL+.001,.55*bL+.001);this.bruises[1].scale.set(2.1*bR+.001,1.6*bR+.001,.55*bR+.001);
     this.lids[0].scale.y=Math.max(this.lids[0].scale.y,.12+.5*bL);this.lids[1].scale.y=Math.max(this.lids[1].scale.y,.12+.5*bR);   // опухшее веко прикрывает глаз
-    for(const k in this.cuts)this.cuts[k].visible=(zd[k]||0)>=200;
+    {const n=this.cutN;this.cuts.browL.visible=n.L>=1;this.cuts.cheekL.visible=n.L>=2;this.cuts.browR.visible=n.R>=1;this.cuts.cheekR.visible=n.R>=2;this.cuts.forehead.visible=n.L+n.R>=3;}
     this.stars.visible=(st==='stun'||st==='ko');
     if(this.stars.visible)this.stars.children.forEach(s=>{const a=time*4+s.userData.a;s.position.set(Math.cos(a)*.55,Math.sin(a*2)*.05,Math.sin(a)*.55);});
     // gloves targets (root-local)
@@ -1270,6 +1289,8 @@ function refreshScreenFx(){
 window.addEventListener('resize',()=>{fxKey='';refreshScreenFx();});
 function noseFx(){for(const e of[noseEl]){e.classList.remove('go');void e.offsetWidth;e.classList.add('go');}}
 
+const CUT_SVG='<svg viewBox="0 0 40 48"><path d="M3 9 L36 20 L35 22 L4 10 Z" fill="#8a1018"/><path d="M8 11 L30 19" stroke="#ff5a2a" stroke-width="1.2" fill="none"/><path class="dr" d="M24 19 C23 24 25 30 24 36 C22 40 27 40 26 36 C25 30 27 24 27 20 Z" fill="#b0121c"/><ellipse class="dr" cx="25.2" cy="40" rx="3" ry="4" fill="#9a0f18"/><ellipse cx="24.4" cy="39" rx=".9" ry="1.6" fill="#ffd0d0"/></svg>';
+function renderCuts(f,el){el.innerHTML='';const n=f.cutN.L+f.cutN.R;for(let i=0;i<n;i++)el.insertAdjacentHTML('beforeend',CUT_SVG);}
 let last=performance.now();
 const edge=$('edge');
 function constrain(){
@@ -1296,6 +1317,7 @@ function frame(now){
       hd.firstElementChild.style.width=(f.headHp/10)+'%';bd.firstElementChild.style.width=(f.bodyHp/10)+'%';
       st.firstElementChild.style.width=f.stamina+'%';st.classList.toggle('empty',f.exhaustT>0);bu.firstElementChild.style.width=(f.burst/BURST_MAX*100)+'%';};
     hbar(player,hpP,$('hdP'),$('bdP'),stP,$('buP'));hbar(enemy,hpE,$('hdE'),$('bdE'),stE,$('buE'));
+    for(const [f,id] of[[player,'ctP'],[enemy,'ctE']])if(f.cutsDirty){f.cutsDirty=false;renderCuts(f,$(id));}
     for(const [f,id] of[[player,'gdP'],[enemy,'gdE']]){const g=$(id);g.firstElementChild.style.width=f.guardE+'%';g.classList.toggle('lock',f.guardLock);}
     edge.className=player.parryT>0?'par':player.guardType==='high'?'hi':player.guardType==='low'?'lo':'';
   }
