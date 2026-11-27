@@ -18,16 +18,17 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:'Oswald','Roboto Cond
 #c{position:fixed;inset:0;width:100%;height:100%;display:block}
 
 /* HUD */
-.sub{display:flex;gap:6px;margin-top:6px}
+.sub,.srow{display:flex;flex-direction:column;gap:8px}
+.sub{margin-top:5px}
 /* стиль-концепт: тёмно-синяя шкала с голубой рамкой, глянцевая заливка, крупная иконка слева */
-.xb{position:relative;flex:1;height:18px;margin-left:26px;padding:2px;border:2px solid #4b92e6;border-radius:10px;background:linear-gradient(#060927,#171a4c);
+.xb{position:relative;height:16px;margin-left:30px;padding:2px;border:2px solid #4b92e6;border-radius:10px;background:linear-gradient(#060927,#171a4c);
   box-shadow:inset 0 2px 5px rgba(0,0,0,.8),0 0 9px rgba(60,130,255,.3)}
-#hudR .xb{margin-left:0;margin-right:26px}
+#hudR .xb{margin-left:0;margin-right:30px}
 .xb i{position:relative;display:block;height:100%;width:100%;border-radius:6px;transition:width .14s ease-out,filter .2s}
 .xb i::before{content:'';position:absolute;left:3px;right:3px;top:1px;height:38%;border-radius:5px;background:linear-gradient(rgba(255,255,255,.7),rgba(255,255,255,.05))}
 #hudR .xb i{margin-left:auto}
-.xb .ic{position:absolute;left:-30px;top:50%;width:30px;height:30px;margin-top:-15px;overflow:visible}
-#hudR .xb .ic{left:auto;right:-30px}
+.xb .ic{position:absolute;left:-31px;top:50%;width:24px;height:24px;margin-top:-12px;overflow:visible}
+#hudR .xb .ic{left:auto;right:-31px}
 .xb.st i{background:linear-gradient(#ecff9a,#9cf51c 50%,#56c20a);box-shadow:0 0 9px rgba(150,255,40,.65)}
 .xb.st .ic{color:#b8ff3a;filter:drop-shadow(0 0 4px rgba(150,255,40,.85))}
 .xb.bst i{background:linear-gradient(#d8f5ff,#5fd0ff 50%,#1f86e6);box-shadow:0 0 9px rgba(70,190,255,.7)}
@@ -43,8 +44,8 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:'Oswald','Roboto Cond
 @keyframes lowp{to{filter:brightness(1.35)}}
 .xb.empty{animation:shake .25s}
 .xb.empty i{animation:none;background:linear-gradient(#ffb0a0,#ff4a3a 50%,#c0180f);box-shadow:0 0 10px rgba(255,60,40,.9)}
-.srow{display:flex;gap:6px;margin-top:11px}.srow .xb.st{flex:7}.srow .xb.bst{flex:3}
-.gbar{height:6px;margin-top:10px;border:2px solid #000;border-radius:5px;background:#3a2a4a;overflow:hidden}
+.srow{margin-top:5px}
+.gbar{height:6px;margin-top:6px;border:2px solid #000;border-radius:5px;background:#3a2a4a;overflow:hidden}
 .gbar i{display:block;height:100%;width:100%;background:linear-gradient(#e8f4ff,#8fb8e8)}.gbar.lock i{background:#e0281f}
 #hudR .gbar i,#hudR .mb i{margin-left:auto}
 .sc{position:absolute;top:0;bottom:0;width:32vw;max-width:340px;pointer-events:none;animation:scin .5s ease-out}
@@ -117,8 +118,8 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:'Oswald','Roboto Cond
 #xh i{position:absolute;border-radius:2px}
 /* линии с плавным затуханием к краям (fade out) и свечением через drop-shadow, чтобы свечение тоже затухало */
 #xh .v,#xh .h{filter:drop-shadow(0 0 3px rgba(255,255,255,.95)) drop-shadow(0 0 9px rgba(160,210,255,.7)) drop-shadow(0 0 18px rgba(110,180,255,.4))}
-#xh .v{left:72.5%;top:50%;width:2px;height:clamp(59px,20.4vh,91px);margin:calc(clamp(59px,20.4vh,91px)/-2) 0 0 -1px;background:linear-gradient(to bottom,rgba(255,255,255,0),#fff 32%,#fff 68%,rgba(255,255,255,0));opacity:.9}
-#xh .h{top:50%;left:72.5%;height:2px;width:clamp(59px,20.4vh,91px);margin:-1px 0 0 calc(clamp(59px,20.4vh,91px)/-2);background:linear-gradient(to right,rgba(255,255,255,0),#fff 32%,#fff 68%,rgba(255,255,255,0));opacity:.9}
+#xh .v{left:72.5%;top:50%;width:2px;height:clamp(77px,26.5vh,118px);margin:calc(clamp(77px,26.5vh,118px)/-2) 0 0 -1px;background:linear-gradient(to bottom,rgba(255,255,255,0),#fff 32%,#fff 68%,rgba(255,255,255,0));opacity:.9}
+#xh .h{top:50%;left:72.5%;height:2px;width:clamp(77px,26.5vh,118px);margin:-1px 0 0 calc(clamp(77px,26.5vh,118px)/-2);background:linear-gradient(to right,rgba(255,255,255,0),#fff 32%,#fff 68%,rgba(255,255,255,0));opacity:.9}
 #xh .c{background:#fff;box-shadow:0 0 4px 1px rgba(255,255,255,.95),0 0 10px 3px rgba(160,210,255,.6)}
 #xh .c{left:72.5%;top:50%;width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;opacity:.95}
 .q{position:absolute;width:50%;height:50%;pointer-events:none;display:flex;align-items:flex-end;justify-content:center;padding-bottom:7px;
@@ -1680,7 +1681,7 @@ document.addEventListener('gesturestart',e=>e.preventDefault());
 
 /* ---------- главное меню и кастомизация ---------- */
 /* ---------- настройки управления: положение, размер и прозрачность кнопок блока ---------- */
-const CTL_DEF={hi:{x:.09,y:.4,s:1,o:1},lo:{x:.09,y:.62,s:1,o:1}};
+const CTL_DEF={hi:{x:.09,y:.52,s:1,o:1},lo:{x:.09,y:.74,s:1,o:1}};
 let ctl=JSON.parse(JSON.stringify(CTL_DEF));
 try{const c=JSON.parse(localStorage.getItem('bb_ctl')||'null');if(c)for(const k of['hi','lo'])if(c[k]){const d=ctl[k],q=c[k];
   if(isFinite(q.x))d.x=clamp(+q.x,.04,.96);if(isFinite(q.y))d.y=clamp(+q.y,.06,.94);if(isFinite(q.s))d.s=clamp(+q.s,.6,1.8);if(isFinite(q.o))d.o=clamp(+q.o,.2,1);}}catch(_){}
