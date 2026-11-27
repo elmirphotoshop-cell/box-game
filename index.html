@@ -544,7 +544,7 @@ const ARM_P={L1:.85,L2:.85},ARM_E={L1:.8,L2:.78};     // длины сегмен
 const PSH=[V(-.5,2.0,.4),V(.5,2.0,.4)];       // ShoulderPivot игрока: снизу и сбоку от камеры, вне кадра
 const HEAD_T=V(0,2.75,-.85),BODY_T=V(0,1.8,-.72);
 const SH=[V(-.62,2.05,0),V(.62,2.05,0)];
-const IDLE_P=[V(-.52,2.3,-.8),V(.52,2.3,-.8)],IDLE_E=[V(-.44,2.35,-.72),V(.44,2.35,-.72)];
+const IDLE_P=[V(-.5,2.3,-1.0),V(.52,2.2,-.72)],IDLE_E=[V(-.42,2.35,-.9),V(.44,2.3,-.64)];   // правосторонняя стойка: левая рука впереди, правая у подбородка
 const HI_P=[V(-.3,2.52,-.8),V(.3,2.52,-.8)],HI_E=[V(-.17,2.68,-.76),V(.17,2.68,-.76)];
 const LO_P=[V(-.4,2.05,-.62),V(.4,2.05,-.62)],LO_E=[V(-.3,1.7,-.62),V(.3,1.7,-.62)];
 const _m=new THREE.Matrix4(),_zero=V(0,0,0),_f2=V(0,0,0),_a=V(0,0,0),_b=V(0,0,0),_c=V(0,0,0),_d=V(0,0,0),_e=V(0,0,0),_g=V(0,0,0),_h=V(0,0,0),_k=V(0,0,0),_u=V(0,0,0),_w=V(0,0,0),_q=new THREE.Quaternion(),Y=V(0,1,0),Z=V(0,0,1);
@@ -575,11 +575,13 @@ class Fighter{
     const add=(m,x,y,z,p)=>{m.position.set(x,y,z);p.add(m);return m;};
     const body=this.bodyG=new THREE.Group();r.add(body);
     // legs: baggy cargo pants + sneakers
-    for(const s of[-1,1]){
-      add(toon(new THREE.CylinderGeometry(.21,.27,1.0,12),mat(c.pants)),s*.27,.62,0,body);
-      add(toon(new THREE.BoxGeometry(.07,.3,.22),mat(0x33363f)),s*.5,.7,-.03,body);
-      const shoe=toon(sph(.25),mat(c.shoes));shoe.scale.set(1,.55,1.55);add(shoe,s*.27,.16,-.1,body);
-      add(toon(new THREE.BoxGeometry(.5,.07,.85),mat(0xf2f2f2)),s*.27,.05,-.1,body);
+    this.legs=[];
+    for(const s of[-1,1]){                                    // нога на шарнире в бедре — для стойки и шагов
+      const lg=new THREE.Group();lg.position.set(s*.27,1.12,0);body.add(lg);this.legs.push(lg);
+      add(toon(new THREE.CylinderGeometry(.21,.27,1.0,12),mat(c.pants)),0,-.5,0,lg);
+      add(toon(new THREE.BoxGeometry(.07,.3,.22),mat(0x33363f)),s*.23,-.42,-.03,lg);
+      const shoe=toon(sph(.25),mat(c.shoes));shoe.scale.set(1,.55,1.55);add(shoe,0,-.96,-.1,lg);
+      add(toon(new THREE.BoxGeometry(.5,.07,.85),mat(0xf2f2f2)),0,-1.07,-.1,lg);
     }
     const hips=toon(sph(.56),mat(c.pants));hips.scale.set(1,.7,.78);add(hips,0,1.2,0,body);
     // hoodie
@@ -861,7 +863,7 @@ class Fighter{
       if(this.burstDelay<=0)this.burst=Math.min(BURST_MAX,this.burst+22*REGEN_MULT*dt);
     }
     // скорость передвижения (м/с × 0.6 = ед. арены)
-    let sp=0;
+    let sp=0;this.mvSpd=0;
     if(this.state==='idle')sp=(this.guard||this.swT>0||this.relT>0)?.6:1;
     else if(this.state==='punch')sp=this.t<this.atk.wind+this.atk.ext?.45:1;
     if(sp>0&&(this.mvx||this.mvy)){
@@ -870,8 +872,8 @@ class Fighter{
       let mx=rx*vx+this.f.x*vy,mz=rz*vx+this.f.z*vy;
       const l=Math.hypot(mx,mz);if(l>1){mx/=l;mz/=l;}
       const lowF=this.stamina<25?.65+.35*(this.stamina/25):1;
-      const spd=4.2*.6*sp*lowF;
-      this.pos.x+=mx*spd*dt;this.pos.z+=mz*spd*dt;
+      const spd=4.2*.9*sp*lowF;                                  // скорость увеличена в 1,5 раза
+      this.pos.x+=mx*spd*dt;this.pos.z+=mz*spd*dt;this.mvSpd=Math.hypot(mx,mz)*spd;
     }
     switch(this.state){
       case 'idle':
@@ -949,7 +951,17 @@ class Fighter{
     // body
     let rx=0,ry=0,rz=0,py=0,lunge=0;
     const moving=Math.min(1,Math.hypot(this.mvx,this.mvy)),hi=this.blockHi,lo=this.blockLo,bl=Math.max(hi,lo);
-    py=Math.abs(Math.sin(tt*(6+moving*4)))*.05*(1-bl);
+    {const target=clamp((this.mvSpd||0)/3.8,0,1);this.stepAmp=(this.stepAmp||0)+(target-(this.stepAmp||0))*Math.min(1,dt*10);
+     this.stepPh=(this.stepPh||0)+dt*(this.mvSpd||0)*3.9;
+     const amp=this.stepAmp,ph=this.stepPh,legs=this.legs;
+     if(legs){                                                              // стойка: левая нога вперёд, правая сзади, ноги на ширине плеч; шаг — маятник бёдер с подъёмом стопы
+       const lead=.34,trail=-.3,sw=.5*amp;
+       const aL=lead+Math.sin(ph)*sw,aR=trail+Math.sin(ph+Math.PI)*sw;
+       legs[0].rotation.x=aL;legs[1].rotation.x=aR;legs[0].rotation.y=-.12;legs[1].rotation.y=-.35;   // стопы повёрнуты: правая — почти поперёк
+       legs[0].position.y=1.12+Math.max(0,Math.cos(ph))*.1*amp;legs[1].position.y=1.12+Math.max(0,Math.cos(ph+Math.PI))*.1*amp;
+       legs[0].position.x=-.3;legs[1].position.x=.3;
+     }}
+    py=(Math.abs(Math.sin(this.stepPh*1))*.06*this.stepAmp+Math.abs(Math.sin(tt*5))*.025*(1-this.stepAmp))*(1-bl);
     const tired=(this.stamina<20||this.exhaustT>0)&&st!=='ko';
     if(tired){rx+=.12;py-=.05;}
     py-=lo*.22+hi*.07;rx-=hi*.16+lo*.34;rx+=this.guardHit*.14;
@@ -1007,7 +1019,7 @@ class Fighter{
     if(this.stars.visible)this.stars.children.forEach(s=>{const a=time*4+s.userData.a;s.position.set(Math.cos(a)*.55,Math.sin(a*2)*.05,Math.sin(a)*.55);});
     // gloves targets (root-local)
     const idle=this.isP?IDLE_P:IDLE_E,hiP=this.isP?HI_P:HI_E,loP=this.isP?LO_P:LO_E;
-    const sway=Math.sin(tt*5)*.04;
+    const sway=Math.sin(tt*5)*.04+Math.sin(this.stepPh*2)*.03*this.stepAmp;
     const H=[idle[0].clone(),idle[1].clone()];H[0].y+=sway;H[1].y-=sway;
     for(let i=0;i<2;i++){H[i].lerp(hiP[i],hi);H[i].lerp(loP[i],lo);}
     const poleT=[V(-.15,-1,.3),V(.15,-1,.3)];
@@ -1298,11 +1310,12 @@ function frame(now){
     const sh=shake*shake*3,mv=Math.min(1,Math.hypot(player.mvx,player.mvy));
     let ko=0;if(player.state==='ko')ko=koFall(player.t).a;
     eye.addScaledVector(player.f,camPush);
-    eye.y=eye.y*(1-ko)+.5*ko+Math.sin(time*10)*.03*mv-player.blockLo*.2-player.blockHi*.05+player.root.position.y*.6;
+    eye.y=eye.y*(1-ko)+.5*ko+Math.abs(Math.sin(player.stepPh))*.05*player.stepAmp-.05-player.blockLo*.2-player.blockHi*.05+player.root.position.y*.6;
     camera.position.set(eye.x+rand(-1,1)*sh*.3,eye.y+rand(-1,1)*sh*.3,eye.z);
+    {const a=player.stepAmp||0,ph=player.stepPh||0;camera.translateX(Math.sin(ph)*.04*a);}   // покачивание из стороны в сторону при шагах
     camera.lookAt(enemy.pos.x,2.05+ko*4,enemy.pos.z);
     {const sw=player.sway||0;camera.translateX(sw*.11);camera.rotateZ(-sw*.05);camera.rotateX(-Math.abs(sw)*.03);camera.rotateY(-sw*.02);}   // небольшая тряска в сторону бьющей руки
-    camera.rotateX(clamp(player.hk,-1,1.4)*.3-player.hunch*.2+player.rock*.15);camera.rotateY(clamp(player.hy,-1.5,1.5)*.2);camera.rotateZ(-player.mvx*.04+player.hs*.12+(ko?ko*.5:0)-player.camRoll*.05);
+    camera.rotateX(clamp(player.hk,-1,1.4)*.3-player.hunch*.2+player.rock*.15);camera.rotateY(clamp(player.hy,-1.5,1.5)*.2);camera.rotateZ(Math.sin(player.stepPh||0)*.014*(player.stepAmp||0)-player.mvx*.04+player.hs*.12+(ko?ko*.5:0)-player.camRoll*.05);
     if(quake.t<.3){quake.t+=rdt;const f=quake.a*Math.exp(-quake.t*10);
       camera.rotateZ(Math.sin(quake.t*80)*f*.12*Math.PI/180);camera.rotateX(Math.sin(quake.t*95+1)*f*.1*Math.PI/180);camera.rotateY(Math.cos(quake.t*70)*f*.1*Math.PI/180);
       camera.position.x+=Math.sin(quake.t*90)*f*.004;camera.position.y+=Math.cos(quake.t*85)*f*.004;}
