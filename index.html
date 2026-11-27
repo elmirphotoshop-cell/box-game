@@ -947,7 +947,6 @@ class Fighter{
     this.atk={move,target,kind:M.kind,side:M.side,wind:D[0]*k*(this.isP?1:this.windMul)/PUNCH_SPEED.startup*(this.parryT>0?.5:1),ext:D[1]*k/PUNCH_SPEED.active,rec:D[2]*k/PUNCH_SPEED.recovery,base:D[3]*(this.isP?1:this.dmgMul),lowSt:low};
     this.aim=this.opp.faceWorld(target);this.aimPos=this.opp.pos.clone();
     if(this.isP)sfx.swing();
-    if(this.isP&&!this.cine&&mode==='fight'&&!cine.on&&time>cine.cool&&lethalCheck(this))startCine(this);
     return true;
   }
   guardBreak(){this.guardE=0;this.guardLock=true;this.guardDelay=1.6;this.stun(.9);}
@@ -1011,9 +1010,9 @@ class Fighter{
       hp_=w[0];hy_=sd*w[1];hr_=sd*w[2];hx_=-sd*.04;hz_=.14*w[0];
       this.rock=.32*cm;this.hunch=.05;back=.24*cm;
     }
-    const cb=cine.on&&from.isP?1.9:1;
+    const fin=dead&&from.isP&&!cine.on,cb=(cine.on||fin)&&from.isP?1.9:1;   // катсцена включается ПОСЛЕ того, как решающий удар уже попал
     this.headKick(hp_*hm*cb,hy_*hm*cb,hr_*hm*cb,hx_*hm*cb,hz_*hm*cb,hu_*hm*cb);
-    if(cine.on&&from.isP){
+    if((cine.on||fin)&&from.isP){
       const hd=this.head.getWorldPosition(V(0,0,0));hitStop=Math.max(hitStop,.4);fovKick=Math.max(fovKick,10);whiteFlash(.5);
       if(!body){sweatBurst(hd,from.f.clone().multiplyScalar(1).add(V(sd*(A.kind==='hook'?1.2:.3),.1,0)),90);shockRing(hd,0xffffff,2.2);}
       else sweatBurst(this.group.localToWorld(V(0,1.8,-.4)),from.f.clone(),30);
@@ -1042,6 +1041,7 @@ class Fighter{
   ko(target){
     this.state='ko';this.t=0;this.koType=target;this.koSide=Math.random()<.5?-1:1;this.buf=null;this.queue=[];this.wantBlock=null;
     if(target==='body')sfx.groan();
+    if(this.opp.isP&&!cine.on&&this.opp.atk)startCine(this.opp);
     mode='over';slowT=.45;this.opp.wantBlock=null;
     lastResult={winner:this.isP?'enemy':'player',how:target==='head'?'ko':'tko'};
     crowdAu.pulse=1;shake=.6;hitStop=.22;sfx.bell();whiteFlash(.6);vib([0,120,60,200]);
@@ -1380,7 +1380,7 @@ function startCine(att){
   const d=getDouble();d.reset();d.cine=true;d.group.visible=true;d.shadow.visible=true;d.pos.copy(player.pos);d.opp=enemy;d.stamina=100;d.burst=40;
   player.group.visible=false;player.mvx=player.mvy=0;player.wantBlock=null;
   enemy.holdGuard=0;enemy.wantBlock=null;enemy.buf=null;enemy.queue=[];enemy.mvx=enemy.mvy=0;
-  d.punch(att.atk.move,att.atk.target);
+  d.state='punch';d.atk=att.atk;d.t=att.t;d.hit=true;d.aim=att.aim.clone();d.aimPos=att.aimPos.clone();   // двойник повторяет уже нанесённый удар с момента контакта
 }
 function endCine(resetCool){
   if(!cine.on)return;cine.on=false;document.body.classList.remove('cine');
