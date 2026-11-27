@@ -126,6 +126,14 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:'Oswald','Roboto Cond
 /* Главное меню и кастомизация */
 #custBg{position:fixed;inset:0;z-index:-1;display:none;overflow:hidden;background:linear-gradient(125deg,#020818,#0a2a6e,#06153f,#0f3fa8,#030c2a,#0a2a6e);background-size:400% 400%;animation:bgflow 16s ease-in-out infinite}
 body.inmenu #custBg{display:block}
+#custBg i{position:absolute;inset:-20%;pointer-events:none}
+#custBg .sh1{background:linear-gradient(105deg,rgba(0,0,0,0) 35%,rgba(110,170,255,.22) 48%,rgba(190,220,255,.3) 50%,rgba(110,170,255,.22) 52%,rgba(0,0,0,0) 65%);animation:sheen 7s ease-in-out infinite}
+#custBg .sh2{background:linear-gradient(75deg,rgba(0,0,0,0) 40%,rgba(70,130,255,.16) 50%,rgba(0,0,0,0) 60%);animation:sheen 11s ease-in-out infinite reverse}
+#custBg .st{background-image:radial-gradient(circle,rgba(190,220,255,.9) 0 1.4px,transparent 2px),radial-gradient(circle,rgba(150,200,255,.7) 0 1px,transparent 1.6px);background-size:130px 130px,83px 83px;background-position:0 0,40px 30px;opacity:.5;animation:twinkle 5s ease-in-out infinite alternate,drift 60s linear infinite}
+@keyframes sheen{0%{transform:translateX(-45%) skewX(-8deg)}50%{transform:translateX(45%) skewX(-8deg)}100%{transform:translateX(-45%) skewX(-8deg)}}
+@keyframes twinkle{from{opacity:.25}to{opacity:.65}}
+@keyframes drift{to{background-position:130px 130px,-43px 113px}}
+body.incust #custBg{background:linear-gradient(125deg,#010614,#06205a,#030c2e,#0a2f80,#010616,#06205a);background-size:400% 400%;animation:bgflow 12s ease-in-out infinite}
 #custBg::before,#custBg::after{content:'';position:absolute;width:70vmax;height:70vmax;border-radius:50%;filter:blur(40px);opacity:.55}
 #custBg::before{left:-15vmax;top:-25vmax;background:radial-gradient(circle,rgba(60,130,255,.55),rgba(60,130,255,0) 62%);animation:blob1 19s ease-in-out infinite alternate}
 #custBg::after{right:-20vmax;bottom:-30vmax;background:radial-gradient(circle,rgba(20,90,220,.5),rgba(20,90,220,0) 62%);animation:blob2 23s ease-in-out infinite alternate}
@@ -182,7 +190,7 @@ body.inmenu .hud,body.inmenu #blk,body.inmenu #zone,body.inmenu #joyZone,body.in
 </style>
 </head>
 <body>
-<div id="custBg"></div>
+<div id="custBg"><i class="sh2"></i><i class="sh1"></i><i class="st"></i></div>
 <canvas id="c"></canvas>
 
 <div id="fxs"><div id="cuts"></div><div id="scut"></div><div class="br" id="brL"></div><div class="br" id="brR"></div><div id="nose"></div><div id="drop"></div></div>
@@ -1535,7 +1543,7 @@ function updPreview(dt){
 function showScr(n){
   appScr=n;
   $('menu').classList.toggle('hide',n!=='main');$('cust').classList.toggle('hide',n!=='cust');
-  document.body.classList.toggle('inmenu',n!=='game');
+  document.body.classList.toggle('inmenu',n!=='game');document.body.classList.toggle('incust',n==='cust');
   if(n!=='game')$('ov').classList.add('hide');
   if(n==='main'||n==='cust'){pv.auto=true;pv.vel=0;}
 }
