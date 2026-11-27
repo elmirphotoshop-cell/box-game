@@ -279,7 +279,9 @@ let seed=7;const srand=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;
 /* ---------- renderer / scene (night school gym) ---------- */
 const canvas=$('c');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'});renderer.setClearColor(0x000000,0);
-renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));   // 2× на телефонах перегружает видеопамять и может вызвать потерю контекста
+canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();window.__ctxLost=true;},false);        // разрешаем браузеру восстановить контекст
+canvas.addEventListener('webglcontextrestored',()=>{window.__ctxLost=false;},false);
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x04060d);
 scene.fog=new THREE.Fog(0x04060d,11,34);
@@ -890,6 +892,24 @@ class Fighter{
     this.root.rotation.set(0,0,0);this.root.position.set(0,0,0);if(this.legs)for(const lg of this.legs)lg.rotation.z=0;
     const idle=this.isP?IDLE_P:IDLE_E;this.gp=idle.map(v=>v.clone());
     this.pole=[V(-.15,-1,.3),V(.15,-1,.3)];
+    this.sm=null;this.sx=0;this.sz=0;this.lsm=null;this.stepAmp=0;this.stepPh=0;this.swayT=0;this.swayK=0;this.sway=0;this.legDrop=0;
+    this.kz=0;this.dbgT=undefined;this.mvSpd=0;
+  }
+  /* самолечение: если из-за сбоя в состоянии появилось NaN/Infinity, обнуляем его, а не даём испортить позицию и вид навсегда */
+  sanitize(){
+    const bad=v=>typeof v==='number'&&!isFinite(v);let fixed=false;
+    if(bad(this.pos.x)||bad(this.pos.z)||bad(this.pos.y)){this.pos.copy(this.start);fixed=true;}
+    for(const k of['sx','sz','vx','vz','hk','hs','hy','hunch','wob','rock','twist','drop','lift','stepPh','stepAmp','swayT','swayK','sway','legDrop','flash','blockHi','blockLo','guardHit','kz','mvSpd','stamina','burst','guardE']){if(bad(this[k])){this[k]=(k==='stamina'||k==='guardE')?100:(k==='burst'?BURST_MAX:0);fixed=true;}}
+    if(bad(this.kv.x)||bad(this.kv.y)||bad(this.kv.z)){this.kv.set(0,0,0);fixed=true;}
+    if(this.sm)for(const k in this.sm)if(bad(this.sm[k])){this.sm=null;fixed=true;break;}
+    for(const o of[this.hP,this.hV])for(const k in o)if(bad(o[k])){o[k]=0;fixed=true;}
+    for(const g of this.gp)if(bad(g.x)||bad(g.y)||bad(g.z)){g.copy(this.isP?IDLE_P[0]:IDLE_E[0]);fixed=true;}
+    for(const q of this.pole)if(bad(q.x)||bad(q.y)||bad(q.z)){q.set(0,-1,.3);fixed=true;}
+    this.pron=this.pron.map(v=>bad(v)?0:v);this.tilt=this.tilt.map(a=>a.map(v=>bad(v)?0:v));
+    if(this.lsm)for(const o of this.lsm)if(bad(o.a)||bad(o.k)){this.lsm=null;fixed=true;break;}
+    const r=this.root;if(bad(r.rotation.x)||bad(r.rotation.y)||bad(r.rotation.z)||bad(r.position.x)||bad(r.position.y)||bad(r.position.z)){r.rotation.set(0,0,0);r.position.set(0,0,0);fixed=true;}
+    if(fixed){this.sanFix=(this.sanFix||0)+1;window.__sanFix=(window.__sanFix||0)+1;}
+    return fixed;
   }
   faceWorld(t){this.group.updateMatrixWorld(true);return this.group.localToWorld((t==='body'?BODY_T:HEAD_T).clone());}
   canPunch(move,target){const D=MD[target][move];return this.exhaustT<=0&&this.stamina>0&&this.burst>=D[5];}
@@ -1137,7 +1157,7 @@ class Fighter{
       case 'hurt':if(this.t>=this.hurtDur){this.state='idle';this.t=0;}break;
       case 'stun':if(this.t>=this.stunDur){this.state='idle';this.t=0;}break;
     }
-    this.pose(dt);
+    this.sanitize();this.pose(dt);this.sanitize();
   }
   armIK(i,hand){
     // hand — желаемая позиция центра кулака (root-local). Решаем ломаную плечо→локоть→запястье и выставляем углы суставов:
@@ -1337,7 +1357,13 @@ class Fighter{
       _a.copy(this.gp[i]).lerp(H[i],k);this.armIK(i,_a.clone());
     }
   }
-  dispose(){scene.remove(this.group);scene.remove(this.shadow);}
+  dispose(){
+    scene.remove(this.group);scene.remove(this.shadow);
+    const mats=new Set();
+    this.group.traverse(o=>{if(o.geometry)o.geometry.dispose();const m=o.material;if(m){(Array.isArray(m)?m:[m]).forEach(x=>{if(!Object.values(matCache).includes(x))mats.add(x);});}});
+    mats.forEach(m=>m.dispose());
+    this.shadow.geometry.dispose();this.shadow.material.dispose();
+  }
 }
 
 /* ---------- КАТСЦЕНА финального удара ---------- */
@@ -1760,6 +1786,13 @@ function frame(now){
   const rdt=dt;
   if(hitStop>0){hitStop-=dt;dt*=.05;}
   else if(slowT>0){slowT-=dt;dt*=.22;}
+  // инварианты: вне катсцены игрок виден, двойник скрыт, класс катсцены снят; в новом раунде катсцены быть не может
+  if(player&&enemy){
+    if(cine.on&&(mode==='fight'||mode==='intro'))resetViewState();
+    if(!cine.on){if(!player.group.visible)player.group.visible=true;if(cine.double&&cine.double.group.visible){cine.double.group.visible=false;cine.double.shadow.visible=false;}
+      if(document.body.classList.contains('cine'))document.body.classList.remove('cine');if(!enemy.group.visible)enemy.group.visible=true;}
+    if(!isFinite(player.pos.x+player.pos.z+enemy.pos.x+enemy.pos.z)){player.sanitize();enemy.sanitize();}
+  }
   if(cine.on)dt*=cineScale();
   time+=dt;excite=Math.max(0,excite-dt*.15);
   if(appScr!=='game'){updPreview(rdt);const ar=window.innerWidth/window.innerHeight;if(custCam.aspect!==ar){custCam.aspect=ar;custCam.updateProjectionMatrix();}
