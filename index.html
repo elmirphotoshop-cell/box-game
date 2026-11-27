@@ -70,14 +70,15 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:'Oswald','Roboto Cond
 @keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 
 /* Block (hold): two separate buttons */
-#blk{position:fixed;left:max(12px,env(safe-area-inset-left));top:max(112px,calc(env(safe-area-inset-top) + 106px));display:flex;flex-direction:column;gap:16px;z-index:3}
-.bb{width:clamp(76px,21vh,104px);height:clamp(52px,14vh,70px);border:4px solid #000;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+#blk{position:fixed;inset:0;pointer-events:none;z-index:3}
+#blk .bb{pointer-events:auto}
+.bb{position:fixed;left:calc(var(--x,.09)*100%);top:calc(var(--y,.4)*100%);opacity:var(--o,1);transform:translate(-50%,-50%) scale(var(--s,1));width:clamp(76px,21vh,104px);height:clamp(52px,14vh,70px);border:4px solid #000;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;
   color:#fff;font-size:clamp(12px,3.6vh,17px);line-height:1.05;text-shadow:0 2px 0 rgba(0,0,0,.6);touch-action:none;
   box-shadow:0 6px 0 rgba(0,0,0,.55),inset 0 5px 0 rgba(255,255,255,.28);transition:transform .05s,box-shadow .05s,filter .05s}
 .bb small{font-size:.62em;opacity:.9;margin-top:2px}
 #bHi{background:linear-gradient(#6aa8ff,#2a5fe0)}
 #bLo{background:linear-gradient(#ffd86a,#e29a12)}
-.bb.on{transform:translateY(7px) scale(.95);box-shadow:0 0 0 rgba(0,0,0,.6),inset 0 5px 12px rgba(0,0,0,.5);filter:brightness(1.45) saturate(1.3);outline:4px solid #fff}
+.bb.on{transform:translate(-50%,calc(-50% + 7px*var(--s,1))) scale(calc(var(--s,1)*.95));box-shadow:0 0 0 rgba(0,0,0,.6),inset 0 5px 12px rgba(0,0,0,.5);filter:brightness(1.45) saturate(1.3);outline:4px solid #fff}
 #edge{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .08s}
 #edge.hi{opacity:1;background:linear-gradient(rgba(90,160,255,.6),rgba(90,160,255,0) 30%)}
 #edge.par{opacity:1;background:radial-gradient(ellipse at center,rgba(255,210,70,0) 55%,rgba(255,210,70,.5))}
@@ -148,7 +149,7 @@ body.incust #custBg{background:linear-gradient(125deg,#010614,#06205a,#030c2e,#0
 @keyframes blob1{to{transform:translate(28vmax,16vmax) scale(1.2)}}
 @keyframes blob2{to{transform:translate(-30vmax,-14vmax) scale(1.25)}}
 body.inmenu #fxs,body.inmenu #flash,body.inmenu #wflash,body.inmenu #edge,body.inmenu #msg,body.inmenu .fx,body.inmenu .rp{display:none!important}
-body.inmenu #xh,body.inmenu .hud,body.inmenu #blk,body.inmenu #zone,body.inmenu #joyZone,body.inmenu #joy,body.inmenu #timer{display:none}
+body.inmenu #xh,body.inctl #hud,body.inmenu .hud,body.inmenu #blk,body.inmenu #zone,body.inmenu #joyZone,body.inmenu #joy,body.inmenu #timer{display:none}
 .scr{position:fixed;inset:0;z-index:12;display:flex;pointer-events:none}
 .scr.hide{display:none}
 .scr .pn{pointer-events:auto}
@@ -179,6 +180,25 @@ body.inmenu #xh,body.inmenu .hud,body.inmenu #blk,body.inmenu #zone,body.inmenu 
 #bars i:first-child{top:0}#bars i:last-child{bottom:0}
 body.cine #bars i{height:11vh}
 body.cine #xh,body.cine .hud,body.cine #blk,body.cine #zone,body.cine #joyZone,body.cine #joy,body.cine #timer{display:none}
+/* настройки управления */
+.gear{position:fixed;top:max(10px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));z-index:13;display:flex;align-items:center;gap:8px;font:inherit;font-weight:700;font-size:clamp(13px,4vh,18px);letter-spacing:1px;color:#fff;
+  background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.05));border:2px solid rgba(160,200,255,.55);border-radius:14px;padding:8px 14px;cursor:pointer;touch-action:manipulation;box-shadow:0 4px 0 rgba(0,10,40,.55)}
+.gear:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,10,40,.55)}
+.gear svg{width:1.4em;height:1.4em}
+body:not(.inmenu) .gear,body.incust .gear,body.inctl .gear{display:none}
+#ctl{position:fixed;inset:0;z-index:12}
+#ctl.hide{display:none}
+#ctlStage{position:absolute;inset:0;pointer-events:auto;touch-action:none}
+.guide{position:absolute;border:2px dashed rgba(160,200,255,.35);border-radius:18px;color:rgba(190,215,255,.55);font-size:clamp(11px,3.4vh,14px);letter-spacing:1px;display:flex;align-items:center;justify-content:center;text-align:center;pointer-events:none}
+#ctl .bb{cursor:grab;pointer-events:auto}
+#ctl .bb.sel{outline:4px solid #fff;outline-offset:5px;box-shadow:0 0 22px 4px rgba(120,190,255,.7),0 6px 0 rgba(0,0,0,.55)}
+#ctl .panel2{position:absolute;right:max(14px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));bottom:max(10px,env(safe-area-inset-bottom));width:min(40vw,360px);padding:14px 16px;border-radius:20px;overflow:auto;
+  background:linear-gradient(180deg,rgba(14,34,92,.84),rgba(6,16,50,.88));border:2px solid rgba(140,185,255,.45);box-shadow:0 0 30px rgba(40,100,230,.3);color:#fff;display:flex;flex-direction:column;gap:12px}
+.sl{display:flex;flex-direction:column;gap:6px}
+.sl label{display:flex;justify-content:space-between;font-size:clamp(12px,3.6vh,15px);letter-spacing:1px;color:#cfe0ff}
+.sl input[type=range]{width:100%;height:28px;accent-color:#4aa0ff;touch-action:pan-x}
+.row2{display:flex;gap:8px;flex-wrap:wrap}
+.row2 .mbtn{flex:1;padding:8px 12px;font-size:clamp(13px,4vh,17px)}
 /* Overlay menu */
 #ov{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(15,8,35,.65);z-index:10;padding:8px}
 #ov.hide{display:none}
@@ -232,6 +252,22 @@ body.cine #xh,body.cine .hud,body.cine #blk,body.cine #zone,body.cine #joyZone,b
     <h1 class="ttl">БОКС-БАМ<small>УЛИЧНЫЙ БОЙ</small></h1>
     <button class="mbtn main" id="mStart">НАЧАТЬ</button>
     <button class="mbtn" id="mCust">КАСТОМИЗАЦИЯ</button>
+  </div>
+</div>
+<button class="gear" id="mGear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>УПРАВЛЕНИЕ</button>
+<div id="ctl" class="hide">
+  <div id="ctlStage">
+    <div class="guide" id="gdJoy" style="left:2.5%;bottom:3%;width:23vh;height:23vh;border-radius:50%">ШАГ</div>
+    <div class="guide" id="gdZone" style="left:45%;right:1.5%;top:3%;bottom:3%">ЗОНА УДАРОВ<br>(пока не настраивается)</div>
+    <div class="bb" id="eHi">БЛОК<small>ГОЛОВА</small></div><div class="bb" id="eLo">БЛОК<small>КОРПУС</small></div>
+  </div>
+  <div class="panel2">
+    <h2>УПРАВЛЕНИЕ</h2>
+    <div style="font-size:clamp(12px,3.6vh,14px);color:#9fc4ff;line-height:1.35">Перетащи кнопку блока пальцем. Тапни по кнопке, чтобы выбрать её.</div>
+    <div class="row2" id="ctlSel"><button class="mbtn" data-k="hi">БЛОК · ГОЛОВА</button><button class="mbtn" data-k="lo">БЛОК · КОРПУС</button></div>
+    <div class="sl"><label>РАЗМЕР<b id="vS">100%</b></label><input type="range" id="slS" min="60" max="180" step="5"></div>
+    <div class="sl"><label>ПРОЗРАЧНОСТЬ<b id="vO">100%</b></label><input type="range" id="slO" min="20" max="100" step="5"></div>
+    <div class="row2"><button class="mbtn" id="ctlReset">СБРОС</button><button class="mbtn main" id="ctlDone">ГОТОВО</button></div>
   </div>
 </div>
 <div id="cust" class="scr hide">
@@ -1625,6 +1661,21 @@ document.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('gesturestart',e=>e.preventDefault());
 
 /* ---------- главное меню и кастомизация ---------- */
+/* ---------- настройки управления: положение, размер и прозрачность кнопок блока ---------- */
+const CTL_DEF={hi:{x:.09,y:.4,s:1,o:1},lo:{x:.09,y:.62,s:1,o:1}};
+let ctl=JSON.parse(JSON.stringify(CTL_DEF));
+try{const c=JSON.parse(localStorage.getItem('bb_ctl')||'null');if(c)for(const k of['hi','lo'])if(c[k]){const d=ctl[k],q=c[k];
+  if(isFinite(q.x))d.x=clamp(+q.x,.04,.96);if(isFinite(q.y))d.y=clamp(+q.y,.06,.94);if(isFinite(q.s))d.s=clamp(+q.s,.6,1.8);if(isFinite(q.o))d.o=clamp(+q.o,.2,1);}}catch(_){}
+function applyCtl(el,c){el.style.setProperty('--x',c.x);el.style.setProperty('--y',c.y);el.style.setProperty('--s',c.s);el.style.setProperty('--o',c.o);}
+function applyAllCtl(){applyCtl($('bHi'),ctl.hi);applyCtl($('bLo'),ctl.lo);applyCtl($('eHi'),ctl.hi);applyCtl($('eLo'),ctl.lo);}
+function saveCtl(){try{localStorage.setItem('bb_ctl',JSON.stringify(ctl));}catch(_){}}
+let ctlSel='hi';
+function ctlRefresh(){
+  $('eHi').classList.toggle('sel',ctlSel==='hi');$('eLo').classList.toggle('sel',ctlSel==='lo');
+  document.querySelectorAll('#ctlSel button').forEach(b=>b.classList.toggle('main',b.dataset.k===ctlSel));
+  const c=ctl[ctlSel];$('slS').value=Math.round(c.s*100);$('slO').value=Math.round(c.o*100);$('vS').textContent=Math.round(c.s*100)+'%';$('vO').textContent=Math.round(c.o*100)+'%';
+}
+applyAllCtl();
 let appScr='main';                                   // 'main' | 'cust' | 'game'
 const custScene=new THREE.Scene();
 const custCam=new THREE.PerspectiveCamera(30,1,.1,60);
@@ -1671,7 +1722,7 @@ function updPreview(dt){
   if(!preview)return;
   if(!pv.drag){pv.yaw+=pv.vel*dt;pv.vel*=Math.exp(-dt*2.6);if(pv.auto&&Math.abs(pv.vel)<.05)pv.yaw+=dt*(appScr==='main'?.5:.35);}
   preview.update(dt);preview.group.rotation.y=pv.yaw;
-  if(time-bgLast>.033){bgLast=time;drawBg(time,appScr==='cust');}
+  if(time-bgLast>.033){bgLast=time;drawBg(time,appScr==='cust'||appScr==='ctl');}
   const tx=appScr==="cust"?1.5:-1.6;pv.camX+=(tx-pv.camX)*(1-Math.exp(-dt*5));
   custCam.position.set(0,2.0,9.0);custCam.lookAt(pv.camX,1.5,0);
 }
@@ -1681,6 +1732,9 @@ function showScr(n){
   $('menu').classList.toggle('hide',n!=='main');$('cust').classList.toggle('hide',n!=='cust');
   document.body.classList.toggle('inmenu',n!=='game');document.body.classList.toggle('incust',n==='cust');
   if(n!=='game')$('ov').classList.add('hide');
+  $('ctl').classList.toggle('hide',n!=='ctl');document.body.classList.toggle('inctl',n==='ctl');
+  if(preview)preview.group.visible=(n!=='ctl');
+  if(n==='ctl'){applyAllCtl();ctlRefresh();}
   if(n==='main'||n==='cust'){pv.auto=true;pv.vel=0;}
 }
 function buildSwatches(){
@@ -1696,6 +1750,20 @@ $('mStart').addEventListener('click',()=>{initAudio();sfx.tap();vib(12);showScr(
 $('mCust').addEventListener('click',()=>{initAudio();sfx.tap();vib(8);buildSwatches();buildPreview();showScr('cust');});
 $('cBack').addEventListener('click',()=>{initAudio();sfx.tap();showScr('main');buildPreview();});
 $('ovM').addEventListener('click',()=>{sfx.tap();showScr('main');});
+$('mGear').addEventListener('click',()=>{initAudio();sfx.tap();vib(8);showScr('ctl');});
+$('ctlDone').addEventListener('click',()=>{sfx.tap();saveCtl();applyAllCtl();showScr('main');});
+$('ctlReset').addEventListener('click',()=>{sfx.tap();ctl[ctlSel]=JSON.parse(JSON.stringify(CTL_DEF[ctlSel]));applyAllCtl();ctlRefresh();saveCtl();});
+document.querySelectorAll('#ctlSel button').forEach(b=>b.addEventListener('click',()=>{sfx.tap();ctlSel=b.dataset.k;ctlRefresh();}));
+$('slS').addEventListener('input',e=>{ctl[ctlSel].s=+e.target.value/100;applyAllCtl();$('vS').textContent=e.target.value+'%';saveCtl();});
+$('slO').addEventListener('input',e=>{ctl[ctlSel].o=+e.target.value/100;applyAllCtl();$('vO').textContent=e.target.value+'%';saveCtl();});
+for(const [id,k] of[['eHi','hi'],['eLo','lo']]){                     // перетаскивание кнопок на экране настройки
+  const el=$(id);let pid=null,dx=0,dy=0;
+  el.addEventListener('pointerdown',e=>{e.preventDefault();pid=e.pointerId;try{el.setPointerCapture(pid);}catch(_){}ctlSel=k;ctlRefresh();
+    const r=el.getBoundingClientRect();dx=e.clientX-(r.left+r.width/2);dy=e.clientY-(r.top+r.height/2);sfx.tap();vib(6);});
+  el.addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;const c=ctl[k],W=innerWidth,H=innerHeight;
+    c.x=clamp((e.clientX-dx)/W,.04,.96);c.y=clamp((e.clientY-dy)/H,.06,.94);applyAllCtl();});
+  for(const ev of['pointerup','pointercancel'])el.addEventListener(ev,e=>{if(e.pointerId===pid){pid=null;saveCtl();}});
+}
 // вращение персонажа на 360° пальцем/мышью
 {let lx=0,lt=0,pid=null;
  canvas.addEventListener('pointerdown',e=>{if(appScr==='game')return;pid=e.pointerId;pv.drag=true;pv.auto=false;pv.vel=0;lx=e.clientX;lt=performance.now();try{canvas.setPointerCapture(e.pointerId);}catch(_){}});
