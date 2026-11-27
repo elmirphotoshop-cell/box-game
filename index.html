@@ -12,7 +12,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;overflow:hidden;background:#1b1030;font-family:'Oswald','Roboto Condensed','Arial Narrow',system-ui,sans-serif;letter-spacing:.4px;
+html{background:#1b1030}
+html,body{margin:0;height:100%;overflow:hidden;font-family:'Oswald','Roboto Condensed','Arial Narrow',system-ui,sans-serif;letter-spacing:.4px;
   -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block}
 
@@ -122,6 +123,38 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b1030;font-family:'O
 #msg.stay{animation:msgstay .5s ease-out forwards}
 @keyframes msgstay{0%{opacity:0;transform:scale(2.4)}100%{opacity:1;transform:scale(1)}}
 
+/* Главное меню и кастомизация */
+#custBg{position:fixed;inset:0;z-index:-1;display:none;overflow:hidden;background:linear-gradient(125deg,#020818,#0a2a6e,#06153f,#0f3fa8,#030c2a,#0a2a6e);background-size:400% 400%;animation:bgflow 16s ease-in-out infinite}
+body.inmenu #custBg{display:block}
+#custBg::before,#custBg::after{content:'';position:absolute;width:70vmax;height:70vmax;border-radius:50%;filter:blur(40px);opacity:.55}
+#custBg::before{left:-15vmax;top:-25vmax;background:radial-gradient(circle,rgba(60,130,255,.55),rgba(60,130,255,0) 62%);animation:blob1 19s ease-in-out infinite alternate}
+#custBg::after{right:-20vmax;bottom:-30vmax;background:radial-gradient(circle,rgba(20,90,220,.5),rgba(20,90,220,0) 62%);animation:blob2 23s ease-in-out infinite alternate}
+@keyframes bgflow{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+@keyframes blob1{to{transform:translate(28vmax,16vmax) scale(1.2)}}
+@keyframes blob2{to{transform:translate(-30vmax,-14vmax) scale(1.25)}}
+body.inmenu .hud,body.inmenu #blk,body.inmenu #zone,body.inmenu #joyZone,body.inmenu #joy,body.inmenu #timer{display:none}
+.scr{position:fixed;inset:0;z-index:12;display:flex;pointer-events:none}
+.scr.hide{display:none}
+.scr .pn{pointer-events:auto}
+#menu{align-items:center;padding:0 max(24px,env(safe-area-inset-left));}
+#menu .col{width:min(46vw,420px);display:flex;flex-direction:column;gap:14px}
+.ttl{margin:0 0 6px;font-size:clamp(34px,13vh,68px);line-height:.95;color:#fff;font-weight:700;letter-spacing:2px;text-shadow:0 4px 0 #0a2a6e,0 0 30px rgba(80,150,255,.55)}
+.ttl small{display:block;font-size:.3em;letter-spacing:6px;color:#9fc4ff;font-weight:500;margin-top:6px;text-shadow:none}
+.mbtn{font:inherit;font-weight:700;font-size:clamp(20px,6.8vh,30px);letter-spacing:2px;color:#fff;border:none;border-radius:16px;padding:clamp(10px,3.4vh,16px) 22px;cursor:pointer;touch-action:manipulation;
+  background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.06));border:2px solid rgba(160,200,255,.55);box-shadow:0 6px 0 rgba(0,10,40,.6),0 0 24px rgba(60,130,255,.25);text-shadow:0 2px 0 rgba(0,0,0,.4);transition:transform .08s,box-shadow .08s,filter .15s}
+.mbtn.main{background:linear-gradient(180deg,#4aa0ff,#1c54d8);border-color:#cfe4ff}
+.mbtn:active{transform:translateY(5px);box-shadow:0 1px 0 rgba(0,10,40,.6),0 0 24px rgba(60,130,255,.25);filter:brightness(1.15)}
+#cust{align-items:stretch;justify-content:flex-end}
+#cust .panel2{width:min(44vw,400px);margin:max(10px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) 0;padding:14px 16px;border-radius:20px;overflow:auto;
+  background:linear-gradient(180deg,rgba(14,34,92,.78),rgba(6,16,50,.82));border:2px solid rgba(140,185,255,.45);box-shadow:0 0 30px rgba(40,100,230,.3);color:#fff;display:flex;flex-direction:column;gap:12px}
+.panel2 h2{margin:0;font-size:clamp(18px,5.5vh,26px);letter-spacing:2px}
+.panel2 h3{margin:0 0 6px;font-size:clamp(12px,3.6vh,15px);letter-spacing:2px;color:#9fc4ff;font-weight:500}
+.sw{display:flex;gap:10px;flex-wrap:wrap}
+.sw button{width:clamp(34px,9vh,44px);height:clamp(34px,9vh,44px);border-radius:50%;border:3px solid rgba(255,255,255,.35);cursor:pointer;touch-action:manipulation;padding:0;box-shadow:0 3px 0 rgba(0,0,0,.45);transition:transform .08s}
+.sw button.on{border-color:#fff;transform:scale(1.14);box-shadow:0 0 0 3px #3a8bff,0 3px 0 rgba(0,0,0,.45)}
+.hint{position:absolute;left:max(24px,env(safe-area-inset-left));bottom:max(16px,env(safe-area-inset-bottom));color:#cfe0ff;font-size:clamp(12px,3.6vh,16px);letter-spacing:1px;opacity:.85;pointer-events:none;text-shadow:0 2px 0 rgba(0,0,0,.5)}
+.hint b{color:#fff}
+.back{align-self:flex-start;padding:8px 18px!important;font-size:clamp(14px,4.4vh,20px)!important}
 /* Overlay menu */
 #ov{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(15,8,35,.65);z-index:10;padding:8px}
 #ov.hide{display:none}
@@ -146,6 +179,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b1030;font-family:'O
 </style>
 </head>
 <body>
+<div id="custBg"></div>
 <canvas id="c"></canvas>
 
 <div id="fxs"><div id="cuts"></div><div id="scut"></div><div class="br" id="brL"></div><div class="br" id="brR"></div><div id="nose"></div><div id="drop"></div></div>
@@ -169,7 +203,24 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b1030;font-family:'O
 <div id="joy"><div id="knob"></div></div>
 <div id="blk"><div class="bb" id="bHi">БЛОК<small>ГОЛОВА</small></div><div class="bb" id="bLo">БЛОК<small>КОРПУС</small></div></div>
 
-<div id="ov">
+<div id="menu" class="scr">
+  <div class="col pn">
+    <h1 class="ttl">БОКС-БАМ<small>УЛИЧНЫЙ БОЙ</small></h1>
+    <button class="mbtn main" id="mStart">НАЧАТЬ</button>
+    <button class="mbtn" id="mCust">КАСТОМИЗАЦИЯ</button>
+  </div>
+</div>
+<div id="cust" class="scr hide">
+  <div class="hint">↔ <b>Крути персонажа</b> пальцем влево и вправо</div>
+  <div class="panel2 pn">
+    <h2>КАСТОМИЗАЦИЯ</h2>
+    <div><h3>ХУДИ</h3><div class="sw" id="swH"></div></div>
+    <div><h3>ПЕРЧАТКИ · ЦВЕТ</h3><div class="sw" id="swG"></div></div>
+    <div><h3>ПЕРЧАТКИ · ПОЛОСА</h3><div class="sw" id="swA"></div></div>
+    <button class="mbtn main back" id="cBack">ГОТОВО</button>
+  </div>
+</div>
+<div id="ov" class="hide">
   <div class="panel">
     <h1 id="ovT">БОКС-БАМ</h1>
     <p id="ovP"><b>Справа</b> — удары: тап — джеб/прямой, свайп вбок — хук, вверх — апперкот, вниз — комбо; верх экрана — голова, низ — корпус. <b>Слева</b>: сверху блок (держи, гард не вечен), снизу шаг. Нажми блок за 0,3 с до удара — парирование: бей контру! Бой 3 мин, HP: голова 1000 + корпус 1000.</p>
@@ -180,7 +231,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b1030;font-family:'O
       <label>Комбо 3 (лев. низ)<select id="cb2"></select></label>
       <label>Комбо 4 (прав. низ)<select id="cb3"></select></label>
     </div>
-    <button id="ovB">В БОЙ!</button>
+    <button id="ovB">В БОЙ!</button> <button id="ovM" style="background:linear-gradient(180deg,#8a8fa8,#4a4f68);font-size:clamp(14px,4.4vh,20px);padding:6px 16px">← МЕНЮ</button>
   </div>
 </div>
 <div id="rot"><span>📱</span>Поверни телефон горизонтально</div>
@@ -202,7 +253,7 @@ let seed=7;const srand=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;
 
 /* ---------- renderer / scene (night school gym) ---------- */
 const canvas=$('c');
-const renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'});renderer.setClearColor(0x000000,0);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x04060d);
@@ -547,7 +598,15 @@ const LEVELS=[
   {name:'Железный Майк',skin:0x8a5a3c,hoodie:0x23407a,pants:0x2f343f,hair:0x101010,beard:0x1a1a1a,shoes:0xcfcfd6},
   {name:'Король Нокаут',skin:0xffd9b8,hoodie:0x5a2a7a,pants:0x55505e,hair:0xe3cf86,beard:0xf0e2b0,shoes:0xffd23f}
 ];
-const PLAYER_CFG={skin:0xffc79a,hoodie:0x1b1c20,pants:0x4a4d57,hair:0x3b2314,beard:0xd9c9a5,shoes:0x9a9ca4};
+/* внешний вид игрока (настраивается в «Кастомизации», хранится в localStorage) */
+const HOODIES={black:{n:'Чёрное',c:0x1b1c20,str:0xffffff},white:{n:'Белое',c:0xf1f1f4,str:0x8a8a96}};
+const GLOVE_COL={black:{n:'Чёрные',c:0x1c1c22},red:{n:'Красные',c:0xc9202c},blue:{n:'Синие',c:0x2459d6},white:{n:'Белые',c:0xf0f0f2},gold:{n:'Золотые',c:0xe0a800},green:{n:'Зелёные',c:0x1fa84a}};
+const GLOVE_ACC={orange:{n:'Оранжевая',c:0xff7a1f},white:{n:'Белая',c:0xf2f2f6},red:{n:'Красная',c:0xe0283a},cyan:{n:'Голубая',c:0x2ec4ff},black:{n:'Чёрная',c:0x15151a}};
+let look={hoodie:'black',glove:'black',acc:'orange'};
+try{const l=JSON.parse(localStorage.getItem('bb_look')||'null');if(l){if(HOODIES[l.hoodie])look.hoodie=l.hoodie;if(GLOVE_COL[l.glove])look.glove=l.glove;if(GLOVE_ACC[l.acc])look.acc=l.acc;}}catch(_){}
+function playerCfg(){const h=HOODIES[look.hoodie];
+  return{skin:0xffc79a,hoodie:h.c,strC:h.str,pants:0x16161a,hair:0x1a130e,hairStyle:'buzz',beard:null,shoes:0xffffff,gloveC:GLOVE_COL[look.glove].c,gloveA:GLOVE_ACC[look.acc].c};}
+const lookKey=()=>look.hoodie+'|'+look.glove+'|'+look.acc;
 
 const MOVES={jab:{side:0,kind:'straight'},straight:{side:1,kind:'straight'},hookL:{side:0,kind:'hook'},hookR:{side:1,kind:'hook'},upL:{side:0,kind:'upper'},upR:{side:1,kind:'upper'}};
 /* =====================================================================
@@ -689,13 +748,16 @@ class Fighter{
     const hem=toon(new THREE.CylinderGeometry(.57,.59,.14,22),mat(0x000000));hem.material=own(new THREE.Color(c.hoodie).multiplyScalar(.7).getHex());hem.scale.z=.74;add(hem,0,1.22,0,body);
     add(toon(new THREE.BoxGeometry(.7,.24,.05),mat(new THREE.Color(c.hoodie).multiplyScalar(.75).getHex())),0,1.38,-.37,body).rotation.x=-.2;
     add(toon(new THREE.BoxGeometry(.035,.85,.02),mat(0x9a9aa4)),0,1.78,-.43,body);
-    for(const s of[-1,1]){const ds=toon(new THREE.CylinderGeometry(.022,.022,.5,6),mat(0xffffff));ds.position.set(s*.11,2.0,-.42);ds.rotation.z=s*.06;ds.rotation.x=-.12;body.add(ds);
-      add(toon(sph(.035),mat(0xffffff)),s*.115,1.74,-.43,body);}
+    for(const s of[-1,1]){const ds=toon(new THREE.CylinderGeometry(.022,.022,.5,6),mat(c.strC||0xffffff));ds.position.set(s*.11,2.0,-.42);ds.rotation.z=s*.06;ds.rotation.x=-.12;body.add(ds);
+      add(toon(sph(.035),mat(c.strC||0xffffff)),s*.115,1.74,-.43,body);}
     const hood=toon(sph(.36),hoodM);hood.scale.set(1.25,.75,.85);add(hood,0,2.32,.2,body);
     // head
     const head=this.head=new THREE.Group();head.position.set(0,2.75,0);body.add(head);
     const skull=toon(sph(.57,28,20),skinM);skull.scale.set(1,.96,.99);head.add(skull);
     for(const s of[-1,1])add(toon(sph(.11),skinM),s*.55,-.02,.02,head);
+    if(c.hairStyle==='buzz'){                               // «бэйзкат»: короткая стрижка — тонкая шапка по контуру черепа
+      const hm0=mat(c.hair),cap=toon(sph(.55,26,18),hm0);cap.position.set(0,.06,.05);cap.scale.set(1.0,.96,1.02);head.add(cap);
+    }else{
     // fluffy curly hair
     const hm=mat(c.hair);seed=5;
     const base=toon(sph(.55,16,12),hm);base.position.set(0,.14,.1);base.scale.set(1.03,.95,1);head.add(base);
@@ -706,6 +768,7 @@ class Fighter{
       const cu=toon(sph(.17+srand()*.08,10,8),hm);cu.position.copy(d).multiplyScalar(.55);cu.position.y+=.06;head.add(cu);
     }
     for(const [x,y] of[[-.25,.5],[0,.54],[.25,.5],[-.12,.6],[.14,.6]]){const bg=toon(sph(.14,10,8),hm);bg.position.set(x,y,-.36);head.add(bg);}
+    }
     // face (-z)
     this.brows=[];this.lids=[];this.pupils=[];
     for(const s of[-1,1]){
@@ -723,8 +786,8 @@ class Fighter{
     this.openM=toon(sph(1),mat(0x5a0f14));this.openM.position.z=.005;mg.add(this.openM);
     this.teethM=toon(new THREE.BoxGeometry(.2,.045,.03),mat(0xffffff));this.teethM.position.set(0,.03,-.015);mg.add(this.teethM);
     // goatee
-    const gt=toon(sph(.12),mat(c.beard));gt.scale.set(1.15,1.25,.7);add(gt,0,-.47,-.44,head);
-    for(const s of[-1,1]){const m=toon(new THREE.BoxGeometry(.14,.035,.04),mat(c.beard));m.position.set(s*.085,-.16,-.55);m.rotation.z=-s*.25;head.add(m);}
+    if(c.beard!==null){const gt=toon(sph(.12),mat(c.beard));gt.scale.set(1.15,1.25,.7);add(gt,0,-.47,-.44,head);
+    for(const s of[-1,1]){const m=toon(new THREE.BoxGeometry(.14,.035,.04),mat(c.beard));m.position.set(s*.085,-.16,-.55);m.rotation.z=-s*.25;head.add(m);}}
     // bruises / cuts grow with accumulated zone damage
     this.bruises=[];this.cuts={};
     for(const s of[-1,1]){const b=toon(sph(.13),new THREE.MeshToonMaterial({color:0x5a1f6e,gradientMap:grad,transparent:true,opacity:.92}));
@@ -769,12 +832,12 @@ class Fighter{
       const elP=new THREE.Group();elP.position.set(0,0,-L1);shP.add(elP);this.elP.push(elP);                   // 2. ElbowPivot (на конце плеча)
       elP.add(toon(sph(this.isP?.21:.14),sleeve));
       const fa=limb(this.isP?.13:.11,this.isP?.19:.14,L2,1.3,.85,sleeve);elP.add(fa);                        //    предплечье: от локтя вперёд к запястью
-      const stripeC=this.isP?0xff7a1f:0xf2f2f6;
+      const stripeC=c.gloveA!==undefined?c.gloveA:(this.isP?0xff7a1f:0xf2f2f6);
       const st1=toon(new THREE.BoxGeometry(.16,.03,L2*.85),mat(stripeC));st1.position.set(0,.125,-L2*.5);elP.add(st1);   // полоса на тыле предплечья
       const st2=toon(new THREE.BoxGeometry(.44,.3,.06),mat(stripeC));st2.position.set(0,0,-L2+.1);elP.add(st2);       // обмотка запястья
       const wrP=new THREE.Group();wrP.position.set(0,0,-L2);wrP.rotation.order='YXZ';elP.add(wrP);this.wrP.push(wrP);  // 3. WristPivot (на конце предплечья)
       const g=new THREE.Group();                                                                                // перчатка: пивот строго в запястье
-      const GM=mat(this.isP?0x1c1c22:0x1c1c22),GL=mat(0x2e2e36),AC=mat(this.isP?0xff7a1f:0xe8e8ee),sg2=i?1:-1;
+      const gcol=c.gloveC!==undefined?c.gloveC:0x1c1c22,GM=mat(gcol),GL=mat(new THREE.Color(gcol).lerp(new THREE.Color(0xffffff),.16).getHex()),AC=mat(c.gloveA!==undefined?c.gloveA:(this.isP?0xff7a1f:0xe8e8ee)),sg2=i?1:-1;
       const body=toon(sph(.26,32,24),GM);body.scale.set(1,.94,1.18);body.position.z=.0;g.add(body);                 // цельное гладкое тело
       const crown=toon(sph(.2,28,20),GL);crown.scale.set(.92,.5,1.05);crown.position.set(0,.15,.03);g.add(crown);  // мягкий блик-накладка сверху
       const th=toon(sph(.12,20,14),GM);th.scale.set(.85,.8,1.3);th.position.set(sg2*.23,-.01,.08);th.rotation.set(0,sg2*.3,sg2*-.25);g.add(th); // большой палец
@@ -1256,7 +1319,8 @@ function msg(t,stay){const m=$('msg');m.textContent=t;m.className='';void m.offs
 function setupFighters(){
   if(enemy)enemy.dispose();
   const cfg=LEVELS[Math.min(level,LEVELS.length-1)];
-  if(!player)player=new Fighter(PLAYER_CFG,true,V(0,0,1),.95);
+  if(player&&player.lookKey!==lookKey()){player.dispose();player=null;}
+  if(!player){player=new Fighter(playerCfg(),true,V(0,0,1),.95);player.lookKey=lookKey();}
   enemy=new Fighter(cfg,false,V(0,0,-1),.97+Math.min(level,3)*.02);
   player.opp=enemy;enemy.opp=player;
   enemy.dmgMul=1+level*.1;enemy.windMul=Math.max(.85,1.25-level*.12);
@@ -1386,6 +1450,56 @@ window.addEventListener('keyup',e=>{const k=e.key.toLowerCase();
 document.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('gesturestart',e=>e.preventDefault());
 
+/* ---------- главное меню и кастомизация ---------- */
+let appScr='main';                                   // 'main' | 'cust' | 'game'
+const custScene=new THREE.Scene();
+const custCam=new THREE.PerspectiveCamera(30,1,.1,60);
+custScene.add(new THREE.HemisphereLight(0xb4c8ff,0x1a2a60,1.05));
+{const k=new THREE.DirectionalLight(0xffffff,1.7);k.position.set(3,5,7);custScene.add(k);
+ const r=new THREE.DirectionalLight(0x5f9bff,1.5);r.position.set(-5,3,-4);custScene.add(r);
+ const f=new THREE.DirectionalLight(0xffd8b0,.5);f.position.set(5,2,2);custScene.add(f);
+ const disc=new THREE.Mesh(new THREE.CylinderGeometry(1.5,1.6,.12,48),new THREE.MeshToonMaterial({color:0x0e2a70,gradientMap:grad}));disc.position.y=-.06;custScene.add(disc);
+ const ring=new THREE.Mesh(new THREE.RingGeometry(1.52,1.62,64),new THREE.MeshBasicMaterial({color:0x6aa8ff,side:THREE.DoubleSide,transparent:true,opacity:.8}));ring.rotation.x=-Math.PI/2;ring.position.y=.01;custScene.add(ring);}
+let preview=null,pv={yaw:Math.PI,vel:0,drag:false,auto:true,camX:-1.6};
+function buildPreview(){
+  if(preview){custScene.remove(preview.group);custScene.remove(preview.shadow);}
+  preview=new Fighter(playerCfg(),false,V(0,0,0),1.0);
+  custScene.add(preview.group);custScene.add(preview.shadow);preview.shadow.visible=false;
+  preview.opp={pos:V(0,0,-2)};preview.state='idle';
+}
+function updPreview(dt){
+  if(!preview)return;
+  if(!pv.drag){pv.yaw+=pv.vel*dt;pv.vel*=Math.exp(-dt*2.6);if(pv.auto&&Math.abs(pv.vel)<.05)pv.yaw+=dt*(appScr==='main'?.5:.35);}
+  preview.update(dt);preview.group.rotation.y=pv.yaw;
+  const tx=appScr==="cust"?1.5:-1.6;pv.camX+=(tx-pv.camX)*(1-Math.exp(-dt*5));
+  custCam.position.set(0,2.0,9.0);custCam.lookAt(pv.camX,1.5,0);
+}
+function showScr(n){
+  appScr=n;
+  $('menu').classList.toggle('hide',n!=='main');$('cust').classList.toggle('hide',n!=='cust');
+  document.body.classList.toggle('inmenu',n!=='game');
+  if(n!=='game')$('ov').classList.add('hide');
+  if(n==='main'||n==='cust'){pv.auto=true;pv.vel=0;}
+}
+function buildSwatches(){
+  const mk=(id,map,key)=>{const el=$(id);el.innerHTML='';
+    for(const k in map){const b=document.createElement('button');b.style.background='#'+map[k].c.toString(16).padStart(6,'0');b.title=map[k].n;if(look[key]===k)b.className='on';
+      b.addEventListener('click',()=>{initAudio();sfx.tap();vib(8);look[key]=k;try{localStorage.setItem('bb_look',JSON.stringify(look));}catch(_){}
+        buildSwatches();buildPreview();});el.appendChild(b);}};
+  mk('swH',HOODIES,'hoodie');mk('swG',GLOVE_COL,'glove');mk('swA',GLOVE_ACC,'acc');
+}
+$('mStart').addEventListener('click',()=>{initAudio();sfx.tap();vib(12);showScr('game');$('ov').classList.remove('hide');});
+$('mCust').addEventListener('click',()=>{initAudio();sfx.tap();vib(8);buildSwatches();buildPreview();showScr('cust');});
+$('cBack').addEventListener('click',()=>{initAudio();sfx.tap();showScr('main');buildPreview();});
+$('ovM').addEventListener('click',()=>{sfx.tap();showScr('main');});
+// вращение персонажа на 360° пальцем/мышью
+{let lx=0,lt=0,pid=null;
+ canvas.addEventListener('pointerdown',e=>{if(appScr==='game')return;pid=e.pointerId;pv.drag=true;pv.auto=false;pv.vel=0;lx=e.clientX;lt=performance.now();try{canvas.setPointerCapture(e.pointerId);}catch(_){}});
+ canvas.addEventListener('pointermove',e=>{if(appScr==='game'||e.pointerId!==pid||!pv.drag)return;const dx=e.clientX-lx,now=performance.now(),dtm=Math.max(8,now-lt);
+   pv.yaw+=dx*.012;pv.vel=clamp(dx*.012/(dtm/1000),-14,14);lx=e.clientX;lt=now;});
+ for(const ev of['pointerup','pointercancel'])canvas.addEventListener(ev,e=>{if(e.pointerId===pid){pv.drag=false;pid=null;}});}
+buildPreview();document.body.classList.add('inmenu');
+
 /* ---------- main loop ---------- */
 /* ---------- screen damage fx (cuts, bruises, nose, quake) ---------- */
 const cutsEl=$('cuts'),brL=$('brL'),brR=$('brR'),noseEl=$('nose'),dropEl=$('drop'),timerEl=$('timer');
@@ -1461,6 +1575,8 @@ function frame(now){
   if(hitStop>0){hitStop-=dt;dt*=.05;}
   else if(slowT>0){slowT-=dt;dt*=.35;}
   time+=dt;excite=Math.max(0,excite-dt*.15);
+  if(appScr!=='game'){updPreview(rdt);const ar=window.innerWidth/window.innerHeight;if(custCam.aspect!==ar){custCam.aspect=ar;custCam.updateProjectionMatrix();}
+    renderer.render(custScene,custCam);return;}
   if(player&&enemy){
     if(mode==='fight')think(enemy,player,dt);
     else{enemy.mvx=enemy.mvy=0;if(mode!=='over'){player.wantBlock=null;player.mvx=player.mvy=0;}}
@@ -1502,7 +1618,7 @@ function frame(now){
 
 setupFighters();
 requestAnimationFrame(frame);
-window.__crowd=crowdAu;window.__game={get player(){return player;},get enemy(){return enemy;},get mode(){return mode;},get result(){return lastResult;},startFight,fire,THREE,fx:{refreshScreenFx,noseFx,quake,timeUp,pickZone}};
+window.__pv=pv;window.__crowd=crowdAu;window.__game={get player(){return player;},get enemy(){return enemy;},get mode(){return mode;},get result(){return lastResult;},startFight,fire,THREE,fx:{refreshScreenFx,noseFx,quake,timeUp,pickZone}};
 })();
 </script>
 </body>
