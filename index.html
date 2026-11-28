@@ -23,9 +23,18 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:'Oswald','Roboto Cond
 /* DUCT TAPE & GRAFFITI: кусок серого армированного скотча с рваными краями и яркая граффити-заливка, которая брызжет и «течёт» вниз */
 .xb{--c:#ff7a00;position:relative;height:22px;margin-left:34px;padding:4px 5px}
 #hudR .xb{margin-left:0;margin-right:34px}
-.xb::before{content:'';position:absolute;inset:0;z-index:0;border-radius:9px;border:1px solid #3b4262;
-  background:linear-gradient(rgba(255,255,255,.07),transparent 40%),linear-gradient(#232739,#14172a);box-shadow:inset 0 2px 5px rgba(0,0,0,.7),0 3px 0 rgba(0,0,0,.55)}
-.xb i{position:relative;z-index:1;display:block;height:100%;width:100%;min-width:0;border-radius:7px;background:var(--c);transition:width .14s ease-out;box-shadow:0 0 0 1px var(--c),0 0 5px 1px var(--c)}
+.xb::before{content:'';position:absolute;inset:0;z-index:0;border-radius:9px;border:1px solid #4a5273;
+  background:
+   radial-gradient(circle at 5px 50%,#9aa3c4 0 1.1px,#171a2c 1.6px,transparent 2.4px),
+   radial-gradient(circle at calc(100% - 5px) 50%,#9aa3c4 0 1.1px,#171a2c 1.6px,transparent 2.4px),
+   repeating-linear-gradient(90deg,rgba(255,255,255,.03) 0 1px,transparent 1px 3px),
+   linear-gradient(rgba(255,255,255,.09),transparent 42%,rgba(0,0,0,.25)),
+   linear-gradient(#262b40,#12152a);
+  box-shadow:inset 0 2px 5px rgba(0,0,0,.75),inset 0 0 0 1px rgba(0,0,0,.5),0 3px 0 rgba(0,0,0,.55),0 4px 6px rgba(0,0,0,.35)}
+.xb::after{content:'';position:absolute;inset:4px 8px;z-index:3;pointer-events:none;border-radius:6px;
+  background:repeating-linear-gradient(90deg,transparent 0 calc(25% - 1px),rgba(8,10,24,.55) calc(25% - 1px) 25%)}   /* деления-трафарет */
+.xb i{position:relative;z-index:1;display:block;height:100%;width:100%;min-width:0;border-radius:7px;background:linear-gradient(rgba(255,255,255,.3),rgba(255,255,255,0) 42%,rgba(0,0,0,.34)),var(--c);transition:width .14s ease-out;box-shadow:0 0 0 1px var(--c),0 0 5px 1px var(--c),0 2px 0 rgba(0,0,0,.5)}
+.xb i::before{content:'';position:absolute;left:7px;right:12px;top:2px;height:3px;border-radius:2px;background:rgba(255,255,255,.32)}   /* блик баллончика */
 .xb i::after{content:'';position:absolute;inset:-3px;border-radius:10px;border:3px dotted var(--c);opacity:.5;pointer-events:none}   /* зернистый край — имитация распыления */
 #hudR .xb i{margin-left:auto}
 /* потёки краски — висят ниже заливки */
@@ -37,8 +46,12 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:'Oswald','Roboto Cond
 .xb .sp{position:absolute;inset:-6px -4px -10px;z-index:2;pointer-events:none;background:
   radial-gradient(circle at 12% 18%,var(--c) 0 1.6px,transparent 2px),radial-gradient(circle at 24% 94%,var(--c) 0 1.2px,transparent 1.7px),radial-gradient(circle at 46% 8%,var(--c) 0 1.3px,transparent 1.8px),
   radial-gradient(circle at 63% 100%,var(--c) 0 1.8px,transparent 2.3px),radial-gradient(circle at 81% 14%,var(--c) 0 1.2px,transparent 1.7px),radial-gradient(circle at 92% 88%,var(--c) 0 1.5px,transparent 2px)}
-.xb .ic{position:absolute;z-index:3;left:-36px;top:50%;width:30px;height:30px;margin-top:-17px;overflow:visible;color:var(--c);transform:rotate(-9deg);filter:drop-shadow(1.5px 2px 0 #000) saturate(.95)}
-#hudR .xb .ic{left:auto;right:-36px;transform:rotate(9deg)}
+.xb .ib{position:absolute;z-index:2;left:-36px;top:50%;width:30px;height:30px;margin-top:-17px;border-radius:50%;border:2px solid #4a5273;background:radial-gradient(circle at 35% 28%,#30365a,#0f1226);box-shadow:inset 0 0 6px rgba(0,0,0,.8),0 3px 0 rgba(0,0,0,.55)}
+#hudR .xb .ib{left:auto;right:-36px}
+.xb .val{position:absolute;z-index:4;right:11px;top:50%;transform:translateY(-50%);font-style:normal;font-weight:700;font-size:11px;line-height:1;letter-spacing:.5px;color:#fff;text-shadow:0 0 2px #000,0 1px 0 #000,1px 0 0 #000,-1px 0 0 #000;pointer-events:none}
+#hudR .xb .val{right:auto;left:11px}
+.xb .ic{position:absolute;z-index:3;left:-34px;top:50%;width:26px;height:26px;margin-top:-15px;overflow:visible;color:var(--c);transform:rotate(-9deg);filter:drop-shadow(1.5px 2px 0 #000) saturate(.95)}
+#hudR .xb .ic{left:auto;right:-34px;transform:rotate(9deg)}
 .xb.st{--c:#7aa023}.xb.hd{--c:#b3262e}.xb.bd{--c:#c2661b}      /* приглушённые тона под атмосферу зала: болотно-зелёный, тёмно-алый, жжёный оранжевый */
 .xb.low i{animation:lowp .5s ease-in-out infinite alternate}
 @keyframes lowp{to{opacity:.55}}
@@ -269,12 +282,12 @@ body:not(.inmenu) .gear,body.incust .gear,body.inctl .gear{display:none}
 
 <div id="fxs"><div id="cuts"></div><div id="scut"></div><div class="br" id="brL"></div><div class="br" id="brR"></div><div id="nose"></div><div id="drop"></div></div>
 <div class="hud" id="hudL"><div class="name" id="nP">Боксёр</div>
-  <div class="sub"><div class="xb hp hd" id="hdP"><i><b class="d1"></b><b class="d2"></b><b class="d3"></b></i><span class="sp"></span><svg class="ic"><use href="#ic-skull"/></svg></div><div class="xb hp bd" id="bdP"><i><b class="d1"></b><b class="d2"></b><b class="d3"></b></i><span class="sp"></span><svg class="ic"><use href="#ic-ribs"/></svg></div></div>
-  <div class="srow"><div class="xb st" id="stP"><i><b class="d1"></b><b class="d2"></b><b class="d3"></b></i><span class="sp"></span><svg class="ic"><use href="#ic-bolt"/></svg></div></div><div class="gbar" id="gdP"><i></i></div></div>
+  <div class="sub"><div class="xb hp hd" id="hdP"><i><b class="d1"></b><b class="d2"></b><b class="d3"></b></i><span class="sp"></span><span class="ib"></span><em class="val"></em><svg class="ic"><use href="#ic-skull"/></svg></div><div class="xb hp bd" id="bdP"><i><b class="d1"></b><b class="d2"></b><b class="d3"></b></i><span class="sp"></span><span class="ib"></span><em class="val"></em><svg class="ic"><use href="#ic-ribs"/></svg></div></div>
+  <div class="srow"><div class="xb st" id="stP"><i><b class="d1"></b><b class="d2"></b><b class="d3"></b></i><span class="sp"></span><span class="ib"></span><em class="val"></em><svg class="ic"><use href="#ic-bolt"/></svg></div></div><div class="gbar" id="gdP"><i></i></div></div>
 <div id="timer">3:00</div>
 <div class="hud" id="hudR"><div class="name" id="nE">Соперник</div>
-  <div class="sub"><div class="xb hp hd" id="hdE"><i><b class="d1"></b><b class="d2"></b><b class="d3"></b></i><span class="sp"></span><svg class="ic"><use href="#ic-skull"/></svg></div><div class="xb hp bd" id="bdE"><i><b class="d1"></b><b class="d2"></b><b class="d3"></b></i><span class="sp"></span><svg class="ic"><use href="#ic-ribs"/></svg></div></div>
-  <div class="srow"><div class="xb st" id="stE"><i><b class="d1"></b><b class="d2"></b><b class="d3"></b></i><span class="sp"></span><svg class="ic"><use href="#ic-bolt"/></svg></div></div><div class="gbar" id="gdE"><i></i></div></div>
+  <div class="sub"><div class="xb hp hd" id="hdE"><i><b class="d1"></b><b class="d2"></b><b class="d3"></b></i><span class="sp"></span><span class="ib"></span><em class="val"></em><svg class="ic"><use href="#ic-skull"/></svg></div><div class="xb hp bd" id="bdE"><i><b class="d1"></b><b class="d2"></b><b class="d3"></b></i><span class="sp"></span><span class="ib"></span><em class="val"></em><svg class="ic"><use href="#ic-ribs"/></svg></div></div>
+  <div class="srow"><div class="xb st" id="stE"><i><b class="d1"></b><b class="d2"></b><b class="d3"></b></i><span class="sp"></span><span class="ib"></span><em class="val"></em><svg class="ic"><use href="#ic-bolt"/></svg></div></div><div class="gbar" id="gdE"><i></i></div></div>
 <div id="bars"><i></i><i></i></div><div id="flash"></div><div id="wflash"></div><div id="edge"></div>
 <div id="msg"></div>
 
@@ -1703,7 +1716,7 @@ document.addEventListener('gesturestart',e=>e.preventDefault());
 
 /* ---------- главное меню и кастомизация ---------- */
 /* ---------- настройки управления: положение, размер и прозрачность кнопок блока ---------- */
-const CTL_DEF={hi:{x:.09,y:.52,s:1,o:1},lo:{x:.09,y:.74,s:1,o:1}};
+const CTL_DEF={hi:{x:.1,y:.4,s:1,o:1},lo:{x:.1,y:.59,s:1,o:1}};   // по умолчанию: слева, чуть выше середины — удобно большому пальцу
 let ctl=JSON.parse(JSON.stringify(CTL_DEF));
 try{const c=JSON.parse(localStorage.getItem('bb_ctl')||'null');if(c)for(const k of['hi','lo'])if(c[k]){const d=ctl[k],q=c[k];
   if(isFinite(q.x))d.x=clamp(+q.x,.04,.96);if(isFinite(q.y))d.y=clamp(+q.y,.06,.94);if(isFinite(q.s))d.s=clamp(+q.s,.6,1.8);if(isFinite(q.o))d.o=clamp(+q.o,.2,1);}}catch(_){}
@@ -1910,7 +1923,9 @@ function frame(now){
     if(mode==='fight')think(enemy,player,dt);
     else{enemy.mvx=enemy.mvy=0;if(mode!=='over'){player.wantBlock=null;player.mvx=player.mvy=0;}}
     player.update(dt);enemy.update(dt);constrain();
+    const setV=(el,v)=>{const n=el.lastV,t=Math.ceil(v);if(n!==t){el.lastV=t;el.querySelector('.val').textContent=t;}};
     const hbar=(f,hd,bd,st)=>{
+      setV(hd,f.headHp);setV(bd,f.bodyHp);setV(st,f.stamina);
       hd.firstElementChild.style.width=(f.headHp/10)+'%';bd.firstElementChild.style.width=(f.bodyHp/10)+'%';
       st.firstElementChild.style.width=f.stamina+'%';st.classList.toggle('empty',f.exhaustT>0);st.classList.toggle('low',f.stamina<25&&f.exhaustT<=0);};
     hbar(player,$('hdP'),$('bdP'),stP);hbar(enemy,$('hdE'),$('bdE'),stE);
