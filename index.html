@@ -831,11 +831,8 @@ class Fighter{
     // head
     const head=this.head=new THREE.Group();head.position.set(0,2.75,0);body.add(head);
     const skull=toon(sph(.57,28,20),skinM);skull.scale.set(1,.96,.99);head.add(skull);
-    const skinD=new THREE.Color(c.skin).multiplyScalar(.82).getHex();
-    for(const s of[-1,1]){const er=toon(sph(.12,14,10),skinM);er.scale.set(.5,1,.8);add(er,s*.56,-.02,.03,head);           // ухо
-      const ei=toon(sph(.06,10,8),mat(skinD));ei.scale.set(.4,1,.7);add(ei,s*.6,-.02,.02,head);}
+    for(const s of[-1,1]){const er=toon(sph(.12,14,10),skinM);er.scale.set(.5,1,.8);add(er,s*.56,-.02,.03,head);}           // ухо
     const jaw=toon(sph(.42,22,14),skinM);jaw.scale.set(1.05,.55,.88);add(jaw,0,-.28,-.06,head);                           // челюсть/подбородок
-    for(const s of[-1,1]){const ck=toon(sph(.09,12,10),mat(new THREE.Color(c.skin).lerp(new THREE.Color(0xff8c8c),.18).getHex()));ck.scale.set(1.2,.7,.4);add(ck,s*.3,-.12,-.47,head);}   // румянец
     // ---- причёски: buzz / curly / wavy / long (шторы) / dreads — по центру головы, с тональными слоями для детализации ----
     {const hs=c.hairStyle||'curly',base=new THREE.Color(c.hair);seed=5;
      const tone=(f)=>{const t=base.clone();if(f<0)t.multiplyScalar(1+f);else t.lerp(new THREE.Color(0xffffff),f);return mat(t.getHex());};
@@ -900,21 +897,16 @@ class Fighter{
     for(const s of[-1,1]){
       const e=toon(sph(.1),mat(0xffffff));e.scale.set(1.25,1,.5);add(e,s*.21,.07,-.515,head);
       const pg=new THREE.Group();pg.position.set(s*.21,.065,-.55);head.add(pg);this.pupils.push(pg);             // радужка + зрачок + блик
-      const iris=toon(sph(.058,14,10),mat(c.eye||0x4a2e1a));iris.scale.z=.5;pg.add(iris);
-      const pu=toon(sph(.032,10,8),mat(0x0a0a0a));pu.position.z=-.012;pu.scale.z=.5;pg.add(pu);
-      const hl=new THREE.Mesh(sph(.014,8,6),new THREE.MeshBasicMaterial({color:0xffffff}));hl.position.set(.02,.022,-.024);pg.add(hl);
+      const pu=toon(sph(.05,12,10),mat(0x151515));pu.scale.z=.6;pg.add(pu);                                   // простой зрачок
       const gl=new THREE.BoxGeometry(.34,.26,.07);gl.translate(0,-.13,0);
       const lid=toon(gl,skinM);lid.position.set(s*.21,.2,-.52);lid.scale.y=.4;head.add(lid);this.lids.push(lid);
       const br=toon(new THREE.BoxGeometry(.3,.065,.06),mat(c.hair===undefined?0x15110d:new THREE.Color(c.hair).multiplyScalar(.7).getHex()));br.position.set(s*.21,.3,-.53);head.add(br);this.brows.push(br);
     }
-    {const nb=toon(new THREE.CylinderGeometry(.04,.065,.2,10),skinM);nb.rotation.x=-.35;add(nb,0,.03,-.56,head);          // спинка носа
-     const nt=toon(sph(.08,12,10),mat(c.skin===0xffc79a?0xf0a07c:new THREE.Color(c.skin).multiplyScalar(.9).getHex()));nt.scale.set(1.15,.9,1);add(nt,0,-.06,-.585,head);
-     for(const s of[-1,1]){const no=toon(sph(.045,10,8),skinM);add(no,s*.065,-.08,-.56,head);}}
+    add(toon(sph(.085),mat(c.skin===0xffc79a?0xf0a07c:new THREE.Color(c.skin).multiplyScalar(.9).getHex())),0,-.04,-.57,head);   // нос
     // mouth (frown halves + open mouth + teeth)
     const mg=this.mouthG=new THREE.Group();mg.position.set(0,-.25,-.52);head.add(mg);
     this.mouthHalves=[];
     for(const s of[-1,1]){const h=toon(new THREE.BoxGeometry(.14,.04,.04),mat(0x3a1414));h.position.set(s*.07,0,0);mg.add(h);this.mouthHalves.push(h);}
-    {const lp=toon(sph(.1,12,8),mat(new THREE.Color(c.skin).lerp(new THREE.Color(0xc0605a),.35).getHex()));lp.scale.set(1.2,.28,.4);lp.position.set(0,-.04,.01);mg.add(lp);}   // нижняя губа
     this.openM=toon(sph(1),mat(0x5a0f14));this.openM.position.z=.005;mg.add(this.openM);
     this.teethM=toon(new THREE.BoxGeometry(.2,.045,.03),mat(0xffffff));this.teethM.position.set(0,.03,-.015);mg.add(this.teethM);
     // goatee
