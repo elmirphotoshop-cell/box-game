@@ -792,28 +792,50 @@ class Fighter{
     for(const s of[-1,1]){                                    // нога: бедро → КОЛЕНО (шарнир) → голень → лодыжка → кроссовок
       const lg=new THREE.Group();lg.position.set(s*.27,1.12,0);body.add(lg);this.legs.push(lg);
       const th=toon(new THREE.CylinderGeometry(.26,.225,.58,14),mat(c.pants));th.position.y=-.28;lg.add(th);                      // бедро (мешковатые карго)
-      add(toon(new THREE.BoxGeometry(.07,.3,.22),mat(0x33363f)),s*.235,-.27,-.03,lg);                                         // карман на бедре
+      const pk=toon(new THREE.BoxGeometry(.07,.26,.24),mat(new THREE.Color(c.pants).multiplyScalar(.78).getHex()));pk.position.set(s*.245,-.3,-.02);lg.add(pk);   // карго-карман
+      const fl=toon(new THREE.BoxGeometry(.08,.05,.25),mat(new THREE.Color(c.pants).multiplyScalar(.65).getHex()));fl.position.set(s*.25,-.17,-.02);lg.add(fl);   // клапан кармана
       const kn=new THREE.Group();kn.position.y=-.55;lg.add(kn);this.knees.push(kn);
       kn.add(toon(sph(.225,16,12),mat(c.pants)));                                                                              // коленный сустав
-      const cap=toon(sph(.17,14,10),mat(pantsL));cap.scale.set(1,1.1,.7);cap.position.set(0,.01,-.15);kn.add(cap);              // выступающая коленная чашечка (складка штанины)
+      const cap=toon(sph(.15,14,10),mat(c.pants));cap.scale.set(1,1,.6);cap.position.set(0,.01,-.12);kn.add(cap);              // выступающая коленная чашечка (складка штанины)
       const sh=toon(new THREE.CylinderGeometry(.215,.245,.44,14),mat(c.pants));sh.position.y=-.22;kn.add(sh);                      // голень, расширяется книзу
       const cuff=toon(new THREE.CylinderGeometry(.27,.27,.07,14),mat(pantsL));cuff.position.y=-.41;kn.add(cuff);              // низ штанины
       const an=new THREE.Group();an.position.y=-.44;kn.add(an);this.ankles.push(an);
-      const shoe=toon(sph(.25),mat(c.shoes));shoe.scale.set(.84,.5,1.5);shoe.position.set(0,-.01,-.14);an.add(shoe);   // кроссовок вынесен вперёд и ниже штанины — не врезается в голень
+      {const sh2=new THREE.Group();sh2.position.set(0,-.01,-.13);an.add(sh2);                                     // кроссовок: подошва, верх, носок, шнуровка, пятка
+       const shoeC=c.shoes,accC=new THREE.Color(shoeC).getHSL({}).l>.7?0x2a2d36:0xf4f4f4;
+       const sole=toon(new THREE.CylinderGeometry(.2,.21,.07,18),mat(0xf2f2f2));sole.scale.set(1.02,1,1.75);sole.position.y=-.1;sh2.add(sole);
+       const sl2=toon(new THREE.CylinderGeometry(.212,.212,.025,18),mat(0x9a9ca4));sl2.scale.set(1.02,1,1.76);sl2.position.y=-.135;sh2.add(sl2);   // протектор
+       const up=toon(sph(.22,18,12),mat(shoeC));up.scale.set(.92,.52,1.45);up.position.set(0,-.02,.0);sh2.add(up);
+       const toe=toon(sph(.12,14,10),mat(0xe6e6e6));toe.scale.set(1.2,.45,.9);toe.position.set(0,-.06,-.24);sh2.add(toe);
+       const tng=toon(new THREE.BoxGeometry(.14,.06,.22),mat(shoeC));tng.position.set(0,.07,-.06);tng.rotation.x=.35;sh2.add(tng);
+       for(let k=0;k<3;k++){const lc=toon(new THREE.BoxGeometry(.15,.016,.022),mat(accC));lc.position.set(0,.075-.025*k,-.02-.06*k);lc.rotation.x=.35;sh2.add(lc);}
+       const swoosh=toon(new THREE.BoxGeometry(.012,.04,.2),mat(accC));swoosh.position.set(s*.19,-.03,-.02);swoosh.rotation.x=-.25;sh2.add(swoosh);
+       const heel=toon(new THREE.BoxGeometry(.11,.11,.04),mat(accC));heel.position.set(0,.02,.28);sh2.add(heel);}
     }
     const hips=toon(sph(.56),mat(c.pants));hips.scale.set(1,.7,.78);add(hips,0,1.2,0,body);
-    // hoodie
-    const torso=toon(sph(.6,24,16),hoodM);torso.scale.set(.98,1,.72);add(torso,0,1.75,0,body);
-    const hem=toon(new THREE.CylinderGeometry(.57,.59,.14,22),mat(0x000000));hem.material=own(new THREE.Color(c.hoodie).multiplyScalar(.7).getHex());hem.scale.z=.74;add(hem,0,1.22,0,body);
-    add(toon(new THREE.BoxGeometry(.7,.24,.05),mat(new THREE.Color(c.hoodie).multiplyScalar(.75).getHex())),0,1.38,-.37,body).rotation.x=-.2;
-    add(toon(new THREE.BoxGeometry(.035,.85,.02),mat(0x9a9aa4)),0,1.78,-.43,body);
-    for(const s of[-1,1]){const ds=toon(new THREE.CylinderGeometry(.022,.022,.5,6),mat(c.strC||0xffffff));ds.position.set(s*.11,2.0,-.42);ds.rotation.z=s*.06;ds.rotation.x=-.12;body.add(ds);
-      add(toon(sph(.035),mat(c.strC||0xffffff)),s*.115,1.74,-.43,body);}
-    const hood=toon(sph(.36),hoodM);hood.scale.set(1.25,.75,.85);add(hood,0,2.32,.2,body);
+    // hoodie: широкая грудь, плечи, рёбра капюшона, карман-кенгуру, молния, манжеты
+    const hoodD=new THREE.Color(c.hoodie).multiplyScalar(.72).getHex(),hoodL=new THREE.Color(c.hoodie).lerp(new THREE.Color(0xffffff),.08).getHex();
+    const torso=toon(sph(.6,28,20),hoodM);torso.scale.set(1.02,1,.72);add(torso,0,1.75,0,body);
+    const chest=toon(sph(.42,22,16),mat(hoodL));chest.scale.set(1.35,.8,.62);add(chest,0,1.95,-.08,body);                // грудь
+    for(const sx of[-1,1]){const tr=toon(sph(.28,16,12),hoodM);tr.scale.set(1.2,.75,.95);add(tr,sx*.42,2.12,.02,body);}   // трапеции/плечи
+    const belly=toon(sph(.5,22,16),hoodM);belly.scale.set(1.04,.7,.74);add(belly,0,1.45,.0,body);
+    const hem=toon(new THREE.CylinderGeometry(.56,.58,.16,24),mat(hoodD));hem.scale.z=.76;add(hem,0,1.22,0,body);              // резинка низа
+    const pocket=toon(sph(.3,18,12),mat(hoodD));pocket.scale.set(1.45,.62,.3);add(pocket,0,1.42,-.39,body);                    // карман-кенгуру
+    const pocketIn=toon(new THREE.BoxGeometry(.5,.035,.05),mat(new THREE.Color(hoodD).multiplyScalar(.6).getHex()));add(pocketIn,0,1.52,-.47,body);
+    const zip=toon(new THREE.BoxGeometry(.03,.78,.02),mat(0x9a9aa4));add(zip,0,1.82,-.44,body);
+    const zpull=toon(new THREE.BoxGeometry(.05,.09,.02),mat(0xc8c8d0));add(zpull,0,2.12,-.455,body);
+    for(const s of[-1,1]){const ds=toon(new THREE.CylinderGeometry(.022,.022,.5,6),mat(c.strC||0xffffff));ds.position.set(s*.11,2.0,-.44);ds.rotation.z=s*.06;ds.rotation.x=-.12;body.add(ds);
+      add(toon(new THREE.CylinderGeometry(.03,.03,.06,8),mat(c.strC||0xffffff)),s*.115,1.74,-.45,body);}               // шнурки с наконечниками
+    const neck=toon(new THREE.CylinderGeometry(.19,.22,.3,14),skinM);add(neck,0,2.32,-.02,body);                          // шея
+    const hood=toon(sph(.4,18,14),hoodM);hood.scale.set(1.3,.7,.85);add(hood,0,2.3,.24,body);                              // капюшон, лежащий на плечах
+    const hoodRim=toon(new THREE.TorusGeometry(.3,.07,8,22),mat(hoodD));hoodRim.rotation.x=Math.PI/2;hoodRim.scale.set(1.15,1,.9);add(hoodRim,0,2.28,.02,body);
     // head
     const head=this.head=new THREE.Group();head.position.set(0,2.75,0);body.add(head);
     const skull=toon(sph(.57,28,20),skinM);skull.scale.set(1,.96,.99);head.add(skull);
-    for(const s of[-1,1])add(toon(sph(.11),skinM),s*.55,-.02,.02,head);
+    const skinD=new THREE.Color(c.skin).multiplyScalar(.82).getHex();
+    for(const s of[-1,1]){const er=toon(sph(.12,14,10),skinM);er.scale.set(.5,1,.8);add(er,s*.56,-.02,.03,head);           // ухо
+      const ei=toon(sph(.06,10,8),mat(skinD));ei.scale.set(.4,1,.7);add(ei,s*.6,-.02,.02,head);}
+    const jaw=toon(sph(.42,22,14),skinM);jaw.scale.set(1.05,.55,.88);add(jaw,0,-.28,-.06,head);                           // челюсть/подбородок
+    for(const s of[-1,1]){const ck=toon(sph(.09,12,10),mat(new THREE.Color(c.skin).lerp(new THREE.Color(0xff8c8c),.18).getHex()));ck.scale.set(1.2,.7,.4);add(ck,s*.3,-.12,-.47,head);}   // румянец
     // ---- причёски: buzz / curly / wavy / long (шторы) / dreads — по центру головы, с тональными слоями для детализации ----
     {const hs=c.hairStyle||'curly',base=new THREE.Color(c.hair);seed=5;
      const tone=(f)=>{const t=base.clone();if(f<0)t.multiplyScalar(1+f);else t.lerp(new THREE.Color(0xffffff),f);return mat(t.getHex());};
@@ -877,16 +899,22 @@ class Fighter{
     this.brows=[];this.lids=[];this.pupils=[];
     for(const s of[-1,1]){
       const e=toon(sph(.1),mat(0xffffff));e.scale.set(1.25,1,.5);add(e,s*.21,.07,-.515,head);
-      add(toon(sph(.05),mat(0x151515)),s*.21,.065,-.555,head).userData.p=1;this.pupils.push(head.children[head.children.length-1]);
+      const pg=new THREE.Group();pg.position.set(s*.21,.065,-.55);head.add(pg);this.pupils.push(pg);             // радужка + зрачок + блик
+      const iris=toon(sph(.058,14,10),mat(c.eye||0x4a2e1a));iris.scale.z=.5;pg.add(iris);
+      const pu=toon(sph(.032,10,8),mat(0x0a0a0a));pu.position.z=-.012;pu.scale.z=.5;pg.add(pu);
+      const hl=new THREE.Mesh(sph(.014,8,6),new THREE.MeshBasicMaterial({color:0xffffff}));hl.position.set(.02,.022,-.024);pg.add(hl);
       const gl=new THREE.BoxGeometry(.34,.26,.07);gl.translate(0,-.13,0);
       const lid=toon(gl,skinM);lid.position.set(s*.21,.2,-.52);lid.scale.y=.4;head.add(lid);this.lids.push(lid);
-      const br=toon(new THREE.BoxGeometry(.3,.05,.06),mat(0x15110d));br.position.set(s*.21,.3,-.53);head.add(br);this.brows.push(br);
+      const br=toon(new THREE.BoxGeometry(.3,.065,.06),mat(c.hair===undefined?0x15110d:new THREE.Color(c.hair).multiplyScalar(.7).getHex()));br.position.set(s*.21,.3,-.53);head.add(br);this.brows.push(br);
     }
-    add(toon(sph(.085),mat(c.skin===0xffc79a?0xf0a07c:0xcf8a5c)),0,-.04,-.57,head);
+    {const nb=toon(new THREE.CylinderGeometry(.04,.065,.2,10),skinM);nb.rotation.x=-.35;add(nb,0,.03,-.56,head);          // спинка носа
+     const nt=toon(sph(.08,12,10),mat(c.skin===0xffc79a?0xf0a07c:new THREE.Color(c.skin).multiplyScalar(.9).getHex()));nt.scale.set(1.15,.9,1);add(nt,0,-.06,-.585,head);
+     for(const s of[-1,1]){const no=toon(sph(.045,10,8),skinM);add(no,s*.065,-.08,-.56,head);}}
     // mouth (frown halves + open mouth + teeth)
     const mg=this.mouthG=new THREE.Group();mg.position.set(0,-.25,-.52);head.add(mg);
     this.mouthHalves=[];
     for(const s of[-1,1]){const h=toon(new THREE.BoxGeometry(.14,.04,.04),mat(0x3a1414));h.position.set(s*.07,0,0);mg.add(h);this.mouthHalves.push(h);}
+    {const lp=toon(sph(.1,12,8),mat(new THREE.Color(c.skin).lerp(new THREE.Color(0xc0605a),.35).getHex()));lp.scale.set(1.2,.28,.4);lp.position.set(0,-.04,.01);mg.add(lp);}   // нижняя губа
     this.openM=toon(sph(1),mat(0x5a0f14));this.openM.position.z=.005;mg.add(this.openM);
     this.teethM=toon(new THREE.BoxGeometry(.2,.045,.03),mat(0xffffff));this.teethM.position.set(0,.03,-.015);mg.add(this.teethM);
     // goatee
@@ -936,6 +964,8 @@ class Fighter{
       const elP=new THREE.Group();elP.position.set(0,0,-L1);shP.add(elP);this.elP.push(elP);                   // 2. ElbowPivot (на конце плеча)
       elP.add(toon(sph(this.isP?.21:.14),sleeve));
       const fa=limb(this.isP?.13:.11,this.isP?.19:.14,L2,1.3,.85,sleeve);elP.add(fa);                        //    предплечье: от локтя вперёд к запястью
+      if(!this.isP){const cf=limb(.155,.16,.12,1.25,.9,mat(hoodD));cf.position.z=-L2+.2;elP.add(cf);                       // манжета рукава худи
+        const cr=limb(.12,.135,L2*.6,1.15,.85,mat(hoodL));cr.position.z=-.05;elP.add(cr);}
       const stripeC=c.gloveA!==undefined?c.gloveA:(this.isP?0xff7a1f:0xf2f2f6);
       const st1=toon(new THREE.BoxGeometry(.16,.03,L2*.85),mat(stripeC));st1.position.set(0,.125,-L2*.5);elP.add(st1);   // полоса на тыле предплечья
       const st2=toon(new THREE.BoxGeometry(.44,.3,.06),mat(stripeC));st2.position.set(0,0,-L2+.1);elP.add(st2);       // обмотка запястья
