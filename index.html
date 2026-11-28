@@ -216,10 +216,6 @@ body:not(.inmenu) .gear,body.incust .gear,body.inctl .gear{display:none}
 #err.on{display:flex}
 #err .em{display:flex;flex-direction:column;gap:4px;max-width:70vw}#err .em b{font-size:1.15em;letter-spacing:1px}
 #err button{font:inherit;font-weight:700;letter-spacing:1px;color:#fff;background:linear-gradient(#4aa0ff,#1c54d8);border:2px solid #cfe4ff;border-radius:12px;padding:8px 18px;cursor:pointer;touch-action:manipulation}
-#rpl{position:fixed;top:calc(11vh + 10px);left:max(18px,env(safe-area-inset-left));z-index:9;display:none;align-items:center;gap:8px;color:#fff;font-weight:700;font-size:clamp(14px,4.4vh,20px);letter-spacing:3px;text-shadow:0 2px 0 #000;pointer-events:none}
-#rpl span{width:12px;height:12px;border-radius:50%;background:#ff2a3a;box-shadow:0 0 8px #ff2a3a;animation:blink2 1s steps(2) infinite}
-@keyframes blink2{50%{opacity:0}}
-body.replay #rpl{display:flex}
 /* Overlay menu */
 #ov{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(15,8,35,.65);z-index:10;padding:8px}
 #ov.hide{display:none}
@@ -278,7 +274,7 @@ body.replay #rpl{display:flex}
 <div class="hud" id="hudR"><div class="name" id="nE">Соперник</div>
   <div class="sub"><div class="xb hp hd" id="hdE"><u></u><i></i><em class="val"></em><svg class="ic"><use href="#ic-skull"/></svg></div><div class="xb hp bd" id="bdE"><u></u><i></i><em class="val"></em><svg class="ic"><use href="#ic-ribs"/></svg></div></div>
   <div class="srow"><div class="xb st" id="stE"><u></u><i></i><em class="val"></em><svg class="ic"><use href="#ic-bolt"/></svg></div></div><div class="gbar" id="gdE"><i></i></div></div>
-<div id="bars"><i></i><i></i></div><div id="rpl"><span></span>ПОВТОР</div><div id="flash"></div><div id="wflash"></div><div id="edge"></div>
+<div id="bars"><i></i><i></i></div><div id="flash"></div><div id="wflash"></div><div id="edge"></div>
 <div id="msg"></div>
 
 <div id="xh"><i class="v"></i><i class="h"></i><i class="c"></i></div>
@@ -1125,16 +1121,12 @@ class Fighter{
   ko(target){
     this.state='ko';this.t=0;this.koType=target;this.koSide=Math.random()<.5?-1:1;this.buf=null;this.queue=[];this.wantBlock=null;
     if(target==='body')sfx.groan();
-    // сначала обычный нокаут от первого лица, затем — ПОВТОР решающего удара катсценой
-    let rep_=false;
-    if(this.opp.isP&&!cine.on&&this.opp.atk){const A=this.opp;rep_=true;
-      cine.pending={at:performance.now()+900,atk:Object.assign({},A.atk),t:A.atk.wind+A.atk.ext*.9,aim:A.aim.clone(),aimPos:A.aimPos.clone(),
-        pPos:A.pos.clone(),ePos:A.aimPos.clone(),koType:target,koSide:this.koSide,hP:Object.assign({},this.hP),hV:Object.assign({},this.hV)};}
+    if(this.opp.isP&&!cine.on&&this.opp.atk&&Math.random()<CINE_CHANCE){try{startCine(this.opp);}catch(e){try{endCine(false);}catch(_){}}}   // сбой катсцены не должен ломать нокаут
     mode='over';slowT=1.1;this.opp.wantBlock=null;
     lastResult={winner:this.isP?'enemy':'player',how:target==='head'?'ko':'tko'};
     crowdAu.pulse=1;shake=.6;hitStop=.22;sfx.bell();whiteFlash(.6);vib([0,120,60,200]);
     const m=$('msg');m.textContent=target==='head'?'НОКАУТ!':'ТЕХ. НОКАУТ!';m.className='';void m.offsetWidth;m.className='stay';
-    clearTimeout(window.__endT);window.__endT=setTimeout(endFight,rep_?22000:3200);   // при повторе экран итогов вызывается по окончании повтора (это — страховка)   // катсцена идёт в слоумо — даём досмотреть падение
+    clearTimeout(window.__endT);window.__endT=setTimeout(endFight,cine.on?8200:3200);   // катсцена идёт в слоумо — даём досмотреть падение
   }
   resolve(){
     if(this.cine)return;                       // двойник в катсцене урон не наносит — это делает настоящий игрок
@@ -1490,15 +1482,6 @@ function getDouble(){            // «двойник» игрока: полна�
   if(!cine.double){const d=new Fighter(playerCfg(),false,V(0,0,0),.95);d.cine=true;d.lookKey=lookKey();d.group.visible=false;d.shadow.visible=false;cine.double=d;}
   return cine.double;
 }
-function startReplay(P){
-  cine.pending=null;for(const q of sweat){q.life=0;q.m.visible=false;}for(const q of parts){q.life=0;q.m.visible=false;}   // повтор начинается с чистой сцены
-  player.pos.copy(P.pPos);enemy.pos.copy(P.ePos);enemy.kv.set(0,0,0);enemy.state='idle';enemy.t=0;enemy.koHit=false;
-  for(const k in enemy.hP){enemy.hP[k]=0;enemy.hV[k]=0;}enemy.sm=null;enemy.root.rotation.set(0,0,0);enemy.root.position.set(0,0,0);
-  const m=$('msg');m.className='';
-  startCine({atk:P.atk,t:Math.max(0,P.t-.12),aim:P.aim,aimPos:P.aimPos});
-  cine.replay={t:P.t,hit:false,koType:P.koType,koSide:P.koSide,hP:P.hP,hV:P.hV,aim:P.aim};
-  document.body.classList.add('replay');
-}
 function startCine(att){
   cine.variant=nextCineVariant();   // 0 — снизу (классика), 1 — сверху, 2 — сбоку вблизи
   cine.on=true;cine.rt=0;cine.att=att;cine.koT=null;cine.side=att.atk.side;
@@ -1514,7 +1497,6 @@ let cineBag=[];
 function nextCineVariant(){if(!cineBag.length){cineBag=[0,1,2];for(let i=2;i>0;i--){const j=Math.floor(Math.random()*(i+1));[cineBag[i],cineBag[j]]=[cineBag[j],cineBag[i]];}}return cineBag.pop();}
 /* полный сброс вида и эффектов — вызывается при старте каждого раунда, чтобы остатки катсцены не ломали экран */
 function resetViewState(){
-  cine.pending=null;cine.replay=null;document.body.classList.remove('replay');
   cine.on=false;cine.rt=0;cine.koT=null;document.body.classList.remove('cine');
   if(cine.double){cine.double.group.visible=false;cine.double.shadow.visible=false;}
   if(player){player.group.visible=true;player.dbgT=undefined;}
@@ -1526,7 +1508,6 @@ function resetViewState(){
   const m=$('msg');if(m){m.className='';m.style.display='';}
 }
 function endCine(resetCool){
-  cine.replay=null;document.body.classList.remove('replay');
   if(!cine.on)return;cine.on=false;document.body.classList.remove('cine');
   if(cine.double){cine.double.group.visible=false;cine.double.shadow.visible=false;}
   if(player)player.group.visible=true;
@@ -1937,8 +1918,6 @@ function frame(now){
       if(document.body.classList.contains('cine'))document.body.classList.remove('cine');if(!enemy.group.visible)enemy.group.visible=true;}
     if(!isFinite(player.pos.x+player.pos.z+enemy.pos.x+enemy.pos.z)){player.sanitize();enemy.sanitize();}
   }
-  if(cine.pending&&performance.now()>=cine.pending.at&&mode==='over'&&enemy&&enemy.state==='ko'&&enemy.t>=1.5){   // сначала соперник полностью падает в обычном виде
-try{startReplay(cine.pending);}catch(e){cine.pending=null;endCine(false);}}
   if(cine.on)dt*=cineScale();
   time+=dt;excite=Math.max(0,excite-dt*.15);
   if(appScr!=='game'){updPreview(rdt);const ar=window.innerWidth/window.innerHeight;if(custCam.aspect!==ar){custCam.aspect=ar;custCam.updateProjectionMatrix();}
@@ -1964,14 +1943,7 @@ try{startReplay(cine.pending);}catch(e){cine.pending=null;endCine(false);}}
     const d=cine.double;d.pos.copy(player.pos);d.update(dt);
     d.group.visible=true;d.shadow.visible=true;enemy.group.visible=true;player.group.visible=false;   // страховка: бойцы всегда видимы в катсцене
     d.group.updateMatrixWorld(true);enemy.group.updateMatrixWorld(true);
-    if(!cine.replay&&cine.koT===null&&player.state!=='punch'&&cine.rt>.4)endCine(true);
-    if(cine.replay&&cine.replay.hit&&!cine.replay.done&&enemy.t>=2.0){cine.replay.done=true;clearTimeout(window.__endT);window.__endT=setTimeout(endFight,900);}
-    const R=cine.replay;
-    if(R&&!R.hit&&d.t>=R.t){R.hit=true;                                         // в повторе удар доходит до цели — соперник снова падает
-      enemy.state='ko';enemy.t=0;enemy.koHit=false;enemy.koType=R.koType;enemy.koSide=R.koSide;Object.assign(enemy.hP,R.hP);Object.assign(enemy.hV,R.hV);
-      const hd=enemy.head.getWorldPosition(V(0,0,0));
-      if(R.koType!=='body'){sweatBurst(hd,player.f.clone().add(V(0,.1,0)),90);shockRing(hd,0xffffff,2.2);}else sweatBurst(enemy.group.localToWorld(V(0,1.8,-.4)),player.f.clone(),30);
-      whiteFlash(.5);shake=Math.max(shake,.5);fovKick=10;sfx.big();burst(R.aim,18);crowdAu.pulse=1;}   // удар не закончился нокаутом (блок/промах) — возвращаем управление
+    if(cine.koT===null&&player.state!=='punch'&&cine.rt>.4)endCine(true);   // удар не закончился нокаутом (блок/промах) — возвращаем управление
   }
   updateSweat(dt);
   updateParts(rdt);updateCrowd(time,excite);crowdUpdate(rdt,excite);updateDust(time,rdt);
