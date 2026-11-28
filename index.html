@@ -468,6 +468,22 @@ function buildArena(){
     c.setHex(cloth);tm.setColorAt(i,c);sm.setColorAt(i,c);
     c.setHex(pick([0x120d0a,0x2a1a10,0x3b2a18,0x0d0d10,0x4a4038,0x1a1410]));hr.setColorAt(i,c);});
   for(const m of[tm,sm,hm,hr,al,ar])scene.add(m);
+  // роли зрителей: часть снимает бой на телефон (со вспышкой), часть ест попкорн
+  const role=spots.map((s,i)=>{const r=Math.random();return r<.14?'phone':r<.26?'pop':'fan';});
+  const nPh=role.filter(r=>r==='phone').length,nPop=role.filter(r=>r==='pop').length;
+  const phoneG=new THREE.BoxGeometry(.28,.5,.06),screenG=new THREE.PlaneGeometry(.24,.44),flashG=sph(.05,8,6);
+  const phM=new THREE.InstancedMesh(phoneG,new THREE.MeshLambertMaterial({color:0x3a3f52,emissive:0x0c1430}),nPh),
+        scM=new THREE.InstancedMesh(screenG,new THREE.MeshBasicMaterial({color:0x7fb8ff}),nPh),
+        flM=new THREE.InstancedMesh(flashG,new THREE.MeshBasicMaterial({color:0xcfe0ff,transparent:true,opacity:.75,blending:THREE.AdditiveBlending,depthWrite:false}),nPh);
+  const bucketG=new THREE.CylinderGeometry(.24,.17,.4,14),bandG=new THREE.CylinderGeometry(.215,.2,.1,14),popG=sph(.24,12,8);popG.scale(1,.5,1);
+  const bkM=new THREE.InstancedMesh(bucketG,new THREE.MeshLambertMaterial({color:0xc8202c}),nPop),
+        bnM=new THREE.InstancedMesh(bandG,new THREE.MeshLambertMaterial({color:0xf2efe6}),nPop),
+        ppM=new THREE.InstancedMesh(popG,new THREE.MeshLambertMaterial({color:0xffe6a8}),nPop);
+  for(const m of[phM,scM,flM,bkM,bnM,ppM]){m.frustumCulled=false;scene.add(m);}
+  const slot=[];let a1=0,a2=0;role.forEach(r=>slot.push(r==='phone'?a1++:r==='pop'?a2++:-1));
+  // вспышка камеры подсвечивает ближайших — одна общая лампа, переезжает к тому, кто снимает
+  const flashL=new THREE.PointLight(0xdfe8ff,0,6,2);scene.add(flashL);
+  Object.assign(crowd,{role,slot,phM,scM,flM,bkM,bnM,ppM,flashL,flashT:spots.map(()=>rand(1,9)),flashOn:spots.map(()=>0)});
   Object.assign(crowd,{tm,sm,hm,hr,al,ar,spots,ph:spots.map(()=>Math.random()*6.28),sp:spots.map(()=>rand(3,7)),cheer:spots.map(()=>Math.random()<.45),wd:spots.map(()=>rand(.9,1.15)),n});
   // кинематографичный прожектор: яркий конус света точно на центр боя, остальной зал в полумраке
   const lamp=new THREE.Mesh(sph(.45),new THREE.MeshBasicMaterial({color:0xfff0c8}));lamp.position.set(0,9.6,0);scene.add(lamp);
@@ -500,21 +516,39 @@ function updateDust(t,dt){
   dust.pts.geometry.attributes.position.needsUpdate=true;
 }
 const dummy=new THREE.Object3D();
+const _cm=new THREE.Matrix4(),_cm2=new THREE.Matrix4(),_cm3=new THREE.Matrix4(),_cm4=new THREE.Matrix4(),_cv=new THREE.Vector3();
 function updateCrowd(time,excite){
   if(!crowd.n)return;
   for(let i=0;i<crowd.n;i++){
     const s=crowd.spots[i],ph=crowd.ph[i],b=Math.abs(Math.sin(time*crowd.sp[i]*(1+excite*1.2)+ph))*(.03+.2*excite),yaw=Math.atan2(-s[0],-s[2]),cy=Math.cos(yaw),sy=Math.sin(yaw),w=crowd.wd[i];
     dummy.rotation.set(0,yaw,0);dummy.scale.set(w,1,1);dummy.position.set(s[0],s[1]+b,s[2]);dummy.updateMatrix();
     crowd.tm.setMatrixAt(i,dummy.matrix);crowd.sm.setMatrixAt(i,dummy.matrix);crowd.hm.setMatrixAt(i,dummy.matrix);crowd.hr.setMatrixAt(i,dummy.matrix);
-    // руки: опущены, а у «болельщиков» поднимаются и машут (сильнее при ударах)
-    const up=crowd.cheer[i]?clamp(.35+excite*1.3,0,1):.05,wave=Math.sin(time*7+ph)*.35*up;
+    // руки: опущены, а у «болельщиков» поднимаются и машут (сильнее при ударах); у «операторов» правая рука вытянута с телефоном, у «попкорн» — ведро в руках
+    const role=crowd.role[i],up=role==='fan'&&crowd.cheer[i]?clamp(.35+excite*1.3,0,1):.05,wave=Math.sin(time*7+ph)*.35*up;
     for(const side of[-1,1]){
-      const ang=side*(.14+up*(2.5+wave)),ox=side*.62*w;
-      dummy.rotation.set(0,yaw,ang,'YXZ');dummy.scale.set(1,1,1);
+      let rx=0,rz=side*(.14+up*(2.5+wave));
+      if(role==='phone'&&side>0){rx=-1.75-.25*excite+Math.sin(time*1.3+ph)*.05;rz=-.12;}                         // рука с телефоном вверх-вперёд
+      if(role==='pop'){const eat=Math.max(0,Math.sin(time*1.6+ph*3))**6;rx=side<0?-1.05-1.1*eat:-.95;rz=side*.08;}   // держит ведро, время от времени тянется ко рту
+      const ox=side*.62*w;
+      dummy.rotation.set(rx,yaw,rz,'YXZ');dummy.scale.set(1,1,1);
       dummy.position.set(s[0]+ox*cy,s[1]+1.7+b,s[2]-ox*sy);dummy.updateMatrix();
       (side<0?crowd.al:crowd.ar).setMatrixAt(i,dummy.matrix);
+      if(role==='phone'&&side>0){                                                                                // телефон в руке, экран к хозяину, вспышка — к рингу
+        const k=crowd.slot[i];_cm.copy(dummy.matrix).multiply(_cm2.makeTranslation(0,-1.02,.04));crowd.phM.setMatrixAt(k,_cm);
+        crowd.scM.setMatrixAt(k,_cm3.copy(_cm).multiply(_cm2.makeRotationY(Math.PI)).multiply(_cm4.makeTranslation(0,0,.03)));
+        crowd.flashT[i]-=1/60*(1+excite*3);let f=0;if(crowd.flashT[i]<=0){crowd.flashOn[i]=.12;crowd.flashT[i]=rand(2,10)/(1+excite*2);crowd.lastFlash=i;}
+        if(crowd.flashOn[i]>0){crowd.flashOn[i]-=1/60;f=1;}
+        crowd.flM.setMatrixAt(k,_cm3.copy(_cm).multiply(_cm4.makeTranslation(.07,.18,-.04)).multiply(_cm2.makeScale(f?3.2:.5,f?3.2:.5,f?3.2:.5)));
+        if(f&&crowd.lastFlash===i){_cv.setFromMatrixPosition(_cm);crowd.flashL.position.copy(_cv);crowd.flashL.intensity=45;}
+      }
     }
+    if(role==='pop'){const k=crowd.slot[i];dummy.rotation.set(0,yaw,0);dummy.scale.set(1,1,1);
+      dummy.position.set(s[0]+sy*.55,s[1]+1.05+b,s[2]+cy*.55);dummy.updateMatrix();crowd.bkM.setMatrixAt(k,dummy.matrix);
+      dummy.position.y+=.13;dummy.updateMatrix();crowd.bnM.setMatrixAt(k,dummy.matrix);
+      dummy.position.y+=.13;dummy.updateMatrix();crowd.ppM.setMatrixAt(k,dummy.matrix);}
   }
+  crowd.flashL.intensity*=.7;
+  for(const m of[crowd.phM,crowd.scM,crowd.flM,crowd.bkM,crowd.bnM,crowd.ppM])m.instanceMatrix.needsUpdate=true;
   for(const m of[crowd.tm,crowd.sm,crowd.hm,crowd.hr,crowd.al,crowd.ar])m.instanceMatrix.needsUpdate=true;
 }
 
