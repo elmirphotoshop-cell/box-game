@@ -469,7 +469,7 @@ function buildArena(){
     c.setHex(pick([0x120d0a,0x2a1a10,0x3b2a18,0x0d0d10,0x4a4038,0x1a1410]));hr.setColorAt(i,c);});
   for(const m of[tm,sm,hm,hr,al,ar])scene.add(m);
   // роли зрителей: часть снимает бой на телефон (со вспышкой), часть ест попкорн
-  const role=spots.map((s,i)=>{const r=Math.random();return r<.14?'phone':r<.26?'pop':'fan';});
+  const role=spots.map((s,i)=>{const r=Math.random();return r<.25?'phone':r<.37?'pop':'fan';});
   const nPh=role.filter(r=>r==='phone').length,nPop=role.filter(r=>r==='pop').length;
   const phoneG=new THREE.BoxGeometry(.28,.5,.06),screenG=new THREE.PlaneGeometry(.24,.44),flashG=sph(.05,8,6);
   const phM=new THREE.InstancedMesh(phoneG,new THREE.MeshLambertMaterial({color:0x3a3f52,emissive:0x0c1430}),nPh),
@@ -536,7 +536,7 @@ function updateCrowd(time,excite){
       if(role==='phone'&&side>0){                                                                                // телефон в руке, экран к хозяину, вспышка — к рингу
         const k=crowd.slot[i];_cm.copy(dummy.matrix).multiply(_cm2.makeTranslation(0,-1.02,.04));crowd.phM.setMatrixAt(k,_cm);
         crowd.scM.setMatrixAt(k,_cm3.copy(_cm).multiply(_cm2.makeRotationY(Math.PI)).multiply(_cm4.makeTranslation(0,0,.03)));
-        crowd.flashT[i]-=1/60*(1+excite*3);let f=0;if(crowd.flashT[i]<=0){crowd.flashOn[i]=.12;crowd.flashT[i]=rand(2,10)/(1+excite*2);crowd.lastFlash=i;}
+        crowd.flashT[i]-=1/60*(1+excite*3);let f=0;if(crowd.flashT[i]<=0){crowd.flashOn[i]=.05;crowd.flashT[i]=rand(2,10)/(1+excite*2);crowd.lastFlash=i;}
         if(crowd.flashOn[i]>0){crowd.flashOn[i]-=1/60;f=1;}
         crowd.flM.setMatrixAt(k,_cm3.copy(_cm).multiply(_cm4.makeTranslation(.07,.18,-.04)).multiply(_cm2.makeScale(f?3.2:.5,f?3.2:.5,f?3.2:.5)));
         if(f&&crowd.lastFlash===i){_cv.setFromMatrixPosition(_cm);crowd.flashL.position.copy(_cv);crowd.flashL.intensity=45;}
