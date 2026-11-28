@@ -191,6 +191,38 @@ body.inmenu #xh,body.inctl #hud,body.inmenu .hud,body.inmenu #blk,body.inmenu #z
 /* катсцена финального удара */
 #bars i{position:fixed;left:0;right:0;height:0;background:#000;z-index:8;pointer-events:none;transition:height .5s ease-out}
 #bars i:first-child{top:0}#bars i:last-child{bottom:0}
+/* повтор с телефона зрителя */
+#rblack{position:fixed;inset:0;background:#000;z-index:40;opacity:0;pointer-events:none}
+#phui{position:fixed;inset:0;z-index:38;pointer-events:none;display:none;color:#fff;font-family:'Roboto Condensed','Arial Narrow',system-ui,sans-serif;text-shadow:0 0 .5vh rgba(0,0,0,.7)}
+#phui.on{display:block}
+#phui>i{position:absolute;display:block}
+#phui .vg{inset:0;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 55%,rgba(0,0,0,.55) 100%)}
+#phui .gr{inset:-50%;opacity:.08;background-size:160px 160px;animation:phgr .35s steps(3) infinite;mix-blend-mode:overlay}
+@keyframes phgr{0%{transform:translate(0,0)}33%{transform:translate(-7%,4%)}66%{transform:translate(5%,-6%)}100%{transform:translate(-3%,7%)}}
+#phui .cn{width:10vh;height:10vh;border:0 solid rgba(255,255,255,.92);filter:drop-shadow(0 0 .4vh rgba(0,0,0,.6))}
+#phui .cn.tl{left:6vh;top:6vh;border-top-width:.55vh;border-left-width:.55vh;border-top-left-radius:1.4vh}
+#phui .cn.tr{right:6vh;top:6vh;border-top-width:.55vh;border-right-width:.55vh;border-top-right-radius:1.4vh}
+#phui .cn.bl{left:6vh;bottom:6vh;border-bottom-width:.55vh;border-left-width:.55vh;border-bottom-left-radius:1.4vh}
+#phui .cn.br{right:6vh;bottom:6vh;border-bottom-width:.55vh;border-right-width:.55vh;border-bottom-right-radius:1.4vh}
+#phui .rec{position:absolute;left:10vh;top:9vh;display:flex;align-items:center;gap:1.2vh;font-weight:700;font-size:4vh;letter-spacing:.25vh}
+#phui .rec b{width:2.3vh;height:2.3vh;border-radius:50%;background:#ff2d2d;box-shadow:0 0 1.4vh #ff2d2d;animation:phrec 1s steps(1) infinite}
+@keyframes phrec{50%{opacity:.15}}
+#phui .tc{position:absolute;left:50%;top:8.6vh;transform:translateX(-50%);font:600 3.4vh/1 ui-monospace,Menlo,Consolas,monospace;background:rgba(255,40,40,.85);padding:.6vh 1.3vh;border-radius:.8vh;text-shadow:none}
+#phui .meta{position:absolute;right:10vh;top:9vh;display:flex;align-items:center;gap:2vh;font-size:3vh;font-weight:600;opacity:.92}
+#phui .bat{width:5vh;height:2.4vh;border:.3vh solid #fff;border-radius:.6vh;position:relative;box-sizing:border-box}
+#phui .bat:after{content:'';position:absolute;right:-.9vh;top:.5vh;width:.5vh;height:.9vh;background:#fff;border-radius:0 .2vh .2vh 0}
+#phui .bat i{position:absolute;left:.3vh;top:.3vh;bottom:.3vh;width:58%;background:#fff;border-radius:.2vh}
+#phui .fc{position:absolute;left:50%;top:50%;width:15vh;height:15vh;transform:translate(-50%,-50%);transition:width .25s,height .25s}
+#phui .fc i{position:absolute;width:2.6vh;height:2.6vh;border:0 solid #ffd23a}
+#phui .fc i:nth-child(1){left:0;top:0;border-top-width:.35vh;border-left-width:.35vh}
+#phui .fc i:nth-child(2){right:0;top:0;border-top-width:.35vh;border-right-width:.35vh}
+#phui .fc i:nth-child(3){left:0;bottom:0;border-bottom-width:.35vh;border-left-width:.35vh}
+#phui .fc i:nth-child(4){right:0;bottom:0;border-bottom-width:.35vh;border-right-width:.35vh}
+#phui .fc.hit{width:10vh;height:10vh}
+#phui .zm{position:absolute;left:50%;bottom:15vh;transform:translateX(-50%);font-weight:700;font-size:3vh;width:7vh;height:7vh;line-height:7vh;text-align:center;border-radius:50%;background:rgba(0,0,0,.35);border:.25vh solid rgba(255,255,255,.6)}
+#phui .mode{position:absolute;left:50%;bottom:8vh;transform:translateX(-50%);display:flex;gap:3vh;font-size:2.6vh;font-weight:600;letter-spacing:.2vh;opacity:.85}
+#phui .mode .on{color:#ffd23a}
+body.phonerep .hud,body.phonerep #xh,body.phonerep #blk,body.phonerep #zone,body.phonerep #joyZone,body.phonerep #joy,body.phonerep #timer,body.phonerep #msg,body.phonerep #fxs,body.phonerep #edge,body.phonerep #bars,body.phonerep #flash,body.phonerep #wflash{display:none!important}
 body.cine #bars i{height:11vh}
 body.cine #xh,body.cine .hud,body.cine #blk,body.cine #zone,body.cine #joyZone,body.cine #joy,body.cine #timer{display:none}
 /* настройки управления */
@@ -276,6 +308,13 @@ body:not(.inmenu) .gear,body.incust .gear,body.inctl .gear{display:none}
   <div class="srow"><div class="xb st" id="stE"><u></u><i></i><em class="val"></em><svg class="ic"><use href="#ic-bolt"/></svg></div></div><div class="gbar" id="gdE"><i></i></div></div>
 <div id="bars"><i></i><i></i></div><div id="flash"></div><div id="wflash"></div><div id="edge"></div>
 <div id="msg"></div>
+<div id="phui"><i class="vg"></i><i class="gr"></i><i class="cn tl"></i><i class="cn tr"></i><i class="cn bl"></i><i class="cn br"></i>
+  <div class="rec"><b></b>REC</div><div class="tc" id="phTc">00:00:00</div>
+  <div class="meta"><span>4K · 60</span><span class="bat"><i></i></span></div>
+  <div class="fc" id="phFc"><i></i><i></i><i></i><i></i></div>
+  <div class="zm" id="phZm">1.0×</div><div class="mode"><span>ФОТО</span><span class="on">ВИДЕО</span><span>ЗАМЕДЛ.</span></div>
+</div>
+<div id="rblack"></div>
 
 <div id="xh"><i class="v"></i><i class="h"></i><i class="c"></i></div>
 <div id="zone">
@@ -389,7 +428,7 @@ function canvasTex(w,h,draw,rx,ry){
   const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);
   const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t;
 }
-const crowd={n:0};
+const crowd={n:0,hide:-1};
 function buildArena(){
   seed=11;
   const parquet=canvasTex(256,256,(g,w,h)=>{
@@ -520,6 +559,8 @@ const _cm=new THREE.Matrix4(),_cm2=new THREE.Matrix4(),_cm3=new THREE.Matrix4(),
 function updateCrowd(time,excite){
   if(!crowd.n)return;
   for(let i=0;i<crowd.n;i++){
+    if(i===crowd.hide){_cm.makeScale(0,0,0);for(const m of[crowd.tm,crowd.sm,crowd.hm,crowd.hr,crowd.al,crowd.ar])m.setMatrixAt(i,_cm);   // снимающий зритель — это мы
+      if(crowd.role[i]==='phone'){const k=crowd.slot[i];crowd.phM.setMatrixAt(k,_cm);crowd.scM.setMatrixAt(k,_cm);crowd.flM.setMatrixAt(k,_cm);}continue;}
     const s=crowd.spots[i],ph=crowd.ph[i],b=Math.abs(Math.sin(time*crowd.sp[i]*(1+excite*1.2)+ph))*(.03+.2*excite),yaw=Math.atan2(-s[0],-s[2]),cy=Math.cos(yaw),sy=Math.sin(yaw),w=crowd.wd[i];
     dummy.rotation.set(0,yaw,0);dummy.scale.set(w,1,1);dummy.position.set(s[0],s[1]+b,s[2]);dummy.updateMatrix();
     crowd.tm.setMatrixAt(i,dummy.matrix);crowd.sm.setMatrixAt(i,dummy.matrix);crowd.hm.setMatrixAt(i,dummy.matrix);crowd.hr.setMatrixAt(i,dummy.matrix);
@@ -1155,12 +1196,13 @@ class Fighter{
   ko(target){
     this.state='ko';this.t=0;this.koType=target;this.koSide=Math.random()<.5?-1:1;this.buf=null;this.queue=[];this.wantBlock=null;
     if(target==='body')sfx.groan();
-    if(this.opp.isP&&!cine.on&&this.opp.atk&&Math.random()<CINE_CHANCE){try{startCine(this.opp);}catch(e){try{endCine(false);}catch(_){}}}   // сбой катсцены не должен ломать нокаут
+    if(this.opp.isP&&!cine.on&&this.opp.atk&&Math.random()<CINE_CHANCE){try{startCine(this.opp);}catch(e){try{endCine(false);}catch(_){}}}
+    if(this.opp.isP&&cine.on)recMarkHit();   // запоминаем решающий удар для повтора с телефона   // сбой катсцены не должен ломать нокаут
     mode='over';slowT=1.1;this.opp.wantBlock=null;
     lastResult={winner:this.isP?'enemy':'player',how:target==='head'?'ko':'tko'};
     crowdAu.pulse=1;shake=.6;hitStop=.22;sfx.bell();whiteFlash(.6);vib([0,120,60,200]);
     const m=$('msg');m.textContent=target==='head'?'НОКАУТ!':'ТЕХ. НОКАУТ!';m.className='';void m.offsetWidth;m.className='stay';
-    clearTimeout(window.__endT);window.__endT=setTimeout(endFight,cine.on?8200:3200);   // катсцена идёт в слоумо — даём досмотреть падение
+    clearTimeout(window.__endT);window.__endT=setTimeout(endFight,cine.on?(rec.hit>=0?14000:8200):3200);   // катсцена идёт в слоумо — даём досмотреть падение
   }
   resolve(){
     if(this.cine)return;                       // двойник в катсцене урон не наносит — это делает настоящий игрок
@@ -1531,6 +1573,7 @@ let cineBag=[];
 function nextCineVariant(){if(!cineBag.length){cineBag=[0,1,2];for(let i=2;i>0;i--){const j=Math.floor(Math.random()*(i+1));[cineBag[i],cineBag[j]]=[cineBag[j],cineBag[i]];}}return cineBag.pop();}
 /* полный сброс вида и эффектов — вызывается при старте каждого раунда, чтобы остатки катсцены не ломали экран */
 function resetViewState(){
+  try{stopReplay();}catch(_){}
   cine.on=false;cine.rt=0;cine.koT=null;document.body.classList.remove('cine');
   if(cine.double){cine.double.group.visible=false;cine.double.shadow.visible=false;}
   if(player){player.group.visible=true;player.dbgT=undefined;}
@@ -1569,6 +1612,140 @@ function applyCineCam(rdt){
   camera.lookAt(look);camera.rotateZ(sgn*roll);
   if(!isFinite(camera.position.x+camera.position.y+camera.position.z)){camera.position.set(0,1.2,5);camera.lookAt(0,1.5,0);}   // страховка от NaN
   camera.fov=fov+fovKick;camera.updateProjectionMatrix();
+}
+/* ---------- ПОВТОР «С ТЕЛЕФОНА ЗРИТЕЛЯ» ----------
+   Во время боя последние ~2.6 с постоянно записываются: у игрока — входы анимации (состояние, удар, блок, шаги), у соперника — готовая поза
+   (позиция/поворот/масштаб каждого узла модели). После решающего удара запись продолжается, пока соперник падает.
+   После основной катсцены: 0.5 с чёрный экран → повтор через камеру телефона одного из зрителей первого ряда (уголки, •REC, зум). */
+const REC_PRE=2.6,REC_POST=2.3;
+const PF=['state','t','atk','stance','guardType','guard','blockHi','blockLo','mvx','mvy','sx','sz','vx','vz','mvSpd','hurtDur','stunDur','exhaustT','stamina','burst','swayK','hunch','dist','wantBlock','guardHit','parryT','koType','koSide','lockT','relT','swT','hit'];
+const PV=['pos','f','aim','aimPos'];
+const rec={frames:[],free:[],nodes:null,en:null,hit:-1,post:0,on:true};
+function recReset(){for(const f of rec.frames)rec.free.push(f);rec.frames=[];rec.hit=-1;rec.post=0;rec.on=true;if(rec.en!==enemy){rec.en=enemy;rec.nodes=null;rec.free=[];}}
+function recFrame(dt){
+  if(!rec.on||!player||!enemy||dt<=0)return;
+  if(!(mode==='fight'||(mode==='over'&&rec.hit>=0)))return;
+  if(rec.en!==enemy)recReset();
+  if(!rec.nodes){rec.nodes=[];enemy.group.traverse(o=>rec.nodes.push(o));}
+  const N=rec.nodes.length;
+  let fr=rec.free.pop();if(!fr||fr.E.length!==N*11)fr={E:new Float32Array(N*11),P:{}};
+  fr.dt=dt;const E=fr.E;
+  for(let j=0;j<N;j++){const o=rec.nodes[j],b=j*11;E[b]=o.position.x;E[b+1]=o.position.y;E[b+2]=o.position.z;
+    E[b+3]=o.quaternion.x;E[b+4]=o.quaternion.y;E[b+5]=o.quaternion.z;E[b+6]=o.quaternion.w;E[b+7]=o.scale.x;E[b+8]=o.scale.y;E[b+9]=o.scale.z;E[b+10]=o.visible?1:0;}
+  const P=fr.P,p=player;
+  for(const k of PF)P[k]=p[k];
+  for(const k of PV){if(!P[k])P[k]=V(0,0,0);P[k].copy(p[k]);}
+  P.hP=Object.assign(P.hP||{},p.hP);P.hV=Object.assign(P.hV||{},p.hV);
+  rec.frames.push(fr);
+  if(rec.hit<0){let s=0;for(let i=rec.frames.length-1;i>=0;i--){s+=rec.frames[i].dt;if(s>REC_PRE){const old=rec.frames.splice(0,i);for(const o of old)rec.free.push(o);break;}}}
+  else{rec.post+=dt;if(rec.post>REC_POST||rec.frames.length>900)rec.on=false;}
+}
+function recMarkHit(){if(rec.hit<0&&rec.frames.length>3){rec.hit=rec.frames.length;rec.post=0;}}   // кадр, записанный сразу после решающего удара
+
+const rep={on:false,phase:'',t:0,gt:0,tt:null,i:0,hitT:0,endT:0,spot:-1,C:V(0,0,0),M:V(0,0,0),look:V(0,0,0),fov:50,hitDone:false,jolt:0,rec0:0,speed:1};
+const rblack=$('rblack'),phui=$('phui'),phTc=$('phTc'),phZm=$('phZm'),phFc=$('phFc');
+const _q1=new THREE.Quaternion(),_q2=new THREE.Quaternion();
+{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),im=g.createImageData(128,128);for(let i=0;i<im.data.length;i+=4){const v=Math.random()*255;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255;}g.putImageData(im,0,0);try{phui.querySelector('.gr').style.backgroundImage='url('+c.toDataURL()+')';}catch(_){}}   // зерно камеры телефона
+function repReady(){return rec.hit>3&&rec.frames.length>rec.hit+20;}
+function startPhoneSeq(){
+  if(rep.on||!repReady())return false;
+  clearTimeout(window.__endT);window.__endT=setTimeout(()=>{stopReplay();endFight();},16000);   // страховка
+  endCine(false);
+  rep.on=true;rep.phase='black';rep.t=0;rep.hitDone=false;rep.jolt=0;rep.speed=1;
+  rblack.style.transition='none';rblack.style.opacity='1';
+  document.body.classList.add('phonerep');document.body.classList.remove('cine');
+  const F=rec.frames,tt=rep.tt=new Float64Array(F.length);let s=0;for(let i=0;i<F.length;i++){s+=F[i].dt;tt[i]=s;}
+  rep.hitT=tt[rec.hit];rep.gt=Math.max(0,rep.hitT-1.75);rep.endT=Math.min(tt[F.length-1],rep.hitT+1.9);rep.i=0;
+  // место съёмки: зритель с телефоном в первом ряду, смотрящий на бой сбоку (видно и игрока, и соперника)
+  const hf=F[rec.hit],pp=hf.P.pos,eb=0,ex=hf.E[eb],ez=hf.E[eb+2];
+  rep.M.set((pp.x+ex)/2,0,(pp.z+ez)/2);
+  const ax=V(ex-pp.x,0,ez-pp.z);if(ax.lengthSq()<1e-6)ax.set(0,0,-1);ax.normalize();
+  const cand=[];
+  for(let i=0;i<crowd.n;i++){const sp=crowd.spots[i];if(sp[3]!==0)continue;
+    const v=V(sp[0]-rep.M.x,0,sp[2]-rep.M.z),d=v.length();v.divideScalar(d||1);
+    cand.push({i,sc:Math.abs(v.dot(ax))+(crowd.role[i]==='phone'?0:.25)+d*.01});}
+  cand.sort((a,b)=>a.sc-b.sc);
+  const pickC=cand[Math.floor(Math.random()*Math.min(4,cand.length))];
+  rep.spot=pickC?pickC.i:0;crowd.hide=rep.spot;
+  const sp=crowd.spots[rep.spot],toM=V(rep.M.x-sp[0],0,rep.M.z-sp[2]).normalize();
+  rep.C.set(sp[0]+toM.x*.55,sp[1]+2.42,sp[2]+toM.z*.55);
+  rep.rec0=7+Math.floor(Math.random()*50);             // «телефон уже снимал» — таймкод не с нуля
+  // двойник игрока повторяет записанные движения
+  const d=getDouble();d.reset();d.cine=true;d.opp=enemy;d.dbgT=undefined;d.group.visible=true;d.shadow.visible=true;
+  player.group.visible=false;enemy.group.visible=true;enemy.dbgT=undefined;
+  for(const f of[d,enemy])f.group.traverse(o=>{o.frustumCulled=false;});
+  for(const q of sweat){q.life=0;q.m.visible=false;}
+  repApply(0,true);for(let k=0;k<24;k++)repApply(1/60,true);   // прогрев сглаживания позы
+  rep.fov=48;repCam(0);
+  return true;
+}
+function repSetDouble(fr,fr2,a){
+  const d=cine.double,P=fr.P;
+  for(const k of PF)d[k]=P[k];
+  if(fr2&&fr2.P.state===P.state&&fr2.P.atk===P.atk)d.t=P.t+(fr2.P.t-P.t)*a;
+  for(const k of PV){d[k].copy(P[k]);if(fr2)d[k].lerp(fr2.P[k],a);}
+  Object.assign(d.hP,P.hP);Object.assign(d.hV,P.hV);
+  d.group.rotation.y=Math.atan2(-d.f.x,-d.f.z);
+}
+function repApply(step,warm){
+  const F=rec.frames,tt=rep.tt,gt=rep.gt;
+  let i=rep.i;while(i<F.length-2&&tt[i+1]<=gt)i++;while(i>0&&tt[i]>gt)i--;rep.i=i;
+  const f1=F[i],f2=F[Math.min(i+1,F.length-1)],span=tt[Math.min(i+1,F.length-1)]-tt[i],a=span>1e-6?clamp((gt-tt[i])/span,0,1):0;
+  // соперник — точная поза из записи
+  const N=rec.nodes.length,A=f1.E,B=f2.E;
+  for(let j=0;j<N;j++){const o=rec.nodes[j],b=j*11;
+    o.position.set(A[b]+(B[b]-A[b])*a,A[b+1]+(B[b+1]-A[b+1])*a,A[b+2]+(B[b+2]-A[b+2])*a);
+    _q1.set(A[b+3],A[b+4],A[b+5],A[b+6]);_q2.set(B[b+3],B[b+4],B[b+5],B[b+6]);o.quaternion.slerpQuaternions(_q1,_q2,a);
+    o.scale.set(A[b+7]+(B[b+7]-A[b+7])*a,A[b+8]+(B[b+8]-A[b+8])*a,A[b+9]+(B[b+9]-A[b+9])*a);o.visible=(a<.5?A[b+10]:B[b+10])>.5;}
+  enemy.group.visible=true;
+  enemy.pos.set(enemy.group.position.x,0,enemy.group.position.z);
+  enemy.shadow.position.set(enemy.group.position.x,.03,enemy.group.position.z);
+  enemy.group.updateMatrixWorld(true);
+  // игрок — двойник с его кастомизацией, анимация считается по записанным входам
+  repSetDouble(f1,f2,a);cine.double.pose(Math.max(0,step));
+}
+function repCam(rdt){
+  const d=cine.double,e=enemy,tt=rep.gt-rep.hitT;
+  const hd=V(0,0,0);e.head.getWorldPosition(hd);
+  const mid=V((d.pos.x+e.pos.x)/2,1.75,(d.pos.z+e.pos.z)/2);
+  const tgt=mid.lerp(hd,tt>0?clamp(tt*.6,0,.45):.2);tgt.y=Math.max(tgt.y,1.1);
+  if(!rep.lookInit){rep.look.copy(tgt);rep.lookInit=true;}
+  rep.look.lerp(tgt,1-Math.exp(-rdt*3.2));
+  // зум: сначала общий план, затем телефон «наезжает» на бой к моменту решающего удара; после удара чуть отъезжает
+  const z=tt<-1.2?48:tt<-.15?48-(48-27)*easeOut(clamp((tt+1.2)/1.05,0,1)):tt<.9?27:27+6*clamp((tt-.9)/.8,0,1);
+  rep.fov+=(z-rep.fov)*(1-Math.exp(-rdt*6));
+  const T=time,h=1+rep.jolt*3;
+  camera.position.copy(rep.C);
+  camera.position.x+=(Math.sin(T*1.7)*.018+Math.sin(T*4.3+1)*.006)*h;camera.position.y+=(Math.sin(T*1.3+2)*.016+Math.sin(T*5.1)*.005)*h+Math.abs(Math.sin(T*2.2))*.01*(.5+excite);
+  camera.up.set(0,1,0);camera.lookAt(rep.look);
+  camera.rotateZ(Math.sin(T*.9)*.02+Math.sin(T*3.1)*.004*h);camera.rotateX(Math.sin(T*2.3+.5)*.0045*h+rep.jolt*Math.sin(T*40)*.01);camera.rotateY(Math.sin(T*1.9)*.0045*h+rep.jolt*Math.cos(T*37)*.01);
+  rep.jolt=Math.max(0,rep.jolt-rdt*1.6);
+  camera.fov=rep.fov;camera.near=.12;camera.updateProjectionMatrix();
+  const zm=(Math.tan(24*Math.PI/180)/Math.tan(rep.fov*Math.PI/360));phZm.textContent=zm.toFixed(1)+'×';
+}
+function stepReplay(rdt){
+  rep.t+=rdt;
+  if(rep.phase==='black'){if(rep.t>=.5){rep.phase='play';rep.t=0;rblack.style.transition='opacity .18s';rblack.style.opacity='0';phui.classList.add('on');}repCam(rdt);return;}
+  const rel=rep.gt-rep.hitT,want=rel<-.4?1:rel<.75?.3:.6;   // замедление вокруг решающего удара
+  rep.speed+=(want-rep.speed)*(1-Math.exp(-rdt*8));
+  const step=rep.phase==='play'?rdt*rep.speed:rdt*.4;
+  const prev=rep.gt;rep.gt=Math.min(rep.endT,rep.gt+step);
+  repApply(rep.gt-prev,false);
+  if(!rep.hitDone&&prev<rep.hitT&&rep.gt>=rep.hitT){rep.hitDone=true;                  // момент удара: искры, пот, рёв толпы, телефон дёргается
+    const hd=V(0,0,0);enemy.head.getWorldPosition(hd);const dir=V(enemy.pos.x-cine.double.pos.x,.15,enemy.pos.z-cine.double.pos.z).normalize();
+    burst(hd,18,0xffffff);shockRing(hd,0xffffff,1.1);sweatBurst(hd,dir,45);sfx.big();
+    excite=1;crowdAu.pulse=1;rep.jolt=.9;phFc.classList.add('hit');}
+  repCam(rdt);
+  const s=rep.rec0+(rep.gt-rep.tt[0]);phTc.textContent='00:'+String(Math.floor(s)%60).padStart(2,'0')+':'+String(Math.floor((s%1)*30)).padStart(2,'0');
+  if(rep.phase==='play'&&rep.gt>=rep.endT-1e-4){rep.phase='out';rep.t=0;rblack.style.transition='opacity .4s';rblack.style.opacity='1';}
+  if(rep.phase==='out'&&rep.t>.45){clearTimeout(window.__endT);stopReplay();endFight();}
+}
+function stopReplay(){
+  const was=rep.on;rep.on=false;rep.phase='';rep.lookInit=false;crowd.hide=-1;
+  document.body.classList.remove('phonerep');phui.classList.remove('on');phFc.classList.remove('hit');
+  rblack.style.transition='opacity .35s';rblack.style.opacity='0';
+  if(was){if(cine.double){cine.double.group.visible=false;cine.double.shadow.visible=false;}if(player)player.group.visible=true;
+    camera.up.set(0,1,0);camera.fov=baseFov;camera.updateProjectionMatrix();}
 }
 /* ---------- AI ---------- */
 const E_MOVES=['jab','jab','straight','straight','hookL','hookR','upL','upR'];
@@ -1618,7 +1795,7 @@ function setupFighters(){
   player.opp=enemy;enemy.opp=player;
   enemy.dmgMul=1+level*.1;enemy.windMul=Math.max(.85,1.25-level*.12);
   enemy.react=Math.min(.55,.08+level*.1);enemy.pAtt=Math.min(.82,.5+level*.08);
-  player.reset();enemy.reset();
+  player.reset();enemy.reset();recReset();
   timeLeft=FIGHT_TIME;lastResult=null;fxKey='';refreshScreenFx();
   $('nE').textContent=cfg.name;$('nP').textContent=nick;
 }
@@ -1638,6 +1815,7 @@ function timeUp(){
   msg('ВРЕМЯ',true);setTimeout(endFight,1800);
 }
 function endFight(){
+  if(rep.on)stopReplay();
   endCine(false);
   const r=lastResult||{winner:null,how:'draw'},won=r.winner==='player',draw=r.winner===null;
   const pc=Math.round((r.pp||0)*100),ec=Math.round((r.ep||0)*100);
@@ -1946,7 +2124,7 @@ function frame(now){
   if(hitStop>0){hitStop-=dt;dt*=.05;}
   else if(slowT>0){slowT-=dt;dt*=.22;}
   // инварианты: вне катсцены игрок виден, двойник скрыт, класс катсцены снят; в новом раунде катсцены быть не может
-  if(player&&enemy){
+  if(player&&enemy&&!rep.on){
     if(cine.on&&(mode==='fight'||mode==='intro'))resetViewState();
     if(!cine.on){if(!player.group.visible)player.group.visible=true;if(cine.double&&cine.double.group.visible){cine.double.group.visible=false;cine.double.shadow.visible=false;}
       if(document.body.classList.contains('cine'))document.body.classList.remove('cine');if(!enemy.group.visible)enemy.group.visible=true;}
@@ -1956,10 +2134,15 @@ function frame(now){
   time+=dt;excite=Math.max(0,excite-dt*.15);
   if(appScr!=='game'){updPreview(rdt);const ar=window.innerWidth/window.innerHeight;if(custCam.aspect!==ar){custCam.aspect=ar;custCam.updateProjectionMatrix();}
     renderer.render(custScene,custCam);return;}
+  if(rep.on&&player&&enemy){
+    try{stepReplay(rdt);}catch(e){console.error(e);stopReplay();try{endFight();}catch(_){}}
+    updateSweat(rdt);updateParts(rdt);updateCrowd(time,excite);crowdUpdate(rdt,excite);updateDust(time,rdt);
+    if(!isFinite(camera.position.x+camera.position.y+camera.position.z+camera.fov)){camera.position.set(0,2.75,1.3);camera.lookAt(0,2,-1);camera.fov=baseFov;camera.updateProjectionMatrix();}
+    renderer.render(scene,camera);return;}
   if(player&&enemy){
     if(mode==='fight')think(enemy,player,dt);
     else{enemy.mvx=enemy.mvy=0;if(mode!=='over'){player.wantBlock=null;player.mvx=player.mvy=0;}}
-    player.update(dt);enemy.update(dt);constrain();
+    player.update(dt);enemy.update(dt);constrain();recFrame(dt);
     const setV=(el,v)=>{const n=el.lastV,t=Math.ceil(v);if(n!==t){el.lastV=t;el.querySelector('.val').textContent=t;}};
     const hbar=(f,hd,bd,st)=>{
       setV(hd,f.headHp);setV(bd,f.bodyHp);setV(st,f.stamina);
@@ -1977,7 +2160,8 @@ function frame(now){
     const d=cine.double;d.pos.copy(player.pos);d.update(dt);
     d.group.visible=true;d.shadow.visible=true;enemy.group.visible=true;player.group.visible=false;   // страховка: бойцы всегда видимы в катсцене
     d.group.updateMatrixWorld(true);enemy.group.updateMatrixWorld(true);
-    if(cine.koT===null&&player.state!=='punch'&&cine.rt>.4)endCine(true);   // удар не закончился нокаутом (блок/промах) — возвращаем управление
+    if(cine.koT===null&&player.state!=='punch'&&cine.rt>.4)endCine(true);
+    if(cine.koT!==null&&cine.koT>=5.4&&!rep.on){if(!repReady()||!startPhoneSeq()){clearTimeout(window.__endT);endFight();}}   // после катсцены — повтор с телефона зрителя   // удар не закончился нокаутом (блок/промах) — возвращаем управление
   }
   updateSweat(dt);
   updateParts(rdt);updateCrowd(time,excite);crowdUpdate(rdt,excite);updateDust(time,rdt);
