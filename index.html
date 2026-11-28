@@ -1115,10 +1115,10 @@ class Fighter{
   }
   /* импульс голове: p — запрокидывание назад (+) / кивок вперёд (−), y — поворот, r — наклон к плечу, x/z/u — смещение шеи (вбок/назад/вверх).
      Пружина с затуханием даёт естественный «отлёт» с лёгким перелётом и возвратом. */
-  headKick(p,y,r,x,z,u){const H=this.hP,V_=this.hV,k=1;
+  headKick(p,y,r,x,z,u,soft){const H=this.hP,V_=this.hV,k=soft?29:23,j=soft?0:.3;
     p*=.68;y*=.7;r*=.75;   // анатомические пределы шеи
-    V_.p+=p*23;V_.y+=y*23;V_.r+=r*23;V_.x+=x*23;V_.z+=z*23;V_.u+=u*23;
-    H.p+=p*.3;H.y+=y*.3;H.r+=r*.3;H.x+=x*.3;H.z+=z*.3;H.u+=u*.3;}
+    V_.p+=p*k;V_.y+=y*k;V_.r+=r*k;V_.x+=x*k;V_.z+=z*k;V_.u+=u*k;
+    H.p+=p*j;H.y+=y*j;H.r+=r*j;H.x+=x*j;H.z+=z*j;H.u+=u*j;}   // soft — решающий удар: голова не телепортируется, а разгоняется от кулака
   takeHit(dmg,from,counter,z){
     const A=from.atk,target=A.target,body=target==='body',s=A.side?1:-1,cm=counter>1?1.3:1,zn=z.name;
     const dead=this.applyDamage(target,dmg,zn);
@@ -1166,7 +1166,7 @@ class Fighter{
       this.rock=.32*cm;this.hunch=.05;back=.24*cm;
     }
     const fin=dead&&from.isP&&!cine.on,cb=(cine.on||fin)&&from.isP?1.9:1;   // катсцена включается ПОСЛЕ того, как решающий удар уже попал
-    this.headKick(hp_*hm*cb,hy_*hm*cb,hr_*hm*cb,hx_*hm*cb,hz_*hm*cb,hu_*hm*cb);
+    this.headKick(hp_*hm*cb,hy_*hm*cb,hr_*hm*cb,hx_*hm*cb,hz_*hm*cb,hu_*hm*cb,dead&&from.isP);
     if((cine.on||fin)&&from.isP){
       const hd=this.head.getWorldPosition(V(0,0,0));hitStop=Math.max(hitStop,.4);fovKick=Math.max(fovKick,10);whiteFlash(.5);
       if(!body){sweatBurst(hd,from.f.clone().multiplyScalar(1).add(V(sd*(A.kind==='hook'?1.2:.3),.1,0)),90);shockRing(hd,0xffffff,2.2);}
@@ -1441,7 +1441,7 @@ class Fighter{
     r.rotation.set(rx,ry,rz);r.position.set(0,py,-lunge);
     // head
     this.head.position.set(this.hP.x,2.58+this.hP.u,this.hP.z);
-    this.head.rotation.set(this.hk-this.hunch*.4+(st==='stun'?.25:0)+(st==='ko'?(this.koType==='body'?-.55:.25+.7*koParts(this.t).topple-.5*koParts(this.t).bounce*5):0)-hi*.12-lo*.1-(tired?-.1:0),this.hy,this.hs+(st==='stun'?Math.sin(tt*5)*.25:0)+(st==='ko'&&this.koType!=='body'?(this.koSide||1)*.5*koParts(this.t).topple:0));
+    this.head.rotation.set(this.hk-this.hunch*.4+(st==='stun'?.25:0)+(st==='ko'?(this.koType==='body'?-.55*smooth01(this.t/.15):.25*smooth01(this.t/.15)+.7*koParts(this.t).topple-.5*koParts(this.t).bounce*5):0)-hi*.12-lo*.1-(tired?-.1:0),this.hy,this.hs+(st==='stun'?Math.sin(tt*5)*.25:0)+(st==='ko'&&this.koType!=='body'?(this.koSide||1)*.5*koParts(this.t).topple:0));
     // flash on hit
     const fl=this.flash>0?this.flash*4:0;for(const m of this.flashMats)m.emissive.setRGB(fl*.7,fl*.65,fl*.55);
     // face expression
@@ -1655,15 +1655,15 @@ function startPhoneSeq(){
   rblack.style.transition='none';rblack.style.opacity='1';
   document.body.classList.add('phonerep');document.body.classList.remove('cine');
   const F=rec.frames,tt=rep.tt=new Float64Array(F.length);let s=0;for(let i=0;i<F.length;i++){s+=F[i].dt;tt[i]=s;}
-  rep.hitT=tt[rec.hit];rep.gt=Math.max(0,rep.hitT-1.75);rep.endT=Math.min(tt[F.length-1],rep.hitT+1.9);rep.i=0;
+  rep.hitT=tt[rec.hit];rep.gt=Math.max(0,rep.hitT-1.75);rep.endT=Math.min(tt[F.length-1]-.06,rep.hitT+1.9);rep.i=0;rep.ie=0;
   // место съёмки: зритель с телефоном в первом ряду, смотрящий на бой сбоку (видно и игрока, и соперника)
   const hf=F[rec.hit],pp=hf.P.pos,eb=0,ex=hf.E[eb],ez=hf.E[eb+2];
   rep.M.set((pp.x+ex)/2,0,(pp.z+ez)/2);
   const ax=V(ex-pp.x,0,ez-pp.z);if(ax.lengthSq()<1e-6)ax.set(0,0,-1);ax.normalize();
-  const cand=[];
+  const cand=[],hs=hf.P.atk&&hf.P.atk.side?1:-1,rt=V(-ax.z,0,ax.x);
   for(let i=0;i<crowd.n;i++){const sp=crowd.spots[i];if(sp[3]!==0)continue;
     const v=V(sp[0]-rep.M.x,0,sp[2]-rep.M.z),d=v.length();v.divideScalar(d||1);
-    cand.push({i,sc:Math.abs(v.dot(ax))+(crowd.role[i]==='phone'?0:.25)+d*.01});}
+    cand.push({i,sc:Math.abs(v.dot(ax)-.12)+(v.dot(rt)*hs<0?1:0)+(crowd.role[i]==='phone'?0:.25)+d*.01});}   // снимаем со стороны бьющей руки — кулак не закрыт корпусом
   cand.sort((a,b)=>a.sc-b.sc);
   const pickC=cand[Math.floor(Math.random()*Math.min(4,cand.length))];
   rep.spot=pickC?pickC.i:0;crowd.hide=rep.spot;
@@ -1675,6 +1675,7 @@ function startPhoneSeq(){
   player.group.visible=false;enemy.group.visible=true;enemy.dbgT=undefined;
   for(const f of[d,enemy])f.group.traverse(o=>{o.frustumCulled=false;});
   for(const q of sweat){q.life=0;q.m.visible=false;}
+  repPrepFix();
   repApply(0,true);for(let k=0;k<24;k++)repApply(1/60,true);   // прогрев сглаживания позы
   rep.fov=48;repCam(0);
   return true;
@@ -1685,13 +1686,22 @@ function repSetDouble(fr,fr2,a){
   if(fr2&&fr2.P.state===P.state&&fr2.P.atk===P.atk)d.t=P.t+(fr2.P.t-P.t)*a;
   for(const k of PV){d[k].copy(P[k]);if(fr2)d[k].lerp(fr2.P[k],a);}
   Object.assign(d.hP,P.hP);Object.assign(d.hV,P.hV);
+  const fx=rep.fix;
+  if(fx&&P.atk===fx.atk){d.aim.copy(fx.aim);const e1=fx.atk.wind+fx.atk.ext;
+    d.t=d.t<=fx.tHit?d.t+fx.dT*clamp(d.t/Math.max(.01,fx.tHit),0,1):e1+Math.max(0,d.t-fx.tHit-.09)*.85;}   // после контакта кулак «дожимает» ~0.09 с   // кулак выходит в точку контакта ровно в кадр попадания
   d.group.rotation.y=Math.atan2(-d.f.x,-d.f.z);
 }
 function repApply(step,warm){
   const F=rec.frames,tt=rep.tt,gt=rep.gt;
   let i=rep.i;while(i<F.length-2&&tt[i+1]<=gt)i++;while(i>0&&tt[i]>gt)i--;rep.i=i;
   const f1=F[i],f2=F[Math.min(i+1,F.length-1)],span=tt[Math.min(i+1,F.length-1)]-tt[i],a=span>1e-6?clamp((gt-tt[i])/span,0,1):0;
-  // соперник — точная поза из записи
+  {const h0=tt[Math.max(0,rec.hit-1)],lag=rep.hitT-h0,ge=gt<h0?gt:gt<rep.hitT?h0:gt-lag;   // соперник отстаёт на кадр: удар головой он «получает» ровно в момент касания кулака
+    let k=rep.ie||0;while(k<F.length-2&&tt[k+1]<=ge)k++;while(k>0&&tt[k]>ge)k--;rep.ie=k;
+    const k2=Math.min(k+1,F.length-1),sp2=tt[k2]-tt[k];repEnemy(F[k],F[k2],sp2>1e-6?clamp((ge-tt[k])/sp2,0,1):0);}   // до момента контакта соперник «замирает» в кадре перед ударом — голова отлетает ровно когда прилетает кулак
+  // игрок — двойник с его кастомизацией, анимация считается по записанным входам
+  repSetDouble(f1,f2,a);cine.double.pose(Math.max(0,step));repFist();
+}
+function repEnemy(f1,f2,a){
   const N=rec.nodes.length,A=f1.E,B=f2.E;
   for(let j=0;j<N;j++){const o=rec.nodes[j],b=j*11;
     o.position.set(A[b]+(B[b]-A[b])*a,A[b+1]+(B[b+1]-A[b+1])*a,A[b+2]+(B[b+2]-A[b+2])*a);
@@ -1701,8 +1711,39 @@ function repApply(step,warm){
   enemy.pos.set(enemy.group.position.x,0,enemy.group.position.z);
   enemy.shadow.position.set(enemy.group.position.x,.03,enemy.group.position.z);
   enemy.group.updateMatrixWorld(true);
-  // игрок — двойник с его кастомизацией, анимация считается по записанным входам
-  repSetDouble(f1,f2,a);cine.double.pose(Math.max(0,step));
+}
+/* точное попадание решающего удара: цель — реальная голова/корпус соперника в момент контакта, кулак доводится в эту точку */
+function repPrepFix(){
+  rep.fix=null;const F=rec.frames,hf=F[rec.hit],A=hf.P.atk;if(!A||rec.hit<1)return;
+  repEnemy(F[rec.hit-1],F[rec.hit-1],0);
+  const S=enemy.S,pp=hf.P.pos,f=hf.P.f,sg=A.side?1:-1,right=V(-f.z,0,f.x);
+  let c,R_,up=0,ang=0;
+  if(A.target==='head'){c=enemy.head.getWorldPosition(V(0,0,0));R_=.8*S;if(A.kind==='hook')ang=.62;else if(A.kind==='upper'){ang=.12;up=-.32*S;}else ang=.1;}
+  else{c=enemy.faceWorld('body');c.addScaledVector(V(c.x-pp.x,0,c.z-pp.z).normalize(),.72*S);R_=.66*S;if(A.kind==='hook')ang=.7;else if(A.kind==='upper')up=-.05;}
+  const to=V(pp.x-c.x,0,pp.z-c.z).normalize();
+  const dir=to.clone().multiplyScalar(Math.cos(ang)).addScaledVector(right,-sg*Math.sin(ang)).normalize();   // хук приходит сбоку — в скулу/челюсть
+  const pt=c.clone().addScaledVector(dir,R_);pt.y+=up;
+  const aim=c.clone().addScaledVector(dir,R_*1.06);aim.y+=up;
+  rep.fix={atk:A,pt,aim,tHit:hf.P.t,dT:Math.max(0,A.wind+A.ext-hf.P.t)};
+  // подбираем прицел так, чтобы рука сама (без сдвига корпуса) довела кулак в точку контакта
+  const d=cine.double,fx=rep.fix,e1=A.wind+A.ext;
+  for(let it=0;it<5;it++){repSetDouble(hf,hf,0);d.t=e1;d.state='punch';d.atk=A;
+    for(let k=0;k<20;k++)d.pose(1/60);
+    const g=d.gloves[A.side].getWorldPosition(V(0,0,0)),er=pt.clone().sub(g);
+    if(er.length()<.02)break;if(er.length()>.6)er.setLength(.6);fx.aim.add(er);}
+}
+function repFist(){
+  const fx=rep.fix,d=cine.double;if(!fx||d.atk!==fx.atk||d.state!=='punch')return;
+  const A=fx.atk,t=d.t,e0=A.wind,e1=A.wind+A.ext;
+  const w=t<e0?0:t<e1?smooth01((t-e0)/A.ext):1-smooth01((t-e1)/(A.rec*1.2));
+  if(w<=0)return;
+  let off;
+  if(t<=e1){const g=d.gloves[A.side].getWorldPosition(V(0,0,0)),err=fx.pt.clone().sub(g);err.y=0;
+    if(err.length()>.5)err.setLength(.5);off=err.multiplyScalar(w);fx.off=off.clone();}
+  else off=(fx.off||V(0,0,0)).clone().multiplyScalar(w);                  // после контакта поправка только плавно гаснет, кулак не «тянет» корпус
+  rep.off=off.length();
+  d.group.position.add(off);d.shadow.position.set(d.group.position.x,.03,d.group.position.z);
+  d.group.updateMatrixWorld(true);
 }
 function repCam(rdt){
   const d=cine.double,e=enemy,tt=rep.gt-rep.hitT;
@@ -2194,7 +2235,7 @@ function frame(now){
 
 setupFighters();
 requestAnimationFrame(frame);
-window.__pv=pv;window.__crowd=crowdAu;window.__dbl=()=>cine.double;window.__cineSet=v=>{cine.variant=v;};window.__cineVariant=()=>cine.variant;window.__corrupt=()=>{cine.on=true;document.body.classList.add('cine');fovKick=NaN;shake=NaN;camera.fov=NaN;camera.position.set(NaN,NaN,NaN);player.group.visible=false;mode='over';};window.__cineChance=v=>{CINE_CHANCE=v;};Object.defineProperty(window,'__camera',{get:()=>camera});window.__game={get player(){return player;},get enemy(){return enemy;},get mode(){return mode;},get result(){return lastResult;},startFight,fire,THREE,fx:{refreshScreenFx,noseFx,quake,timeUp,pickZone}};
+window.__rep=()=>({rep,rec});window.__pv=pv;window.__crowd=crowdAu;window.__dbl=()=>cine.double;window.__cineSet=v=>{cine.variant=v;};window.__cineVariant=()=>cine.variant;window.__corrupt=()=>{cine.on=true;document.body.classList.add('cine');fovKick=NaN;shake=NaN;camera.fov=NaN;camera.position.set(NaN,NaN,NaN);player.group.visible=false;mode='over';};window.__cineChance=v=>{CINE_CHANCE=v;};Object.defineProperty(window,'__camera',{get:()=>camera});window.__game={get player(){return player;},get enemy(){return enemy;},get mode(){return mode;},get result(){return lastResult;},startFight,fire,THREE,fx:{refreshScreenFx,noseFx,quake,timeUp,pickZone}};
 })();
 </script>
 </body>
