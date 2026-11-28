@@ -472,8 +472,8 @@ function buildArena(){
   const role=spots.map((s,i)=>{const r=Math.random();return r<.25?'phone':r<.37?'pop':'fan';});
   const nPh=role.filter(r=>r==='phone').length,nPop=role.filter(r=>r==='pop').length;
   const phoneG=new THREE.BoxGeometry(.28,.5,.06),screenG=new THREE.PlaneGeometry(.24,.44),flashG=sph(.05,8,6);
-  const phM=new THREE.InstancedMesh(phoneG,new THREE.MeshLambertMaterial({color:0x3a3f52,emissive:0x0c1430}),nPh),
-        scM=new THREE.InstancedMesh(screenG,new THREE.MeshBasicMaterial({color:0x7fb8ff}),nPh),
+  const phM=new THREE.InstancedMesh(phoneG,new THREE.MeshLambertMaterial({color:0x22252f,emissive:0x04070f}),nPh),
+        scM=new THREE.InstancedMesh(screenG,new THREE.MeshBasicMaterial({color:0x22385a}),nPh),
         flM=new THREE.InstancedMesh(flashG,new THREE.MeshBasicMaterial({color:0xcfe0ff,transparent:true,opacity:.75,blending:THREE.AdditiveBlending,depthWrite:false}),nPh);
   const bucketG=new THREE.CylinderGeometry(.24,.17,.4,14),bandG=new THREE.CylinderGeometry(.215,.2,.1,14),popG=sph(.24,12,8);popG.scale(1,.5,1);
   const bkM=new THREE.InstancedMesh(bucketG,new THREE.MeshLambertMaterial({color:0xc8202c}),nPop),
