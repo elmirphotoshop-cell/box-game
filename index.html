@@ -807,8 +807,8 @@ function animFor(A){
 }
 /* [startup мс, active мс, recovery мс, базовый урон, totalStamina, burstStamina] */
 const MD={
-  head:{jab:[220,70,210,28,6,8],straight:[300,75,290,44,10,12],hookL:[340,80,330,52,12,14],hookR:[360,80,350,58,14,15],upL:[380,85,360,62,15,16],upR:[400,85,380,68,16,17]},
-  body:{jab:[230,70,220,26,6,8],straight:[310,75,300,42,10,12],hookL:[350,80,340,50,12,14],hookR:[370,80,355,56,14,15],upL:[370,85,350,54,14,15],upR:[390,85,370,60,15,16]}
+  head:{jab:[220,70,210,16,6,8],straight:[300,75,290,44,10,12],hookL:[340,80,330,52,12,14],hookR:[360,80,350,58,14,15],upL:[380,85,360,62,15,16],upR:[400,85,380,68,16,17]},
+  body:{jab:[230,70,220,16,6,8],straight:[310,75,300,42,10,12],hookL:[350,80,340,50,12,14],hookR:[370,80,355,56,14,15],upL:[370,85,350,54,14,15],upR:[390,85,370,60,15,16]}
 };
 const HB={jaw:1.4,organ:1.3};
 const CUT_CHANCE=.2;      // шанс сечки при ударе в голову навстречу движению
@@ -1534,8 +1534,11 @@ class Fighter{
       const poleW=V(sg*cf.poleW[0],cf.poleW[1],cf.poleW[2]),poleE=V(sg*cf.poleE[0],cf.poleE[1],cf.poleE[2]);
       if(lam<=1){p=G0.clone().lerp(Wp,lam);pron=cf.pron.w*lam;poleT[i].lerp(poleW,lam);}
       else{
-        const sp=lam-1,ramp=A.kind==='straight'?clamp(sp,0,1.08):smooth01((Math.min(sp,1)-cf.pron.start)/Math.max(.001,1-cf.pron.start));
-        p=path(sp);pron=cf.pron.w+(cf.pron.e-cf.pron.w)*ramp;gl=[cf.glove.pitch*ramp,-sg*cf.glove.yaw*ramp,sg*cf.glove.roll*ramp];poleT[i].lerp(poleW,1).lerp(poleE,Math.min(sp,1));
+        const sp=lam-1,back=this.t>=A.wind+A.ext*.9,jab=A.move==='jab';
+        // прямые: кулак проворачивается в конце выброса и сразу «раскручивается» в начале возврата — без загнутой вбок перчатки на вытянутой руке
+        const ramp=A.kind==='straight'?(jab?(back?smooth01((sp-.55)/.4):smooth01((sp-.3)/.7)):(back?smooth01((sp-.5)/.45):clamp(sp,0,1.08))):smooth01((Math.min(sp,1)-cf.pron.start)/Math.max(.001,1-cf.pron.start));
+        const pe=jab?92:cf.pron.e;   // джеб: кулак ладонью вниз (анатомическая пронация), без перекрута
+        p=path(sp);pron=cf.pron.w+(pe-cf.pron.w)*ramp;gl=[cf.glove.pitch*ramp,-sg*cf.glove.yaw*ramp,sg*cf.glove.roll*ramp];poleT[i].lerp(poleW,1).lerp(poleE,Math.min(sp,1));
       }
       H[i]=p;pronT[i]=pron;tiltT[i]=gl;this.camRoll=sg*ep;
       if(A.kind==='straight'){                                  // вблизи локоть уходит наружу и чуть вверх (анатомия ближнего прямого)
