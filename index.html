@@ -260,6 +260,24 @@ body:not(.inmenu) .gear,body.incust .gear,body.inctl .gear{display:none}
 .cfg input,.cfg select{font:inherit;font-weight:700;padding:6px 8px;border:3px solid #000;border-radius:10px;background:#fff;color:#2a1450;width:100%;
   -webkit-user-select:text;user-select:text;touch-action:manipulation}
 #ov.end .cfg{display:none}
+#ov.end .onl{display:none}
+#ov.netbusy #ovP,#ov.netbusy .cfg,#ov.netbusy #ovB,#ov.netbusy #ovM,#ov.netbusy .onl>button:not(#nCancel),#ov.netbusy .onl input,#ov.netbusy .onl .or{display:none}
+#nCancel{display:none}#ov.netbusy #nCancel{display:inline-block;background:linear-gradient(180deg,#8a8fa8,#4a4f68)!important}
+.panel .onl button{background:linear-gradient(180deg,#3b7bff,#1b3fae)}
+.onl{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 10px;margin:2px 0 10px;padding:8px 10px;border:3px solid #000;border-radius:14px;background:rgba(255,255,255,.35)}
+.onl .ot{width:100%;font-size:clamp(12px,3.4vh,15px);letter-spacing:1px;color:#2a1450}
+.panel .onl button{font:inherit;font-weight:700;font-size:clamp(13px,4vh,18px);padding:6px 14px;border:3px solid #000;border-radius:12px;color:#fff;background:linear-gradient(180deg,#3b7bff,#1b3fae);box-shadow:0 3px 0 #000;cursor:pointer}
+.onl .or{font-weight:600;font-size:13px}
+.onl input{font:inherit;font-weight:700;font-size:clamp(14px,4.2vh,19px);width:5.2em;text-align:center;text-transform:uppercase;letter-spacing:3px;padding:5px 6px;border:3px solid #000;border-radius:10px;background:#fff;color:#2a1450;-webkit-user-select:text;user-select:text}
+#netSt{width:100%;min-height:1.2em;font-weight:600;font-size:clamp(12px,3.4vh,15px);line-height:1.35}
+#netSt.err{color:#b3140c}
+#netSt .code{font-size:1.5em;letter-spacing:4px;color:#d3241a;background:#fff;border:2px solid #000;border-radius:8px;padding:0 6px}
+#netSt a{color:#1b3fae;font-weight:700}
+#png{position:fixed;top:calc(env(safe-area-inset-top,0px) + 9.5vh);left:50%;transform:translateX(-50%);z-index:6;font:600 clamp(10px,2.6vh,13px)/1 'Roboto Condensed',sans-serif;color:#8dff8a;text-shadow:0 1px 2px #000;display:none;pointer-events:none}
+#png.mid{color:#ffd23a}#png.bad{color:#ff5a4a}
+body.online #png{display:block}
+body.inmenu #png,body.cine #png,body.phonerep #png{display:none!important}
+
 .panel button{font:inherit;font-size:clamp(18px,6vh,26px);color:#fff;background:radial-gradient(circle at 35% 30%,#6aff7a,#18a82a);border:5px solid #000;border-radius:18px;
   padding:8px 28px;box-shadow:0 6px 0 rgba(0,0,0,.55);text-shadow:0 2px 0 rgba(0,0,0,.6);cursor:pointer;touch-action:manipulation}
 .panel button:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.55)}
@@ -302,7 +320,7 @@ body:not(.inmenu) .gear,body.incust .gear,body.inctl .gear{display:none}
 <div class="hud" id="hudL"><div class="name" id="nP">Боксёр</div>
   <div class="sub"><div class="xb hp hd" id="hdP"><u></u><i></i><em class="val"></em><svg class="ic"><use href="#ic-skull"/></svg></div><div class="xb hp bd" id="bdP"><u></u><i></i><em class="val"></em><svg class="ic"><use href="#ic-ribs"/></svg></div></div>
   <div class="srow"><div class="xb st" id="stP"><u></u><i></i><em class="val"></em><svg class="ic"><use href="#ic-bolt"/></svg></div></div><div class="gbar" id="gdP"><i></i></div></div>
-<div id="timer">3:00</div>
+<div id="timer">3:00</div><div id="png"></div>
 <div class="hud" id="hudR"><div class="name" id="nE">Соперник</div>
   <div class="sub"><div class="xb hp hd" id="hdE"><u></u><i></i><em class="val"></em><svg class="ic"><use href="#ic-skull"/></svg></div><div class="xb hp bd" id="bdE"><u></u><i></i><em class="val"></em><svg class="ic"><use href="#ic-ribs"/></svg></div></div>
   <div class="srow"><div class="xb st" id="stE"><u></u><i></i><em class="val"></em><svg class="ic"><use href="#ic-bolt"/></svg></div></div><div class="gbar" id="gdE"><i></i></div></div>
@@ -363,6 +381,8 @@ body:not(.inmenu) .gear,body.incust .gear,body.inctl .gear{display:none}
 <div id="ov" class="hide">
   <div class="panel">
     <h1 id="ovT">БОКС-БАМ</h1>
+    <div class="onl"><b class="ot">ОНЛАЙН · 1 НА 1</b><button id="nCreate">СОЗДАТЬ БОЙ</button><span class="or">или</span><input id="nCode" maxlength="4" placeholder="КОД" autocomplete="off" autocapitalize="characters"><button id="nJoin">ВОЙТИ</button>
+      <div id="netSt"></div><button id="nCancel">ОТМЕНА</button></div>
     <p id="ovP"><b>Справа</b> — удары: тап — джеб/прямой, свайп вбок — хук, вверх — апперкот, вниз — комбо; верх экрана — голова, низ — корпус. <b>Слева</b>: сверху блок (держи, гард не вечен), снизу шаг. Нажми блок за 0,3 с до удара — парирование: бей контру! Бой 3 мин, HP: голова 1000 + корпус 1000.</p>
     <div class="cfg">
       <label>Ник<input id="nick" maxlength="12" value="Боксёр"></label>
@@ -371,13 +391,14 @@ body:not(.inmenu) .gear,body.incust .gear,body.inctl .gear{display:none}
       <label>Комбо 3 (лев. низ)<select id="cb2"></select></label>
       <label>Комбо 4 (прав. низ)<select id="cb3"></select></label>
     </div>
-    <button id="ovB">В БОЙ!</button> <button id="ovM" style="background:linear-gradient(180deg,#8a8fa8,#4a4f68);font-size:clamp(14px,4.4vh,20px);padding:6px 16px">← МЕНЮ</button>
+    <button id="ovB">ПРОТИВ БОТА</button> <button id="ovM" style="background:linear-gradient(180deg,#8a8fa8,#4a4f68);font-size:clamp(14px,4.4vh,20px);padding:6px 16px">← МЕНЮ</button>
   </div>
 </div>
 <div id="rot"><span>📱</span>Поверни телефон горизонтально</div>
 
 <script src="lib/three.min.js"></script>
 <script src="assets/crowd.js"></script>
+<script src="lib/peerjs.min.js"></script>
 <script>
 (()=>{
 'use strict';
@@ -728,8 +749,8 @@ const GLOVE_ACC={orange:{n:'Оранжевая',c:0xff7a1f},white:{n:'Белая
 const HAIRS={buzz:'Бэйзкат',curly:'Кудряшки',wavy:'Волнистые',long:'Длинные',dreads:'Дреды'};
 let look={hoodie:'black',glove:'black',acc:'orange',hair:'buzz'};
 try{const l=JSON.parse(localStorage.getItem('bb_look')||'null');if(l){if(HOODIES[l.hoodie])look.hoodie=l.hoodie;if(GLOVE_COL[l.glove])look.glove=l.glove;if(GLOVE_ACC[l.acc])look.acc=l.acc;if(HAIRS[l.hair])look.hair=l.hair;}}catch(_){}
-function playerCfg(){const h=HOODIES[look.hoodie];
-  return{skin:0xffc79a,hoodie:h.c,strC:h.str,pants:0x16161a,hair:0x1a130e,hairStyle:look.hair,calm:true,beard:null,shoes:0xffffff,gloveC:GLOVE_COL[look.glove].c,gloveA:GLOVE_ACC[look.acc].c};}
+function playerCfg(L){L=L||look;const h=HOODIES[L.hoodie]||HOODIES.black;
+  return{skin:0xffc79a,hoodie:h.c,strC:h.str,pants:0x16161a,hair:0x1a130e,hairStyle:HAIRS[L.hair]?L.hair:'buzz',calm:true,beard:null,shoes:0xffffff,gloveC:(GLOVE_COL[L.glove]||GLOVE_COL.black).c,gloveA:(GLOVE_ACC[L.acc]||GLOVE_ACC.orange).c};}
 const lookKey=()=>look.hoodie+'|'+look.glove+'|'+look.acc+'|'+look.hair;
 
 const MOVES={jab:{side:0,kind:'straight'},straight:{side:1,kind:'straight'},hookL:{side:0,kind:'hook'},hookR:{side:1,kind:'hook'},upL:{side:0,kind:'upper'},upR:{side:1,kind:'upper'}};
@@ -1102,6 +1123,7 @@ class Fighter{
     this.atk={parry:pr,move,target,kind:M.kind,side:M.side,wind:D[0]*k*(this.isP?1:this.windMul)/PUNCH_SPEED.startup*(pr?.5:1),ext:D[1]*k/PUNCH_SPEED.active,rec:D[2]*k/PUNCH_SPEED.recovery,base:D[3]*(this.isP?1:this.dmgMul),lowSt:low};
     this.aim=this.opp.faceWorld(target);this.aimPos=this.opp.pos.clone();
     if(this.isP)sfx.swing();
+    if(this.isP&&net.on){this.atk.id=++net.aid;net.atks[net.aid]={atk:this.atk,aim:this.aim.clone()};delete net.atks[net.aid-30];netSend({t:'p',a:this.atk});}   // онлайн: соперник видит удар
     return true;
   }
   guardBreak(){this.guardE=0;this.guardLock=true;this.guardDelay=1.6;this.stun(.9);}
@@ -1126,7 +1148,8 @@ class Fighter{
     if(target==='head'){
       const fa0=from.f,ra=V(-fa0.z,0,fa0.x),dirT=A.side?-1:1,tx=ra.x*dirT,tz=ra.z*dirT;      // боковое направление полёта кулака (внутрь от стороны руки)
       const sp_=Math.hypot(this.vx,this.vz),against=sp_>.5?-(this.vx*tx+this.vz*tz)/sp_:0;   // >0 — идёт навстречу удару
-      if(against>.35&&Math.random()<CUT_CHANCE){
+      if(against>.35&&!(net.on&&!this.isP)&&Math.random()<CUT_CHANCE){   // онлайн: сечки соперника приходят по сети
+
         const side=A.side?'L':'R';
         if(this.cutN[side]<3){this.cutN[side]++;this.cutsDirty=true;
           popText('СЕЧКА',this.isP?null:from.aim.clone().add(V(0,.8,0)),'#ff4a3c',34);
@@ -1136,7 +1159,7 @@ class Fighter{
     this.lastHit=time;from.lastLanded=time;from.hits++;
     if(zn==='liver'){this.burst=Math.max(0,this.burst-15);this.regenPause=Math.max(this.regenPause,1.5);}
     const W=from.aim.clone(),pw=clamp(dmg/70,0,1.5),heavy=dmg>=60;
-    const armor=!this.isP&&this.state==='punch'&&this.atk.kind==='hook'&&counter<=1&&dmg<55;
+    const armor=!net.on&&!this.isP&&this.state==='punch'&&this.atk.kind==='hook'&&counter<=1&&dmg<55;
     this.flash=.16;this.wob=Math.min(.35,.12+dmg*.003)*cm;
     const jm=zn==='jaw'?1.25:1;
     const fa=from.f,sweep=V(-fa.z,0,fa.x).multiplyScalar(A.side?-1:1);   // рука бьёт «поперёк»: правая — влево от атакующего
@@ -1197,20 +1220,21 @@ class Fighter{
     this.state='ko';this.t=0;this.koType=target;this.koSide=Math.random()<.5?-1:1;this.buf=null;this.queue=[];this.wantBlock=null;
     if(target==='body')sfx.groan();
     if(this.opp.isP&&!cine.on&&this.opp.atk&&Math.random()<CINE_CHANCE){try{startCine(this.opp);}catch(e){try{endCine(false);}catch(_){}}}
-    if(this.opp.isP&&cine.on)recMarkHit();   // запоминаем решающий удар для повтора с телефона   // сбой катсцены не должен ломать нокаут
+    if(this.opp.isP&&cine.on)recMarkHit(net.applying);   // запоминаем решающий удар для повтора с телефона   // сбой катсцены не должен ломать нокаут
     mode='over';slowT=1.1;this.opp.wantBlock=null;
     lastResult={winner:this.isP?'enemy':'player',how:target==='head'?'ko':'tko'};
     crowdAu.pulse=1;shake=.6;hitStop=.22;sfx.bell();whiteFlash(.6);vib([0,120,60,200]);
     const m=$('msg');m.textContent=target==='head'?'НОКАУТ!':'ТЕХ. НОКАУТ!';m.className='';void m.offsetWidth;m.className='stay';
-    clearTimeout(window.__endT);window.__endT=setTimeout(endFight,cine.on?(rec.hit>=0?14000:8200):3200);   // катсцена идёт в слоумо — даём досмотреть падение
+    clearTimeout(window.__endT);window.__endT=setTimeout(()=>{if(cine.on&&!rep.on&&repReady()&&startPhoneSeq())return;if(!rep.on)endFight();},cine.on?(rec.hit>=0?14000:8200):3200);   // катсцена идёт в слоумо — даём досмотреть падение
   }
   resolve(){
     if(this.cine)return;                       // двойник в катсцене урон не наносит — это делает настоящий игрок
-    const d=this.opp,A=this.atk,W=this.aim;
+    if(net.on&&this.isP)return;                // онлайн: попал ли мой удар, решает телефон соперника (он знает свой блок точно)
+    const d=this.opp,A=this.atk,W=this.aim,NR=net.on&&!this.isP,aid=A.id;
     if(d.state==='ko')return;
     const far=this.dist>(RANGE_BY[A.move]||2.5);
     const offline=Math.hypot(d.pos.x-this.aimPos.x,d.pos.z-this.aimPos.z)>.6;
-    if(far||offline){popText(far?'ДАЛЕКО':'МИМО',this.isP?W.clone().add(V(0,.5,0)):null,'#9fe8ff',28);sfx.whoosh();return;}
+    if(far||offline){if(NR)netReport({r:far?'far':'miss',aid});popText(far?'ДАЛЕКО':'МИМО',this.isP?W.clone().add(V(0,.5,0)):null,'#9fe8ff',28);sfx.whoosh();return;}
     // counterMult: фаза startup удара защищающегося
     let counter=1;
     if(d.state==='punch'){
@@ -1229,6 +1253,7 @@ class Fighter{
     const need=A.target==='head'?'high':'low';
     if(d.guardType===need&&d.exhaustT<=0&&(time-d.pressT)<=PARRY_WIN&&(d.isP||d.aiParry)){
       // ПАРИРОВАНИЕ: блок нажат за ≤0.3 с до удара — прочность и стамина не тратятся, атакующий открыт для контрудара
+      if(NR)netReport({r:'parry',aid});
       d.parryT=PARRY_COUNTER;d.guardHit=1;d.flash=.1;d.aiParry=false;
       if(this.state==='punch'){this.state='hurt';this.t=0;this.hurtDur=.75;this.buf=null;this.queue=[];}
       crowdAu.pulse=Math.min(1,crowdAu.pulse+.6);popText('ПАРИРОВАНИЕ',d.isP?null:W.clone().add(V(0,.5,0)),'#ffd23f',34);burst(W,12,0xffd23f);shockRing(W,0xffd23f,1.4);
@@ -1238,6 +1263,7 @@ class Fighter{
     }
     if(d.guardType===need&&d.exhaustT<=0){
       // чистый блок: пропускает 15%, без эффектов
+      if(NR)netReport({r:'block',aid,amt:Math.max(.5,dmg*.15),pre:[d.headHp,d.bodyHp]});
       const dead=d.applyDamage(A.target,Math.max(.5,dmg*.15),null);
       d.spend(8+Math.round(A.base*.16));d.guardHit=1;d.bump(.1,0,null);d.wob=.1;d.flash=.08;d.guardE-=A.base*1.1;d.guardDelay=1.2;
       popText('БЛОК',d.isP?null:W.clone().add(V(0,.4,0)),'#ffffff',30);burst(W,7,0xffffff);shockRing(W,0x9fd0ff,.8);sfx.block();
@@ -1248,6 +1274,7 @@ class Fighter{
       return;
     }
     if(d.guardType===need&&d.exhaustT>0)dmg*=1.25;   // блок пробит усталостью
+    if(NR)netReport({r:'hit',aid,dmg,c:counter,z:z.name,pm,pre:[d.headHp,d.bodyHp]});
     d.takeHit(dmg,this,counter,z);
   }
   update(dt){
@@ -1620,8 +1647,8 @@ function applyCineCam(rdt){
 const REC_PRE=2.6,REC_POST=2.3;
 const PF=['state','t','atk','stance','guardType','guard','blockHi','blockLo','mvx','mvy','sx','sz','vx','vz','mvSpd','hurtDur','stunDur','exhaustT','stamina','burst','swayK','hunch','dist','wantBlock','guardHit','parryT','koType','koSide','lockT','relT','swT','hit'];
 const PV=['pos','f','aim','aimPos'];
-const rec={frames:[],free:[],nodes:null,en:null,hit:-1,post:0,on:true};
-function recReset(){for(const f of rec.frames)rec.free.push(f);rec.frames=[];rec.hit=-1;rec.post=0;rec.on=true;if(rec.en!==enemy){rec.en=enemy;rec.nodes=null;rec.free=[];}}
+const rec={frames:[],free:[],nodes:null,en:null,hit:-1,hitE:-1,post:0,on:true};
+function recReset(){for(const f of rec.frames)rec.free.push(f);rec.frames=[];rec.hit=-1;rec.hitE=-1;rec.post=0;rec.on=true;if(rec.en!==enemy){rec.en=enemy;rec.nodes=null;rec.free=[];}}
 function recFrame(dt){
   if(!rec.on||!player||!enemy||dt<=0)return;
   if(!(mode==='fight'||(mode==='over'&&rec.hit>=0)))return;
@@ -1640,13 +1667,17 @@ function recFrame(dt){
   if(rec.hit<0){let s=0;for(let i=rec.frames.length-1;i>=0;i--){s+=rec.frames[i].dt;if(s>REC_PRE){const old=rec.frames.splice(0,i);for(const o of old)rec.free.push(o);break;}}}
   else{rec.post+=dt;if(rec.post>REC_POST||rec.frames.length>900)rec.on=false;}
 }
-function recMarkHit(){if(rec.hit<0&&rec.frames.length>3){rec.hit=rec.frames.length;rec.post=0;}}   // кадр, записанный сразу после решающего удара
+function recMarkHit(A){   // кадр, записанный сразу после решающего удара (онлайн: результат приходит позже — ищем кадр контакта этого удара)
+  if(rec.hit>=0||rec.frames.length<=3)return;
+  const F=rec.frames;rec.hitE=F.length;rec.hit=F.length;rec.post=0;
+  if(A){for(let i=F.length-1;i>0;i--){const P=F[i].P;if(P.atk===A&&P.t>=A.wind+A.ext*.9&&!(F[i-1].P.atk===A&&F[i-1].P.t>=A.wind+A.ext*.9)){rec.hit=i;break;}}}
+}
 
 const rep={on:false,phase:'',t:0,gt:0,tt:null,i:0,hitT:0,endT:0,spot:-1,C:V(0,0,0),M:V(0,0,0),look:V(0,0,0),fov:50,hitDone:false,jolt:0,rec0:0,speed:1};
 const rblack=$('rblack'),phui=$('phui'),phTc=$('phTc'),phZm=$('phZm'),phFc=$('phFc');
 const _q1=new THREE.Quaternion(),_q2=new THREE.Quaternion();
 {const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),im=g.createImageData(128,128);for(let i=0;i<im.data.length;i+=4){const v=Math.random()*255;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255;}g.putImageData(im,0,0);try{phui.querySelector('.gr').style.backgroundImage='url('+c.toDataURL()+')';}catch(_){}}   // зерно камеры телефона
-function repReady(){return rec.hit>3&&rec.frames.length>rec.hit+20;}
+function repReady(){return rec.hit>3&&rec.frames.length>Math.max(rec.hit,rec.hitE)+20;}
 function startPhoneSeq(){
   if(rep.on||!repReady())return false;
   clearTimeout(window.__endT);window.__endT=setTimeout(()=>{stopReplay();endFight();},16000);   // страховка
@@ -1695,7 +1726,7 @@ function repApply(step,warm){
   const F=rec.frames,tt=rep.tt,gt=rep.gt;
   let i=rep.i;while(i<F.length-2&&tt[i+1]<=gt)i++;while(i>0&&tt[i]>gt)i--;rep.i=i;
   const f1=F[i],f2=F[Math.min(i+1,F.length-1)],span=tt[Math.min(i+1,F.length-1)]-tt[i],a=span>1e-6?clamp((gt-tt[i])/span,0,1):0;
-  {const h0=tt[Math.max(0,rec.hit-1)],lag=rep.hitT-h0,ge=gt<h0?gt:gt<rep.hitT?h0:gt-lag;   // соперник отстаёт на кадр: удар головой он «получает» ровно в момент касания кулака
+  {const h0=tt[Math.max(0,rec.hitE-1)],off=Math.max(0,h0-rep.hitT),ge=gt<rep.hitT?Math.min(gt+off,h0):h0+(gt-rep.hitT);   // соперник отстаёт на кадр: удар головой он «получает» ровно в момент касания кулака
     let k=rep.ie||0;while(k<F.length-2&&tt[k+1]<=ge)k++;while(k>0&&tt[k]>ge)k--;rep.ie=k;
     const k2=Math.min(k+1,F.length-1),sp2=tt[k2]-tt[k];repEnemy(F[k],F[k2],sp2>1e-6?clamp((ge-tt[k])/sp2,0,1):0);}   // до момента контакта соперник «замирает» в кадре перед ударом — голова отлетает ровно когда прилетает кулак
   // игрок — двойник с его кастомизацией, анимация считается по записанным входам
@@ -1715,7 +1746,7 @@ function repEnemy(f1,f2,a){
 /* точное попадание решающего удара: цель — реальная голова/корпус соперника в момент контакта, кулак доводится в эту точку */
 function repPrepFix(){
   rep.fix=null;const F=rec.frames,hf=F[rec.hit],A=hf.P.atk;if(!A||rec.hit<1)return;
-  repEnemy(F[rec.hit-1],F[rec.hit-1],0);
+  repEnemy(F[rec.hitE-1],F[rec.hitE-1],0);
   const S=enemy.S,pp=hf.P.pos,f=hf.P.f,sg=A.side?1:-1,right=V(-f.z,0,f.x);
   let c,R_,up=0,ang=0;
   if(A.target==='head'){c=enemy.head.getWorldPosition(V(0,0,0));R_=.8*S;if(A.kind==='hook')ang=.62;else if(A.kind==='upper'){ang=.12;up=-.32*S;}else ang=.1;}
@@ -1829,12 +1860,12 @@ function setupFighters(){
   clearTimeout(window.__endT);
   resetViewState();cine.cool=0;
   if(enemy)enemy.dispose();
-  const cfg=LEVELS[Math.min(level,LEVELS.length-1)];
+  const cfg=net.on?Object.assign(playerCfg(net.rlook||{}),{name:net.rnick}):LEVELS[Math.min(level,LEVELS.length-1)];   // онлайн: соперник в своей кастомизации
   if(player&&player.lookKey!==lookKey()){player.dispose();player=null;}
   if(!player){player=new Fighter(playerCfg(),true,V(0,0,1),.95);player.lookKey=lookKey();}
-  enemy=new Fighter(cfg,false,V(0,0,-1),.97+Math.min(level,3)*.02);
+  enemy=new Fighter(cfg,false,V(0,0,-1),net.on?.95:.97+Math.min(level,3)*.02);
   player.opp=enemy;enemy.opp=player;
-  enemy.dmgMul=1+level*.1;enemy.windMul=Math.max(.85,1.25-level*.12);
+  enemy.dmgMul=net.on?1:1+level*.1;enemy.windMul=net.on?1:Math.max(.85,1.25-level*.12);
   enemy.react=Math.min(.55,.08+level*.1);enemy.pAtt=Math.min(.82,.5+level*.08);
   player.reset();enemy.reset();recReset();
   timeLeft=FIGHT_TIME;lastResult=null;fxKey='';refreshScreenFx();
@@ -1844,7 +1875,7 @@ function startFight(){
   setupFighters();
   mode='intro';excite=.2;
   $('ov').classList.add('hide');
-  msg('РАУНД '+(level+1));
+  msg(net.on?'ОНЛАЙН-БОЙ':'РАУНД '+(level+1));
   setTimeout(()=>{if(mode!=='intro')return;msg('БОЙ');sfx.gong();mode='fight';enemy.think=1.4;},1300);
 }
 function timeUp(){
@@ -1872,6 +1903,7 @@ function endFight(){
   $('ov').classList.add('end');$('ov').classList.remove('hide');
   $('msg').className='';
   ovAction=won?()=>{level++;startFight();}:()=>{startFight();};
+  if(net.on){net.fighting=false;$('ovB').textContent='РЕВАНШ';ovAction=netRematch;if(net.themReady)$('ovP').innerHTML+='<br><b>'+net.rnick+'</b> хочет реванш!';}
 }
 /* полноэкранный режим: запрашивается при ПЕРВОМ касании в меню (браузер разрешает только по жесту пользователя) */
 let fsTries=0;
@@ -1881,17 +1913,175 @@ function goFullscreen(){
     Promise.resolve(rq.call(de,{navigationUI:'hide'})).then(()=>{try{return screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape');}catch(_){}}).catch(()=>{});}catch(_){}
 }
 for(const ev of['pointerup','click','keydown'])document.addEventListener(ev,()=>{if(fsTries++<4)goFullscreen();},true);
-let ovAction=()=>{
+function saveCfg(){
   nick=($('nick').value||'Боксёр').trim().slice(0,12)||'Боксёр';
   comboSel=[0,1,2,3].map(i=>+$('cb'+i).value);
   try{localStorage.setItem('bb_nick',nick);localStorage.setItem('bb_combos',JSON.stringify(comboSel));}catch(_){}
-  ovAction=()=>startFight();startFight();
-};
+}
+let ovAction=()=>{saveCfg();ovAction=()=>startFight();startFight();};
 $('ovB').addEventListener('click',()=>{
   initAudio();sfx.tap();vib(12);
   goFullscreen();
+  if(!$('ov').classList.contains('end')&&net.conn)netClose();   // «против бота» из меню — закрываем сетевую комнату
   ovAction();
 });
+/* ---------- ОНЛАЙН-ДУЭЛЬ (P2P через WebRTC, библиотека PeerJS) ----------
+   Комната = 4-значный код. Каждый телефон управляет своим бойцом и сам решает, попал ли удар по НЕМУ (блок/парирование честные),
+   результат удара отправляется атакующему. Позиции, блок, HP и стамина синхронизируются 20 раз в секунду. */
+const NET_PRE='bxbam-v1-';
+const net={on:false,role:null,peer:null,conn:null,code:'',rnick:'Соперник',rlook:null,remote:null,tgt:V(0,0,-1),sendT:0,pingT:0,ping:0,aid:0,atks:{},meReady:false,themReady:false,fighting:false};
+function netOpts(){
+  let q=null;try{q=new URLSearchParams(location.search).get('peer');}catch(_){}
+  if(q){const [h,p]=q.split(':');return{host:h,port:+p||9000,path:'/',secure:false,debug:0};}   // свой сервер (для отладки)
+  return{debug:0};
+}
+function genCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<4;i++)s+=A[Math.floor(Math.random()*A.length)];return s;}
+function netStatus(html,err){const el=$('netSt');el.innerHTML=html;el.className=err?'err':'';$('ov').classList.toggle('netbusy',!err&&!!html);}
+function netSend(m){try{if(net.conn&&net.conn.open)net.conn.send(m);}catch(_){}}
+function netClose(quiet){
+  if(net.conn&&net.conn.open&&!quiet)netSend({t:'bye'});
+  try{if(net.conn)net.conn.close();}catch(_){}try{if(net.peer)net.peer.destroy();}catch(_){}
+  net.on=false;net.fighting=false;net.conn=null;net.peer=null;net.role=null;net.remote=null;net.meReady=net.themReady=false;
+  document.body.classList.remove('online');$('ov').classList.remove('netbusy');
+}
+function netCreate(tries){
+  netClose(true);
+  if(!window.Peer){netStatus('Онлайн недоступен: библиотека сети не загрузилась',1);return;}
+  net.role='host';net.code=genCode();netStatus('Создаю комнату…');
+  const p=net.peer=new Peer(NET_PRE+net.code,netOpts());
+  p.on('open',()=>{
+    const link=location.origin+location.pathname+'?room='+net.code;net.link=link;
+    netStatus('Код комнаты: <b class="code">'+net.code+'</b> — продиктуй его другу или <a href="#" id="nShare">отправь ссылку</a><br><small>Ждём соперника…</small>');
+    const sh=$('nShare');if(sh)sh.addEventListener('click',e=>{e.preventDefault();
+      if(navigator.share)navigator.share({title:'Бокс-Бам',text:'Го на ринг! Код: '+net.code,url:link}).catch(()=>{});
+      else{try{navigator.clipboard.writeText(link);sh.textContent='ссылка скопирована';}catch(_){}}});
+  });
+  p.on('connection',c=>{if(net.conn){try{c.close();}catch(_){}return;}netBind(c);});
+  p.on('error',e=>{
+    if(e.type==='unavailable-id'&&(tries||0)<4){netCreate((tries||0)+1);return;}
+    if(!net.on)netStatus('Ошибка сети ('+e.type+'). Проверь интернет и попробуй ещё раз',1);});
+}
+function netJoin(code){
+  code=(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(code.length!==4){netStatus('Введи код из 4 символов',1);return;}
+  netClose(true);
+  if(!window.Peer){netStatus('Онлайн недоступен: библиотека сети не загрузилась',1);return;}
+  net.role='guest';net.code=code;netStatus('Подключаюсь к комнате <b>'+code+'</b>…');
+  const p=net.peer=new Peer(undefined,netOpts());
+  p.on('open',()=>netBind(p.connect(NET_PRE+code,{reliable:true,serialization:'json'})));
+  clearTimeout(net.joinTO);net.joinTO=setTimeout(()=>{if(!net.on&&net.role==='guest'&&net.code===code){netClose(true);netStatus('Комната <b>'+code+'</b> не найдена или соперник не отвечает. Проверь код',1);}},12000);
+  p.on('error',e=>{if(!net.on)netStatus(e.type==='peer-unavailable'?'Комната <b>'+code+'</b> не найдена. Проверь код':'Ошибка сети ('+e.type+')',1);});
+}
+function netBind(c){
+  net.conn=c;
+  const opened=()=>{net.on=true;document.body.classList.add('online');netStatus('Соединено! Готовимся к бою…');
+    netSend({t:'hi',nick,look});};
+  if(c.open)opened();else c.on('open',opened);
+  net.lastRx=performance.now();
+  c.on('data',m=>{net.lastRx=performance.now();netOnData(m);});
+  c.on('close',netLost);c.on('error',netLost);
+}
+function netLost(){
+  if(!net.on&&!net.conn)return;
+  const wasFight=net.fighting;netClose(true);
+  if(appScr==='game'){
+    clearTimeout(window.__endT);
+    if(wasFight||$('ov').classList.contains('end')){
+      try{if(rep.on)stopReplay();endCine(false);}catch(_){}
+      mode='over';$('ovT').textContent='СОПЕРНИК ОТКЛЮЧИЛСЯ';$('ovP').innerHTML='Связь с соперником потеряна.';
+      $('ovB').textContent='В МЕНЮ';ovAction=()=>showScr('main');$('ov').classList.add('end');$('ov').classList.remove('hide');$('msg').className='';
+    }else netStatus('Соединение потеряно',1);
+  }
+}
+window.addEventListener('pagehide',()=>{if(net.conn)netSend({t:'bye'});});
+function netStartFight(){
+  $('ov').classList.remove('netbusy');$('netSt').innerHTML='';
+  net.meReady=net.themReady=false;net.remote=null;net.atks={};net.fighting=true;
+  saveCfg();$('ov').classList.remove('end');startFight();
+}
+function netRematch(){
+  net.meReady=true;netSend({t:'rm'});
+  $('ovP').innerHTML='Ждём, когда соперник тоже нажмёт «Реванш»…';$('ovB').textContent='ЖДЁМ…';
+  if(net.themReady)netStartFight();
+}
+/* бой: отправка своего состояния */
+function netTick(rdt){
+  if(!net.on||!player)return;
+  net.sendT-=rdt;net.pingT-=rdt;
+  if(net.sendT<=0){net.sendT=.05;const p=player;
+    netSend({t:'s',x:+p.pos.x.toFixed(3),z:+p.pos.z.toFixed(3),mx:p.mvx,my:p.mvy,wb:p.wantBlock,hh:p.headHp,bh:p.bodyHp,st:p.stamina,ge:p.guardE,gl:p.guardLock,ex:p.exhaustT,cu:[p.cutN.L,p.cutN.R],ko:p.state==='ko'});}
+  if(net.pingT<=0){net.pingT=1;netSend({t:'pi',ts:performance.now()});}
+  if(performance.now()-net.lastRx>4500)netLost();   // соперник молчит — связь потеряна
+}
+/* соперник: входы из сети применяются к бойцу перед его обновлением */
+function netDrive(){
+  const r=net.remote,e=enemy;if(!r||!e||e.state==='ko')return;
+  if(mode==='fight'||mode==='over'){e.mvx=r.mx||0;e.mvy=r.my||0;e.wantBlock=mode==='fight'?r.wb:null;}
+}
+function netCorrect(dt){
+  const r=net.remote,e=enemy;if(!r||!e||e.state==='ko')return;
+  const k=1-Math.exp(-dt*9);e.pos.x+=(net.tgt.x-e.pos.x)*k;e.pos.z+=(net.tgt.z-e.pos.z)*k;   // мягкая коррекция к позиции из сети
+  if(Math.hypot(net.tgt.x-e.pos.x,net.tgt.z-e.pos.z)>2.5)e.pos.set(net.tgt.x,0,net.tgt.z);
+}
+/* защищающийся (этот телефон) сообщает атакующему, чем закончился его удар */
+function netReport(m){if(net.on)netSend(Object.assign({t:'r'},m));}
+function netOnData(m){
+  if(!m||typeof m!=='object')return;
+  switch(m.t){
+    case 'hi':net.rnick=String(m.nick||'Соперник').slice(0,12);net.rlook=m.look||null;
+      if(net.role==='host'){netSend({t:'go'});netStartFight();}
+      break;
+    case 'go':netStartFight();break;
+    case 'rm':net.themReady=true;if(net.meReady)netStartFight();
+      else if(!$('ov').classList.contains('hide'))$('ovP').innerHTML='<b>'+net.rnick+'</b> хочет реванш! Жми «Реванш».';break;
+    case 'bye':netLost();break;
+    case 'pi':netSend({t:'po',ts:m.ts});break;
+    case 'po':net.ping=Math.round(performance.now()-m.ts);{const el=$('png');el.textContent=net.ping+' мс';el.className=net.ping>160?'bad':net.ping>90?'mid':'';}break;
+    case 's':{net.remote=m;net.tgt.set(-m.x,0,-m.z);   // мир соперника повёрнут на 180°
+      const e=enemy;if(!e||e.state==='ko')break;
+      e.headHp=m.hh;e.bodyHp=m.bh;e.stamina=m.st;e.guardE=m.ge;e.guardLock=m.gl;e.exhaustT=m.ex;
+      if(m.cu&&(e.cutN.L!==m.cu[0]||e.cutN.R!==m.cu[1])){e.cutN.L=m.cu[0];e.cutN.R=m.cu[1];e.cutsDirty=true;}
+      break;}
+    case 'p':{const e=enemy;if(!e||e.state==='ko'||mode!=='fight'||!m.a)break;   // соперник начал удар
+      e.state='punch';e.t=0;e.hit=false;e.atk=m.a;e.buf=null;e.queue=[];e.wantBlock=null;
+      e.aim=player.faceWorld(m.a.target);e.aimPos=player.pos.clone();break;}
+    case 'r':netResult(m);break;
+    case 'tu':if(mode==='fight'&&enemy){enemy.headHp=m.hh;enemy.bodyHp=m.bh;timeLeft=0;timeUp();}break;
+  }
+}
+/* результат МОЕГО удара пришёл от соперника */
+function netResult(m){
+  const e=enemy,p=player;if(!e||!p)return;
+  const rec_=net.atks[m.aid],A=rec_?rec_.atk:p.atk,W=rec_?rec_.aim.clone():e.faceWorld(A?A.target:'head');
+  if(!A)return;
+  if(m.r==='far'||m.r==='miss'){popText(m.r==='far'?'ДАЛЕКО':'МИМО',W.clone().add(V(0,.5,0)),'#9fe8ff',28);sfx.whoosh();return;}
+  if(m.r==='parry'){   // меня спарировали: я открыт
+    if(p.state!=='ko'){p.state='hurt';p.t=0;p.hurtDur=.75;p.buf=null;p.queue=[];}
+    e.guardHit=1;e.flash=.1;crowdAu.pulse=Math.min(1,crowdAu.pulse+.6);
+    popText('ПАРИРОВАНИЕ',W.clone().add(V(0,.5,0)),'#ffd23f',34);burst(W,12,0xffd23f);shockRing(W,0xffd23f,1.4);
+    sfx.parry();whiteFlash(.22);shake=Math.max(shake,.12);hitStop=Math.max(hitStop,.12);vib([0,25,20,25]);fovKick=3;return;}
+  if(e.state==='ko')return;
+  if(m.pre){e.headHp=m.pre[0];e.bodyHp=m.pre[1];}
+  if(m.r==='block'){
+    const dead=e.applyDamage(A.target,m.amt,null);e.guardHit=1;e.bump(.1,0,null);e.wob=.1;e.flash=.08;
+    popText('БЛОК',W.clone().add(V(0,.4,0)),'#ffffff',30);burst(W,7,0xffffff);shockRing(W,0x9fd0ff,.8);sfx.block();
+    shake=Math.max(shake,.1);hitStop=Math.max(hitStop,.05);vib(12);fovKick=2;
+    if(dead)netWithAtk(A,W,()=>e.ko(A.target));
+    return;}
+  if(m.r==='hit')netWithAtk(A,W,()=>{p._pm=m.pm||1;e.takeHit(m.dmg,p,m.c||1,{name:m.z||'head'});});
+}
+function netWithAtk(A,W,fn){   // на время применения подставляем игроку тот удар, которым он попал (он мог уже начать следующий)
+  const p=player,sv={atk:p.atk,aim:p.aim,t:p.t,st:p.state};
+  if(p.atk!==A){p.atk=A;p.t=A.wind+A.ext*.9;}
+  p.aim=W;net.applying=A;
+  try{fn();}finally{net.applying=null;if(sv.atk!==A){p.atk=sv.atk;p.t=sv.t;p.state=sv.st;}p.aim=sv.aim;}
+}
+
+$('nCancel').addEventListener('click',()=>{sfx.tap();netClose();netStatus('');});
+$('nCreate').addEventListener('click',()=>{initAudio();sfx.tap();vib(10);saveCfg();netCreate();});
+$('nJoin').addEventListener('click',()=>{initAudio();sfx.tap();vib(10);saveCfg();netJoin($('nCode').value);});
+$('nCode').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();saveCfg();netJoin($('nCode').value);}});
+try{const rm=new URLSearchParams(location.search).get('room');if(rm)$('nCode').value=rm.toUpperCase().slice(0,4);}catch(_){}
 
 /* ---------- input ---------- */
 function bindBlock(id,type){
@@ -2059,7 +2249,7 @@ function buildSwatches(){
 $('mStart').addEventListener('click',()=>{initAudio();sfx.tap();vib(12);showScr('game');$('ov').classList.remove('hide');});
 $('mCust').addEventListener('click',()=>{initAudio();sfx.tap();vib(8);buildSwatches();buildPreview();showScr('cust');});
 $('cBack').addEventListener('click',()=>{initAudio();sfx.tap();showScr('main');buildPreview();});
-$('ovM').addEventListener('click',()=>{sfx.tap();showScr('main');});
+$('ovM').addEventListener('click',()=>{sfx.tap();netClose();showScr('main');});
 $('mGear').addEventListener('click',()=>{initAudio();sfx.tap();vib(8);showScr('ctl');});
 $('ctlDone').addEventListener('click',()=>{sfx.tap();saveCtl();applyAllCtl();showScr('main');});
 $('ctlReset').addEventListener('click',()=>{sfx.tap();ctl[ctlSel]=JSON.parse(JSON.stringify(CTL_DEF[ctlSel]));applyAllCtl();ctlRefresh();saveCtl();});
@@ -2177,13 +2367,14 @@ function frame(now){
     renderer.render(custScene,custCam);return;}
   if(rep.on&&player&&enemy){
     try{stepReplay(rdt);}catch(e){console.error(e);stopReplay();try{endFight();}catch(_){}}
+    if(net.on)netTick(rdt);
     updateSweat(rdt);updateParts(rdt);updateCrowd(time,excite);crowdUpdate(rdt,excite);updateDust(time,rdt);
     if(!isFinite(camera.position.x+camera.position.y+camera.position.z+camera.fov)){camera.position.set(0,2.75,1.3);camera.lookAt(0,2,-1);camera.fov=baseFov;camera.updateProjectionMatrix();}
     renderer.render(scene,camera);return;}
   if(player&&enemy){
-    if(mode==='fight')think(enemy,player,dt);
+    if(net.on){netDrive();netTick(rdt);}else if(mode==='fight')think(enemy,player,dt);
     else{enemy.mvx=enemy.mvy=0;if(mode!=='over'){player.wantBlock=null;player.mvx=player.mvy=0;}}
-    player.update(dt);enemy.update(dt);constrain();recFrame(dt);
+    player.update(dt);enemy.update(dt);constrain();if(net.on)netCorrect(dt);recFrame(dt);
     const setV=(el,v)=>{const n=el.lastV,t=Math.ceil(v);if(n!==t){el.lastV=t;el.querySelector('.val').textContent=t;}};
     const hbar=(f,hd,bd,st)=>{
       setV(hd,f.headHp);setV(bd,f.bodyHp);setV(st,f.stamina);
@@ -2194,7 +2385,7 @@ function frame(now){
     for(const [f,id] of[[player,'gdP'],[enemy,'gdE']]){const g=$(id);g.firstElementChild.style.width=f.guardE+'%';g.classList.toggle('lock',f.guardLock);}
     edge.className=player.parryT>0?'par':player.guardType==='high'?'hi':player.guardType==='low'?'lo':'';
   }
-  if(mode==='fight'){timeLeft-=rdt;if(timeLeft<=0){timeLeft=0;timeUp();}}
+  if(mode==='fight'){timeLeft-=rdt;if(timeLeft<=0){timeLeft=0;if(!net.on)timeUp();else if(net.role==='host'){netSend({t:'tu',hh:player.headHp,bh:player.bodyHp});timeUp();}}}   // онлайн: конец времени объявляет создатель комнаты
   {const tl=Math.max(0,Math.ceil(timeLeft)),m=Math.floor(tl/60),sc=tl%60;timerEl.textContent=m+':'+(sc<10?'0':'')+sc;timerEl.classList.toggle('warn',tl<=10&&mode==='fight');}
   if(cine.on){
     cine.rt+=rdt;if(cine.koT===null&&enemy.state==='ko')cine.koT=0;if(cine.koT!==null)cine.koT+=rdt;
