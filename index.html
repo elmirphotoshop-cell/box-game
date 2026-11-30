@@ -1189,7 +1189,7 @@ class Fighter{
       this.rock=.32*cm;this.hunch=.05;back=.24*cm;
     }
     const fin=dead&&from.isP&&!cine.on,cb=(cine.on||fin)&&from.isP?1.9:1;   // катсцена включается ПОСЛЕ того, как решающий удар уже попал
-    this.headKick(hp_*hm*cb,hy_*hm*cb,hr_*hm*cb,hx_*hm*cb,hz_*hm*cb,hu_*hm*cb,dead&&from.isP);
+    this.headKick(hp_*hm*cb,hy_*hm*cb,hr_*hm*cb,hx_*hm*cb,hz_*hm*cb,hu_*hm*cb,dead);
     if((cine.on||fin)&&from.isP){
       const hd=this.head.getWorldPosition(V(0,0,0));hitStop=Math.max(hitStop,.4);fovKick=Math.max(fovKick,10);whiteFlash(.5);
       if(!body){sweatBurst(hd,from.f.clone().multiplyScalar(1).add(V(sd*(A.kind==='hook'?1.2:.3),.1,0)),90);shockRing(hd,0xffffff,2.2);}
@@ -1220,12 +1220,13 @@ class Fighter{
     this.state='ko';this.t=0;this.koType=target;this.koSide=Math.random()<.5?-1:1;this.buf=null;this.queue=[];this.wantBlock=null;
     if(target==='body')sfx.groan();
     if(this.opp.isP&&!cine.on&&this.opp.atk&&Math.random()<CINE_CHANCE){try{startCine(this.opp);}catch(e){try{endCine(false);}catch(_){}}}
-    if(this.opp.isP&&cine.on)recMarkHit(net.applying);   // запоминаем решающий удар для повтора с телефона   // сбой катсцены не должен ломать нокаут
+    if(this.opp.isP&&cine.on){rec.loser=false;recMarkHit(net.applying);}
+    if(this.isP){rec.loser=true;rec.eAtk=this.opp.atk;recMarkHit(null);}   // проиграл: после падения покажем повтор удара соперника   // запоминаем решающий удар для повтора с телефона   // сбой катсцены не должен ломать нокаут
     mode='over';slowT=1.1;this.opp.wantBlock=null;
     lastResult={winner:this.isP?'enemy':'player',how:target==='head'?'ko':'tko'};
     crowdAu.pulse=1;shake=.6;hitStop=.22;sfx.bell();whiteFlash(.6);vib([0,120,60,200]);
     const m=$('msg');m.textContent=target==='head'?'НОКАУТ!':'ТЕХ. НОКАУТ!';m.className='';void m.offsetWidth;m.className='stay';
-    clearTimeout(window.__endT);window.__endT=setTimeout(()=>{if(cine.on&&!rep.on&&repReady()&&startPhoneSeq())return;if(!rep.on)endFight();},cine.on?(rec.hit>=0?14000:8200):3200);   // катсцена идёт в слоумо — даём досмотреть падение
+    clearTimeout(window.__endT);window.__endT=setTimeout(()=>{if((cine.on||this.isP)&&!rep.on&&repReady()&&startPhoneSeq())return;if(!rep.on)endFight();},cine.on?(rec.hit>=0?14000:8200):this.isP?3600:3200);   // катсцена идёт в слоумо — даём досмотреть падение
   }
   resolve(){
     if(this.cine)return;                       // двойник в катсцене урон не наносит — это делает настоящий игрок
@@ -1648,7 +1649,7 @@ const REC_PRE=2.6,REC_POST=2.3;
 const PF=['state','t','atk','stance','guardType','guard','blockHi','blockLo','mvx','mvy','sx','sz','vx','vz','mvSpd','hurtDur','stunDur','exhaustT','stamina','burst','swayK','hunch','dist','wantBlock','guardHit','parryT','koType','koSide','lockT','relT','swT','hit'];
 const PV=['pos','f','aim','aimPos'];
 const rec={frames:[],free:[],nodes:null,en:null,hit:-1,hitE:-1,post:0,on:true};
-function recReset(){for(const f of rec.frames)rec.free.push(f);rec.frames=[];rec.hit=-1;rec.hitE=-1;rec.post=0;rec.on=true;if(rec.en!==enemy){rec.en=enemy;rec.nodes=null;rec.free=[];}}
+function recReset(){for(const f of rec.frames)rec.free.push(f);rec.frames=[];rec.hit=-1;rec.hitE=-1;rec.loser=false;rec.eAtk=null;rec.post=0;rec.on=true;if(rec.en!==enemy){rec.en=enemy;rec.nodes=null;rec.free=[];}}
 function recFrame(dt){
   if(!rec.on||!player||!enemy||dt<=0)return;
   if(!(mode==='fight'||(mode==='over'&&rec.hit>=0)))return;
@@ -1677,7 +1678,7 @@ const rep={on:false,phase:'',t:0,gt:0,tt:null,i:0,hitT:0,endT:0,spot:-1,C:V(0,0,
 const rblack=$('rblack'),phui=$('phui'),phTc=$('phTc'),phZm=$('phZm'),phFc=$('phFc');
 const _q1=new THREE.Quaternion(),_q2=new THREE.Quaternion();
 {const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),im=g.createImageData(128,128);for(let i=0;i<im.data.length;i+=4){const v=Math.random()*255;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255;}g.putImageData(im,0,0);try{phui.querySelector('.gr').style.backgroundImage='url('+c.toDataURL()+')';}catch(_){}}   // зерно камеры телефона
-function repReady(){return rec.hit>3&&rec.frames.length>Math.max(rec.hit,rec.hitE)+20;}
+function repReady(){return rec.hit>3&&rec.frames.length>Math.max(rec.hit,rec.hitE)+(rec.loser?8:20);}
 function startPhoneSeq(){
   if(rep.on||!repReady())return false;
   clearTimeout(window.__endT);window.__endT=setTimeout(()=>{stopReplay();endFight();},16000);   // страховка
@@ -1691,7 +1692,8 @@ function startPhoneSeq(){
   const hf=F[rec.hit],pp=hf.P.pos,eb=0,ex=hf.E[eb],ez=hf.E[eb+2];
   rep.M.set((pp.x+ex)/2,0,(pp.z+ez)/2);
   const ax=V(ex-pp.x,0,ez-pp.z);if(ax.lengthSq()<1e-6)ax.set(0,0,-1);ax.normalize();
-  const cand=[],hs=hf.P.atk&&hf.P.atk.side?1:-1,rt=V(-ax.z,0,ax.x);
+  rep.loser=!!rec.loser;if(rep.loser)ax.negate();                 // ось «бьющий → получающий»: при поражении бьёт соперник
+  const aA=rep.loser?rec.eAtk:hf.P.atk,cand=[],hs=aA&&aA.side?1:-1,rt=V(-ax.z,0,ax.x);
   for(let i=0;i<crowd.n;i++){const sp=crowd.spots[i];if(sp[3]!==0)continue;
     const v=V(sp[0]-rep.M.x,0,sp[2]-rep.M.z),d=v.length();v.divideScalar(d||1);
     cand.push({i,sc:Math.abs(v.dot(ax)-.12)+(v.dot(rt)*hs<0?1:0)+(crowd.role[i]==='phone'?0:.25)+d*.01});}   // снимаем со стороны бьющей руки — кулак не закрыт корпусом
@@ -1706,7 +1708,7 @@ function startPhoneSeq(){
   player.group.visible=false;enemy.group.visible=true;enemy.dbgT=undefined;
   for(const f of[d,enemy])f.group.traverse(o=>{o.frustumCulled=false;});
   for(const q of sweat){q.life=0;q.m.visible=false;}
-  repPrepFix();
+  if(rep.loser)rep.fix=null;else repPrepFix();
   repApply(0,true);for(let k=0;k<24;k++)repApply(1/60,true);   // прогрев сглаживания позы
   rep.fov=48;repCam(0);
   return true;
@@ -1778,7 +1780,7 @@ function repFist(){
 }
 function repCam(rdt){
   const d=cine.double,e=enemy,tt=rep.gt-rep.hitT;
-  const hd=V(0,0,0);e.head.getWorldPosition(hd);
+  const hd=V(0,0,0);(rep.loser?d:e).head.getWorldPosition(hd);   // камера тянется к голове того, кого нокаутируют
   const mid=V((d.pos.x+e.pos.x)/2,1.75,(d.pos.z+e.pos.z)/2);
   const tgt=mid.lerp(hd,tt>0?clamp(tt*.6,0,.45):.2);tgt.y=Math.max(tgt.y,1.1);
   if(!rep.lookInit){rep.look.copy(tgt);rep.lookInit=true;}
@@ -1804,7 +1806,8 @@ function stepReplay(rdt){
   const prev=rep.gt;rep.gt=Math.min(rep.endT,rep.gt+step);
   repApply(rep.gt-prev,false);
   if(!rep.hitDone&&prev<rep.hitT&&rep.gt>=rep.hitT){rep.hitDone=true;                  // момент удара: искры, пот, рёв толпы, телефон дёргается
-    const hd=V(0,0,0);enemy.head.getWorldPosition(hd);const dir=V(enemy.pos.x-cine.double.pos.x,.15,enemy.pos.z-cine.double.pos.z).normalize();
+    const vic=rep.loser?cine.double:enemy,att=rep.loser?enemy:cine.double;
+    const hd=V(0,0,0);vic.head.getWorldPosition(hd);const dir=V(vic.pos.x-att.pos.x,.15,vic.pos.z-att.pos.z).normalize();
     burst(hd,18,0xffffff);shockRing(hd,0xffffff,1.1);sweatBurst(hd,dir,45);sfx.big();
     excite=1;crowdAu.pulse=1;rep.jolt=.9;phFc.classList.add('hit');}
   repCam(rdt);
