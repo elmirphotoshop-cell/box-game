@@ -1960,6 +1960,7 @@ function netCreate(tries){
       else{try{navigator.clipboard.writeText(link);sh.textContent='ссылка скопирована';}catch(_){}}});
   });
   p.on('connection',c=>{if(net.conn){try{c.close();}catch(_){}return;}netBind(c);});
+  p.on('disconnected',()=>{if(net.peer===p&&!p.destroyed&&!net.conn)try{p.reconnect();}catch(_){}});   // связь с сервером знакомства пропала (телефон свернули) — переподключаемся
   p.on('error',e=>{
     if(e.type==='unavailable-id'&&(tries||0)<4){netCreate((tries||0)+1);return;}
     if(!net.on)netStatus('Ошибка сети ('+e.type+'). Проверь интернет и попробуй ещё раз',1);});
@@ -1976,13 +1977,13 @@ function netJoin(code){
   p.on('error',e=>{if(!net.on)netStatus(e.type==='peer-unavailable'?'Комната <b>'+code+'</b> не найдена. Проверь код':'Ошибка сети ('+e.type+')',1);});
 }
 function netBind(c){
-  net.conn=c;
+  net.conn=c;const mine=()=>net.conn===c;
   const opened=()=>{net.on=true;document.body.classList.add('online');netStatus('Соединено! Готовимся к бою…');
     netSend({t:'hi',nick,look});};
   if(c.open)opened();else c.on('open',opened);
   net.lastRx=performance.now();
-  c.on('data',m=>{net.lastRx=performance.now();netOnData(m);});
-  c.on('close',netLost);c.on('error',netLost);
+  c.on('data',m=>{if(!mine())return;net.lastRx=performance.now();netOnData(m);});
+  c.on('close',()=>{if(mine())netLost();});c.on('error',()=>{if(mine())netLost();});
 }
 function netLost(){
   if(!net.on&&!net.conn)return;
@@ -2234,7 +2235,7 @@ function showScr(n){
   if(n!=='game'){try{$('scut').innerHTML='';if(player)player.cutN={L:0,R:0};if(enemy)enemy.cutN={L:0,R:0};endCine(false);}catch(_){}}   // экранные эффекты (сечки, гематомы) не переживают выход в меню
   $('menu').classList.toggle('hide',n!=='main');$('cust').classList.toggle('hide',n!=='cust');
   document.body.classList.toggle('inmenu',n!=='game');document.body.classList.toggle('incust',n==='cust');
-  if(n!=='game')$('ov').classList.add('hide');
+  if(n!=='game'){$('ov').classList.add('hide');if(net.conn||net.peer)netClose();}   // выход в меню закрывает онлайн-комнату
   $('ctl').classList.toggle('hide',n!=='ctl');document.body.classList.toggle('inctl',n==='ctl');
   if(preview)preview.group.visible=(n!=='ctl');
   if(n==='ctl'){applyAllCtl();ctlRefresh();}
@@ -2249,7 +2250,17 @@ function buildSwatches(){
      b.addEventListener('click',()=>{initAudio();sfx.tap();vib(8);look.hair=k;try{localStorage.setItem('bb_look',JSON.stringify(look));}catch(_){}buildSwatches();buildPreview();});el.appendChild(b);}}
   mk('swH',HOODIES,'hoodie');mk('swG',GLOVE_COL,'glove');mk('swA',GLOVE_ACC,'acc');
 }
-$('mStart').addEventListener('click',()=>{initAudio();sfx.tap();vib(12);showScr('game');$('ov').classList.remove('hide');});
+const OV0={t:$('ovT').textContent,p:$('ovP').innerHTML};
+function resetOv(){   // окно перед боем всегда открывается «чистым»: без итогов прошлого боя и без старой онлайн-комнаты
+  if(net.conn||net.peer)netClose();
+  try{if(rep.on)stopReplay();}catch(_){}
+  clearTimeout(window.__endT);clearTimeout(net.joinTO);
+  const ov=$('ov');ov.classList.remove('end','netbusy');
+  $('ovT').textContent=OV0.t;$('ovP').innerHTML=OV0.p;$('ovB').textContent='ПРОТИВ БОТА';$('netSt').innerHTML='';$('netSt').className='';
+  ovAction=()=>{saveCfg();ovAction=()=>startFight();startFight();};
+  mode='menu';
+}
+$('mStart').addEventListener('click',()=>{initAudio();sfx.tap();vib(12);resetOv();showScr('game');$('ov').classList.remove('hide');});
 $('mCust').addEventListener('click',()=>{initAudio();sfx.tap();vib(8);buildSwatches();buildPreview();showScr('cust');});
 $('cBack').addEventListener('click',()=>{initAudio();sfx.tap();showScr('main');buildPreview();});
 $('ovM').addEventListener('click',()=>{sfx.tap();netClose();showScr('main');});
