@@ -860,9 +860,9 @@ const IDLE_P=[V(-.5,2.3,-1.0),V(.52,2.2,-.72)],IDLE_E=[V(-.42,2.35,-.9),V(.44,2.
    Перчатки: вперёд от лица с зазором, по ширине — на уровне скул, левая (ведущая) чуть выше и дальше, правая плотнее у правой челюсти. */
 const GUARD_E=[V(-.31,2.53,-.88),V(.33,2.42,-.78)];
 const GUARD_MIN=.9;
-const _gv=new THREE.Vector3(),_gb=new THREE.Box3();
-function meshMinY(m){   // нижняя точка меша в мире (по части вершин — достаточно точно и быстро)
-  const pa=m.geometry.attributes.position,mw=m.matrixWorld,step=Math.max(1,Math.floor(pa.count/160));let mn=9;
+const _gv=new THREE.Vector3(),_gb=new THREE.Box3(),_gm4=new THREE.Matrix4();
+function meshMinY(m,n){   // нижняя точка меша в мире (по части вершин — достаточно точно и быстро)
+  const pa=m.geometry.attributes.position,mw=m.matrixWorld,step=Math.max(1,Math.floor(pa.count/(n||160)));let mn=9;
   for(let i=0;i<pa.count;i+=step){_gv.fromBufferAttribute(pa,i).applyMatrix4(mw);if(_gv.y<mn)mn=_gv.y;}return mn;}   // мин. расстояние центр головы → центр перчатки: череп 0.57 + перчатка ~0.25 + зазор
 const _hc=new THREE.Vector3(),_gd=new THREE.Vector3();
 const HI_P=[V(-.24,2.64,-.6),V(.22,2.62,-.52)],HI_E=[V(-.22,2.62,-.84),V(.22,2.6,-.7)];   // блок головы: та же стойка, но руки плотно к лицу
@@ -1607,11 +1607,12 @@ class Fighter{
     if(st==='ko'||st==='hurt'||st==='stun'){
       for(const m of[this.torsoM,this.hipsM,this.skullM])if(m)mn=Math.min(mn,meshMinY(m));
       if(!this._gm){this._gm=[];g.traverse(o=>{if(o.isMesh&&o!==this.torsoM&&o!==this.hipsM&&o!==this.skullM&&!this.stars.children.includes(o)&&o!==this.stars)this._gm.push(o);});}
-      for(const o of this._gm){let v=true,q=o;while(q&&q!==g){if(!q.visible){v=false;break;}q=q.parent;}if(!v)continue;   // все видимые части: причёска, руки, ноги
-        let bb;if(o.isInstancedMesh){if(!o.boundingBox)o.computeBoundingBox();bb=o.boundingBox;}else{if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();bb=o.geometry.boundingBox;}   // у «размноженных» мешей (пряди волос) учитываем все копии
-        _gb.copy(bb).applyMatrix4(o.matrixWorld);if(_gb.min.y<mn)mn=_gb.min.y;}
+      for(const o of this._gm){let v=true,q=o;while(q&&q!==g){if(!q.visible){v=false;break;}q=q.parent;}if(!v)continue;   // все видимые части: причёска, руки, ноги — по вершинам, а не по грубым габаритам
+        if(o.isInstancedMesh){const gs=o.geometry.boundingSphere||(o.geometry.computeBoundingSphere(),o.geometry.boundingSphere);   // пряди волос: каждая копия отдельно
+          for(let k=0;k<o.count;k++){o.getMatrixAt(k,_gm4);_gm4.premultiply(o.matrixWorld);_gv.copy(gs.center).applyMatrix4(_gm4);const y=_gv.y-gs.radius*_gm4.getMaxScaleOnAxis();if(y<mn)mn=y;}}
+        else{const y=meshMinY(o,40);if(y<mn)mn=y;}}
     }
-    if(mn<0||(st!=='ko'&&mn>.005)){this.root.position.y-=mn/S;g.updateMatrixWorld(true);}   // ниже пола — поднимаем; стоя над полом — опускаем: подошва всегда на полу
+    if(mn<0||mn>.005){this.root.position.y-=mn/S;g.updateMatrixWorld(true);}   // ниже пола — поднимаем, над полом — опускаем: и стоя, и в нокауте тело касается пола, а не парит
   }
   dispose(){
     scene.remove(this.group);scene.remove(this.shadow);
@@ -1654,6 +1655,11 @@ function startCine(att){
   enemy.holdGuard=0;enemy.wantBlock=null;enemy.buf=null;enemy.queue=[];enemy.mvx=enemy.mvy=0;
   for(const f of[d,enemy])f.group.traverse(o=>{o.frustumCulled=false;});   // в катсцене бойцов не отсекает по пирамиде видимости
   d.state='punch';d.atk=att.atk;d.t=att.t;d.hit=true;d.aim=att.aim.clone();d.aimPos=att.aimPos.clone();   // двойник повторяет уже нанесённый удар с момента контакта
+  cine.fix=null;
+  try{const A=att.atk,f=player.f.clone(),tg=hitTarget(A,player.pos,f,enemy);   // кулак двойника — точно в голову/корпус соперника в момент контакта
+    const fx={atk:A,pt:tg.pt,aim:tg.aim};
+    solveAim(d,fx,()=>{d.pos.copy(player.pos);d.f.copy(f);d.dist=player.dist;d.group.rotation.y=Math.atan2(-f.x,-f.z);});
+    d.state='punch';d.atk=A;d.t=A.wind+A.ext;d.aim.copy(fx.aim);cine.fix=fx;cine.ct=0;}catch(e){cine.fix=null;}
 }
 /* ракурсы выпадают РОВНО поровну: «мешок» из трёх вариантов перемешивается, берётся по одному, потом перемешивается заново */
 let cineBag=[];
@@ -1805,38 +1811,44 @@ function repEnemy(f1,f2,a){
   enemy.group.updateMatrixWorld(true);
 }
 /* точное попадание решающего удара: цель — реальная голова/корпус соперника в момент контакта, кулак доводится в эту точку */
+function hitTarget(A,pp,f,vic){   // точка контакта на сопернике: голова (скула/челюсть для хука, подбородок для апперкота) или корпус
+  const S=vic.S,sg=A.side?1:-1,right=V(-f.z,0,f.x);
+  let c,R_,up=0,ang=0;
+  if(A.target==='head'){c=vic.head.getWorldPosition(V(0,0,0));R_=.8*S;if(A.kind==='hook')ang=.62;else if(A.kind==='upper'){ang=.12;up=-.32*S;}else ang=.1;}
+  else{c=vic.faceWorld('body');c.addScaledVector(V(c.x-pp.x,0,c.z-pp.z).normalize(),.72*S);R_=.66*S;if(A.kind==='hook')ang=.7;else if(A.kind==='upper')up=-.05;}
+  const to=V(pp.x-c.x,0,pp.z-c.z).normalize();
+  const dir=to.clone().multiplyScalar(Math.cos(ang)).addScaledVector(right,-sg*Math.sin(ang)).normalize();
+  const pt=c.clone().addScaledVector(dir,R_);pt.y+=up;   // центр перчатки в момент касания: поверхность головы + радиус перчатки
+  const aim=c.clone().addScaledVector(dir,R_*1.06);aim.y+=up;
+  return{pt,aim};
+}
+function solveAim(d,fx,prep){   // подбираем прицел так, чтобы рука сама (без сдвига корпуса) довела кулак в точку контакта
+  const A=fx.atk,e1=A.wind+A.ext;
+  for(let it=0;it<6;it++){prep();d.t=e1;d.state='punch';d.atk=A;d.aim.copy(fx.aim);
+    for(let k=0;k<20;k++)d.pose(1/60);
+    const g=d.gloves[A.side].getWorldPosition(V(0,0,0)),er=fx.pt.clone().sub(g);
+    if(er.length()<.015)break;if(er.length()>.6)er.setLength(.6);fx.aim.add(er);}
+}
+function fistOffset(d,fx){   // доводка кулака в точку контакта сдвигом бойца (в мм) — плавно появляется к удару и гаснет на возврате
+  if(!fx||d.atk!==fx.atk||d.state!=='punch')return 0;
+  const A=fx.atk,t=d.t,e0=A.wind,e1=A.wind+A.ext;
+  const w=t<e0?0:t<e1?smooth01((t-e0)/A.ext):1-smooth01((t-e1)/(A.rec*1.2));
+  if(w<=0)return 0;
+  let off;
+  if(t<=e1+.002){const g=d.gloves[A.side].getWorldPosition(V(0,0,0)),err=fx.pt.clone().sub(g);err.y=0;
+    if(err.length()>.5)err.setLength(.5);off=err.multiplyScalar(w);fx.off=off.clone();}
+  else off=(fx.off||V(0,0,0)).clone().multiplyScalar(w);
+  d.group.position.add(off);d.shadow.position.set(d.group.position.x,.03,d.group.position.z);
+  d.group.updateMatrixWorld(true);return off.length();
+}
 function repPrepFix(){
   rep.fix=null;const F=rec.frames,hf=F[rec.hit],A=hf.P.atk;if(!A||rec.hit<1)return;
   repEnemy(F[rec.hitE-1],F[rec.hitE-1],0);
-  const S=enemy.S,pp=hf.P.pos,f=hf.P.f,sg=A.side?1:-1,right=V(-f.z,0,f.x);
-  let c,R_,up=0,ang=0;
-  if(A.target==='head'){c=enemy.head.getWorldPosition(V(0,0,0));R_=.8*S;if(A.kind==='hook')ang=.62;else if(A.kind==='upper'){ang=.12;up=-.32*S;}else ang=.1;}
-  else{c=enemy.faceWorld('body');c.addScaledVector(V(c.x-pp.x,0,c.z-pp.z).normalize(),.72*S);R_=.66*S;if(A.kind==='hook')ang=.7;else if(A.kind==='upper')up=-.05;}
-  const to=V(pp.x-c.x,0,pp.z-c.z).normalize();
-  const dir=to.clone().multiplyScalar(Math.cos(ang)).addScaledVector(right,-sg*Math.sin(ang)).normalize();   // хук приходит сбоку — в скулу/челюсть
-  const pt=c.clone().addScaledVector(dir,R_);pt.y+=up;
-  const aim=c.clone().addScaledVector(dir,R_*1.06);aim.y+=up;
-  rep.fix={atk:A,pt,aim,tHit:hf.P.t,dT:Math.max(0,A.wind+A.ext-hf.P.t)};
-  // подбираем прицел так, чтобы рука сама (без сдвига корпуса) довела кулак в точку контакта
-  const d=cine.double,fx=rep.fix,e1=A.wind+A.ext;
-  for(let it=0;it<5;it++){repSetDouble(hf,hf,0);d.t=e1;d.state='punch';d.atk=A;
-    for(let k=0;k<20;k++)d.pose(1/60);
-    const g=d.gloves[A.side].getWorldPosition(V(0,0,0)),er=pt.clone().sub(g);
-    if(er.length()<.02)break;if(er.length()>.6)er.setLength(.6);fx.aim.add(er);}
+  const tg=hitTarget(A,hf.P.pos,hf.P.f,enemy);
+  rep.fix={atk:A,pt:tg.pt,aim:tg.aim,tHit:hf.P.t,dT:Math.max(0,A.wind+A.ext-hf.P.t)};
+  solveAim(cine.double,rep.fix,()=>{const fx=rep.fix;rep.fix=null;repSetDouble(hf,hf,0);rep.fix=fx;});
 }
-function repFist(){
-  const fx=rep.fix,d=cine.double;if(!fx||d.atk!==fx.atk||d.state!=='punch')return;
-  const A=fx.atk,t=d.t,e0=A.wind,e1=A.wind+A.ext;
-  const w=t<e0?0:t<e1?smooth01((t-e0)/A.ext):1-smooth01((t-e1)/(A.rec*1.2));
-  if(w<=0)return;
-  let off;
-  if(t<=e1){const g=d.gloves[A.side].getWorldPosition(V(0,0,0)),err=fx.pt.clone().sub(g);err.y=0;
-    if(err.length()>.5)err.setLength(.5);off=err.multiplyScalar(w);fx.off=off.clone();}
-  else off=(fx.off||V(0,0,0)).clone().multiplyScalar(w);                  // после контакта поправка только плавно гаснет, кулак не «тянет» корпус
-  rep.off=off.length();
-  d.group.position.add(off);d.shadow.position.set(d.group.position.x,.03,d.group.position.z);
-  d.group.updateMatrixWorld(true);
-}
+function repFist(){rep.off=fistOffset(cine.double,rep.fix);}
 function repCam(rdt){
   const d=cine.double,e=enemy,tt=rep.gt-rep.hitT;
   const hd=V(0,0,0);(rep.loser?d:e).head.getWorldPosition(hd);   // камера тянется к голове того, кого нокаутируют
@@ -1991,7 +2003,7 @@ $('ovB').addEventListener('click',()=>{
    Комната = 4-значный код. Каждый телефон управляет своим бойцом и сам решает, попал ли удар по НЕМУ (блок/парирование честные),
    результат удара отправляется атакующему. Позиции, блок, HP и стамина синхронизируются 20 раз в секунду. */
 const NET_PRE='bxbam-room-';   // формат комнат больше не меняется между версиями — иначе старая и новая версия не находят друг друга
-const BUILD='2026-12-01e';   // меняется с каждым обновлением игры
+const BUILD='2026-12-01f';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
@@ -2602,7 +2614,10 @@ function frame(now){
   {const tl=Math.max(0,Math.ceil(timeLeft)),m=Math.floor(tl/60),sc=tl%60;timerEl.textContent=m+':'+(sc<10?'0':'')+sc;timerEl.classList.toggle('warn',tl<=10&&mode==='fight');}
   if(cine.on){
     cine.rt+=rdt;if(cine.koT===null&&enemy.state==='ko')cine.koT=0;if(cine.koT!==null)cine.koT+=rdt;
-    const d=cine.double;d.pos.copy(player.pos);d.update(dt);
+    const d=cine.double;d.pos.copy(player.pos);
+    if(cine.fix&&d.atk===cine.fix.atk&&d.state==='punch'){const A=cine.fix.atk,e1=A.wind+A.ext;cine.ct=(cine.ct||0)+dt;   // кулак держится в точке контакта ~0.1 с, затем возврат
+      d.t=e1+Math.max(0,cine.ct-.1)*.85-dt;}
+    d.update(dt);cine.off=fistOffset(d,cine.fix);
     d.group.visible=true;d.shadow.visible=true;enemy.group.visible=true;player.group.visible=false;   // страховка: бойцы всегда видимы в катсцене
     d.group.updateMatrixWorld(true);enemy.group.updateMatrixWorld(true);
     if(cine.koT===null&&player.state!=='punch'&&cine.rt>.4)endCine(true);
@@ -2639,7 +2654,7 @@ function frame(now){
 
 setupFighters();
 requestAnimationFrame(frame);
-window.__rep=()=>({rep,rec});window.__net=()=>net;window.__pv=pv;window.__crowd=crowdAu;window.__dbl=()=>cine.double;window.__cineSet=v=>{cine.variant=v;};window.__cineVariant=()=>cine.variant;window.__corrupt=()=>{cine.on=true;document.body.classList.add('cine');fovKick=NaN;shake=NaN;camera.fov=NaN;camera.position.set(NaN,NaN,NaN);player.group.visible=false;mode='over';};window.__cineChance=v=>{CINE_CHANCE=v;};Object.defineProperty(window,'__camera',{get:()=>camera});window.__game={get player(){return player;},get enemy(){return enemy;},get mode(){return mode;},get result(){return lastResult;},startFight,fire,THREE,fx:{refreshScreenFx,noseFx,quake,timeUp,pickZone}};
+window.__rep=()=>({rep,rec,cine,get fix(){return rep.fix;}});window.__net=()=>net;window.__pv=pv;window.__crowd=crowdAu;window.__dbl=()=>cine.double;window.__cineSet=v=>{cine.variant=v;};window.__cineVariant=()=>cine.variant;window.__corrupt=()=>{cine.on=true;document.body.classList.add('cine');fovKick=NaN;shake=NaN;camera.fov=NaN;camera.position.set(NaN,NaN,NaN);player.group.visible=false;mode='over';};window.__cineChance=v=>{CINE_CHANCE=v;};Object.defineProperty(window,'__camera',{get:()=>camera});window.__game={get player(){return player;},get enemy(){return enemy;},get mode(){return mode;},get result(){return lastResult;},startFight,fire,THREE,fx:{refreshScreenFx,noseFx,quake,timeUp,pickZone}};
 })();
 </script>
 </body>
