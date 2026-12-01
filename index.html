@@ -381,7 +381,7 @@ body.inmenu #png,body.cine #png,body.phonerep #png{display:none!important}
 <div id="ov" class="hide">
   <div class="panel">
     <h1 id="ovT">БОКС-БАМ</h1>
-    <div class="onl"><b class="ot">ОНЛАЙН · 1 НА 1</b><button id="nCreate">СОЗДАТЬ БОЙ</button><span class="or">или</span><input id="nCode" maxlength="4" placeholder="КОД" autocomplete="off" autocapitalize="characters"><button id="nJoin">ВОЙТИ</button>
+    <div class="onl"><b class="ot">ОНЛАЙН · 1 НА 1</b><button id="nCreate">СОЗДАТЬ БОЙ</button><span class="or">или</span><input id="nCode" maxlength="4" placeholder="КОД" autocomplete="off" inputmode="numeric" pattern="[0-9]*"><button id="nJoin">ВОЙТИ</button>
       <div id="netSt"></div><button id="nCancel">ОТМЕНА</button></div>
     <p id="ovP"><b>Справа</b> — удары: тап — джеб/прямой, свайп вбок — хук, вверх — апперкот, вниз — комбо; верх экрана — голова, низ — корпус. <b>Слева</b>: сверху блок (держи, гард не вечен), снизу шаг. Нажми блок за 0,3 с до удара — парирование: бей контру! Бой 3 мин, HP: голова 1000 + корпус 1000.</p>
     <div class="cfg">
@@ -852,6 +852,7 @@ const ARM_P={L1:.85,L2:.85},ARM_E={L1:.8,L2:.78};     // длины сегмен
 const PSH=[V(-.5,2.0,.4),V(.5,2.0,.4)];       // ShoulderPivot игрока: снизу и сбоку от камеры, вне кадра
 const HEAD_T=V(0,2.75,-.85),BODY_T=V(0,1.8,-.72);
 const SH=[V(-.62,2.05,0),V(.62,2.05,0)];
+const STANCE_RY=-.42,_UPY=new THREE.Vector3(0,1,0);   // боксёрская стойка всем телом (вид со стороны): левое плечо вперёд, корпус развёрнут ~25°
 const IDLE_P=[V(-.5,2.3,-1.0),V(.52,2.2,-.72)],IDLE_E=[V(-.42,2.35,-.9),V(.44,2.3,-.64)];   // правосторонняя стойка: левая рука впереди, правая у подбородка
 const HI_P=[V(-.24,2.64,-.6),V(.22,2.62,-.52)],HI_E=[V(-.22,2.62,-.84),V(.22,2.6,-.7)];   // блок головы: та же стойка, но руки плотно к лицу
 const LO_P=[V(-.38,2.02,-.66),V(.34,1.98,-.56)],LO_E=[V(-.28,1.74,-.62),V(.28,1.72,-.54)];   // блок корпуса: руки прижаты к рёбрам, без приседа
@@ -1305,7 +1306,7 @@ class Fighter{
     else if(this.guardDelay>0)this.guardDelay-=dt;
     else this.guardE=Math.min(100,this.guardE+16*dt);
     if(this.guardLock&&this.guardE>=30)this.guardLock=false;
-    const kk=Math.min(1,dt*18);
+    const kk=Math.min(1,dt*48);   // блок поднимается резко
     this.blockHi+=((this.guardType==='high'?1:0)-this.blockHi)*kk;
     this.blockLo+=((this.guardType==='low'?1:0)-this.blockLo)*kk;
     this.guardHit=Math.max(0,this.guardHit-dt*6);
@@ -1415,7 +1416,7 @@ class Fighter{
      const amp=this.stepAmp,ph=this.stepPh,legs=this.legs;
      if(legs){                                                              // правосторонняя стойка + цикл шага с работой коленей
        const T=.58-.03,S=.44,sw=.5*amp,flex=(a,kk)=>T*Math.cos(a)+S*Math.cos(a-kk);
-       const base=[{a:.3,k:.1},{a:-.24,k:.2}];                           // левая вперёд (почти прямая), правая сзади (согнута, на носке)
+       const base=this.isP?[{a:.3,k:.1},{a:-.24,k:.2}]:[{a:.36,k:.26},{a:-.2,k:.34}];                           // левая вперёд (почти прямая), правая сзади (согнута, на носке)
        let reach=[0,0];
        for(let i=0;i<2;i++){
          let phi=ph+i*Math.PI,swing=Math.sin(Math.max(0,Math.cos(phi))*Math.PI/2),   // swing>0 — нога переносится вперёд (плавная кривая)
@@ -1427,14 +1428,29 @@ class Fighter{
          this.ankles[i].rotation.x=clamp(-(a-k)+(i?.12:0)*(1-amp)+swing*.3*amp,-.3,.3);   // ограничено: стопа не заворачивается в голень        // стопа остаётся ровной на полу, носок слегка поднят при переносе
          reach[i]=flex(a,k);}
        const hi_=Math.max(reach[0],reach[1]);this.legDrop=Math.max(0,(T+S)-hi_);this.bodyG.position.y=-this.legDrop; // таз опускается так, чтобы опорная стопа стояла на полу
+       if(st==='punch'&&!this.isP){   // разгон удара от ног: разворот стопы и подъём пятки той ноги, со стороны которой бьём
+         const At=this.atk,e1=smooth01(Math.min(1,clamp(punchLambda(At,this.t)-1,0,1)*1.6)),w1=clamp(punchLambda(At,this.t),0,1);
+         if(At.side){legs[1].rotation.y-=.5*e1;this.ankles[1].rotation.x=clamp(this.ankles[1].rotation.x+.32*e1,-.3,.45);this.knees[1].rotation.x-=.12*e1;}   // задняя нога: пятка вверх, колено внутрь
+         else if(At.kind!=='straight'){legs[0].rotation.y-=.38*e1;this.ankles[0].rotation.x=clamp(this.ankles[0].rotation.x+.2*e1,-.3,.4);}               // левый хук/апперкот: разворот передней стопы
+         else{legs[0].rotation.x+=.1*e1;}                                                                                                                  // джеб: короткий шаг передней ногой
+         if(At.kind==='upper'){this.knees[0].rotation.x-=.25*w1*(1-e1);this.knees[1].rotation.x-=.25*w1*(1-e1);}                                       // апперкот: присел на замахе и «выстрелил» ногами
+       }
      }}
     py=(Math.abs(Math.sin(this.stepPh*1))*.06*this.stepAmp+Math.abs(Math.sin(tt*5))*.025*(1-this.stepAmp))*(1-bl);
     const tired=(this.stamina<20||this.exhaustT>0)&&st!=='ko';
     if(tired){rx+=.12;py-=.05;}
     rx-=hi*.04+lo*.06;rx+=this.guardHit*.14;            // боксёр не приседает в блоке — только лёгкая группировка
+    const stc=this.isP?0:1;                              // стойка всем телом — для моделей, которые видно со стороны
+    ry+=STANCE_RY*stc;rx-=.07*stc;py-=.04*stc;           // корпус развёрнут боком, чуть вперёд, колени согнуты (таз ниже)
+    let epB=0,sgA=0;
+    if(A){epB=smooth01(Math.min(1,ep*1.6));sgA=A.side?1:-1;   // корпус опережает руку: сначала ноги и бёдра, потом плечо, потом кулак
+      py-=.06*wp*stc;                                     // разгон: загрузка — колени подсаживаются на замахе
+      if(A.kind!=='upper')rz+=sgA*.1*epB*stc;             // плечо бьющей руки поднимается и прикрывает подбородок
+      if(A.kind==='straight'&&A.side)py+=.04*epB*stc;     // прямой: толчок с задней ноги, вес уходит вперёд-вверх
+    }
     if(A){
       const an=animFor(A),am=this.isP?1:1.4;
-      rx+=(an.rxW*wp+an.rxE*ep*(this.isP?1:.45))*am;ry+=(an.ryW*wp+an.ryE*ep)*am;py+=(an.pyW*wp+an.pyE*ep)*am;
+      rx+=(an.rxW*wp+an.rxE*ep*(this.isP?1:.45))*am;ry+=(an.ryW*wp+an.ryE*(this.isP?ep:epB))*am;py+=(an.pyW*wp+an.pyE*ep)*am;
       {const rg=this.group.worldToLocal(this.aim.clone());const full=Math.sqrt(this.L1*this.L1+this.L2*this.L2-2*this.L1*this.L2*Math.cos(170*Math.PI/180))+.22,sh=this.shoulder[A.side],dd=Math.hypot(rg.x-sh.x,rg.y-sh.y,rg.z-sh.z),need=Math.max(0,dd-full*(A.kind==='straight'?.95:A.kind==='hook'?.75:.66));lunge=clamp(Math.max(an.lunge,need),0,A.kind==='straight'?.85:.35)*(this.isP?1:.5)*ep;}
       const cf=PUNCH_ANIM[A.kind+'_'+A.target];
       py-=cf.crouch*am*(wp+ep*.6);rx-=cf.crouch*.4*am*(wp+ep*.6);                    // присед под удар в корпус / апперкот
@@ -1469,7 +1485,7 @@ class Fighter{
     r.rotation.set(rx,ry,rz);r.position.set(0,py,-lunge);
     // head
     this.head.position.set(this.hP.x,2.58+this.hP.u,this.hP.z);
-    this.head.rotation.set(this.hk-this.hunch*.4+(st==='stun'?.25:0)+(st==='ko'?(this.koType==='body'?-.55*smooth01(this.t/.15):.25*smooth01(this.t/.15)+.7*koParts(this.t).topple-.5*koParts(this.t).bounce*5):0)-hi*.12-lo*.1-(tired?-.1:0),this.hy,this.hs+(st==='stun'?Math.sin(tt*5)*.25:0)+(st==='ko'&&this.koType!=='body'?(this.koSide||1)*.5*koParts(this.t).topple:0));
+    this.head.rotation.set(this.hk-this.hunch*.4+(st==='stun'?.25:0)+(st==='ko'?(this.koType==='body'?-.55*smooth01(this.t/.15):.25*smooth01(this.t/.15)+.7*koParts(this.t).topple-.5*koParts(this.t).bounce*5):0)-hi*.12-lo*.1-(tired?-.1:0)-(this.isP||st==='ko'?0:.1),this.hy-(this.isP||st==='ko'?0:STANCE_RY*.85),this.hs+(st==='stun'?Math.sin(tt*5)*.25:0)+(st==='ko'&&this.koType!=='body'?(this.koSide||1)*.5*koParts(this.t).topple:0));
     // flash on hit
     const fl=this.flash>0?this.flash*4:0;for(const m of this.flashMats)m.emissive.setRGB(fl*.7,fl*.65,fl*.55);
     // face expression
@@ -1507,10 +1523,11 @@ class Fighter{
     const sway=Math.sin(tt*5)*.04+Math.sin(this.stepPh*2)*.03*this.stepAmp;
     const H=[idle[0].clone(),idle[1].clone()];H[0].y+=sway;H[1].y-=sway;
     for(let i=0;i<2;i++){H[i].lerp(hiP[i],hi);H[i].lerp(loP[i],lo);}
+    if(!this.isP&&st!=='ko')for(const h of H)h.applyAxisAngle(_UPY,-STANCE_RY);   // корпус развёрнут — защита остаётся перед лицом
     const poleT=[V(-.15,-1,.3),V(.15,-1,.3)];
     for(let i=0;i<2;i++){const s=i?1:-1;
       poleT[i].lerp(V(s*.08,-1,.2),hi);poleT[i].lerp(V(s*.18,-1,.25),lo);}   // локти прижаты вниз к корпусу
-    let kk=22;
+    let kk=(this.wantBlock||bl>.02)?64:22;   // руки в блок и из блока — быстро и резко
     const pronT=[0,0],tiltT=[[0,0,0],[0,0,0]];if(!A)this.camRoll=0;
     if(A){
       const i=A.side,sg=i?1:-1,cf=PUNCH_ANIM[A.kind+'_'+A.target],ws=PUNCH_ANIM.windScale[A.move]||1;
@@ -1931,61 +1948,99 @@ $('ovB').addEventListener('click',()=>{
 /* ---------- ОНЛАЙН-ДУЭЛЬ (P2P через WebRTC, библиотека PeerJS) ----------
    Комната = 4-значный код. Каждый телефон управляет своим бойцом и сам решает, попал ли удар по НЕМУ (блок/парирование честные),
    результат удара отправляется атакующему. Позиции, блок, HP и стамина синхронизируются 20 раз в секунду. */
-const NET_PRE='bxbam-v1-';
+const NET_PRE='bxbam-v2-';
 const net={on:false,role:null,peer:null,conn:null,code:'',rnick:'Соперник',rlook:null,remote:null,tgt:V(0,0,-1),sendT:0,pingT:0,ping:0,aid:0,atks:{},meReady:false,themReady:false,fighting:false};
 function netOpts(){
   let q=null;try{q=new URLSearchParams(location.search).get('peer');}catch(_){}
   if(q){const [h,p]=q.split(':');return{host:h,port:+p||9000,path:'/',secure:false,debug:0};}   // свой сервер (для отладки)
   return{debug:0};
 }
-function genCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<4;i++)s+=A[Math.floor(Math.random()*A.length)];return s;}
+const NL=(...a)=>{if(window.__netlog)console.log('NET',...a);};
+function genCode(){if(window.__forceCode)return window.__forceCode;let s='';for(let i=0;i<4;i++)s+=Math.floor(Math.random()*10);return s;}   // код комнаты — только цифры
 function netStatus(html,err){const el=$('netSt');el.innerHTML=html;el.className=err?'err':'';$('ov').classList.toggle('netbusy',!err&&!!html);}
 function netSend(m){try{if(net.conn&&net.conn.open)net.conn.send(m);}catch(_){}}
 function netClose(quiet){
   if(net.conn&&net.conn.open&&!quiet)netSend({t:'bye'});
+  clearTimeout(net.retryT);clearTimeout(net.joinTO);clearTimeout(net.hostRT);
   try{if(net.conn)net.conn.close();}catch(_){}try{if(net.peer)net.peer.destroy();}catch(_){}
   net.on=false;net.fighting=false;net.conn=null;net.peer=null;net.role=null;net.remote=null;net.meReady=net.themReady=false;
   document.body.classList.remove('online');$('ov').classList.remove('netbusy');
 }
+function netPeerRecon(p,ms){   // связь с сервером знакомства пропала (телефон свернули, сменилась сеть) — тихо переподключаемся с тем же кодом
+  clearTimeout(net.hostRT);net.hostRT=setTimeout(()=>{try{if(net.peer===p&&!p.destroyed&&p.disconnected)p.reconnect();}catch(_){}},ms||300);
+}
+function netHostWaiting(){
+  const link=location.origin+location.pathname+'?room='+net.code;net.link=link;
+  netStatus('Код комнаты: <b class="code">'+net.code+'</b> — продиктуй его другу или <a href="#" id="nShare">отправь ссылку</a><br><small>Ждём соперника… Не закрывай этот экран</small>');
+  const sh=$('nShare');if(sh)sh.addEventListener('click',e=>{e.preventDefault();
+    if(navigator.share)navigator.share({title:'Бокс-Бам',text:'Го на ринг! Код: '+net.code,url:link}).catch(()=>{});
+    else{try{navigator.clipboard.writeText(link);sh.textContent='ссылка скопирована';}catch(_){}}});
+}
 function netCreate(tries){
   netClose(true);
   if(!window.Peer){netStatus('Онлайн недоступен: библиотека сети не загрузилась',1);return;}
-  net.role='host';net.code=genCode();netStatus('Создаю комнату…');
+  net.role='host';net.code=genCode();net.hostOpen=false;netStatus('Создаю комнату…');
   const p=net.peer=new Peer(NET_PRE+net.code,netOpts());
-  p.on('open',()=>{
-    const link=location.origin+location.pathname+'?room='+net.code;net.link=link;
-    netStatus('Код комнаты: <b class="code">'+net.code+'</b> — продиктуй его другу или <a href="#" id="nShare">отправь ссылку</a><br><small>Ждём соперника…</small>');
-    const sh=$('nShare');if(sh)sh.addEventListener('click',e=>{e.preventDefault();
-      if(navigator.share)navigator.share({title:'Бокс-Бам',text:'Го на ринг! Код: '+net.code,url:link}).catch(()=>{});
-      else{try{navigator.clipboard.writeText(link);sh.textContent='ссылка скопирована';}catch(_){}}});
-  });
-  p.on('connection',c=>{if(net.conn){try{c.close();}catch(_){}return;}netBind(c);});
-  p.on('disconnected',()=>{if(net.peer===p&&!p.destroyed&&!net.conn)try{p.reconnect();}catch(_){}});   // связь с сервером знакомства пропала (телефон свернули) — переподключаемся
+  p.on('open',()=>{if(net.peer!==p)return;const first=!net.hostOpen;net.hostOpen=true;if(first||!net.on)netHostWaiting();});
+  p.on('connection',c=>{
+    NL('incoming',c.connectionId,'on',net.on);if(net.peer!==p)return;
+    if(net.on&&net.conn&&net.conn.open){try{c.close();}catch(_){}return;}   // уже идёт бой с другим
+    if(net.conn){try{net.conn.close();}catch(_){}}                           // старая неудачная попытка не должна блокировать новую
+    netBind(c);});
+  p.on('disconnected',()=>{if(net.peer===p&&!net.on)netPeerRecon(p,500);});
   p.on('error',e=>{
-    if(e.type==='unavailable-id'&&(tries||0)<4){netCreate((tries||0)+1);return;}
-    if(!net.on)netStatus('Ошибка сети ('+e.type+'). Проверь интернет и попробуй ещё раз',1);});
+    if(net.peer!==p)return;
+    if(e.type==='unavailable-id'&&!net.hostOpen&&(tries||0)<4){netCreate((tries||0)+1);return;}
+    if(net.on)return;
+    if(net.hostOpen&&e.type!=='browser-incompatible'){netStatus('Код комнаты: <b class="code">'+net.code+'</b><br><small>Связь с сервером пропала — переподключаюсь…</small>');netPeerRecon(p,2000);return;}
+    netStatus('Ошибка сети ('+e.type+'). Проверь интернет и попробуй ещё раз',1);});
 }
+const JOIN_MAX=45000;
 function netJoin(code){
-  code=(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
-  if(code.length!==4){netStatus('Введи код из 4 символов',1);return;}
+  code=(code||'').replace(/\D/g,'');
+  if(code.length!==4){netStatus('Введи код из 4 цифр',1);return;}
   netClose(true);
   if(!window.Peer){netStatus('Онлайн недоступен: библиотека сети не загрузилась',1);return;}
-  net.role='guest';net.code=code;netStatus('Подключаюсь к комнате <b>'+code+'</b>…');
+  net.role='guest';net.code=code;net.joinT0=performance.now();net.joinTry=0;netStatus('Подключаюсь к комнате <b>'+code+'</b>…');
   const p=net.peer=new Peer(undefined,netOpts());
-  p.on('open',()=>netBind(p.connect(NET_PRE+code,{reliable:true,serialization:'json'})));
-  clearTimeout(net.joinTO);net.joinTO=setTimeout(()=>{if(!net.on&&net.role==='guest'&&net.code===code){netClose(true);netStatus('Комната <b>'+code+'</b> не найдена или соперник не отвечает. Проверь код',1);}},12000);
-  p.on('error',e=>{if(!net.on)netStatus(e.type==='peer-unavailable'?'Комната <b>'+code+'</b> не найдена. Проверь код':'Ошибка сети ('+e.type+')',1);});
+  p.on('open',()=>{if(net.peer===p&&!net.conn)netConnectTry();});
+  p.on('disconnected',()=>{if(net.peer===p&&!net.on)netPeerRecon(p,500);});
+  p.on('error',e=>{
+    NL('guest err',e.type);if(net.peer!==p||net.on)return;
+    if(e.type==='browser-incompatible'||e.type==='ssl-unavailable'){netStatus('Ошибка сети ('+e.type+')',1);return;}
+    netRetry();});   // комната не найдена / сеть мигнула — пробуем снова, а не сдаёмся сразу
+}
+function netConnectTry(){
+  const p=net.peer;if(!p||p.destroyed||net.on||net.role!=='guest')return;
+  if(p.disconnected){netPeerRecon(p,0);net.retryT=setTimeout(netConnectTry,1500);return;}
+  net.joinTry++;
+  netBind(p.connect(NET_PRE+net.code,{reliable:true,serialization:'json'}));
+}
+function netRetry(){
+  if(net.role!=='guest'||net.on)return;
+  const code=net.code;
+  if(performance.now()-net.joinT0>JOIN_MAX){netClose(true);netStatus('Комната <b>'+code+'</b> не найдена. Проверь код и что друг ждёт в игре на экране с кодом',1);return;}
+  if(net.conn){try{net.conn.close();}catch(_){}net.conn=null;}
+  netStatus('Ищу комнату <b>'+code+'</b>… (попытка '+(net.joinTry+1)+')<br><small>Если друг свернул игру, чтобы отправить код, — пусть вернётся в неё</small>');
+  clearTimeout(net.retryT);net.retryT=setTimeout(netConnectTry,2000);
 }
 function netBind(c){
-  net.conn=c;const mine=()=>net.conn===c;
-  const opened=()=>{net.on=true;document.body.classList.add('online');netStatus('Соединено! Готовимся к бою…');
+  net.conn=c;const mine=()=>net.conn===c;let opened=false;NL('bind',net.role,c.connectionId);
+  const onOpen=()=>{if(!mine()||opened)return;opened=true;clearTimeout(c._to);net.lastRx=performance.now();net.on=true;document.body.classList.add('online');netStatus('Соединено! Готовимся к бою…');
     netSend({t:'hi',nick,look});};
-  if(c.open)opened();else c.on('open',opened);
+  const fail=()=>{NL('fail',net.role,c.connectionId,'mine',mine(),'opened',opened);if(!mine())return;
+    if(opened){netLost();return;}
+    net.conn=null;try{c.close();}catch(_){}                       // соединение так и не открылось: хост ждёт дальше, гость пробует снова
+    if(net.role==='guest')netRetry();};
+  if(c.open)onOpen();else c.on('open',onOpen);
+  c._to=setTimeout(()=>{if(!opened)fail();},9000);
   net.lastRx=performance.now();
   c.on('data',m=>{if(!mine())return;net.lastRx=performance.now();netOnData(m);});
-  c.on('close',()=>{if(mine())netLost();});c.on('error',()=>{if(mine())netLost();});
+  c.on('close',fail);c.on('error',fail);
 }
-function netLost(){
+document.addEventListener('visibilitychange',()=>{   // вернулись в игру (например, после отправки кода в мессенджере) — сразу восстанавливаем связь
+  if(document.visibilityState==='visible'&&net.peer&&!net.peer.destroyed&&net.peer.disconnected&&!net.on)netPeerRecon(net.peer,0);});
+function netLost(){NL('lost',net.role);
   if(!net.on&&!net.conn)return;
   const wasFight=net.fighting;netClose(true);
   if(appScr==='game'){
@@ -2085,7 +2140,8 @@ $('nCancel').addEventListener('click',()=>{sfx.tap();netClose();netStatus('');})
 $('nCreate').addEventListener('click',()=>{initAudio();sfx.tap();vib(10);saveCfg();netCreate();});
 $('nJoin').addEventListener('click',()=>{initAudio();sfx.tap();vib(10);saveCfg();netJoin($('nCode').value);});
 $('nCode').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();saveCfg();netJoin($('nCode').value);}});
-try{const rm=new URLSearchParams(location.search).get('room');if(rm)$('nCode').value=rm.toUpperCase().slice(0,4);}catch(_){}
+try{const rm=new URLSearchParams(location.search).get('room');if(rm)$('nCode').value=rm.replace(/\D/g,'').slice(0,4);}catch(_){}
+$('nCode').addEventListener('input',e=>{const v=e.target.value.replace(/\D/g,'').slice(0,4);if(v!==e.target.value)e.target.value=v;});   // только цифры
 
 /* ---------- input ---------- */
 function bindBlock(id,type){
@@ -2440,7 +2496,7 @@ function frame(now){
 
 setupFighters();
 requestAnimationFrame(frame);
-window.__rep=()=>({rep,rec});window.__pv=pv;window.__crowd=crowdAu;window.__dbl=()=>cine.double;window.__cineSet=v=>{cine.variant=v;};window.__cineVariant=()=>cine.variant;window.__corrupt=()=>{cine.on=true;document.body.classList.add('cine');fovKick=NaN;shake=NaN;camera.fov=NaN;camera.position.set(NaN,NaN,NaN);player.group.visible=false;mode='over';};window.__cineChance=v=>{CINE_CHANCE=v;};Object.defineProperty(window,'__camera',{get:()=>camera});window.__game={get player(){return player;},get enemy(){return enemy;},get mode(){return mode;},get result(){return lastResult;},startFight,fire,THREE,fx:{refreshScreenFx,noseFx,quake,timeUp,pickZone}};
+window.__rep=()=>({rep,rec});window.__net=()=>net;window.__pv=pv;window.__crowd=crowdAu;window.__dbl=()=>cine.double;window.__cineSet=v=>{cine.variant=v;};window.__cineVariant=()=>cine.variant;window.__corrupt=()=>{cine.on=true;document.body.classList.add('cine');fovKick=NaN;shake=NaN;camera.fov=NaN;camera.position.set(NaN,NaN,NaN);player.group.visible=false;mode='over';};window.__cineChance=v=>{CINE_CHANCE=v;};Object.defineProperty(window,'__camera',{get:()=>camera});window.__game={get player(){return player;},get enemy(){return enemy;},get mode(){return mode;},get result(){return lastResult;},startFight,fire,THREE,fx:{refreshScreenFx,noseFx,quake,timeUp,pickZone}};
 })();
 </script>
 </body>
