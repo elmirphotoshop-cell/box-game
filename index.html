@@ -261,6 +261,7 @@ body:not(.inmenu) .gear,body.incust .gear,body.inctl .gear{display:none}
   -webkit-user-select:text;user-select:text;touch-action:manipulation}
 #ov.end .cfg{display:none}
 #ov.end .onl{display:none}
+#ver{font:600 11px/1 'Roboto Condensed',sans-serif;color:rgba(255,255,255,.45);margin-top:4px;letter-spacing:.5px}
 #ov.netbusy #ovP,#ov.netbusy .cfg,#ov.netbusy #ovB,#ov.netbusy #ovM,#ov.netbusy .onl>button:not(#nCancel),#ov.netbusy .onl input,#ov.netbusy .onl .or{display:none}
 #nCancel{display:none}#ov.netbusy #nCancel{display:inline-block;background:linear-gradient(180deg,#8a8fa8,#4a4f68)!important}
 .panel .onl button{background:linear-gradient(180deg,#3b7bff,#1b3fae)}
@@ -346,7 +347,7 @@ body.inmenu #png,body.cine #png,body.phonerep #png{display:none!important}
 
 <div id="menu" class="scr">
   <div class="col pn">
-    <h1 class="ttl">БОКС-БАМ<small>УЛИЧНЫЙ БОЙ</small></h1>
+    <h1 class="ttl">БОКС-БАМ<small>УЛИЧНЫЙ БОЙ</small></h1><div id="ver"></div>
     <button class="mbtn main" id="mStart">НАЧАТЬ</button>
     <button class="mbtn" id="mCust">КАСТОМИЗАЦИЯ</button>
   </div>
@@ -852,7 +853,7 @@ const ARM_P={L1:.85,L2:.85},ARM_E={L1:.8,L2:.78};     // длины сегмен
 const PSH=[V(-.5,2.0,.4),V(.5,2.0,.4)];       // ShoulderPivot игрока: снизу и сбоку от камеры, вне кадра
 const HEAD_T=V(0,2.75,-.85),BODY_T=V(0,1.8,-.72);
 const SH=[V(-.62,2.05,0),V(.62,2.05,0)];
-const STANCE_RY=-.42,_UPY=new THREE.Vector3(0,1,0);   // боксёрская стойка всем телом (вид со стороны): левое плечо вперёд, корпус развёрнут ~25°
+const STANCE_RY=-35*Math.PI/180,_UPY=new THREE.Vector3(0,1,0);   // боксёрская стойка всем телом (вид со стороны): левое плечо вперёд, корпус развёрнут ~25°
 const IDLE_P=[V(-.5,2.3,-1.0),V(.52,2.2,-.72)],IDLE_E=[V(-.42,2.35,-.9),V(.44,2.3,-.64)];   // правосторонняя стойка: левая рука впереди, правая у подбородка
 const HI_P=[V(-.24,2.64,-.6),V(.22,2.62,-.52)],HI_E=[V(-.22,2.62,-.84),V(.22,2.6,-.7)];   // блок головы: та же стойка, но руки плотно к лицу
 const LO_P=[V(-.38,2.02,-.66),V(.34,1.98,-.56)],LO_E=[V(-.28,1.74,-.62),V(.28,1.72,-.54)];   // блок корпуса: руки прижаты к рёбрам, без приседа
@@ -1948,7 +1949,23 @@ $('ovB').addEventListener('click',()=>{
 /* ---------- ОНЛАЙН-ДУЭЛЬ (P2P через WebRTC, библиотека PeerJS) ----------
    Комната = 4-значный код. Каждый телефон управляет своим бойцом и сам решает, попал ли удар по НЕМУ (блок/парирование честные),
    результат удара отправляется атакующему. Позиции, блок, HP и стамина синхронизируются 20 раз в секунду. */
-const NET_PRE='bxbam-v2-';
+const NET_PRE='bxbam-room-';   // формат комнат больше не меняется между версиями — иначе старая и новая версия не находят друг друга
+const BUILD='2026-12-01b';   // меняется с каждым обновлением игры
+function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
+  try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
+}
+(function checkUpdate(){   // браузер телефона мог взять страницу из кэша — проверяем, нет ли на сервере версии новее, и тихо перезагружаемся
+  try{$('ver').textContent='версия '+BUILD;}catch(_){}
+  if(!/^https?:/.test(location.protocol))return;
+  const url=location.pathname+(location.search?location.search+'&':'?')+'_v='+Date.now();
+  fetch(url,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
+    const m=/const BUILD='([^']+)'/.exec(t||'');if(!m||m[1]===BUILD)return;
+    let done=null;try{done=sessionStorage.getItem('bb_upd');}catch(_){}
+    if(done===m[1])return;try{sessionStorage.setItem('bb_upd',m[1]);}catch(_){}
+    if(!net.conn&&!net.on)freshReload(m[1]);
+  }).catch(()=>{});
+})();
+const NET_VER=3;                // версия сетевого протокола: если у соперников разная — честно говорим «обновите страницу»
 const net={on:false,role:null,peer:null,conn:null,code:'',rnick:'Соперник',rlook:null,remote:null,tgt:V(0,0,-1),sendT:0,pingT:0,ping:0,aid:0,atks:{},meReady:false,themReady:false,fighting:false};
 function netOpts(){
   let q=null;try{q=new URLSearchParams(location.search).get('peer');}catch(_){}
@@ -2027,7 +2044,7 @@ function netRetry(){
 function netBind(c){
   net.conn=c;const mine=()=>net.conn===c;let opened=false;NL('bind',net.role,c.connectionId);
   const onOpen=()=>{if(!mine()||opened)return;opened=true;clearTimeout(c._to);net.lastRx=performance.now();net.on=true;document.body.classList.add('online');netStatus('Соединено! Готовимся к бою…');
-    netSend({t:'hi',nick,look});};
+    netSend({t:'hi',nick,look,v:NET_VER,b:BUILD});};
   const fail=()=>{NL('fail',net.role,c.connectionId,'mine',mine(),'opened',opened);if(!mine())return;
     if(opened){netLost();return;}
     net.conn=null;try{c.close();}catch(_){}                       // соединение так и не открылось: хост ждёт дальше, гость пробует снова
@@ -2041,6 +2058,7 @@ function netBind(c){
 document.addEventListener('visibilitychange',()=>{   // вернулись в игру (например, после отправки кода в мессенджере) — сразу восстанавливаем связь
   if(document.visibilityState==='visible'&&net.peer&&!net.peer.destroyed&&net.peer.disconnected&&!net.on)netPeerRecon(net.peer,0);});
 function netLost(){NL('lost',net.role);
+  if(net.bad){const t=net.bad;netClose(true);net.bad=null;netStatus(t,1);return;}
   if(!net.on&&!net.conn)return;
   const wasFight=net.fighting;netClose(true);
   if(appScr==='game'){
@@ -2087,7 +2105,9 @@ function netReport(m){if(net.on)netSend(Object.assign({t:'r'},m));}
 function netOnData(m){
   if(!m||typeof m!=='object')return;
   switch(m.t){
-    case 'hi':net.rnick=String(m.nick||'Соперник').slice(0,12);net.rlook=m.look||null;
+    case 'hi':if(m.v!==NET_VER){const mine=NET_VER>(m.v||0),txt=mine?'У соперника старая версия игры. Пусть обновит страницу (потяни вниз или закрой и открой заново)':'У тебя старая версия игры — обновляю страницу…';
+        net.bad=txt;netStatus(txt,1);setTimeout(()=>{netClose(true);net.bad=null;netStatus(txt,1);if(!mine)freshReload();},1500);break;}   // даём сопернику тоже получить «привет» и увидеть причину
+      net.rnick=String(m.nick||'Соперник').slice(0,12);net.rlook=m.look||null;
       if(net.role==='host'){netSend({t:'go'});netStartFight();}
       break;
     case 'go':netStartFight();break;
