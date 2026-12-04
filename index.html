@@ -2003,7 +2003,7 @@ $('ovB').addEventListener('click',()=>{
    Комната = 4-значный код. Каждый телефон управляет своим бойцом и сам решает, попал ли удар по НЕМУ (блок/парирование честные),
    результат удара отправляется атакующему. Позиции, блок, HP и стамина синхронизируются 20 раз в секунду. */
 const NET_PRE='bxbam-room-';   // формат комнат больше не меняется между версиями — иначе старая и новая версия не находят друг друга
-const BUILD='2026-12-01f';   // меняется с каждым обновлением игры
+const BUILD='2026-12-04a';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
@@ -2019,7 +2019,7 @@ function freshReload(tag){   // перезагрузка в обход кэша:
   }).catch(()=>{});
 })();
 const NET_VER=3;                // версия сетевого протокола: если у соперников разная — честно говорим «обновите страницу»
-const net={on:false,role:null,peer:null,conn:null,code:'',rnick:'Соперник',rlook:null,remote:null,tgt:V(0,0,-1),sendT:0,pingT:0,ping:0,aid:0,atks:{},meReady:false,themReady:false,fighting:false};
+const net={tv:V(0,0,0),on:false,role:null,peer:null,conn:null,code:'',rnick:'Соперник',rlook:null,remote:null,tgt:V(0,0,-1),sendT:0,pingT:0,ping:0,aid:0,atks:{},meReady:false,themReady:false,fighting:false};
 function netOpts(){
   let q=null;try{q=new URLSearchParams(location.search).get('peer');}catch(_){}
   if(q){const [h,p]=q.split(':');return{host:h,port:+p||9000,path:'/',secure:false,debug:0};}   // свой сервер (для отладки)
@@ -2031,7 +2031,8 @@ function netStatus(html,err){const el=$('netSt');el.innerHTML=html;el.className=
 function netSend(m){try{if(net.conn&&net.conn.open)net.conn.send(m);}catch(_){}}
 function netClose(quiet){
   if(net.conn&&net.conn.open&&!quiet)netSend({t:'bye'});
-  clearTimeout(net.retryT);clearTimeout(net.joinTO);clearTimeout(net.hostRT);clearTimeout(net.fbT);clearInterval(net.mqJoinI);
+  clearTimeout(net.retryT);clearTimeout(net.joinTO);clearTimeout(net.hostRT);clearTimeout(net.fbT);clearInterval(net.mqJoinI);net.mqJoinI=null;clearInterval(net.upI);
+  try{if(net.upConn)net.upConn.close();}catch(_){}net.upConn=null;net.relayGid=null;
   try{if(net.conn)net.conn.close();}catch(_){}try{if(net.peer)net.peer.destroy();}catch(_){}
   try{if(net.mq)net.mq.end();}catch(_){}net.mq=null;net.mqReady=false;net.mqFail=false;net.mqStarted=false;net.mqConn=null;net.mqConns={};
   net.on=false;net.fighting=false;net.conn=null;net.peer=null;net.role=null;net.remote=null;net.meReady=net.themReady=false;
@@ -2076,51 +2077,95 @@ function MqConn(h,outTopic,id){   // «соединение» через сер�
     close(){if(c.closed)return;c.closed=true;c.open=false;try{h.client.publish(outTopic,JSON.stringify({id,x:1}));}catch(_){}c._emit('close');}};
   return c;
 }
+function mqConnectAll(onReady,onAllFail){   // подключаемся ко ВСЕМ ретрансляторам сразу — используется тот, через который ответ придёт первым (самый быстрый)
+  const list=mqServers(),hs=[];let fails=0;
+  const fail=h=>{if(h.failed)return;h.failed=true;h.end();if(++fails>=list.length)onAllFail&&onAllFail();};
+  const all={hs,end(){for(const h of hs)h.end();},keepOnly(k){for(const h of hs)if(h!==k)h.end();}};
+  if(!window.mqtt){setTimeout(()=>onAllFail&&onAllFail(),0);return all;}
+  for(const url of list){
+    const h={client:null,ended:false,url,end(){h.ended=true;try{if(h.client)h.client.end(true);}catch(_){}}};hs.push(h);
+    let c=null,ok=false;
+    try{c=mqtt.connect(url,{clientId:'bxb_'+Math.random().toString(36).slice(2,10),clean:true,connectTimeout:6000,reconnectPeriod:2000,keepalive:20});}catch(_){fail(h);continue;}
+    h.client=c;
+    const to=setTimeout(()=>{if(!ok)fail(h);},8000);
+    c.on('connect',()=>{if(ok||h.ended)return;ok=true;clearTimeout(to);NL('mq ready',url);onReady(h);});
+    c.on('error',()=>{if(!ok){clearTimeout(to);fail(h);}});
+  }
+  return all;
+}
 function mqHostStart(){
   const code=net.code;net.mqConns={};
-  net.mq=mqConnect(h=>{
+  net.mq=mqConnectAll(h=>{
     if(net.code!==code||net.role!=='host')return;
     net.mqReady=true;h.client.subscribe(MQ_ROOT+code+'/h');
     h.client.on('message',(t,buf)=>{
       const o=mqParse(buf);if(!o||!o.id||net.code!==code)return;
-      const gt=MQ_ROOT+code+'/g/'+o.id;
+      const gt=MQ_ROOT+code+'/g/'+o.id,cur=net.mqConns[o.id];
       if(o.t==='join'){
-        if(net.on&&net.conn&&net.conn.open&&!(net.conn.relay&&net.conn.connectionId==='mq_'+o.id)){h.client.publish(gt,JSON.stringify({t:'busy'}));return;}
-        if(net.mqConns[o.id]&&!net.mqConns[o.id].closed){h.client.publish(gt,JSON.stringify({t:'acc'}));return;}   // повтор запроса — подтверждаем ещё раз
+        if(cur&&!cur.closed){if(cur.h===h)h.client.publish(gt,JSON.stringify({t:'acc'}));return;}   // подтверждаем только через выбранный (самый быстрый) сервер
+        if(net.on&&net.conn&&net.conn.open){h.client.publish(gt,JSON.stringify({t:'busy'}));return;}
         if(net.conn){try{net.conn.close();}catch(_){}}
-        const c=net.mqConns[o.id]=MqConn(h,gt,o.id);
+        const c=net.mqConns[o.id]=MqConn(h,gt,o.id);c.h=h;net.relayGid=o.id;
         h.client.publish(gt,JSON.stringify({t:'acc'}));
+        setTimeout(()=>{if(net.mq&&net.mqConns[o.id]===c)net.mq.keepOnly(h);},4000);
         netBind(c);c.open=true;c._emit('open');return;}
-      const c=net.mqConns[o.id];if(!c||c.closed)return;
-      if(o.x){c.closed=true;c.open=false;c._emit('close');return;}
-      if(o.m!==undefined)c._emit('data',o.m);
+      if(!cur||cur.closed||cur.h!==h)return;
+      if(o.x){cur.closed=true;cur.open=false;cur._emit('close');return;}
+      if(o.m!==undefined)cur._emit('data',o.m);
     });
     if(!net.on)netHostWaiting();
   },()=>{net.mqFail=true;if(!net.hostOpen&&!net.on)netStatus('Не удаётся связаться с сервером игры. Проверь интернет и попробуй ещё раз',1);});
 }
-function netFallback(){   // гость: прямое соединение не вышло — заходим через ретранслятор
+function netFallback(){   // гость: прямое соединение не вышло — заходим через ретранслятор (самый быстрый из доступных)
   if(net.role!=='guest'||net.on||net.mqStarted)return;
-  net.mqStarted=true;const code=net.code,id=Math.random().toString(36).slice(2,10);
+  net.mqStarted=true;const code=net.code,id=net.gid;const ready=[];
   NL('fallback start');
-  net.mq=mqConnect(h=>{
+  const ht=MQ_ROOT+code+'/h',gt=MQ_ROOT+code+'/g/'+id;
+  const ask=()=>{if(net.on||net.code!==code){clearInterval(net.mqJoinI);return;}if(performance.now()-net.joinT0>JOIN_MAX){clearInterval(net.mqJoinI);netRetry();return;}
+    for(const h of ready)if(!h.ended)try{h.client.publish(ht,JSON.stringify({id,t:'join'}));}catch(_){}};
+  net.mq=mqConnectAll(h=>{
     if(net.code!==code||net.role!=='guest')return;
-    net.mqReady=true;const gt=MQ_ROOT+code+'/g/'+id,ht=MQ_ROOT+code+'/h';
+    net.mqReady=true;
     h.client.on('message',(t,buf)=>{
       const o=mqParse(buf);if(!o||net.code!==code)return;
       if(o.t==='acc'){
         if(net.on||net.mqConn)return;
         clearTimeout(net.retryT);clearInterval(net.mqJoinI);
         if(net.conn){const old=net.conn;net.conn=null;try{old.close();}catch(_){}}
-        const c=net.mqConn=MqConn(h,ht,id);netBind(c);c.open=true;c._emit('open');return;}
+        const c=net.mqConn=MqConn(h,ht,id);c.h=h;
+        setTimeout(()=>{if(net.mq&&net.mqConn===c)net.mq.keepOnly(h);},4000);
+        netBind(c);c.open=true;c._emit('open');return;}
       if(o.t==='busy'){if(!net.on){clearInterval(net.mqJoinI);netClose(true);netStatus('В комнате <b>'+code+'</b> уже идёт бой',1);}return;}
-      const c=net.mqConn;if(!c||c.closed)return;
+      const c=net.mqConn;if(!c||c.closed||c.h!==h)return;
       if(o.x){c.closed=true;c.open=false;c._emit('close');return;}
       if(o.m!==undefined)c._emit('data',o.m);
     });
-    h.client.subscribe(gt,()=>{
-      const ask=()=>{if(net.on||net.code!==code){clearInterval(net.mqJoinI);return;}if(performance.now()-net.joinT0>JOIN_MAX){clearInterval(net.mqJoinI);netRetry();return;}try{h.client.publish(ht,JSON.stringify({id,t:'join'}));}catch(_){}};
-      ask();clearInterval(net.mqJoinI);net.mqJoinI=setInterval(ask,2500);});
+    h.client.subscribe(gt,()=>{ready.push(h);ask();if(!net.mqJoinI)net.mqJoinI=setInterval(ask,2500);});
   },()=>{net.mqFail=true;});
+}
+/* игра идёт через сервер — продолжаем пробовать прямое соединение и, как только оно появится, тихо переходим на него (пинг падает в разы) */
+function netUpgradeTry(){
+  if(!net.on||!net.relay||net.role!=='guest'||net.upConn)return;
+  const p=net.peer;if(!p||p.destroyed)return;
+  if(p.disconnected){netPeerRecon(p,0);return;}
+  if(++net.upTries>15){clearInterval(net.upI);return;}
+  NL('upgrade try',net.upTries);
+  netUpgradeBind(p.connect(NET_PRE+net.code,{reliable:true,serialization:'json',metadata:{gid:net.gid}}));
+}
+function netUpgradeBind(c){
+  if(net.upConn&&net.upConn!==c){try{net.upConn.close();}catch(_){}}
+  net.upConn=c;let done=false;
+  const to=setTimeout(()=>{if(!done&&net.upConn===c){net.upConn=null;try{c.close();}catch(_){}}},9000);
+  c.on('open',()=>{
+    if(done||!net.on||net.upConn!==c)return;done=true;clearTimeout(to);
+    const old=net.conn;if(old){old._replaced=true;old._repAt=performance.now();}
+    net.conn=c;net.relay=false;net.upConn=null;clearInterval(net.upI);net.lastRx=performance.now();
+    NL('upgraded to direct');
+    setTimeout(()=>{if(net.conn===c&&net.mq){try{net.mq.end();}catch(_){}net.mq=null;}},4000);   // сервер нужен ещё пару секунд — долетают последние сообщения
+  });
+  c.on('data',m=>{if(!net.on)return;net.lastRx=performance.now();netOnData(m);});
+  const bad=()=>{clearTimeout(to);if(net.conn===c)netLost();else if(net.upConn===c)net.upConn=null;};
+  c.on('close',bad);c.on('error',bad);
 }
 function netCreate(tries){
   netClose(true);
@@ -2131,10 +2176,11 @@ function netCreate(tries){
   p.on('open',()=>{if(net.peer!==p)return;const first=!net.hostOpen;net.hostOpen=true;if(first||!net.on)netHostWaiting();});
   p.on('connection',c=>{
     NL('incoming',c.connectionId,'on',net.on);if(net.peer!==p)return;
+    if(net.on&&net.relay&&c.metadata&&c.metadata.gid&&c.metadata.gid===net.relayGid){netUpgradeBind(c);return;}   // тот же соперник пробился напрямую — переходим
     if(net.on&&net.conn&&net.conn.open){try{c.close();}catch(_){}return;}   // уже идёт бой с другим
     if(net.conn){try{net.conn.close();}catch(_){}}                           // старая неудачная попытка не должна блокировать новую
     netBind(c);});
-  p.on('disconnected',()=>{if(net.peer===p&&!net.on)netPeerRecon(p,500);});
+  p.on('disconnected',()=>{if(net.peer===p&&(!net.on||net.relay))netPeerRecon(p,500);});
   p.on('error',e=>{
     if(net.peer!==p)return;
     if(e.type==='unavailable-id'&&!net.hostOpen&&!net.mqReady&&(tries||0)<4){netCreate((tries||0)+1);return;}
@@ -2150,11 +2196,11 @@ function netJoin(code){
   if(code.length!==4){netStatus('Введи код из 4 цифр',1);return;}
   netClose(true);
   if(!window.Peer){netStatus('Онлайн недоступен: библиотека сети не загрузилась',1);return;}
-  net.role='guest';net.code=code;net.joinT0=performance.now();net.joinTry=0;netStatus('Подключаюсь к комнате <b>'+code+'</b>…');
+  net.role='guest';net.code=code;net.joinT0=performance.now();net.joinTry=0;net.gid=Math.random().toString(36).slice(2,10);netStatus('Подключаюсь к комнате <b>'+code+'</b>…');
   clearTimeout(net.fbT);net.fbT=setTimeout(netFallback,4000);   // если за 6 с напрямую не вышло — параллельно заходим через ретранслятор
   const p=net.peer=new Peer(undefined,netOpts());
   p.on('open',()=>{if(net.peer===p&&!net.conn)netConnectTry();});
-  p.on('disconnected',()=>{if(net.peer===p&&!net.on)netPeerRecon(p,500);});
+  p.on('disconnected',()=>{if(net.peer===p&&(!net.on||net.relay))netPeerRecon(p,500);});
   p.on('error',e=>{
     NL('guest err',e.type);if(net.peer!==p||net.on)return;
     if(e.type!=='peer-unavailable')netFallback();   // сервер прямых соединений недоступен — сразу через ретранслятор
@@ -2164,7 +2210,7 @@ function netConnectTry(){
   const p=net.peer;if(!p||p.destroyed||net.on||net.role!=='guest')return;
   if(p.disconnected){netPeerRecon(p,0);net.retryT=setTimeout(netConnectTry,1500);return;}
   net.joinTry++;
-  netBind(p.connect(NET_PRE+net.code,{reliable:true,serialization:'json'}));
+  netBind(p.connect(NET_PRE+net.code,{reliable:true,serialization:'json',metadata:{gid:net.gid}}));
 }
 function netRetry(){
   if(net.role!=='guest'||net.on)return;
@@ -2178,16 +2224,16 @@ function netRetry(){
 function netBind(c){
   net.conn=c;const mine=()=>net.conn===c;let opened=false;NL('bind',net.role,c.connectionId);
   const onOpen=()=>{if(!mine()||opened)return;opened=true;clearTimeout(c._to);clearTimeout(net.fbT);clearInterval(net.mqJoinI);
-    net.relay=!!c.relay;if(!c.relay&&net.role==='guest'&&net.mq&&!net.mqConn){try{net.mq.end();}catch(_){}net.mq=null;}net.lastRx=performance.now();net.on=true;document.body.classList.add('online');netStatus('Соединено! Готовимся к бою…');
+    net.relay=!!c.relay;if(c.relay&&net.role==='guest'){net.upTries=0;clearInterval(net.upI);net.upI=setInterval(netUpgradeTry,4000);setTimeout(netUpgradeTry,800);}if(!c.relay&&net.role==='guest'&&net.mq&&!net.mqConn){try{net.mq.end();}catch(_){}net.mq=null;}net.lastRx=performance.now();net.on=true;document.body.classList.add('online');netStatus('Соединено! Готовимся к бою…');
     netSend({t:'hi',nick,look,v:NET_VER,b:BUILD});};
-  const fail=()=>{NL('fail',net.role,c.connectionId,'mine',mine(),'opened',opened);if(!mine())return;
+  const fail=()=>{NL('fail',net.role,c.connectionId,'mine',mine(),'opened',opened);if(!mine()||c._replaced)return;
     if(opened){netLost();return;}
     net.conn=null;try{c.close();}catch(_){}                       // соединение так и не открылось: хост ждёт дальше, гость пробует снова
     if(net.role==='guest')netRetry();};
   if(c.open)onOpen();else c.on('open',onOpen);
   c._to=setTimeout(()=>{if(!opened)fail();},9000);
   net.lastRx=performance.now();
-  c.on('data',m=>{if(!mine())return;net.lastRx=performance.now();netOnData(m);});
+  c.on('data',m=>{if(!mine()&&!(c._replaced&&performance.now()-c._repAt<4500))return;net.lastRx=performance.now();netOnData(m);});
   c.on('close',fail);c.on('error',fail);
 }
 document.addEventListener('visibilitychange',()=>{   // вернулись в игру (например, после отправки кода в мессенджере) — сразу восстанавливаем связь
@@ -2220,8 +2266,8 @@ function netRematch(){
 function netTick(rdt){
   if(!net.on||!player)return;
   net.sendT-=rdt;net.pingT-=rdt;
-  if(net.sendT<=0){net.sendT=.05;const p=player;
-    netSend({t:'s',x:+p.pos.x.toFixed(3),z:+p.pos.z.toFixed(3),mx:p.mvx,my:p.mvy,wb:p.wantBlock,hh:p.headHp,bh:p.bodyHp,st:p.stamina,ge:p.guardE,gl:p.guardLock,ex:p.exhaustT,cu:[p.cutN.L,p.cutN.R],ko:p.state==='ko'});}
+  if(net.sendT<=0){net.sendT=.033;const p=player;   // 30 раз в секунду
+    netSend({t:'s',x:+p.pos.x.toFixed(3),z:+p.pos.z.toFixed(3),vx:+(p.sx||0).toFixed(2),vz:+(p.sz||0).toFixed(2),mx:p.mvx,my:p.mvy,wb:p.wantBlock,hh:p.headHp,bh:p.bodyHp,st:p.stamina,ge:p.guardE,gl:p.guardLock,ex:p.exhaustT,cu:[p.cutN.L,p.cutN.R],ko:p.state==='ko'});}
   if(net.pingT<=0){net.pingT=1;netSend({t:'pi',ts:performance.now()});}
   if(performance.now()-net.lastRx>4500)netLost();   // соперник молчит — связь потеряна
 }
@@ -2232,8 +2278,10 @@ function netDrive(){
 }
 function netCorrect(dt){
   const r=net.remote,e=enemy;if(!r||!e||e.state==='ko')return;
-  const k=1-Math.exp(-dt*9);e.pos.x+=(net.tgt.x-e.pos.x)*k;e.pos.z+=(net.tgt.z-e.pos.z)*k;   // мягкая коррекция к позиции из сети
-  if(Math.hypot(net.tgt.x-e.pos.x,net.tgt.z-e.pos.z)>2.5)e.pos.set(net.tgt.x,0,net.tgt.z);
+  // где соперник СЕЙЧАС: последняя позиция + скорость × (возраст пакета + полпинга) — компенсация задержки сети
+  const lead=Math.min(.22,(performance.now()-(net.rxT||0))/1000+(net.ping||0)/2000),tx=net.tgt.x+net.tv.x*lead,tz=net.tgt.z+net.tv.z*lead;
+  const k=1-Math.exp(-dt*14);e.pos.x+=(tx-e.pos.x)*k;e.pos.z+=(tz-e.pos.z)*k;
+  if(Math.hypot(tx-e.pos.x,tz-e.pos.z)>2.5)e.pos.set(tx,0,tz);
 }
 /* защищающийся (этот телефон) сообщает атакующему, чем закончился его удар */
 function netReport(m){if(net.on)netSend(Object.assign({t:'r'},m));}
@@ -2251,7 +2299,7 @@ function netOnData(m){
     case 'bye':netLost();break;
     case 'pi':netSend({t:'po',ts:m.ts});break;
     case 'po':net.ping=Math.round(performance.now()-m.ts);{const el=$('png');el.textContent=net.ping+' мс'+(net.relay?' · через сервер':'');el.className=net.ping>160?'bad':net.ping>90?'mid':'';}break;
-    case 's':{net.remote=m;net.tgt.set(-m.x,0,-m.z);   // мир соперника повёрнут на 180°
+    case 's':{net.remote=m;net.tgt.set(-m.x,0,-m.z);net.tv.set(-(m.vx||0),0,-(m.vz||0));net.rxT=performance.now();   // мир соперника повёрнут на 180°
       const e=enemy;if(!e||e.state==='ko')break;
       e.headHp=m.hh;e.bodyHp=m.bh;e.stamina=m.st;e.guardE=m.ge;e.guardLock=m.gl;e.exhaustT=m.ex;
       if(m.cu&&(e.cutN.L!==m.cu[0]||e.cutN.R!==m.cu[1])){e.cutN.L=m.cu[0];e.cutN.R=m.cu[1];e.cutsDirty=true;}
