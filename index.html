@@ -374,6 +374,14 @@ body.lefty #blk .bb{left:calc((1 - var(--x,.09))*100%)}
 #eye .lid.t{top:0;border-radius:0 0 50% 50%/0 0 34% 34%}
 #eye .lid.b{bottom:0;border-radius:50% 50% 0 0/34% 34% 0 0}
 #eye .iris{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(0,0,0,0) 0%,rgba(0,0,0,.55) 55%,#000 100%)}
+#cust .panel2{display:flex;flex-direction:column;gap:8px;align-self:stretch;height:auto;max-height:none;box-sizing:border-box}
+#cust .ctabs{display:flex;gap:5px;flex:none}
+#cust .ctabs button{flex:1;font:inherit;font-weight:700;font-size:clamp(10px,3vh,13px);letter-spacing:1px;color:#cfe0ff;background:rgba(255,255,255,.08);border:1px solid rgba(160,200,255,.35);border-radius:9px;padding:6px 2px;cursor:pointer}
+#cust .ctabs button.on{color:#fff;background:linear-gradient(180deg,#4aa0ff,#1c54d8);border-color:#fff}
+#cust .cbody{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:12px;padding-right:4px;-webkit-overflow-scrolling:touch}
+#cust .csec h3{margin-bottom:6px}
+.sw button.none{background:repeating-linear-gradient(45deg,#2a2d38 0 6px,#3a3f4e 6px 12px);color:#fff;font-weight:700}
+#cust .ptext{margin-top:8px;width:100%;font:inherit;font-weight:700;font-size:16px;letter-spacing:2px;text-transform:uppercase;padding:7px 10px;border-radius:10px;border:2px solid rgba(160,200,255,.5);background:rgba(0,0,0,.35);color:#fff;-webkit-user-select:text;user-select:text}
 #ov.end .cfg{display:none}
 #ov.end .onl{display:none}
 #ver{font:600 11px/1 'Roboto Condensed',sans-serif;color:rgba(255,255,255,.45);margin-top:4px;letter-spacing:.5px}
@@ -494,10 +502,8 @@ body.inmenu #png,body.cine #png,body.phonerep #png{display:none!important}
   <div class="hint">↔ <b>Крути персонажа</b> пальцем влево и вправо</div>
   <div class="panel2 pn">
     <h2>КАСТОМИЗАЦИЯ</h2>
-    <div><h3>ПРИЧЁСКА</h3><div class="chips" id="swHr"></div></div>
-    <div><h3>ХУДИ</h3><div class="sw" id="swH"></div></div>
-    <div><h3>ПЕРЧАТКИ · ЦВЕТ</h3><div class="sw" id="swG"></div></div>
-    <div><h3>ПЕРЧАТКИ · ПОЛОСА</h3><div class="sw" id="swA"></div></div>
+    <div class="ctabs"><button data-t="look" class="on">ВНЕШНОСТЬ</button><button data-t="wear">ОДЕЖДА</button><button data-t="acc">АКСЕССУАРЫ</button><button data-t="glv">ПЕРЧАТКИ</button></div>
+    <div class="cbody" id="custBody"></div>
     <button class="mbtn main back" id="cBack">ГОТОВО</button>
   </div>
 </div>
@@ -908,15 +914,78 @@ const LEVELS=[
   {name:'Король Нокаут',hairStyle:'wavy',skin:0xffd9b8,hoodie:0x5a2a7a,pants:0x55505e,hair:0xe3cf86,beard:0xf0e2b0,shoes:0xffd23f}
 ];
 /* внешний вид игрока (настраивается в «Кастомизации», хранится в localStorage) */
-const HOODIES={black:{n:'Чёрное',c:0x1b1c20,str:0xffffff},white:{n:'Белое',c:0xf1f1f4,str:0x8a8a96}};
+const HOODIES={black:{n:'Чёрный',c:0x1b1c20,str:0xffffff},white:{n:'Белый',c:0xf1f1f4,str:0x8a8a96},gray:{n:'Серый',c:0x6a6c72,str:0xffffff},red:{n:'Красный',c:0xa3212c,str:0xffffff},
+  navy:{n:'Тёмно-синий',c:0x1c2c56,str:0xffffff},green:{n:'Хаки',c:0x4a5a34,str:0xf0e8d0},yellow:{n:'Жёлтый',c:0xe0b020,str:0x222222},purple:{n:'Фиолетовый',c:0x55306e,str:0xffffff}};
 const GLOVE_COL={black:{n:'Чёрные',c:0x1c1c22},red:{n:'Красные',c:0xc9202c},blue:{n:'Синие',c:0x2459d6},white:{n:'Белые',c:0xf0f0f2},gold:{n:'Золотые',c:0xe0a800},green:{n:'Зелёные',c:0x1fa84a}};
 const GLOVE_ACC={orange:{n:'Оранжевая',c:0xff7a1f},white:{n:'Белая',c:0xf2f2f6},red:{n:'Красная',c:0xe0283a},cyan:{n:'Голубая',c:0x2ec4ff},black:{n:'Чёрная',c:0x15151a}};
 const HAIRS={buzz:'Бэйзкат',curly:'Кудряшки',wavy:'Волнистые',long:'Длинные',dreads:'Дреды'};
-let look={hoodie:'black',glove:'black',acc:'orange',hair:'buzz'};
-try{const l=JSON.parse(localStorage.getItem('bb_look')||'null');if(l){if(HOODIES[l.hoodie])look.hoodie=l.hoodie;if(GLOVE_COL[l.glove])look.glove=l.glove;if(GLOVE_ACC[l.acc])look.acc=l.acc;if(HAIRS[l.hair])look.hair=l.hair;}}catch(_){}
-function playerCfg(L){L=L||look;const h=HOODIES[L.hoodie]||HOODIES.black;
-  return{skin:0xffc79a,hoodie:h.c,strC:h.str,pants:0x16161a,hair:0x1a130e,hairStyle:HAIRS[L.hair]?L.hair:'buzz',calm:true,beard:null,shoes:0xffffff,gloveC:(GLOVE_COL[L.glove]||GLOVE_COL.black).c,gloveA:(GLOVE_ACC[L.acc]||GLOVE_ACC.orange).c};}
-const lookKey=()=>look.hoodie+'|'+look.glove+'|'+look.acc+'|'+look.hair;
+/* новые параметры образа */
+const SKINS={light:{n:'Светлая',c:0xffc79a},fair:{n:'Бледная',c:0xf6d6c0},tan:{n:'Загар',c:0xe0a878},olive:{n:'Оливковая',c:0xc4905e},brown:{n:'Смуглая',c:0x8d5a3b},dark:{n:'Тёмная',c:0x5c3a26}};
+const HAIRCOL={black:{n:'Чёрные',c:0x1a130e},brown:{n:'Каштановые',c:0x5a3520},red:{n:'Рыжие',c:0xb0481c},blond:{n:'Блонд',c:0xdcbc72},gray:{n:'Седые',c:0xa8a8ac},pink:{n:'Розовые',c:0xff5fa8},blue:{n:'Синие',c:0x3a7bff}};
+const BEARDS={none:'Нет',stubble:'Щетина',mustache:'Усы',full:'Борода',goatee:'Эспаньолка'};
+const BROWS={normal:'Обычные',thick:'Густые',thin:'Тонкие',uni:'Сросшиеся'};
+const EYES={dark:{n:'Тёмные',c:0x151515},brown:{n:'Карие',c:0x5a3218},blue:{n:'Голубые',c:0x2f78d8},green:{n:'Зелёные',c:0x2f8a42},gray:{n:'Серые',c:0x6a7a88}};
+const FACEX={none:'Нет',scar:'Шрам на брови',plaster:'Пластырь на носу',both:'Шрам и пластырь'};
+const TOPS={hoodie:'Худи',hoodieUp:'Худи с капюшоном',track:'Олимпийка',tee:'Футболка',tank:'Майка',bare:'Торс с бинтами'};
+const PRINTS={none:'Нет',tag:'Граффити',num:'Номер 13',skull:'Череп',bolt:'Молния',text:'Свой текст'};
+const BOTTOMS={cargo:'Карго',joggers:'Джоггеры',shorts:'Боксёрские шорты'};
+const BOTCOL={black:{n:'Чёрные',c:0x16161a},gray:{n:'Серые',c:0x55575e},navy:{n:'Синие',c:0x1e2a4a},olive:{n:'Хаки',c:0x4a5232},red:{n:'Красные',c:0x8e1d26},white:{n:'Белые',c:0xe8e8ea}};
+const SHOES={sneakers:'Кроссовки',hightops:'Кеды',boxing:'Боксёрки'};
+const SHOECOL={white:{n:'Белые',c:0xffffff},black:{n:'Чёрные',c:0x222228},red:{n:'Красные',c:0xc22432},blue:{n:'Синие',c:0x2a5ad6},yellow:{n:'Жёлтые',c:0xf0c020}};
+const LACECOL={auto:{n:'Авто',c:-1},white:{n:'Белые',c:0xf4f4f4},black:{n:'Чёрные',c:0x1a1a1e},red:{n:'Красные',c:0xe0283a},yellow:{n:'Жёлтые',c:0xffd23a}};
+const HEADACC={none:'Нет',band:'Повязка',cap:'Кепка назад',beanie:'Шапка'};
+const ACCCOL={red:{n:'Красный',c:0xc8202c},black:{n:'Чёрный',c:0x1c1c20},white:{n:'Белый',c:0xeeeeee},blue:{n:'Синий',c:0x2459d6},yellow:{n:'Жёлтый',c:0xe8b820},green:{n:'Зелёный',c:0x2f8a42}};
+const ONOFF={no:'Нет',yes:'Да'};
+const WRAPS={none:'Нет',white:'Белые',red:'Красные',black:'Чёрные'};
+const GPAT={plain:'Однотонные',flames:'Пламя',checker:'Клетка',stripes:'Полосы',stars:'Звёзды',graffiti:'Граффити'};
+const GCUFF={same:{n:'Как перчатки',c:-1},black:{n:'Чёрная',c:0x1c1c22},white:{n:'Белая',c:0xf0f0f2},red:{n:'Красная',c:0xc9202c},gold:{n:'Золотая',c:0xe0a800},blue:{n:'Синяя',c:0x2459d6}};
+const GLACE={none:{n:'Без шнуровки',c:-1},white:{n:'Белая',c:0xf4f4f4},black:{n:'Чёрная',c:0x1a1a1e},red:{n:'Красная',c:0xe0283a},yellow:{n:'Жёлтая',c:0xffd23a}};
+const LOOK_DEF={hoodie:'black',glove:'black',acc:'orange',hair:'buzz',skin:'light',hairCol:'black',beard:'none',brows:'normal',eyes:'dark',face:'none',
+  top:'hoodie',print:'none',printText:'',bottom:'cargo',botCol:'black',shoe:'sneakers',shoeCol:'white',laces:'auto',
+  head:'none',accCol:'red',mg:'no',chain:'no',glasses:'no',wraps:'none',gpat:'plain',gcuff:'same',glace:'none'};
+const LOOK_OPTS={hoodie:HOODIES,glove:GLOVE_COL,acc:GLOVE_ACC,hair:HAIRS,skin:SKINS,hairCol:HAIRCOL,beard:BEARDS,brows:BROWS,eyes:EYES,face:FACEX,top:TOPS,print:PRINTS,bottom:BOTTOMS,botCol:BOTCOL,
+  shoe:SHOES,shoeCol:SHOECOL,laces:LACECOL,head:HEADACC,accCol:ACCCOL,mg:ONOFF,chain:ONOFF,glasses:ONOFF,wraps:WRAPS,gpat:GPAT,gcuff:GCUFF,glace:GLACE};
+function cleanLook(l){const o=Object.assign({},LOOK_DEF);if(l&&typeof l==='object')for(const k in LOOK_DEF){
+  if(k==='printText'){if(typeof l[k]==='string')o[k]=l[k].replace(/[<>]/g,'').slice(0,8);}else if(LOOK_OPTS[k]&&Object.prototype.hasOwnProperty.call(LOOK_OPTS[k],l[k]))o[k]=l[k];}return o;}
+let look=cleanLook(null);
+try{look=cleanLook(JSON.parse(localStorage.getItem('bb_look')||'null'));}catch(_){}
+function playerCfg(L){L=cleanLook(L||look);const h=HOODIES[L.hoodie];
+  return{skin:SKINS[L.skin].c,hoodie:h.c,strC:h.str,pants:BOTCOL[L.botCol].c,hair:HAIRCOL[L.hairCol].c,hairStyle:L.hair,calm:true,beard:null,shoes:SHOECOL[L.shoeCol].c,
+    gloveC:GLOVE_COL[L.glove].c,gloveA:GLOVE_ACC[L.acc].c,
+    beardStyle:L.beard,browStyle:L.brows,eyeC:EYES[L.eyes].c,faceX:L.face,top:L.top,print:L.print,printText:L.printText,bottom:L.bottom,shoeStyle:L.shoe,
+    laceC:LACECOL[L.laces].c,headAcc:L.head,accC:ACCCOL[L.accCol].c,mouthguard:L.mg==='yes',chain:L.chain==='yes',glasses:L.glasses==='yes',
+    wraps:L.wraps==='none'?-1:{white:0xf2efe6,red:0xc8202c,black:0x1c1c20}[L.wraps],gPat:L.gpat,gCuff:GCUFF[L.gcuff].c,gLace:GLACE[L.glace].c};}
+const lookKey=()=>JSON.stringify(look);
+/* текстуры узоров перчаток и принтов (кэш; материалы лежат в matCache, чтобы не удалялись вместе с бойцом) */
+function glovePatMat(base,acc,pat){
+  const key='gp|'+base+'|'+acc+'|'+pat;if(matCache[key])return matCache[key];
+  const t=canvasTex(128,64,(g,w,h)=>{const B='#'+base.toString(16).padStart(6,'0'),A='#'+acc.toString(16).padStart(6,'0');g.fillStyle=B;g.fillRect(0,0,w,h);g.fillStyle=A;g.strokeStyle=A;
+    if(pat==='checker'){for(let y=0;y<4;y++)for(let x=0;x<8;x++)if((x+y)%2)g.fillRect(x*16,y*16,16,16);}
+    else if(pat==='stripes'){g.lineWidth=7;for(let x=-64;x<w+64;x+=22){g.beginPath();g.moveTo(x,0);g.lineTo(x+40,h);g.stroke();}}
+    else if(pat==='stars'){const star=(cx,cy,r)=>{g.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,rr=i%2?r*.45:r;g.lineTo(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr);}g.closePath();g.fill();};
+      for(let i=0;i<9;i++)star(8+i*14,(i%2?18:44),7);}
+    else if(pat==='flames'){const fl=['#d8200c','#ff7a10','#ffd23a'];for(let k=0;k<3;k++){g.fillStyle=fl[k];g.beginPath();g.moveTo(0,h);   // языки пламени снизу, верх — цвет перчатки
+      for(let x=0;x<=w;x+=6){const y=h*(.72+.1*k)-Math.pow(Math.abs(Math.sin(x*.09+k*1.3)),3)*h*(.34-.08*k);g.lineTo(x,y);}g.lineTo(w,h);g.closePath();g.fill();}}
+    else if(pat==='graffiti'){g.lineWidth=4;g.lineCap='round';let s=7;const r=()=>{s=(s*9301+49297)%233280;return s/233280;};
+      for(let i=0;i<7;i++){g.strokeStyle=['#ff4fa3','#ffd23a','#5fd0ff',A][i%4];g.beginPath();g.moveTo(r()*w,r()*h);for(let k=0;k<4;k++)g.quadraticCurveTo(r()*w,r()*h,r()*w,r()*h);g.stroke();}}
+  },1,1);t.wrapS=THREE.RepeatWrapping;
+  return matCache[key]=new THREE.MeshToonMaterial({map:t,gradientMap:grad});
+}
+function printMat(kind,txt,top){
+  const key='pr|'+kind+'|'+txt+'|'+top;if(matCache[key])return matCache[key];
+  const dark=new THREE.Color(top).getHSL({}).l>.55,ink=dark?'#151515':'#f2f2f2';
+  const t=canvasTex(256,256,(g,w,h)=>{g.clearRect(0,0,w,h);g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';
+    const word=(s,sz,col,rot)=>{g.save();g.translate(w/2,h/2);g.rotate(rot||0);g.font='900 '+sz+'px Impact,"Arial Black",sans-serif';const mw=g.measureText(s).width;if(mw>224){sz=sz*224/mw;g.font='900 '+sz+'px Impact,"Arial Black",sans-serif';}/* текст всегда влезает */g.lineWidth=sz*.14;g.strokeStyle=dark?'#fff':'#000';g.strokeText(s,0,0);g.fillStyle=col;g.fillText(s,0,0);g.restore();};
+    if(kind==='tag')word('BAM!',92,'#ff4fa3',-.15);
+    else if(kind==='num')word('13',150,ink,0);
+    else if(kind==='text')word((txt||'БОКС').toUpperCase(),Math.min(120,560/Math.max(2,(txt||'БОКС').length)),'#ffd23a',-.06);
+    else if(kind==='bolt'){g.fillStyle='#ffd23a';g.strokeStyle=dark?'#000':'#000';g.lineWidth=8;g.beginPath();g.moveTo(150,20);g.lineTo(70,140);g.lineTo(125,140);g.lineTo(95,236);g.lineTo(190,100);g.lineTo(133,100);g.closePath();g.stroke();g.fill();}
+    else if(kind==='skull'){g.fillStyle=ink;g.beginPath();g.arc(128,110,70,0,6.29);g.fill();g.fillRect(88,150,80,50);g.fillStyle=dark?'#e8e8e8':'#151515';
+      g.beginPath();g.arc(100,110,20,0,6.29);g.arc(156,110,20,0,6.29);g.fill();g.beginPath();g.moveTo(128,135);g.lineTo(118,155);g.lineTo(138,155);g.fill();for(let i=0;i<4;i++)g.fillRect(96+i*18,178,8,22);}
+  },1,1);
+  return matCache[key]=new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+}
+
 
 const MOVES={jab:{side:0,kind:'straight'},straight:{side:1,kind:'straight'},hookL:{side:0,kind:'hook'},hookR:{side:1,kind:'hook'},upL:{side:0,kind:'upper'},upR:{side:1,kind:'upper'}};
 /* =====================================================================
@@ -1064,45 +1133,74 @@ class Fighter{
     // legs: baggy cargo pants + sneakers
     this.legs=[];this.knees=[];this.ankles=[];
     const pantsL=new THREE.Color(c.pants).lerp(new THREE.Color(0xffffff),.08).getHex();
-    for(const s of[-1,1]){                                    // нога: бедро → КОЛЕНО (шарнир) → голень → лодыжка → кроссовок
+    const BOT=c.bottom||'cargo',SHO=c.shoeStyle||'sneakers',shorts=BOT==='shorts';
+    for(const s of[-1,1]){                                    // нога: бедро → КОЛЕНО (шарнир) → голень → лодыжка → обувь
       const lg=new THREE.Group();lg.position.set(s*.27,1.12,0);body.add(lg);this.legs.push(lg);
-      const th=toon(new THREE.CylinderGeometry(.26,.225,.58,14),mat(c.pants));th.position.y=-.28;lg.add(th);                      // бедро (мешковатые карго)
-      const pk=toon(new THREE.BoxGeometry(.07,.26,.24),mat(new THREE.Color(c.pants).multiplyScalar(.78).getHex()));pk.position.set(s*.245,-.3,-.02);lg.add(pk);   // карго-карман
-      const fl=toon(new THREE.BoxGeometry(.08,.05,.25),mat(new THREE.Color(c.pants).multiplyScalar(.65).getHex()));fl.position.set(s*.25,-.17,-.02);lg.add(fl);   // клапан кармана
+      if(shorts){const th=toon(new THREE.CylinderGeometry(.3,.29,.46,14),mat(c.pants));th.position.y=-.2;lg.add(th);              // широкие боксёрские шорты до колена
+        const sl=toon(new THREE.CylinderGeometry(.302,.292,.47,14,1,true,s>0?-.25:Math.PI-.25,.5),mat(0xf2f2f2));sl.position.y=-.2;lg.add(sl);   // лампас сбоку
+        const lgS=toon(new THREE.CylinderGeometry(.2,.18,.2,12),skinM);lgS.position.y=-.47;lg.add(lgS);}                       // бедро под шортами
+      else{const th=toon(new THREE.CylinderGeometry(.26,.225,.58,14),mat(c.pants));th.position.y=-.28;lg.add(th);                  // бедро
+        if(BOT==='cargo'){const pk=toon(new THREE.BoxGeometry(.07,.26,.24),mat(new THREE.Color(c.pants).multiplyScalar(.78).getHex()));pk.position.set(s*.245,-.3,-.02);lg.add(pk);   // карго-карман
+          const fl=toon(new THREE.BoxGeometry(.08,.05,.25),mat(new THREE.Color(c.pants).multiplyScalar(.65).getHex()));fl.position.set(s*.25,-.17,-.02);lg.add(fl);}
+        else{const st=toon(new THREE.BoxGeometry(.03,.56,.05),mat(new THREE.Color(c.pants).lerp(new THREE.Color(0xffffff),.5).getHex()));st.position.set(s*.25,-.28,0);lg.add(st);}}   // джоггеры: кант
+      const legM=shorts?skinM:mat(c.pants);
       const kn=new THREE.Group();kn.position.y=-.55;lg.add(kn);this.knees.push(kn);
-      kn.add(toon(sph(.225,16,12),mat(c.pants)));                                                                              // коленный сустав
-      const cap=toon(sph(.15,14,10),mat(c.pants));cap.scale.set(1,1,.6);cap.position.set(0,.01,-.12);kn.add(cap);              // выступающая коленная чашечка (складка штанины)
-      const sh=toon(new THREE.CylinderGeometry(.215,.245,.44,14),mat(c.pants));sh.position.y=-.22;kn.add(sh);                      // голень, расширяется книзу
-      const cuff=toon(new THREE.CylinderGeometry(.27,.27,.07,14),mat(pantsL));cuff.position.y=-.41;kn.add(cuff);              // низ штанины
+      kn.add(toon(sph(shorts?.17:.225,16,12),legM));                                                                          // колено
+      const cap=toon(sph(shorts?.11:.15,14,10),legM);cap.scale.set(1,1,.6);cap.position.set(0,.01,shorts?-.09:-.12);kn.add(cap);
+      const sh=toon(new THREE.CylinderGeometry(shorts?.165:BOT==='joggers'?.2:.215,shorts?.13:BOT==='joggers'?.17:.245,.44,14),legM);sh.position.y=-.22;kn.add(sh);   // голень
+      if(shorts){const sock=toon(new THREE.CylinderGeometry(.145,.15,.16,12),mat(0xf2f2f2));sock.position.y=-.36;kn.add(sock);}   // гетры
+      else if(BOT==='joggers'){const cuff=toon(new THREE.CylinderGeometry(.18,.18,.09,14),mat(new THREE.Color(c.pants).multiplyScalar(.7).getHex()));cuff.position.y=-.4;kn.add(cuff);}   // резинка
+      else{const cuff=toon(new THREE.CylinderGeometry(.27,.27,.07,14),mat(pantsL));cuff.position.y=-.41;kn.add(cuff);}        // низ штанины
       const an=new THREE.Group();an.position.y=-.44;kn.add(an);this.ankles.push(an);
-      {const sh2=new THREE.Group();sh2.position.set(0,-.01,-.13);an.add(sh2);                                     // кроссовок: подошва, верх, носок, шнуровка, пятка
-       const shoeC=c.shoes,accC=new THREE.Color(shoeC).getHSL({}).l>.7?0x2a2d36:0xf4f4f4;
-       const sole=toon(new THREE.CylinderGeometry(.2,.21,.07,18),mat(0xf2f2f2));sole.scale.set(1.02,1,1.75);sole.position.y=-.1;sh2.add(sole);
+      {const sh2=new THREE.Group();sh2.position.set(0,-.01,-.13);an.add(sh2);                                     // обувь: подошва, верх, носок, шнуровка, пятка
+       const shoeC=c.shoes,accC=c.laceC!==undefined&&c.laceC>=0?c.laceC:(new THREE.Color(shoeC).getHSL({}).l>.7?0x2a2d36:0xf4f4f4);
+       const sole=toon(new THREE.CylinderGeometry(.2,.21,.07,18),mat(SHO==='boxing'?0x2a2a2e:0xf2f2f2));sole.scale.set(1.02,1,1.75);sole.position.y=-.1;sh2.add(sole);
        const sl2=toon(new THREE.CylinderGeometry(.212,.212,.025,18),mat(0x9a9ca4));sl2.scale.set(1.02,1,1.76);sl2.position.y=-.135;sh2.add(sl2);   // протектор
-       const up=toon(sph(.22,18,12),mat(shoeC));up.scale.set(.92,.52,1.45);up.position.set(0,-.02,.0);sh2.add(up);
-       const toe=toon(sph(.12,14,10),mat(0xe6e6e6));toe.scale.set(1.2,.45,.9);toe.position.set(0,-.06,-.24);sh2.add(toe);
+       const up=toon(sph(.22,18,12),mat(shoeC));up.scale.set(.92,SHO==='sneakers'?.52:.6,1.45);up.position.set(0,-.02,.0);sh2.add(up);
+       const toe=toon(sph(.12,14,10),mat(SHO==='hightops'?0xf2f2f2:SHO==='boxing'?shoeC:0xe6e6e6));toe.scale.set(1.2,.45,.9);toe.position.set(0,-.06,-.24);sh2.add(toe);
        const tng=toon(new THREE.BoxGeometry(.14,.06,.22),mat(shoeC));tng.position.set(0,.07,-.06);tng.rotation.x=.35;sh2.add(tng);
        for(let k=0;k<3;k++){const lc=toon(new THREE.BoxGeometry(.15,.016,.022),mat(accC));lc.position.set(0,.075-.025*k,-.02-.06*k);lc.rotation.x=.35;sh2.add(lc);}
-       const swoosh=toon(new THREE.BoxGeometry(.012,.04,.2),mat(accC));swoosh.position.set(s*.19,-.03,-.02);swoosh.rotation.x=-.25;sh2.add(swoosh);
-       const heel=toon(new THREE.BoxGeometry(.11,.11,.04),mat(accC));heel.position.set(0,.02,.28);sh2.add(heel);}
+       if(SHO==='sneakers'){const swoosh=toon(new THREE.BoxGeometry(.012,.04,.2),mat(accC));swoosh.position.set(s*.19,-.03,-.02);swoosh.rotation.x=-.25;sh2.add(swoosh);}
+       const heel=toon(new THREE.BoxGeometry(.11,.11,.04),mat(accC));heel.position.set(0,.02,.28);sh2.add(heel);
+       if(SHO!=='sneakers'){const hgt=SHO==='boxing'?.4:.2,col=toon(new THREE.CylinderGeometry(.19,.2,hgt,16),mat(shoeC));col.position.set(0,.05+hgt/2,.13);sh2.add(col);   // высокое голенище
+         for(let k=0;k<(SHO==='boxing'?5:2);k++){const lc=toon(new THREE.BoxGeometry(.14,.016,.03),mat(accC));lc.position.set(0,.1+k*.075,-.05);sh2.add(lc);}
+         if(SHO==='hightops'){const dot=toon(new THREE.CylinderGeometry(.05,.05,.01,12),mat(0xf2f2f2));dot.rotation.z=Math.PI/2;dot.position.set(s*.2,.12,.15);sh2.add(dot);}}}
     }
     const hips=this.hipsM=toon(sph(.56),mat(c.pants));hips.scale.set(1,.7,.78);add(hips,0,1.2,0,body);
-    // hoodie: широкая грудь, плечи, рёбра капюшона, карман-кенгуру, молния, манжеты
+    if(shorts){const wb=toon(new THREE.TorusGeometry(.53,.06,8,28),mat(0xf2f2f2));wb.rotation.x=Math.PI/2;wb.scale.set(1,.78,1);add(wb,0,1.36,0,body);}   // широкий пояс шорт
+    // ВЕРХ: худи / худи с капюшоном / олимпийка / футболка / майка / голый торс с бинтами
+    const TOP=c.top||'hoodie',hoodie=TOP==='hoodie'||TOP==='hoodieUp',bare=TOP==='bare',tank=TOP==='tank';
     const hoodD=new THREE.Color(c.hoodie).multiplyScalar(.72).getHex(),hoodL=new THREE.Color(c.hoodie).lerp(new THREE.Color(0xffffff),.08).getHex();
-    const torso=this.torsoM=toon(sph(.6,28,20),hoodM);torso.scale.set(1.02,1,.72);add(torso,0,1.75,0,body);
-    const chest=toon(sph(.42,22,16),mat(hoodL));chest.scale.set(1.35,.8,.62);add(chest,0,1.95,-.08,body);                // грудь
-    for(const sx of[-1,1]){const tr=toon(sph(.28,16,12),hoodM);tr.scale.set(1.2,.75,.95);add(tr,sx*.42,2.12,.02,body);}   // трапеции/плечи
-    const belly=toon(sph(.5,22,16),hoodM);belly.scale.set(1.04,.7,.74);add(belly,0,1.45,.0,body);
-    const hem=toon(new THREE.CylinderGeometry(.56,.58,.16,24),mat(hoodD));hem.scale.z=.76;add(hem,0,1.22,0,body);              // резинка низа
-    const pocket=toon(sph(.3,18,12),mat(hoodD));pocket.scale.set(1.45,.62,.3);add(pocket,0,1.42,-.39,body);                    // карман-кенгуру
-    const pocketIn=toon(new THREE.BoxGeometry(.5,.035,.05),mat(new THREE.Color(hoodD).multiplyScalar(.6).getHex()));add(pocketIn,0,1.52,-.47,body);
-    const zip=toon(new THREE.BoxGeometry(.03,.78,.02),mat(0x9a9aa4));add(zip,0,1.82,-.44,body);
-    const zpull=toon(new THREE.BoxGeometry(.05,.09,.02),mat(0xc8c8d0));add(zpull,0,2.12,-.455,body);
-    for(const s of[-1,1]){const ds=toon(new THREE.CylinderGeometry(.022,.022,.5,6),mat(c.strC||0xffffff));ds.position.set(s*.11,2.0,-.44);ds.rotation.z=s*.06;ds.rotation.x=-.12;body.add(ds);
+    const topM=bare?skinM:hoodM;
+    const torso=this.torsoM=toon(sph(.6,28,20),topM);torso.scale.set(1.02,1,.72);add(torso,0,1.75,0,body);
+    const chest=toon(sph(.42,22,16),bare?skinM:mat(hoodL));chest.scale.set(1.35,.8,.62);add(chest,0,1.95,-.08,body);                // грудь
+    for(const sx of[-1,1]){const tr=toon(sph(.28,16,12),bare||tank?skinM:hoodM);tr.scale.set(1.2,.75,.95);add(tr,sx*.42,2.12,.02,body);}   // трапеции/плечи
+    const belly=toon(sph(.5,22,16),topM);belly.scale.set(1.04,.7,.74);add(belly,0,1.45,.0,body);
+    if(!bare){const hem=toon(new THREE.CylinderGeometry(.56,.58,.16,24),mat(TOP==='tee'||tank?hoodL:hoodD));hem.scale.z=.76;add(hem,0,1.22,0,body);}   // низ верха
+    if(hoodie){const pocket=toon(sph(.3,18,12),mat(hoodD));pocket.scale.set(1.45,.62,.3);add(pocket,0,1.42,-.39,body);                    // карман-кенгуру
+      const pocketIn=toon(new THREE.BoxGeometry(.5,.035,.05),mat(new THREE.Color(hoodD).multiplyScalar(.6).getHex()));add(pocketIn,0,1.52,-.47,body);}
+    if(hoodie||TOP==='track'){const zip=toon(new THREE.BoxGeometry(.03,TOP==='track'?.92:.78,.02),mat(0x9a9aa4));add(zip,0,TOP==='track'?1.76:1.82,-.44,body);
+      const zpull=toon(new THREE.BoxGeometry(.05,.09,.02),mat(0xc8c8d0));add(zpull,0,2.12,-.455,body);}
+    if(hoodie)for(const s of[-1,1]){const ds=toon(new THREE.CylinderGeometry(.022,.022,.5,6),mat(c.strC||0xffffff));ds.position.set(s*.11,2.0,-.44);ds.rotation.z=s*.06;ds.rotation.x=-.12;body.add(ds);
       add(toon(new THREE.CylinderGeometry(.03,.03,.06,8),mat(c.strC||0xffffff)),s*.115,1.74,-.45,body);}               // шнурки с наконечниками
     const neck=toon(new THREE.CylinderGeometry(.19,.22,.3,14),skinM);add(neck,0,2.32,-.02,body);                          // шея
-    const hood=toon(sph(.4,18,14),hoodM);hood.scale.set(1.3,.7,.85);add(hood,0,2.3,.24,body);                              // капюшон, лежащий на плечах
-    const hoodRim=toon(new THREE.TorusGeometry(.3,.07,8,22),mat(hoodD));hoodRim.rotation.x=Math.PI/2;hoodRim.scale.set(1.15,1,.9);add(hoodRim,0,2.28,.02,body);
+    if(TOP==='hoodie'){const hood=toon(sph(.4,18,14),hoodM);hood.scale.set(1.3,.7,.85);add(hood,0,2.3,.24,body);}           // капюшон, лежащий на плечах
+    if(hoodie){const hoodRim=toon(new THREE.TorusGeometry(.3,.07,8,22),mat(hoodD));hoodRim.rotation.x=Math.PI/2;hoodRim.scale.set(1.15,1,.9);add(hoodRim,0,2.28,.02,body);}
+    if(TOP==='track'){const col=toon(new THREE.CylinderGeometry(.27,.3,.16,20,1,true),new THREE.MeshToonMaterial({color:c.hoodie,gradientMap:grad,side:THREE.DoubleSide}));add(col,0,2.3,-.01,body);   // стойка-воротник
+      for(const sx of[-1,1]){const st=toon(new THREE.BoxGeometry(.05,.62,.03),mat(0xf2f2f2));add(st,sx*.42,1.8,-.33,body).rotation.z=sx*-.08;}}   // полосы на груди
+    if(TOP==='tee'){const cl=toon(new THREE.TorusGeometry(.24,.04,8,20),mat(hoodD));cl.rotation.x=Math.PI/2;add(cl,0,2.24,-.03,body);}   // ворот футболки
+    if(tank){const nk=toon(sph(.3,16,12),skinM);nk.scale.set(1.15,.62,.4);add(nk,0,2.12,-.3,body);                                  // вырез майки
+      for(const sx of[-1,1]){const strap=toon(new THREE.BoxGeometry(.1,.3,.5),hoodM);add(strap,sx*.27,2.15,0,body);}}
+    if(bare){const pec=new THREE.Color(c.skin).multiplyScalar(.9).getHex();                                                          // пресс и бинты на торсе
+      for(const sx of[-1,1])add(toon(new THREE.BoxGeometry(.3,.03,.04),mat(pec)),sx*.17,1.82,-.41,body);
+      for(let k=0;k<3;k++)for(const sx of[-1,1])add(toon(new THREE.BoxGeometry(.12,.025,.03),mat(pec)),sx*.08,1.62-k*.11,-.36+k*.005,body);
+      for(const [y,rz] of[[1.48,.12],[1.6,-.1]]){const bd=toon(new THREE.TorusGeometry(.54,.04,6,28),mat(0xf2efe6));bd.rotation.set(Math.PI/2,rz,0);bd.scale.set(1.02,.76,1);add(bd,0,y,0,body);}}
+    // принт на груди
+    if(c.print&&c.print!=='none'&&!bare){const zipT=hoodie||TOP==='track',sz=zipT?.3:.42,pm=new THREE.Mesh(new THREE.PlaneGeometry(sz,sz),printMat(c.print,c.printText,c.hoodie));   // с молнией — принт сбоку от неё, иначе по центру
+      pm.position.set(zipT?.19:0,zipT?1.9:1.86,zipT?-.43:-.455);body.add(pm);pm.lookAt(pm.position.x,pm.position.y,-5);}
+    // цепь на шее
+    if(c.chain){const gold=mat(0xe0b030);const ch=toon(new THREE.TorusGeometry(.27,.022,6,26),gold);ch.rotation.x=Math.PI/2+.5;add(ch,0,2.16,-.1,body);
+      const pd=toon(new THREE.BoxGeometry(.09,.12,.03),gold);add(pd,0,1.95,-.43,body);}
     // head
     const head=this.head=new THREE.Group();head.position.set(0,2.75,0);body.add(head);
     const skull=this.skullM=toon(sph(.57,28,20),skinM);skull.scale.set(1,.96,.99);head.add(skull);
@@ -1162,23 +1260,50 @@ class Fighter{
        fib(70,(d,i)=>{if(!inCap(d,.08)||(d.z<-.15&&d.y<.6))return;dd(d.clone().multiplyScalar(.575).add(V(0,.02,0)),.35+srand()*.45,.042+srand()*.01,(srand()-.5)*.2,[hmat,hmD,hmL][i%3]);});
      }
     }
+    // головные уборы и капюшон
+    {const capShell=(r,cap,ax,m,y=0,z=0)=>{const g=new THREE.SphereGeometry(r,32,20,0,Math.PI*2,0,cap),mm=new THREE.Mesh(g,m);mm.quaternion.setFromUnitVectors(Y,ax.clone().normalize());mm.position.set(0,y,z);head.add(mm);return mm;};
+     const dbl=col=>new THREE.MeshToonMaterial({color:col,gradientMap:grad,side:THREE.DoubleSide});
+     if(c.top==='hoodieUp'){capShell(.7,1.95,V(0,.45,1),dbl(c.hoodie),.04,.02);                                        // капюшон на голове, лицо открыто
+       const rim=toon(new THREE.TorusGeometry(.56,.075,8,26),mat(new THREE.Color(c.hoodie).multiplyScalar(.72).getHex()));rim.position.set(0,.06,-.3);rim.rotation.x=-.2;rim.scale.set(1,1.12,1);head.add(rim);}
+     else if(c.headAcc==='beanie'){const bm=dbl(c.accC);capShell(.665,1.3,V(0,1,.22),bm,.02,0);
+       const cuffB=toon(new THREE.TorusGeometry(.63,.07,8,30),mat(new THREE.Color(c.accC).multiplyScalar(.8).getHex()));cuffB.rotation.x=Math.PI/2-.22;cuffB.position.set(0,.18,.05);head.add(cuffB);
+       const pom=toon(sph(.13,12,10),mat(c.accC));pom.position.set(0,.72,.2);head.add(pom);}
+     else if(c.headAcc==='cap'){const cm=dbl(c.accC);capShell(.64,1.15,V(0,1,.12),cm,.03,0);
+       const vis=toon(new THREE.CylinderGeometry(.34,.34,.03,20,1,false,-Math.PI*.42,Math.PI*.84),mat(new THREE.Color(c.accC).multiplyScalar(.75).getHex()));vis.position.set(0,.26,.5);vis.scale.set(1,1,1.2);vis.rotation.x=-.1;head.add(vis);   // козырёк назад
+       const btn=toon(sph(.05,8,6),mat(c.accC));btn.position.set(0,.66,.08);head.add(btn);}
+     else if(c.headAcc==='band'){const bd=toon(new THREE.TorusGeometry(.6,.05,8,32),mat(c.accC));bd.rotation.x=Math.PI/2-.3;bd.position.set(0,.3,.05);bd.scale.set(1,1.02,1);head.add(bd);
+       for(const k of[-1,1]){const tl=toon(new THREE.BoxGeometry(.07,.28,.03),mat(c.accC));tl.position.set(k*.08,.12,.62);tl.rotation.z=k*.3;tl.rotation.x=.3;head.add(tl);}}   // хвостики повязки
+    }
     // face (-z)
     this.brows=[];this.lids=[];this.pupils=[];
     for(const s of[-1,1]){
       const e=toon(sph(.1),mat(0xffffff));e.scale.set(1.25,1,.5);add(e,s*.21,.07,-.515,head);
       const pg=new THREE.Group();pg.position.set(s*.21,.065,-.55);head.add(pg);this.pupils.push(pg);             // радужка + зрачок + блик
-      const pu=toon(sph(.05,12,10),mat(0x151515));pu.scale.z=.6;pg.add(pu);                                   // простой зрачок
+      const pu=toon(sph(.05,12,10),mat(c.eyeC!==undefined?c.eyeC:0x151515));pu.scale.z=.6;pg.add(pu);                                   // зрачок (цвет глаз)
       const gl=new THREE.BoxGeometry(.34,.26,.07);gl.translate(0,-.13,0);
       const lid=toon(gl,skinM);lid.position.set(s*.21,.2,-.52);lid.scale.y=.4;head.add(lid);this.lids.push(lid);
-      const br=toon(new THREE.BoxGeometry(.3,.065,.06),mat(c.hair===undefined?0x15110d:new THREE.Color(c.hair).multiplyScalar(.7).getHex()));br.position.set(s*.21,.3,-.53);head.add(br);this.brows.push(br);
+      const bs=c.browStyle||'normal',br=toon(new THREE.BoxGeometry(bs==='thin'?.27:.3,bs==='thick'?.1:bs==='thin'?.038:.065,.06),mat(c.hair===undefined?0x15110d:new THREE.Color(c.hair).multiplyScalar(.7).getHex()));br.position.set(s*.21,.3,-.53);head.add(br);this.brows.push(br);
     }
     add(toon(sph(.085),mat(c.skin===0xffc79a?0xf0a07c:new THREE.Color(c.skin).multiplyScalar(.9).getHex())),0,-.04,-.57,head);   // нос
+    {const hc=c.hair===undefined?0x15110d:new THREE.Color(c.hair).multiplyScalar(.7).getHex();
+     if(c.browStyle==='uni')add(toon(new THREE.BoxGeometry(.16,.045,.05),mat(hc)),0,.29,-.54,head);                        // сросшиеся брови
+     if(c.faceX==='scar'||c.faceX==='both'){const sc=toon(new THREE.BoxGeometry(.035,.22,.02),mat(new THREE.Color(c.skin).lerp(new THREE.Color(0xffffff),.35).getHex()));sc.position.set(-.24,.26,-.545);sc.rotation.z=.35;head.add(sc);}   // шрам через бровь
+     if(c.faceX==='plaster'||c.faceX==='both'){const pl=mat(0xe8d2a8);for(const r of[.6,-.6]){const b=toon(new THREE.BoxGeometry(.2,.06,.02),pl);b.position.set(0,0,-.65);b.rotation.z=r;head.add(b);}}   // пластырь крестом на носу
+     if(c.glasses){const gm=new THREE.MeshToonMaterial({color:0x101014,gradientMap:grad});for(const s of[-1,1]){const l=toon(new THREE.BoxGeometry(.3,.17,.03),gm);l.position.set(s*.21,.08,-.6);head.add(l);
+         const arm=toon(new THREE.BoxGeometry(.02,.03,.5),gm);arm.position.set(s*.5,.1,-.38);head.add(arm);}
+       const bridge=toon(new THREE.BoxGeometry(.1,.03,.03),gm);bridge.position.set(0,.12,-.6);head.add(bridge);}
+     const bs=c.beardStyle;   // растительность на лице
+     if(bs&&bs!=='none'){const bc=new THREE.Color(c.hair).multiplyScalar(.85).getHex(),bm=mat(bc);
+       if(bs==='stubble'||bs==='full'){const sm=new THREE.MeshToonMaterial({color:bs==='stubble'?new THREE.Color(c.skin).lerp(new THREE.Color(c.hair),.38):new THREE.Color(bc),gradientMap:grad});
+         const j=toon(sph(.43,22,14),sm);j.scale.set(1.07,bs==='full'?.62:.57,.9);j.position.set(0,bs==='full'?-.31:-.29,-.065);head.add(j);}
+       if(bs==='mustache'||bs==='full'||bs==='goatee')for(const s of[-1,1]){const m=toon(new THREE.BoxGeometry(.15,.045,.05),bm);m.position.set(s*.085,-.16,-.56);m.rotation.z=-s*.22;head.add(m);}
+       if(bs==='goatee'){const gt=toon(sph(.12),bm);gt.scale.set(1.0,1.25,.7);gt.position.set(0,-.47,-.44);head.add(gt);}}}
     // mouth (frown halves + open mouth + teeth)
     const mg=this.mouthG=new THREE.Group();mg.position.set(0,-.25,-.52);head.add(mg);
     this.mouthHalves=[];
     for(const s of[-1,1]){const h=toon(new THREE.BoxGeometry(.14,.04,.04),mat(0x3a1414));h.position.set(s*.07,0,0);mg.add(h);this.mouthHalves.push(h);}
     this.openM=toon(sph(1),mat(0x5a0f14));this.openM.position.z=.005;mg.add(this.openM);
-    this.teethM=toon(new THREE.BoxGeometry(.2,.045,.03),mat(0xffffff));this.teethM.position.set(0,.03,-.015);mg.add(this.teethM);
+    this.teethM=toon(new THREE.BoxGeometry(.2,.045,.03),mat(c.mouthguard?0x2a8bff:0xffffff));   // капаthis.teethM.position.set(0,.03,-.015);mg.add(this.teethM);
     // goatee
     if(c.beard!==null){const gt=toon(sph(.12),mat(c.beard));gt.scale.set(1.15,1.25,.7);add(gt,0,-.47,-.44,head);
     for(const s of[-1,1]){const m=toon(new THREE.BoxGeometry(.14,.035,.04),mat(c.beard));m.position.set(s*.085,-.16,-.55);m.rotation.z=-s*.25;head.add(m);}}
@@ -1212,7 +1337,7 @@ class Fighter{
     woundAt('browL',-.22,.38,.4,.26,7);woundAt('browR',.22,.38,-.4,.26,11);woundAt('forehead',0,.5,.15,.3,5);
     woundAt('cheekL',-.33,-.08,-.8,.3,13);woundAt('cheekR',.33,-.08,.8,.3,17);
     // ARMS: строгая иерархия ShoulderPivot -> ElbowPivot -> WristPivot (каждый сегмент крепится к концу предыдущего)
-    const sleeve=this.isP?skinM:hoodM;
+    const sleeve=this.isP||TOP==='tank'||bare?skinM:hoodM,foreM=this.isP||TOP==='tee'||TOP==='tank'||bare?skinM:hoodM,longSl=!this.isP&&(hoodie||TOP==='track');   // рукава по типу верха
     this.shoulder=this.isP?PSH:SH;
     this.shP=[];this.elP=[];this.wrP=[];this.gloves=[];
     const L1=this.L1,L2=this.L2,FIST=.22;
@@ -1224,9 +1349,12 @@ class Fighter{
       shP.add(limb(this.isP?.18:.13,this.isP?.24:.16,L1,1,1,sleeve));                                            //    плечевая кость/бицепс: вперёд от плеча
       if(this.isP){const back=toon(new THREE.CylinderGeometry(.3,.3,1.6,12),sleeve);back.geometry.rotateX(Math.PI/2);back.geometry.translate(0,0,.8);shP.add(back);} // продолжение плеча за камеру
       const elP=new THREE.Group();elP.position.set(0,0,-L1);shP.add(elP);this.elP.push(elP);                   // 2. ElbowPivot (на конце плеча)
-      elP.add(toon(sph(this.isP?.21:.14),sleeve));
-      const fa=limb(this.isP?.13:.11,this.isP?.19:.14,L2,1.3,.85,sleeve);elP.add(fa);                        //    предплечье: от локтя вперёд к запястью
-      if(!this.isP){const cf=limb(.155,.16,.12,1.25,.9,mat(hoodD));cf.position.z=-L2+.2;elP.add(cf);                       // манжета рукава худи
+      elP.add(toon(sph(this.isP?.21:.14),foreM));
+      const fa=limb(this.isP?.13:.11,this.isP?.19:.14,L2,1.3,.85,foreM);elP.add(fa);                        //    предплечье: от локтя вперёд к запястью
+      if(TOP==='track'&&!this.isP){const ts=toon(new THREE.BoxGeometry(.03,.03,L1*.9),mat(0xf2f2f2));ts.position.set(0,.15,-L1*.5);shP.add(ts);const ts2=toon(new THREE.BoxGeometry(.03,.03,L2*.8),mat(0xf2f2f2));ts2.position.set(0,.135,-L2*.45);elP.add(ts2);}   // полосы олимпийки
+      if(c.wraps!==undefined&&c.wraps>=0){const wr=limb(this.isP?.14:.12,this.isP?.15:.13,L2*.34,1.32,.9,mat(c.wraps));wr.position.z=-L2*.6;elP.add(wr);   // бинты на руках
+        for(let k=0;k<3;k++){const ln=limb(this.isP?.145:.125,this.isP?.145:.125,.012,1.33,.91,mat(new THREE.Color(c.wraps).multiplyScalar(.82).getHex()));ln.position.z=-L2*.62-k*.08;elP.add(ln);}}
+      if(longSl){const cf=limb(.155,.16,.12,1.25,.9,mat(hoodD));cf.position.z=-L2+.2;elP.add(cf);                       // манжета рукава худи
         const cr=limb(.12,.135,L2*.6,1.15,.85,mat(hoodL));cr.position.z=-.05;elP.add(cr);}
       const stripeC=c.gloveA!==undefined?c.gloveA:(this.isP?0xff7a1f:0xf2f2f6);
       const st1=toon(new THREE.BoxGeometry(.16,.03,L2*.85),mat(stripeC));st1.position.set(0,.125,-L2*.5);elP.add(st1);   // полоса на тыле предплечья
@@ -1234,10 +1362,12 @@ class Fighter{
       const wrP=new THREE.Group();wrP.position.set(0,0,-L2);wrP.rotation.order='YXZ';elP.add(wrP);this.wrP.push(wrP);  // 3. WristPivot (на конце предплечья)
       const g=new THREE.Group();                                                                                // перчатка: пивот строго в запястье
       const gcol=c.gloveC!==undefined?c.gloveC:0x1c1c22,GM=mat(gcol),GL=mat(new THREE.Color(gcol).lerp(new THREE.Color(0xffffff),.16).getHex()),AC=mat(c.gloveA!==undefined?c.gloveA:(this.isP?0xff7a1f:0xe8e8ee)),sg2=i?1:-1;
-      const body=toon(sph(.26,32,24),GM);body.scale.set(1,.94,1.18);body.position.z=.0;g.add(body);                 // цельное гладкое тело
-      const crown=toon(sph(.2,28,20),GL);crown.scale.set(.92,.5,1.05);crown.position.set(0,.15,.03);g.add(crown);  // мягкий блик-накладка сверху
+      const pat=c.gPat&&c.gPat!=='plain'?c.gPat:null;
+      const body=toon(sph(.26,32,24),pat?glovePatMat(gcol,c.gloveA!==undefined?c.gloveA:0xffffff,pat):GM);body.scale.set(1,.94,1.18);body.position.z=.0;g.add(body);   // тело перчатки (с узором)
+      if(!pat){const crown=toon(sph(.2,28,20),GL);crown.scale.set(.92,.5,1.05);crown.position.set(0,.15,.03);g.add(crown);}  // мягкий блик-накладка сверху
       const th=toon(sph(.12,20,14),GM);th.scale.set(.85,.8,1.3);th.position.set(sg2*.23,-.01,.08);th.rotation.set(0,sg2*.3,sg2*-.25);g.add(th); // большой палец
-      const cuff=toon(new THREE.CylinderGeometry(.185,.2,.26,28),GM);cuff.rotation.x=Math.PI/2;cuff.position.z=-.27;g.add(cuff);          // манжета
+      const cuff=toon(new THREE.CylinderGeometry(.185,.2,.26,28),c.gCuff!==undefined&&c.gCuff>=0?mat(c.gCuff):GM);cuff.rotation.x=Math.PI/2;cuff.position.z=-.27;g.add(cuff);          // манжета
+      if(c.gLace!==undefined&&c.gLace>=0)for(let k=0;k<3;k++)for(const r of[.6,-.6]){const lc=toon(new THREE.BoxGeometry(.13,.018,.025),mat(c.gLace));lc.position.set(0,.19,-.35+k*.07);lc.rotation.y=r;g.add(lc);}   // шнуровка
       const strap=toon(new THREE.CylinderGeometry(.208,.208,.07,28),AC);strap.rotation.x=Math.PI/2;strap.position.z=-.24;g.add(strap);     // одна акцентная полоса
       g.rotation.y=Math.PI;g.position.z=-FIST;g.scale.setScalar(this.isP?.95:1);                                // костяшки смотрят вдоль -Z руки
       wrP.add(g);this.gloves.push(g);
@@ -2251,7 +2381,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-07e';   // меняется с каждым обновлением игры
+const BUILD='2026-12-08a';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
@@ -2914,15 +3044,32 @@ function showScr(n){
   if(n==='ctl'){applyAllCtl();ctlRefresh();}
   if(n==='main'||n==='cust'){pv.auto=true;pv.vel=0;}
 }
+const CUST_UI={
+  look:[['hair','ПРИЧЁСКА'],['hairCol','ЦВЕТ ВОЛОС'],['skin','ЦВЕТ КОЖИ'],['beard','НА ЛИЦЕ'],['brows','БРОВИ'],['eyes','ЦВЕТ ГЛАЗ'],['face','ШРАМЫ И ПЛАСТЫРЬ']],
+  wear:[['top','ВЕРХ'],['hoodie','ЦВЕТ ВЕРХА'],['print','ПРИНТ НА ГРУДИ'],['bottom','НИЗ'],['botCol','ЦВЕТ НИЗА'],['shoe','ОБУВЬ'],['shoeCol','ЦВЕТ ОБУВИ'],['laces','ШНУРКИ']],
+  acc:[['head','НА ГОЛОВУ'],['accCol','ЦВЕТ ГОЛОВНОГО УБОРА'],['mg','КАПА'],['chain','ЦЕПЬ НА ШЕЕ'],['glasses','ОЧКИ'],['wraps','БИНТЫ НА РУКАХ']],
+  glv:[['glove','ЦВЕТ ПЕРЧАТОК'],['acc','ПОЛОСА'],['gpat','УЗОР'],['gcuff','МАНЖЕТА'],['glace','ШНУРОВКА']]
+};
+let custTab='look';
+function setLook(k,v){look[k]=v;look=cleanLook(look);try{localStorage.setItem('bb_look',JSON.stringify(look));}catch(_){}buildSwatches();buildPreview();}
 function buildSwatches(){
-  const mk=(id,map,key)=>{const el=$(id);el.innerHTML='';
-    for(const k in map){const b=document.createElement('button');b.style.background='#'+map[k].c.toString(16).padStart(6,'0');b.title=map[k].n;if(look[key]===k)b.className='on';
-      b.addEventListener('click',()=>{initAudio();sfx.tap();vib(8);look[key]=k;try{localStorage.setItem('bb_look',JSON.stringify(look));}catch(_){}
-        buildSwatches();buildPreview();});el.appendChild(b);}};
-  {const el=$('swHr');el.innerHTML='';for(const k in HAIRS){const b=document.createElement('button');b.textContent=HAIRS[k];if(look.hair===k)b.className='on';
-     b.addEventListener('click',()=>{initAudio();sfx.tap();vib(8);look.hair=k;try{localStorage.setItem('bb_look',JSON.stringify(look));}catch(_){}buildSwatches();buildPreview();});el.appendChild(b);}}
-  mk('swH',HOODIES,'hoodie');mk('swG',GLOVE_COL,'glove');mk('swA',GLOVE_ACC,'acc');
+  document.querySelectorAll('#cust .ctabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===custTab));
+  const host=$('custBody');const sc=host.scrollTop;host.innerHTML='';
+  for(const [k,title] of CUST_UI[custTab]){
+    const map=LOOK_OPTS[k],sec=document.createElement('div');sec.className='csec';const h=document.createElement('h3');h.textContent=title;sec.appendChild(h);
+    const colorish=Object.values(map).every(v=>v&&typeof v==='object'),box=document.createElement('div');box.className=colorish?'sw':'chips';
+    for(const opt in map){const b=document.createElement('button');const v=map[opt];
+      if(colorish){if(v.c<0){b.className='none';b.textContent='—';}else b.style.background='#'+v.c.toString(16).padStart(6,'0');b.title=v.n;b.setAttribute('aria-label',v.n);}
+      else b.textContent=v;
+      if(look[k]===opt)b.classList.add('on');
+      b.addEventListener('click',()=>{initAudio();sfx.tap();vib(8);setLook(k,opt);});box.appendChild(b);}
+    sec.appendChild(box);
+    if(k==='print'&&look.print==='text'){const inp=document.createElement('input');inp.className='ptext';inp.maxLength=8;inp.placeholder='ТВОЙ ТЕКСТ';inp.value=look.printText;
+      inp.addEventListener('change',()=>{setLook('printText',inp.value);});inp.addEventListener('keydown',e=>{if(e.key==='Enter')inp.blur();e.stopPropagation();});sec.appendChild(inp);}
+    host.appendChild(sec);}
+  host.scrollTop=sc;
 }
+document.querySelectorAll('#cust .ctabs button').forEach(b=>b.addEventListener('click',()=>{sfx.tap();custTab=b.dataset.t;$('custBody').scrollTop=0;buildSwatches();}));
 const OV0={t:$('ovT').textContent,p:$('ovP').innerHTML};
 function resetOv(keepNet){   // окно перед боем всегда открывается «чистым»: без итогов прошлого боя и без старой онлайн-комнаты
   if(!keepNet&&(net.conn||net.peer))netClose();
