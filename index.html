@@ -1258,7 +1258,7 @@ class Fighter{
     const idle=this.isP?IDLE_P:IDLE_E;this.gp=idle.map(v=>v.clone());
     this.pole=[V(-.15,-1,.3),V(.15,-1,.3)];
     this.sm=null;this.sx=0;this.sz=0;this.lsm=null;this.stepAmp=0;this.stepPh=0;this.swayT=0;this.swayK=0;this.sway=0;this.legDrop=0;
-    this.kz=0;this.dbgT=undefined;this.mvSpd=0;this.koOff=undefined;this.koLeg=[0,0,0,0];
+    this.kz=0;this.dbgT=undefined;this.mvSpd=0;this.koOff=undefined;this.koLeg=[0,0,0,0];this.koHd=0;
   }
   /* самолечение: если из-за сбоя в состоянии появилось NaN/Infinity, обнуляем его, а не даём испортить позицию и вид навсегда */
   sanitize(){
@@ -1395,7 +1395,7 @@ class Fighter{
     if(!armor){this.state='hurt';this.t=0;this.hurtDur=.3+Math.min(.3,dmg*.005);this.buf=null;this.queue=[];}
   }
   ko(target){
-    this.state='ko';this.t=0;this.koType=target;this.koOff=undefined;this.koLeg=[0,0,0,0];const lh=this.hitInfo;this.koSide=lh&&lh.kind==='hook'?(lh.sd||1):(Math.random()<.5?-1:1);this.koKind=lh?lh.kind:'straight';   // падает туда, куда пришёл удар
+    this.state='ko';this.t=0;this.koType=target;this.koOff=undefined;this.koLeg=[0,0,0,0];this.koHd=0;const lh=this.hitInfo;this.koSide=lh&&lh.kind==='hook'?(lh.sd||1):(Math.random()<.5?-1:1);this.koKind=lh?lh.kind:'straight';   // падает туда, куда пришёл удар
     if(lh){this.kv.addScaledVector(lh.dir,.32);}this.buf=null;this.queue=[];this.wantBlock=null;
     if(target==='body')sfx.groan();
     if(this.opp.isP&&!cine.on&&this.opp.atk&&Math.random()<CINE_CHANCE){try{startCine(this.opp);}catch(e){try{endCine(false);}catch(_){}}}
@@ -1808,11 +1808,11 @@ class Fighter{
       else{const k=koParts(t);allowDown=k.topple>=.99;floorY=k.bounce;}}
     mn-=FY;   // уровень «пола» (в лобби боксёр стоит на крышке люка)
     if(st==='ko'&&allowDown){   // боец УПАЛ: на пол ложатся корпус, таз и голова — руки и ноги не подпирают тело, а сами опадают на пол
-      const core=Math.min(meshMinY(this.torsoM,120),meshMinY(this.hipsM,80),this.partMinY(this.head))-FY,need=core-floorY-.012;   // голова целиком — с причёской
+      const core=Math.min(meshMinY(this.torsoM,120),meshMinY(this.hipsM,80))-FY,need=core-floorY-.012;   // на пол ложатся спина и таз; голова подстраивается ниже
       if(this.koOff===undefined)this.koOff=mn-(mn<0?0:floorY);              // без рывка: стартуем с текущего положения
       this.koOff+=(need-this.koOff)*.2;                                       // и плавно оседаем на пол
       this.root.position.y-=this.koOff/S;g.updateMatrixWorld(true);
-      this.koDrape(FY,S,soleMin);return;
+      this.koHeadFit(FY);this.koDrape(FY,S,soleMin);return;
     }
     if(st!=='ko')this.koOff=undefined;
     if(mn<0||(allowDown&&mn>floorY+.005)){this.root.position.y-=(mn-(mn<0?0:floorY))/S;g.updateMatrixWorld(true);}   // ниже пола — поднимаем, над полом — опускаем: и стоя, и в нокауте тело касается пола, а не парит
@@ -1822,6 +1822,14 @@ class Fighter{
       if(o.isInstancedMesh){const gs=o.geometry.boundingSphere||(o.geometry.computeBoundingSphere(),o.geometry.boundingSphere);
         for(let k=0;k<o.count;k++){o.getMatrixAt(k,_gm4);_gm4.premultiply(o.matrixWorld);_gv.copy(gs.center).applyMatrix4(_gm4);const y=_gv.y-gs.radius*_gm4.getMaxScaleOnAxis();if(y<mn)mn=y;}}
       else{const y=meshMinY(o,24);if(y<mn)mn=y;}});return mn;
+  }
+  koHeadFit(FY){   // голова лежащего не проваливается в пол: подбородок плавно подаётся к груди, затылок ложится на пол
+    const h=this.head,g=this.group;this.koHd=this.koHd||0;
+    h.position.z+=this.koHd;g.updateMatrixWorld(true);
+    const y0=this.partMinY(h)-FY,tg=.01;
+    if(Math.abs(y0-tg)>.01){const eps=.05;h.position.z+=eps;g.updateMatrixWorld(true);const d=(this.partMinY(h)-FY-y0)/eps;h.position.z-=eps;
+      if(Math.abs(d)>.05){const st=clamp(-(y0-tg)/d*.4,-.05,.05),nv=clamp(this.koHd+st,-.6,.35);h.position.z+=nv-this.koHd;this.koHd=nv;}}
+    g.updateMatrixWorld(true);
   }
   koDrape(FY,S,soleMin){   // ноги и руки лежащего бойца опускаются на пол (самая нижняя точка ноги — ровно на полу)
     const g=this.group;if(!this.koLeg||this.koLeg.length<4)this.koLeg=[0,0,0,0];
@@ -2243,7 +2251,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-07d';   // меняется с каждым обновлением игры
+const BUILD='2026-12-07e';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
