@@ -309,6 +309,71 @@ body.inmenu #trail,body.cine #trail,body.phonerep #trail{display:none}
 #load .lb i{display:block;height:100%;width:0;background:linear-gradient(90deg,#f08a10,#ffd85a);box-shadow:0 0 12px rgba(255,180,50,.7)}
 #load .lb i.go{width:100%;transition:width 1.15s cubic-bezier(.3,.1,.3,1)}
 #load .tip{margin-top:14px;font:500 clamp(11px,3.3vh,14px)/1.35 'Roboto Condensed',sans-serif;color:rgba(230,225,215,.62)}
+/* ник в лобби (правый верхний угол) */
+#menu .nickbox{position:absolute;top:max(12px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));display:flex;align-items:center;gap:8px;height:40px;padding:0 12px 0 10px;border-radius:11px;
+  background:rgba(18,19,22,.5);border:1px solid rgba(205,212,222,.32);box-shadow:0 2px 8px rgba(0,0,0,.55);color:#d6dbe2;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+#menu .nickbox svg{width:20px;height:20px;flex:none}
+#menu .nickbox input{width:clamp(90px,16vw,150px);background:none;border:none;outline:none;color:#f4f1ea;font:inherit;font-weight:700;font-size:16px;letter-spacing:1px;text-shadow:0 1px 1px #000;-webkit-user-select:text;user-select:text}
+.onlb{display:block;width:100%;margin-top:9px;font:inherit;font-weight:700;font-size:clamp(12px,3.6vh,15px);letter-spacing:2px;color:#d9dde3;padding:7px 8px;border-radius:10px;cursor:pointer;
+  background:rgba(255,255,255,.06);border:1px solid rgba(205,212,222,.3);transition:background .15s}
+.onlb:active{background:rgba(255,255,255,.14)}
+/* общий вид тёмных панелей (настройки, онлайн) */
+#set .spanel,#onlp .opanel{position:relative;display:flex;flex-direction:column;border-radius:16px;overflow:hidden;color:#e9e6df;
+  background:linear-gradient(160deg,rgba(28,27,26,.94),rgba(12,12,13,.96));border:1px solid rgba(255,255,255,.1);box-shadow:0 14px 40px rgba(0,0,0,.7)}
+#set .spanel::before,#onlp .opanel::before{content:'';position:absolute;inset:0;pointer-events:none;opacity:.5;background:radial-gradient(ellipse 50% 35% at 92% 6%,rgba(150,70,25,.3),transparent 70%),var(--grunge,none);background-size:auto,180px 180px}
+.shead{position:relative;display:flex;align-items:center;justify-content:space-between;padding:10px 12px 8px 16px}
+.shead b{font-size:clamp(18px,5.6vh,24px);letter-spacing:2px;color:#f4f1ea;text-shadow:0 2px 0 #000}
+.shead .ibtn{width:34px;height:34px;font-size:16px}
+#set{align-items:center;justify-content:center;background:rgba(0,0,0,.45)}
+#set .spanel{width:min(92vw,640px);height:min(92vh,520px)}
+.stabs{position:relative;display:flex;gap:6px;padding:0 12px 8px;border-bottom:1px solid rgba(255,255,255,.08)}
+.stabs button{flex:1;font:inherit;font-weight:700;font-size:clamp(11px,3.4vh,14px);letter-spacing:1.5px;color:#a9a8a3;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:9px;padding:7px 4px;cursor:pointer}
+.stabs button.on{color:#120d04;background:linear-gradient(180deg,#ffd85a,#f0a020);border-color:#2a1a05}
+.sbody{position:relative;flex:1;overflow:auto;padding:8px 16px 14px;-webkit-overflow-scrolling:touch}
+.sbody h4{margin:12px 0 4px;font-size:12px;letter-spacing:2px;color:#ffc84a}
+.setrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:clamp(13px,3.8vh,16px);text-align:left}
+.setrow>span{flex:1}.setrow small{display:block;font-size:11px;color:rgba(230,225,215,.5);font-family:'Roboto Condensed',sans-serif}
+.setrow input[type=range]{width:min(42%,220px);accent-color:#ffb21e}
+.setrow b.val{width:46px;text-align:right;color:#ffc84a;font-size:14px}
+.setrow select{font:inherit;font-size:14px;color:#f4f1ea;background:#1c1b1a;border:1px solid rgba(255,255,255,.2);border-radius:8px;padding:5px 6px;max-width:55%}
+.tgl{position:relative;width:52px;height:28px;flex:none;border-radius:16px;background:#3a3a3c;border:1px solid rgba(255,255,255,.15);cursor:pointer;transition:background .15s}
+.tgl::after{content:'';position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;background:#d9dde3;transition:left .15s;box-shadow:0 1px 3px rgba(0,0,0,.6)}
+.tgl.on{background:#f0a020}.tgl.on::after{left:26px;background:#fff}
+.seg{display:flex;gap:4px}.seg button{font:inherit;font-weight:700;font-size:13px;color:#bdbcb7;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:6px 10px;cursor:pointer}
+.seg button.on{color:#120d04;background:#ffc84a;border-color:#2a1a05}
+.sbtn{display:block;width:100%;margin-top:12px;font:inherit;font-weight:700;letter-spacing:1.5px;font-size:14px;color:#e9e6df;padding:10px;border-radius:10px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);cursor:pointer}
+/* онлайн-окно в лобби */
+#onlp{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:rgba(0,0,0,.5)}
+#onlp.hide{display:none}
+#onlp .opanel{width:min(92vw,520px);padding-bottom:12px}
+#onlp .onl{position:relative;margin:4px 14px;background:none;border:none}
+#onlp .onl{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 10px;padding:6px 0}
+#onlp .onl button{font:inherit;font-weight:700;font-size:clamp(14px,4.2vh,18px);letter-spacing:1px;padding:8px 16px;border-radius:10px;cursor:pointer;color:#120d04;background:linear-gradient(180deg,#ffd85a,#f0a020);border:2px solid #2a1a05;box-shadow:0 3px 0 #6a3a05}
+#onlp .onl #nCancel{color:#e9e6df;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);box-shadow:none}
+#onlp .onl input{font:inherit;font-weight:700;font-size:clamp(16px,4.6vh,20px);width:5.6em;text-align:center;letter-spacing:4px;padding:6px;border-radius:10px;color:#f4f1ea;background:#1c1b1a;border:1px solid rgba(255,255,255,.25);-webkit-user-select:text;user-select:text}
+#onlp .onl .or{color:rgba(230,225,215,.55);font-size:13px}
+#onlp #netSt{width:100%;text-align:center;font-size:clamp(13px,3.8vh,16px);line-height:1.4}
+#onlp #netSt .code{font-size:1.6em;letter-spacing:5px;color:#120d04;background:#ffc84a;border-radius:8px;padding:0 8px;border:none}
+#onlp .onote{position:relative;margin:4px 16px 0;font:500 12px/1.35 'Roboto Condensed',sans-serif;color:rgba(230,225,215,.55)}
+#onlp.netbusy .onl>button:not(#nCancel),#onlp.netbusy .onl input,#onlp.netbusy .onl .or,#onlp.netbusy .onote{display:none}
+#onlp.netbusy #nCancel{display:inline-block}
+#onlp #netSt{color:#e9e6df}#onlp #netSt.err{color:#ff7a6a}#onlp #netSt a{color:#ffc84a}
+/* левша: удары слева, шаг и блок справа */
+body.lefty #zone{left:0;right:auto;width:55%}
+body.lefty #joyZone{left:auto;right:0}
+body.lefty #joy{left:auto;right:max(22px,env(safe-area-inset-right))}
+body.lefty #blk .bb{left:calc((1 - var(--x,.09))*100%)}
+#joy{width:calc(clamp(110px,34vh,160px)*var(--jsz,1))}
+/* пропуск повтора */
+#phSkip{position:absolute;right:9vh;bottom:8vh;pointer-events:auto;font:inherit;font-weight:700;font-size:2.8vh;letter-spacing:1px;color:#fff;padding:1vh 2vh;border-radius:2vh;
+  background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.55);cursor:pointer;text-shadow:none}
+/* вход в бой: моргание (веки + размытие + «зрачок») */
+#eye{position:fixed;inset:0;z-index:55;pointer-events:none;display:none;overflow:hidden}
+#eye.on{display:block}
+#eye .lid{position:absolute;left:-10%;width:120%;height:56%;background:#000}
+#eye .lid.t{top:0;border-radius:0 0 50% 50%/0 0 34% 34%}
+#eye .lid.b{bottom:0;border-radius:50% 50% 0 0/34% 34% 0 0}
+#eye .iris{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(0,0,0,0) 0%,rgba(0,0,0,.55) 55%,#000 100%)}
 #ov.end .cfg{display:none}
 #ov.end .onl{display:none}
 #ver{font:600 11px/1 'Roboto Condensed',sans-serif;color:rgba(255,255,255,.45);margin-top:4px;letter-spacing:.5px}
@@ -383,7 +448,7 @@ body.inmenu #png,body.cine #png,body.phonerep #png{display:none!important}
   <div class="rec"><b></b>REC</div><div class="tc" id="phTc">00:00:00</div>
   <div class="meta"><span>4K · 60</span><span class="bat"><i></i></span></div>
   <div class="fc" id="phFc"><i></i><i></i><i></i><i></i></div>
-  <div class="zm" id="phZm">1.0×</div><div class="mode"><span>ФОТО</span><span class="on">ВИДЕО</span><span>ЗАМЕДЛ.</span></div>
+  <div class="zm" id="phZm">1.0×</div><button id="phSkip">ПРОПУСТИТЬ ▶▶</button><div class="mode"><span>ФОТО</span><span class="on">ВИДЕО</span><span>ЗАМЕДЛ.</span></div>
 </div>
 <div id="rblack"></div>
 
@@ -402,10 +467,12 @@ body.inmenu #png,body.cine #png,body.phonerep #png{display:none!important}
     <button class="ibtn" id="mCust" aria-label="Кастомизация" title="Кастомизация"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3.5 4 6l1.8 4 2.2-1V20.5h8V9l2.2 1L20 6l-4-2.5c-.6 1.6-2.1 2.6-4 2.6S8.6 5.1 8 3.5z"/></svg></button>
     <button class="ibtn" id="mGear" aria-label="Управление" title="Управление"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </div>
+  <label class="nickbox pn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><input id="nick" maxlength="12" value="Боксёр" autocomplete="off" spellcheck="false"></label>
   <div class="lcard pn">
     <h1 class="ttl">БОКС-БАМ<small>УЛИЧНЫЙ БОЙ</small></h1>
     <div id="ver"></div>
     <button class="startb" id="mStart"><span>НАЧАТЬ</span></button>
+    <button class="onlb" id="mOnline">ОНЛАЙН · 1 НА 1</button>
   </div>
 </div>
 <div id="ctl" class="hide">
@@ -437,19 +504,27 @@ body.inmenu #png,body.cine #png,body.phonerep #png{display:none!important}
 <div id="ov" class="hide">
   <div class="panel">
     <h1 id="ovT">БОКС-БАМ</h1>
-    <div class="onl"><b class="ot">ОНЛАЙН · 1 НА 1</b><button id="nCreate">СОЗДАТЬ БОЙ</button><span class="or">или</span><input id="nCode" maxlength="4" placeholder="КОД" autocomplete="off" inputmode="numeric" pattern="[0-9]*"><button id="nJoin">ВОЙТИ</button>
-      <div id="netSt"></div><button id="nCancel">ОТМЕНА</button></div>
-    <p id="ovP"><b>Справа</b> — удары: тап — джеб/прямой, свайп вбок — хук, вверх — апперкот, вниз — комбо; верх экрана — голова, низ — корпус. <b>Слева</b>: сверху блок (держи, гард не вечен), снизу шаг. Нажми блок за 0,3 с до удара — парирование: бей контру! Бой 3 мин, HP: голова 1000 + корпус 1000.</p>
-    <div class="cfg">
-      <label>Ник<input id="nick" maxlength="12" value="Боксёр"></label>
-      <label>Комбо 1 (лев. верх, свайп вниз)<select id="cb0"></select></label>
-      <label>Комбо 2 (прав. верх)<select id="cb1"></select></label>
-      <label>Комбо 3 (лев. низ)<select id="cb2"></select></label>
-      <label>Комбо 4 (прав. низ)<select id="cb3"></select></label>
-    </div>
+    <p id="ovP"></p>
     <button id="ovB">ПРОТИВ БОТА</button> <button id="ovM" style="background:linear-gradient(180deg,#8a8fa8,#4a4f68);font-size:clamp(14px,4.4vh,20px);padding:6px 16px">← МЕНЮ</button>
   </div>
 </div>
+<div id="onlp" class="hide"><div class="opanel">
+  <div class="shead"><b>ОНЛАЙН · 1 НА 1</b><button class="ibtn" id="onlX" aria-label="Закрыть">✕</button></div>
+    <div class="onl"><button id="nCreate">СОЗДАТЬ БОЙ</button><span class="or">или</span><input id="nCode" maxlength="4" placeholder="КОД" autocomplete="off" inputmode="numeric" pattern="[0-9]*"><button id="nJoin">ВОЙТИ</button>
+      <div id="netSt"></div><button id="nCancel">ОТМЕНА</button></div>
+  <p class="onote">Создай бой и отправь код другу — или введи код, который прислали тебе.</p>
+</div></div>
+<div id="set" class="scr hide"><div class="spanel pn">
+  <div class="shead"><b>НАСТРОЙКИ</b><button class="ibtn" id="setX" aria-label="Закрыть">✕</button></div>
+  <div class="stabs"><button data-t="snd" class="on">ЗВУК</button><button data-t="gfx">ГРАФИКА</button><button data-t="ctl">УПРАВЛЕНИЕ</button><button data-t="fight">БОЙ</button></div>
+  <div class="sbody">
+    <section data-t="snd"></section>
+    <section data-t="gfx" hidden></section>
+    <section data-t="ctl" hidden><div id="sCtlDyn"></div><h4>КОМБО НА СВАЙП ВНИЗ</h4><label class="setrow"><span>Комбо 1 (лев. верх, свайп вниз)</span><select id="cb0"></select></label><label class="setrow"><span>Комбо 2 (прав. верх)</span><select id="cb1"></select></label><label class="setrow"><span>Комбо 3 (лев. низ)</span><select id="cb2"></select></label><label class="setrow"><span>Комбо 4 (прав. низ)</span><select id="cb3"></select></label><button class="sbtn" id="sBlk">РАСПОЛОЖЕНИЕ КНОПОК БЛОКА →</button></section>
+    <section data-t="fight" hidden></section>
+  </div>
+</div></div>
+<div id="eye"><i class="lid t"></i><i class="lid b"></i><i class="iris"></i></div>
 <div id="rot"><span>📱</span>Поверни телефон горизонтально</div>
 
 <script src="lib/three.min.js"></script>
@@ -466,7 +541,9 @@ const easeOut=u=>1-(1-u)*(1-u);
 const easeIO=u=>u<.5?2*u*u:1-2*(1-u)*(1-u);
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const V=(x,y,z)=>new THREE.Vector3(x,y,z);
-const vib=p=>{try{if(navigator.vibrate)navigator.vibrate(p);}catch(_){}};
+const SET_DEF={master:1,crowd:1,sfx:1,vib:true,gfx:'high',fps:60,lefty:false,joyMode:'float',joySize:1,dmgNums:true,labels:true};
+const SET=Object.assign({},SET_DEF);try{const o=JSON.parse(localStorage.getItem('bb_set')||'{}');for(const k in SET_DEF)if(o[k]!==undefined&&typeof o[k]===typeof SET_DEF[k])SET[k]=o[k];}catch(_){}
+const vib=p=>{if(!SET.vib)return;try{if(navigator.vibrate)navigator.vibrate(p);}catch(_){}};
 let seed=7;const srand=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
 
 /* ---------- renderer / scene (night school gym) ---------- */
@@ -637,7 +714,7 @@ const dummy=new THREE.Object3D();
 const _cm=new THREE.Matrix4(),_cm2=new THREE.Matrix4(),_cm3=new THREE.Matrix4(),_cm4=new THREE.Matrix4(),_cv=new THREE.Vector3();
 function updateCrowd(time,excite){
   if(!crowd.n)return;
-  for(let i=0;i<crowd.n;i++){
+  for(let i=0;i<(crowd.lim||crowd.n);i++){
     if(i===crowd.hide){_cm.makeScale(0,0,0);for(const m of[crowd.tm,crowd.sm,crowd.hm,crowd.hr,crowd.al,crowd.ar])m.setMatrixAt(i,_cm);   // снимающий зритель — это мы
       if(crowd.role[i]==='phone'){const k=crowd.slot[i];crowd.phM.setMatrixAt(k,_cm);crowd.scM.setMatrixAt(k,_cm);crowd.flM.setMatrixAt(k,_cm);}continue;}
     const s=crowd.spots[i],ph=crowd.ph[i],b=Math.abs(Math.sin(time*crowd.sp[i]*(1+excite*1.2)+ph))*(.03+.2*excite),yaw=Math.atan2(-s[0],-s[2]),cy=Math.cos(yaw),sy=Math.sin(yaw),w=crowd.wd[i];
@@ -679,8 +756,8 @@ function initAudio(){
   try{
     ac=new (window.AudioContext||window.webkitAudioContext)();
     // мастер-цепочка: эффекты и толпа идут в РАЗНЫЕ шины, затем общий лимитер — суммарный сигнал не клипует и не «схлопывается»
-    sfxBus=ac.createGain();sfxBus.gain.value=.9;
-    masterIn=ac.createGain();masterIn.gain.value=1;
+    sfxBus=ac.createGain();sfxBus.gain.value=.9*SET.sfx;
+    masterIn=ac.createGain();masterIn.gain.value=SET.master;
     const lim=ac.createDynamicsCompressor();lim.threshold.value=-8;lim.knee.value=6;lim.ratio.value=14;lim.attack.value=.003;lim.release.value=.12;
     sfxBus.connect(masterIn);masterIn.connect(lim);lim.connect(ac.destination);
     setTimeout(startCrowd,50);
@@ -707,7 +784,7 @@ function tone(type,f0,f1,dur,gain,delay=0){
 const crowdAu={pulse:0,prev:0,bed:null,out:null,ready:false,cheers:[]};
 function startCrowd(){
   if(!ac||crowdAu.out||!window.CROWD_B64)return;
-  const out=ac.createGain();out.gain.value=1;const mk=ac.createGain();mk.gain.value=1.0;out.connect(mk);mk.connect(masterIn);crowdAu.out=out;
+  const out=ac.createGain();out.gain.value=SET.crowd;const mk=ac.createGain();mk.gain.value=1.0;out.connect(mk);mk.connect(masterIn);crowdAu.out=out;
   try{
     const bin=atob(window.CROWD_B64),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
     const dec=ac.decodeAudioData(u8.buffer,buf=>{
@@ -740,7 +817,8 @@ const sfx={
 /* ---------- fx ---------- */
 const tmpV=new THREE.Vector3();
 function toScreen(w){tmpV.copy(w).project(camera);return{x:(tmpV.x*.5+.5)*window.innerWidth,y:(-tmpV.y*.5+.5)*window.innerHeight};}
-function popText(txt,w,color,size){
+function popText(txt,w,color,size,force){
+  if(!force&&!SET.labels)return;   // настройка «Подписи ударов»
   const p=w?toScreen(w):{x:window.innerWidth*.5,y:window.innerHeight*.42},d=document.createElement('div');
   d.className='fx';d.textContent=txt;d.style.left=p.x+'px';d.style.top=p.y+'px';
   if(color)d.style.color=color;if(size)d.style.fontSize=size+'px';
@@ -766,6 +844,7 @@ const sparks=[];{const sg=new THREE.OctahedronGeometry(.5,0);sg.scale(1,1,.25);c
     m.visible=false;m.renderOrder=21;scene.add(m);sparks.push({m,v:V(0,0,0),life:0,max:1,star,sz:.1,spin:0});}}
 const _sx=new THREE.Vector3(),_sy=new THREE.Vector3();
 function hitSpark(pos,dir,n,big){
+  if(SET.gfx==='low')n=Math.ceil(n*.45);
   const d=dir.clone().normalize();_sx.set(0,1,0).cross(d);if(_sx.lengthSq()<1e-4)_sx.set(1,0,0);_sx.normalize();_sy.copy(d).cross(_sx).normalize();
   let k=0;for(const p of sparks){if(p.life>0)continue;if(k++>=n)break;
     const a=Math.random()*Math.PI*2,c=Math.random()*(p.star?.75:.5);   // конус вокруг направления удара
@@ -1300,8 +1379,9 @@ class Fighter{
     fovKick=from.isP?(heavy?9:5):(heavy?7:4);camPush=from.isP?.28:-.3;
     hitSpark(W,this.hitInfo.dir.clone().setY(.12),8+Math.round(dmg/7),heavy);shockRing(W,counter>1?0xff6a3c:0xffffff,heavy?1.3:.9);
     const label=ZN[zn.replace(/[LR]$/,'')]||'';
-    popText((from._pm>1?'ПОСЛЕ ПАРИРОВАНИЯ ×'+from._pm+' · ':'')+(counter>1?'КОНТРА ×'+(+counter.toFixed(2))+' · ':'')+label+(this.isP?'':'  −'+Math.round(dmg)),
-      this.isP?null:W.clone().add(V(0,.4,0)),counter>1?'#ff6a4a':(zn==='jaw'||zn==='liver'?'#ffb050':'#ffffff'));
+    {const lab=SET.labels?(from._pm>1?'ПОСЛЕ ПАРИРОВАНИЯ ×'+from._pm+' · ':'')+(counter>1?'КОНТРА ×'+(+counter.toFixed(2))+' · ':'')+label:'',num=!this.isP&&SET.dmgNums?'  −'+Math.round(dmg):'';
+    if(lab||num)popText((lab+num).trim(),
+      this.isP?null:W.clone().add(V(0,.4,0)),counter>1?'#ff6a4a':(zn==='jaw'||zn==='liver'?'#ffb050':'#ffffff'),0,true);}
     (dmg>=45?sfx.big:sfx.hit)();
     if(heavy||counter>1)whiteFlash(counter>1?.4:.25);
     if(this.isP){
@@ -2066,12 +2146,12 @@ function setupFighters(){
   timeLeft=FIGHT_TIME;lastResult=null;fxKey='';refreshScreenFx();
   $('nE').textContent=cfg.name;$('nP').textContent=nick;
 }
-function startFight(){
+function startFight(introMs){
   setupFighters();
   mode='intro';excite=.2;
   $('ov').classList.add('hide');
   msg(net.on?'ОНЛАЙН-БОЙ':'РАУНД '+(level+1));
-  setTimeout(()=>{if(mode!=='intro')return;msg('БОЙ');sfx.gong();mode='fight';enemy.think=1.4;},1300);
+  setTimeout(()=>{if(mode!=='intro')return;msg('БОЙ');sfx.gong();mode='fight';enemy.think=1.4;},introMs||1300);
 }
 function timeUp(){
   mode='over';slowT=.8;sfx.bell();
@@ -2097,7 +2177,7 @@ function endFight(){
   $('ovB').textContent=won?'СЛЕДУЮЩИЙ БОЙ':'РЕВАНШ';
   $('ov').classList.add('end');$('ov').classList.remove('hide');
   $('msg').className='';
-  ovAction=won?()=>{level++;startFight();}:()=>{startFight();};
+  ovAction=won?()=>{level++;startFight(2300);eyeBlinkFromBlack();}:()=>{startFight(2300);eyeBlinkFromBlack();};
   if(net.on){net.fighting=false;$('ovB').textContent='РЕВАНШ';ovAction=netRematch;if(net.themReady)$('ovP').innerHTML+='<br><b>'+net.rnick+'</b> хочет реванш!';}
 }
 /* полноэкранный режим: запрашивается при ПЕРВОМ касании в меню (браузер разрешает только по жесту пользователя) */
@@ -2133,7 +2213,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-07b';   // меняется с каждым обновлением игры
+const BUILD='2026-12-07c';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
@@ -2157,7 +2237,7 @@ function netOpts(){
 }
 const NL=(...a)=>{if(window.__netlog)console.log('NET',...a);};
 function genCode(){if(window.__forceCode)return window.__forceCode;let s='';for(let i=0;i<4;i++)s+=Math.floor(Math.random()*10);return s;}   // код комнаты — только цифры
-function netStatus(html,err){const el=$('netSt');el.innerHTML=html;el.className=err?'err':'';$('ov').classList.toggle('netbusy',!err&&!!html);}
+function netStatus(html,err){const el=$('netSt');el.innerHTML=html;el.className=err?'err':'';$('onlp').classList.toggle('netbusy',!err&&!!html);}
 function netSend(m){try{if(net.conn&&net.conn.open)net.conn.send(m);}catch(_){}}
 function netClose(quiet){
   if(net.conn&&net.conn.open&&!quiet)netSend({t:'bye'});
@@ -2166,7 +2246,7 @@ function netClose(quiet){
   try{if(net.conn)net.conn.close();}catch(_){}try{if(net.peer)net.peer.destroy();}catch(_){}
   try{if(net.mq)net.mq.end();}catch(_){}net.mq=null;net.mqReady=false;net.mqFail=false;net.mqStarted=false;net.mqConn=null;net.mqConns={};
   net.on=false;net.fighting=false;net.conn=null;net.peer=null;net.role=null;net.remote=null;net.meReady=net.themReady=false;
-  document.body.classList.remove('online');$('ov').classList.remove('netbusy');
+  document.body.classList.remove('online');$('onlp').classList.remove('netbusy');
 }
 function netPeerRecon(p,ms){   // связь с сервером знакомства пропала (телефон свернули, сменилась сеть) — тихо переподключаемся с тем же кодом
   clearTimeout(net.hostRT);net.hostRT=setTimeout(()=>{try{if(net.peer===p&&!p.destroyed&&p.disconnected)p.reconnect();}catch(_){}},ms||300);
@@ -2383,9 +2463,11 @@ function netLost(){NL('lost',net.role);
 }
 window.addEventListener('pagehide',()=>{if(net.conn)netSend({t:'bye'});});
 function netStartFight(){
-  $('ov').classList.remove('netbusy');$('netSt').innerHTML='';
+  $('onlp').classList.remove('netbusy');$('netSt').innerHTML='';
   net.meReady=net.themReady=false;net.remote=null;net.atks={};net.fighting=true;
-  saveCfg();$('ov').classList.remove('end');startFight();
+  saveCfg();$('ov').classList.remove('end');
+  if(appScr!=='game')enterFight(()=>startFight(2300));   // из лобби: нырок камеры, загрузка, моргание
+  else{startFight(2300);eyeBlinkFromBlack();}
 }
 function netRematch(){
   net.meReady=true;netSend({t:'rm'});
@@ -2516,9 +2598,11 @@ bindBlock('bHi','high');bindBlock('bLo','low');
 const joy=$('joy'),knob=$('knob'),jz=$('joyZone');let jid=null,jc={x:0,y:0};
 const jR=()=>joy.offsetWidth/2;
 function joyPlace(){const R=jR();joy.style.left=(jc.x-R)+'px';joy.style.top=(jc.y-R)+'px';joy.style.bottom='auto';}
+const jxMin=R=>SET.lefty?window.innerWidth*.54:R+6,jxMax=R=>SET.lefty?window.innerWidth-R-6:window.innerWidth*.46;
 function joyMove(e){
   const R=jR();let dx=e.clientX-jc.x,dy=e.clientY-jc.y;const l=Math.hypot(dx,dy);
-  if(l>R){jc.x+=dx/l*(l-R);jc.y+=dy/l*(l-R);jc.x=clamp(jc.x,R+6,window.innerWidth*.46);jc.y=clamp(jc.y,R+6,window.innerHeight-R-6);joyPlace();dx=e.clientX-jc.x;dy=e.clientY-jc.y;
+  if(l>R&&SET.joyMode==='fixed'){dx=dx/l*R;dy=dy/l*R;}   // фиксированный: центр на месте, ручка упирается в край
+  else if(l>R){jc.x+=dx/l*(l-R);jc.y+=dy/l*(l-R);jc.x=clamp(jc.x,jxMin(R),jxMax(R));jc.y=clamp(jc.y,R+6,window.innerHeight-R-6);joyPlace();dx=e.clientX-jc.x;dy=e.clientY-jc.y;
     const l2=Math.hypot(dx,dy);if(l2>R){dx=dx/l2*R;dy=dy/l2*R;}}
   knob.style.transform='translate('+dx*.9+'px,'+dy*.9+'px)';
   const nx=dx/R,ny=dy/R,dz=.18;
@@ -2527,7 +2611,9 @@ function joyMove(e){
 function joyEnd(){jid=null;knob.style.transform='';joy.classList.remove('act');joy.style.left=joy.style.top=joy.style.bottom='';if(player){player.mvx=0;player.mvy=0;}}
 jz.addEventListener('pointerdown',e=>{if(jid!==null)return;e.preventDefault();jid=e.pointerId;try{jz.setPointerCapture(e.pointerId);}catch(_){}
   initAudio();sfx.tap();vib(8);
-  const R=jR();jc={x:clamp(e.clientX,R+6,window.innerWidth*.46),y:clamp(e.clientY,R+6,window.innerHeight-R-6)};
+  const R=jR();
+  if(SET.joyMode==='fixed'){const r=joy.getBoundingClientRect();jc={x:r.left+r.width/2,y:r.top+r.height/2};}   // фиксированный — всегда на своём месте
+  else jc={x:clamp(e.clientX,jxMin(R),jxMax(R)),y:clamp(e.clientY,R+6,window.innerHeight-R-6)};
   joy.classList.add('act');joyPlace();joyMove(e);});
 jz.addEventListener('pointermove',e=>{if(e.pointerId===jid)joyMove(e);});
 for(const ev of['pointerup','pointercancel'])jz.addEventListener(ev,e=>{if(e.pointerId===jid)joyEnd();});
@@ -2545,7 +2631,7 @@ function fire(col,row,g){
 zone.addEventListener('pointerdown',e=>{
   e.preventDefault();try{zone.setPointerCapture(e.pointerId);}catch(_){}initAudio();
   const r=zone.getBoundingClientRect(),col=(e.clientX-r.left)<r.width/2?0:1,row=(e.clientY-r.top)<r.height/2?0:1;
-  $('q'+(row*2+col)).classList.add('dn');ripple(e.clientX,e.clientY);sfx.tap();vib(7);
+  $('q'+(row*2+col)).classList.add('dn');sfx.tap();vib(7);
   ptr.set(e.pointerId,{x:e.clientX,y:e.clientY,col,row,done:false});
 });
 function zoneUp(e){const p=ptr.get(e.pointerId);ptr.delete(e.pointerId);if(p)$('q'+(p.row*2+p.col)).classList.remove('dn');return p;}
@@ -2782,7 +2868,7 @@ function updPreview(dt){
 function showScr(n){
   appScr=n;
   if(n!=='game'){try{$('scut').innerHTML='';if(player)player.cutN={L:0,R:0};if(enemy)enemy.cutN={L:0,R:0};endCine(false);}catch(_){}}   // экранные эффекты (сечки, гематомы) не переживают выход в меню
-  $('menu').classList.toggle('hide',n!=='main');$('cust').classList.toggle('hide',n!=='cust');
+  $('menu').classList.toggle('hide',n!=='main');$('cust').classList.toggle('hide',n!=='cust');$('set').classList.toggle('hide',n!=='set');if(n==='set')buildSetUI();
   document.body.classList.toggle('inmenu',n!=='game');document.body.classList.toggle('incust',n==='cust');
   if(n!=='game'){$('ov').classList.add('hide');if(net.conn||net.peer)netClose();}   // выход в меню закрывает онлайн-комнату
   $('ctl').classList.toggle('hide',n!=='ctl');document.body.classList.toggle('inctl',n==='ctl');
@@ -2800,39 +2886,107 @@ function buildSwatches(){
   mk('swH',HOODIES,'hoodie');mk('swG',GLOVE_COL,'glove');mk('swA',GLOVE_ACC,'acc');
 }
 const OV0={t:$('ovT').textContent,p:$('ovP').innerHTML};
-function resetOv(){   // окно перед боем всегда открывается «чистым»: без итогов прошлого боя и без старой онлайн-комнаты
-  if(net.conn||net.peer)netClose();
+function resetOv(keepNet){   // окно перед боем всегда открывается «чистым»: без итогов прошлого боя и без старой онлайн-комнаты
+  if(!keepNet&&(net.conn||net.peer))netClose();
   try{if(rep.on)stopReplay();}catch(_){}
   clearTimeout(window.__endT);clearTimeout(net.joinTO);
   const ov=$('ov');ov.classList.remove('end','netbusy');
-  $('ovT').textContent=OV0.t;$('ovP').innerHTML=OV0.p;$('ovB').textContent='ПРОТИВ БОТА';$('netSt').innerHTML='';$('netSt').className='';
+  $('ovT').textContent=OV0.t;$('ovP').innerHTML=OV0.p;$('ovB').textContent='ПРОТИВ БОТА';if(!keepNet){$('netSt').innerHTML='';$('netSt').className='';}
   ovAction=()=>{saveCfg();ovAction=()=>startFight();startFight();};
   mode='menu';
 }
-const LOAD_TIPS=['Нажми блок за 0,3 с до удара — это парирование, и следующий удар ×2','Попадание в начале чужого удара — контра ×5','Удар в печень сбивает сопернику дыхание','Шагни навстречу удару — и получишь сечку. Лучше уйди в сторону','Стамина на нуле — удары медленнее и слабее. Дыши','Свайп вниз по зоне удара — твоё комбо'];
+/* ---------- НАСТРОЙКИ: звук, графика, управление, бой ---------- */
+function applySet(){
+  try{if(masterIn)masterIn.gain.value=SET.master;if(sfxBus)sfxBus.gain.value=.9*SET.sfx;if(crowdAu.out)crowdAu.out.gain.value=SET.crowd;}catch(_){}
+  document.body.classList.toggle('lefty',!!SET.lefty);
+  document.documentElement.style.setProperty('--jsz',SET.joySize);
+  const pr={low:1,med:1.25,high:1.5}[SET.gfx]||1.5;renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,pr));renderer.setSize(window.innerWidth,window.innerHeight,false);
+  try{lobby.lights.spot.castShadow=SET.gfx!=='low';}catch(_){}
+  // толпа: на «низком» — только ринговые ряды (без трибун)
+  try{if(crowd.n){const low=SET.gfx==='low';let ringN=0,ph=0,pop=0;for(let i=0;i<crowd.n;i++){if(crowd.spots[i][3]===9)break;ringN++;if(crowd.role[i]==='phone')ph++;if(crowd.role[i]==='pop')pop++;}
+    crowd.lim=low?ringN:crowd.n;for(const m of[crowd.tm,crowd.sm,crowd.hm,crowd.hr,crowd.al,crowd.ar])m.count=crowd.lim;
+    if(!crowd.phN){crowd.phN=crowd.phM.count;crowd.popN=crowd.bkM.count;}
+    for(const m of[crowd.phM,crowd.scM,crowd.flM])m.count=low?ph:crowd.phN;for(const m of[crowd.bkM,crowd.bnM,crowd.ppM])m.count=low?pop:crowd.popN;}}catch(_){}
+}
+function saveSet(){try{localStorage.setItem('bb_set',JSON.stringify(SET));}catch(_){}applySet();}
+const SET_UI={
+  snd:[{k:'master',t:'Общая громкость',type:'range'},{k:'crowd',t:'Толпа',type:'range'},{k:'sfx',t:'Звуки ударов и эффекты',type:'range'},{k:'vib',t:'Вибрация',type:'tgl'}],
+  gfx:[{k:'gfx',t:'Качество графики',s:'Низкое — меньше зрителей, без теней, чёткость ниже. Для слабых телефонов',type:'seg',o:[['low','НИЗКОЕ'],['med','СРЕДНЕЕ'],['high','ВЫСОКОЕ']]},
+       {k:'fps',t:'Частота кадров',s:'30 кадров экономят батарею',type:'seg',o:[[30,'30'],[60,'60']]}],
+  ctl:[{k:'lefty',t:'Режим для левшей',s:'Удары — слева, шаг и блок — справа',type:'tgl'},
+       {k:'joyMode',t:'Джойстик',s:'Плавающий появляется там, где коснулся',type:'seg',o:[['float','ПЛАВАЮЩИЙ'],['fixed','ФИКСИРОВАННЫЙ']]},
+       {k:'joySize',t:'Размер джойстика',type:'range',min:.7,max:1.4,step:.05}],
+  fight:[{k:'dmgNums',t:'Цифры урона',s:'«−44» над соперником',type:'tgl'},{k:'labels',t:'Подписи ударов',s:'КОНТРА ×5, ЧЕЛЮСТЬ, БЛОК, ДАЛЕКО, ПАРИРОВАНИЕ…',type:'tgl'}]
+};
+function buildSetUI(){
+  for(const tab in SET_UI){const host=tab==='ctl'?$('sCtlDyn'):document.querySelector('#set section[data-t="'+tab+'"]');host.innerHTML='';
+    for(const it of SET_UI[tab]){const row=document.createElement('div');row.className='setrow';row.innerHTML='<span>'+it.t+(it.s?'<small>'+it.s+'</small>':'')+'</span>';
+      if(it.type==='range'){const mn=it.min??0,mx=it.max??1,st=it.step??.05,inp=document.createElement('input');inp.type='range';inp.min=mn;inp.max=mx;inp.step=st;inp.value=SET[it.k];
+        const v=document.createElement('b');v.className='val';const show=()=>v.textContent=Math.round(SET[it.k]*100)+'%';show();
+        inp.addEventListener('input',()=>{SET[it.k]=+inp.value;show();saveSet();});row.append(inp,v);}
+      else if(it.type==='tgl'){const b=document.createElement('button');b.className='tgl'+(SET[it.k]?' on':'');b.setAttribute('aria-label',it.t);
+        b.addEventListener('click',()=>{SET[it.k]=!SET[it.k];b.classList.toggle('on',SET[it.k]);saveSet();if(it.k==='vib'&&SET.vib)vib(30);sfx.tap();});row.append(b);}
+      else if(it.type==='seg'){const g=document.createElement('div');g.className='seg';for(const [val,lab] of it.o){const b=document.createElement('button');b.textContent=lab;if(SET[it.k]===val)b.className='on';
+        b.addEventListener('click',()=>{SET[it.k]=val;g.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));saveSet();sfx.tap();});g.append(b);}row.append(g);}
+      host.append(row);}}
+}
+document.querySelectorAll('#set .stabs button').forEach(b=>b.addEventListener('click',()=>{sfx.tap();
+  document.querySelectorAll('#set .stabs button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('#set section').forEach(sec=>sec.hidden=sec.dataset.t!==b.dataset.t);}));
+for(let i=0;i<4;i++)$('cb'+i).addEventListener('change',saveCfg);
+$('setX').addEventListener('click',()=>{sfx.tap();showScr('main');});
+$('sBlk').addEventListener('click',()=>{sfx.tap();showScr('ctl');});
+$('nick').addEventListener('change',()=>{saveCfg();});$('nick').addEventListener('blur',()=>{saveCfg();});
+$('nick').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('nick').blur();}e.stopPropagation();});
+// онлайн-окно в лобби
+$('mOnline').addEventListener('click',()=>{initAudio();sfx.tap();vib(8);saveCfg();$('onlp').classList.remove('hide');});
+$('onlX').addEventListener('click',()=>{sfx.tap();if(net.conn||net.peer)netClose();netStatus('');$('onlp').classList.add('hide');});
+// пропуск повтора с телефона
+$('phSkip').addEventListener('click',e=>{e.stopPropagation();if(!rep.on)return;sfx.tap();clearTimeout(window.__endT);stopReplay();endFight();});
+
+/* ---------- вход в бой: из темноты — моргание (веки, размытие, «зрачок») ---------- */
+function eyeBlinkFromBlack(){$('eye').classList.add('on');$('eye').querySelectorAll('.lid').forEach(l=>l.style.transform='translateY(0)');setTimeout(eyeBlink,120);}
+function eyeBlink(){
+  const el=$('eye'),lt=el.querySelector('.lid.t'),lb=el.querySelector('.lid.b'),ir=el.querySelector('.iris');el.classList.add('on');
+  const K=[[0,0,14],[.32,.38,10],[.55,0,12],[.95,.62,7],[1.1,.12,8],[1.75,1,0]];   // [время c, раскрытие 0..1, размытие px]
+  const t0=performance.now(),cv=renderer.domElement;
+  const step=()=>{const t=(performance.now()-t0)/1000;let i=0;while(i<K.length-2&&t>K[i+1][0])i++;
+    const a=K[i],b=K[i+1],u=clamp((t-a[0])/(b[0]-a[0]),0,1),e=u*u*(3-2*u),o=a[1]+(b[1]-a[1])*e,bl=a[2]+(b[2]-a[2])*e;
+    lt.style.transform='translateY('+(-o*105)+'%)';lb.style.transform='translateY('+(o*105)+'%)';ir.style.opacity=(1-o)*.9+.1*(1-u*(i===K.length-2?1:0));
+    cv.style.filter=bl>.3?'blur('+bl.toFixed(1)+'px)':'';
+    if(t<K[K.length-1][0])requestAnimationFrame(step);else{el.classList.remove('on');cv.style.filter='';lt.style.transform=lb.style.transform='';}};
+  lt.style.transform=lb.style.transform='translateY(0)';requestAnimationFrame(step);
+}
+/* лобби → бой: UI тает, камера ныряет в пол, загрузка, затем бой открывается морганием */
+const LOAD_TIPS=['Нажми блок за 0,3 с до удара — это парирование, и следующий удар ×2','Попадание в начале чужого удара — контра ×5','Удар в печень сбивает сопернику дыхание','Шагни навстречу удару — и получишь сечку. Лучше уйди в сторону','Стамина на нуле — удары медленнее и слабее. Дыши','Свайп вниз по зоне удара — твоё комбо (настраивается в настройках)'];
 let lobbyGo=false;
-function startFromLobby(){   // «НАЧАТЬ»: UI тает, камера ныряет в пол, экран загрузки, затем — к бою
+function enterFight(begin){
   if(lobbyGo)return;lobbyGo=true;
-  initAudio();sfx.tap();vib(12);try{goFullscreen();}catch(_){}
+  initAudio();try{goFullscreen();}catch(_){}
+  $('onlp').classList.add('hide');
   setTimeout(()=>{try{sfx.whoosh();}catch(_){}},350);
   $('menu').classList.add('leaving');lobby.trans={t0:performance.now(),dur:1.45};
-  setTimeout(()=>{   // камера ушла под пол — темнота и экран загрузки
+  setTimeout(()=>{
     const ld=$('load');$('ldTip').textContent=pick(LOAD_TIPS);ld.classList.add('on');ld.classList.remove('done');
     requestAnimationFrame(()=>requestAnimationFrame(()=>{
       $('ldBar').classList.add('go');
-      resetOv();showScr('game');$('ov').classList.remove('hide');
-      setTimeout(()=>{try{renderer.compile(scene,camera);}catch(_){}},60);   // шейдеры боя готовятся заранее — без рывка на первом кадре
-      setTimeout(()=>{ld.classList.add('done');
+      saveCfg();resetOv(true);showScr('game');$('ov').classList.add('hide');
+      setTimeout(()=>{try{renderer.compile(scene,camera);}catch(_){}},60);
+      setTimeout(()=>{$('eye').classList.add('on');$('eye').querySelectorAll('.lid').forEach(l=>l.style.transform='translateY(0)');   // за загрузкой — закрытые веки
+        try{begin();}catch(e){console.error(e);}
+        ld.classList.add('done');setTimeout(eyeBlink,250);
         setTimeout(()=>{ld.classList.remove('on','done');$('ldBar').classList.remove('go');$('menu').classList.remove('leaving');lobby.trans=null;lobbyGo=false;},650);},1250);
     }));
   },1300);
 }
+function startFromLobby(){sfx.tap();vib(12);enterFight(()=>{ovAction=()=>startFight();startFight(2300);});}
 $('mStart').addEventListener('click',startFromLobby);
+
 $('mCust').addEventListener('click',()=>{initAudio();sfx.tap();vib(8);buildSwatches();buildPreview();showScr('cust');});
 $('cBack').addEventListener('click',()=>{initAudio();sfx.tap();showScr('main');buildPreview();});
 $('ovM').addEventListener('click',()=>{sfx.tap();netClose();showScr('main');});
-$('mGear').addEventListener('click',()=>{initAudio();sfx.tap();vib(8);showScr('ctl');});
-$('ctlDone').addEventListener('click',()=>{sfx.tap();saveCtl();applyAllCtl();showScr('main');});
+$('mGear').addEventListener('click',()=>{initAudio();sfx.tap();vib(8);showScr('set');});
+$('ctlDone').addEventListener('click',()=>{sfx.tap();saveCtl();applyAllCtl();showScr('set');});
 $('ctlReset').addEventListener('click',()=>{sfx.tap();ctl[ctlSel]=JSON.parse(JSON.stringify(CTL_DEF[ctlSel]));applyAllCtl();ctlRefresh();saveCtl();});
 document.querySelectorAll('#ctlSel button').forEach(b=>b.addEventListener('click',()=>{sfx.tap();ctlSel=b.dataset.k;ctlRefresh();}));
 $('slS').addEventListener('input',e=>{ctl[ctlSel].s=+e.target.value/100;applyAllCtl();$('vS').textContent=e.target.value+'%';saveCtl();});
@@ -2930,6 +3084,7 @@ function constrain(){
 }
 function frame(now){
   requestAnimationFrame(frame);
+  if(SET.fps===30&&now-last<31)return;   // ограничение 30 кадров/с
   let dt=Math.min(.05,(now-last)/1000);last=now;
   if(window.innerHeight>window.innerWidth)dt=0;
   const rdt=dt;
@@ -3010,8 +3165,9 @@ function frame(now){
 }
 
 setupFighters();
+applySet();
 requestAnimationFrame(frame);
-window.__lobbyTr=()=>{lobby.trans=lobby.trans||{t0:performance.now(),dur:1.45};};window.__rep=()=>({rep,rec,cine,get fix(){return rep.fix;}});window.__net=()=>net;window.__pv=pv;window.__crowd=crowdAu;window.__dbl=()=>cine.double;window.__cineSet=v=>{cine.variant=v;};window.__cineVariant=()=>cine.variant;window.__corrupt=()=>{cine.on=true;document.body.classList.add('cine');fovKick=NaN;shake=NaN;camera.fov=NaN;camera.position.set(NaN,NaN,NaN);player.group.visible=false;mode='over';};window.__cineChance=v=>{CINE_CHANCE=v;};Object.defineProperty(window,'__camera',{get:()=>camera});window.__game={get player(){return player;},get enemy(){return enemy;},get mode(){return mode;},get result(){return lastResult;},startFight,fire,THREE,fx:{refreshScreenFx,noseFx,quake,timeUp,pickZone}};
+window.__blink=()=>eyeBlinkFromBlack();window.__lobbyTr=()=>{lobby.trans=lobby.trans||{t0:performance.now(),dur:1.45};};window.__rep=()=>({rep,rec,cine,get fix(){return rep.fix;}});window.__net=()=>net;window.__pv=pv;window.__crowd=crowdAu;window.__dbl=()=>cine.double;window.__cineSet=v=>{cine.variant=v;};window.__cineVariant=()=>cine.variant;window.__corrupt=()=>{cine.on=true;document.body.classList.add('cine');fovKick=NaN;shake=NaN;camera.fov=NaN;camera.position.set(NaN,NaN,NaN);player.group.visible=false;mode='over';};window.__cineChance=v=>{CINE_CHANCE=v;};Object.defineProperty(window,'__camera',{get:()=>camera});window.__game={get player(){return player;},get enemy(){return enemy;},get mode(){return mode;},get result(){return lastResult;},startFight,fire,THREE,fx:{refreshScreenFx,noseFx,quake,timeUp,pickZone}};
 })();
 </script>
 </body>
