@@ -289,6 +289,26 @@ body:not(.inmenu) .gear,body.incust .gear,body.inctl .gear{display:none}
 @media (max-height:360px){#menu .lcard{width:clamp(190px,27vw,280px)}#menu .ttl{font-size:clamp(26px,9.5vh,44px)}}
 #trail{position:fixed;inset:0;width:100%;height:100%;z-index:9;pointer-events:none}
 body.inmenu #trail,body.cine #trail,body.phonerep #trail{display:none}
+/* переход из лобби в игру */
+#menu .tbar,#menu .lcard{transition:opacity .9s ease,transform 1.1s cubic-bezier(.5,0,.75,0)}
+#menu.leaving{pointer-events:none}
+#menu.leaving .tbar{opacity:0;transform:translateY(-14px)}
+#menu.leaving .lcard{opacity:0;transform:translateY(26px) scale(.97)}
+#menu.leaving .startb{animation:none}
+#load{position:fixed;inset:0;z-index:60;display:grid;place-items:center;opacity:0;pointer-events:none;transition:opacity .35s ease;
+  background:radial-gradient(ellipse at 50% 40%,#16130f 0%,#070708 60%,#030304 100%)}
+#load::before{content:'';position:absolute;inset:0;background:var(--grunge,none);background-size:180px 180px;opacity:.35}
+#load.on{opacity:1;pointer-events:auto}
+#load.done{opacity:0;transition:opacity .6s ease}
+#load .lbox{position:relative;width:min(70vw,420px);text-align:center;color:#eee}
+#load .lt{font-size:clamp(30px,11vh,58px);font-weight:700;letter-spacing:2px;color:#f4f1ea;text-shadow:0 2px 0 #000,0 0 24px rgba(255,190,60,.18);-webkit-mask-image:var(--wear,none);mask-image:var(--wear,none);-webkit-mask-size:220px 110px;mask-size:220px 110px}
+#load .lw{margin:6px 0 12px;font-size:clamp(13px,3.8vh,17px);letter-spacing:6px;color:#ffc84a}
+#load .lw i{font-style:normal;animation:ldot 1.2s infinite}#load .lw i:nth-child(2){animation-delay:.2s}#load .lw i:nth-child(3){animation-delay:.4s}
+@keyframes ldot{0%,100%{opacity:.15}50%{opacity:1}}
+#load .lb{height:8px;border-radius:5px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);overflow:hidden}
+#load .lb i{display:block;height:100%;width:0;background:linear-gradient(90deg,#f08a10,#ffd85a);box-shadow:0 0 12px rgba(255,180,50,.7)}
+#load .lb i.go{width:100%;transition:width 1.15s cubic-bezier(.3,.1,.3,1)}
+#load .tip{margin-top:14px;font:500 clamp(11px,3.3vh,14px)/1.35 'Roboto Condensed',sans-serif;color:rgba(230,225,215,.62)}
 #ov.end .cfg{display:none}
 #ov.end .onl{display:none}
 #ver{font:600 11px/1 'Roboto Condensed',sans-serif;color:rgba(255,255,255,.45);margin-top:4px;letter-spacing:.5px}
@@ -358,6 +378,7 @@ body.inmenu #png,body.cine #png,body.phonerep #png{display:none!important}
 <div id="bars"><i></i><i></i></div><div id="flash"></div><div id="wflash"></div><div id="edge"></div>
 <div id="msg"></div>
 <canvas id="trail"></canvas>
+<div id="load"><div class="lbox"><div class="lt">БОКС-БАМ</div><div class="lw">ЗАГРУЗКА<i>.</i><i>.</i><i>.</i></div><div class="lb"><i id="ldBar"></i></div><div class="tip" id="ldTip"></div></div></div>
 <div id="phui"><i class="vg"></i><i class="gr"></i><i class="cn tl"></i><i class="cn tr"></i><i class="cn bl"></i><i class="cn br"></i>
   <div class="rec"><b></b>REC</div><div class="tc" id="phTc">00:00:00</div>
   <div class="meta"><span>4K · 60</span><span class="bat"><i></i></span></div>
@@ -2112,7 +2133,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-07a';   // меняется с каждым обновлением игры
+const BUILD='2026-12-07b';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
@@ -2696,7 +2717,7 @@ function updLobby(dt,t){
   let f=.94+.06*Math.sin(t*37)*Math.sin(t*11);
   if(lobby.flickSeq>0){lobby.flickSeq-=dt;const ph=Math.floor(lobby.flickSeq*28);f*=ph%3===0?.15:ph%2===0?.55:1;}
   lobby.flick+=(f-lobby.flick)*Math.min(1,dt*40);
-  const L=lobby.lights,cust=appScr==='cust',k=lobby.flick;
+  const L=lobby.lights,cust=appScr==='cust',k=lobby.flick*(lobby.dim===undefined?1:lobby.dim);   // при уходе в игру лампа гаснет
   L.spot.intensity=62*k;L.lampPt.intensity=7*k;lobby.bulb.material.color.setRGB(1*k+.12,.88*k+.1,.66*k+.06);lobby.cone.material.opacity=.12*k;
   const kc=1-Math.exp(-dt*4);   // экран кастомизации: включаем мягкую заливку, чтобы персонажа было хорошо видно
   L.key.intensity+=((cust?1.1:0)-L.key.intensity)*kc;L.fill.intensity+=((cust?.45:0)-L.fill.intensity)*kc;L.hemi.intensity+=((cust?.75:.48)-L.hemi.intensity)*kc;
@@ -2746,7 +2767,17 @@ function updPreview(dt){
   preview.update(dt);preview.group.rotation.y=pv.yaw;
   updLobby(dt,time);
   const tx=appScr==="cust"?1.5:0;pv.camX+=(tx-pv.camX)*(1-Math.exp(-dt*5));   // лобби: персонаж строго по центру экрана
-  const ar=custCam.aspect||1.8,cz=ar<1.6?10.6:9.6;custCam.position.set(0,2.15,cz);custCam.lookAt(pv.camX,1.62,0);
+  const ar=custCam.aspect||1.8,cz=ar<1.6?10.6:9.6;
+  const tr=lobby.trans;
+  if(tr&&appScr==='main'){   // камера плавно опускается и ныряет сквозь пол перед боксёром
+    let u=clamp((performance.now()-tr.t0)/1000/tr.dur,0,1);if(window.__lobbyU!==undefined)u=window.__lobbyU;   // по реальному времени: на медленном телефоне анимация не отстаёт от экрана загрузки
+    const e=u*u*(3-2*u),d=u*u*u;
+    const py=2.15-1.1*e-1.5*d,pz=cz-3.6*e,lk=Math.pow(e,1.25);   // опускаемся и наклоняемся к полу — пол заполняет кадр, камера проходит сквозь него в темноту
+    custCam.position.set(Math.sin(u*Math.PI)*.3,py,pz);
+    custCam.lookAt(0,1.62+(-2.6-1.62)*lk,pz*lk*.75+0*(1-lk)-1.4*lk);custCam.rotateZ(.07*Math.sin(u*Math.PI));
+    custCam.fov=30+16*d;custCam.updateProjectionMatrix();lobby.dim=1-clamp((u-.55)/.4,0,1);
+  }else{if(custCam.fov!==30){custCam.fov=30;custCam.updateProjectionMatrix();}lobby.dim=1;
+    custCam.position.set(0,2.15,cz);custCam.lookAt(pv.camX,1.62,0);}
 }
 function showScr(n){
   appScr=n;
@@ -2778,7 +2809,25 @@ function resetOv(){   // окно перед боем всегда открыв�
   ovAction=()=>{saveCfg();ovAction=()=>startFight();startFight();};
   mode='menu';
 }
-$('mStart').addEventListener('click',()=>{initAudio();sfx.tap();vib(12);resetOv();showScr('game');$('ov').classList.remove('hide');});
+const LOAD_TIPS=['Нажми блок за 0,3 с до удара — это парирование, и следующий удар ×2','Попадание в начале чужого удара — контра ×5','Удар в печень сбивает сопернику дыхание','Шагни навстречу удару — и получишь сечку. Лучше уйди в сторону','Стамина на нуле — удары медленнее и слабее. Дыши','Свайп вниз по зоне удара — твоё комбо'];
+let lobbyGo=false;
+function startFromLobby(){   // «НАЧАТЬ»: UI тает, камера ныряет в пол, экран загрузки, затем — к бою
+  if(lobbyGo)return;lobbyGo=true;
+  initAudio();sfx.tap();vib(12);try{goFullscreen();}catch(_){}
+  setTimeout(()=>{try{sfx.whoosh();}catch(_){}},350);
+  $('menu').classList.add('leaving');lobby.trans={t0:performance.now(),dur:1.45};
+  setTimeout(()=>{   // камера ушла под пол — темнота и экран загрузки
+    const ld=$('load');$('ldTip').textContent=pick(LOAD_TIPS);ld.classList.add('on');ld.classList.remove('done');
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      $('ldBar').classList.add('go');
+      resetOv();showScr('game');$('ov').classList.remove('hide');
+      setTimeout(()=>{try{renderer.compile(scene,camera);}catch(_){}},60);   // шейдеры боя готовятся заранее — без рывка на первом кадре
+      setTimeout(()=>{ld.classList.add('done');
+        setTimeout(()=>{ld.classList.remove('on','done');$('ldBar').classList.remove('go');$('menu').classList.remove('leaving');lobby.trans=null;lobbyGo=false;},650);},1250);
+    }));
+  },1300);
+}
+$('mStart').addEventListener('click',startFromLobby);
 $('mCust').addEventListener('click',()=>{initAudio();sfx.tap();vib(8);buildSwatches();buildPreview();showScr('cust');});
 $('cBack').addEventListener('click',()=>{initAudio();sfx.tap();showScr('main');buildPreview();});
 $('ovM').addEventListener('click',()=>{sfx.tap();netClose();showScr('main');});
@@ -2962,7 +3011,7 @@ function frame(now){
 
 setupFighters();
 requestAnimationFrame(frame);
-window.__rep=()=>({rep,rec,cine,get fix(){return rep.fix;}});window.__net=()=>net;window.__pv=pv;window.__crowd=crowdAu;window.__dbl=()=>cine.double;window.__cineSet=v=>{cine.variant=v;};window.__cineVariant=()=>cine.variant;window.__corrupt=()=>{cine.on=true;document.body.classList.add('cine');fovKick=NaN;shake=NaN;camera.fov=NaN;camera.position.set(NaN,NaN,NaN);player.group.visible=false;mode='over';};window.__cineChance=v=>{CINE_CHANCE=v;};Object.defineProperty(window,'__camera',{get:()=>camera});window.__game={get player(){return player;},get enemy(){return enemy;},get mode(){return mode;},get result(){return lastResult;},startFight,fire,THREE,fx:{refreshScreenFx,noseFx,quake,timeUp,pickZone}};
+window.__lobbyTr=()=>{lobby.trans=lobby.trans||{t0:performance.now(),dur:1.45};};window.__rep=()=>({rep,rec,cine,get fix(){return rep.fix;}});window.__net=()=>net;window.__pv=pv;window.__crowd=crowdAu;window.__dbl=()=>cine.double;window.__cineSet=v=>{cine.variant=v;};window.__cineVariant=()=>cine.variant;window.__corrupt=()=>{cine.on=true;document.body.classList.add('cine');fovKick=NaN;shake=NaN;camera.fov=NaN;camera.position.set(NaN,NaN,NaN);player.group.visible=false;mode='over';};window.__cineChance=v=>{CINE_CHANCE=v;};Object.defineProperty(window,'__camera',{get:()=>camera});window.__game={get player(){return player;},get enemy(){return enemy;},get mode(){return mode;},get result(){return lastResult;},startFight,fire,THREE,fx:{refreshScreenFx,noseFx,quake,timeUp,pickZone}};
 })();
 </script>
 </body>
