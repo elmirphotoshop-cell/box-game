@@ -430,6 +430,10 @@ body.lefty #blk .bb{left:calc((1 - var(--x,.09))*100%)}
 .skcard .sk{width:44px;height:46px;flex:none}.skcard b{display:block;font-size:15px;letter-spacing:1px}.skcard small{display:block;font-size:11px;color:#cfe0ff;font-family:'Roboto Condensed',sans-serif}
 .res{display:inline-flex;align-items:center;gap:4px;font-weight:700}.res img{width:22px;height:22px;vertical-align:middle}
 .ibtn.ping{color:#ffd23a;border-color:rgba(255,210,90,.7);box-shadow:0 0 12px rgba(255,190,60,.55),0 2px 8px rgba(0,0,0,.55);animation:startglow 2s ease-in-out infinite}
+#cust .lockmsg{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:18px 10px}
+#cust .lockmsg .lk{font-size:34px}#cust .lockmsg b{font-size:17px;letter-spacing:1px}#cust .lockmsg small{font-size:12px;color:#cfe0ff;font-family:'Roboto Condensed',sans-serif;line-height:1.35}
+#cust .lockmsg button{font:inherit;font-weight:700;letter-spacing:1px;font-size:14px;color:#fff;padding:8px 16px;border-radius:10px;background:linear-gradient(180deg,#4aa0ff,#1c54d8);border:2px solid #fff;cursor:pointer}
+#cust .ctabs button.lk{opacity:.5}
 #ov.end .cfg{display:none}
 /* панель итогов — в стиле лобби */
 #ov{background:radial-gradient(ellipse at 50% 45%,rgba(10,9,8,.55),rgba(0,0,0,.8))}
@@ -1056,6 +1060,13 @@ const PROG={tr:0,best:0,g:0,d:0,claimed:[],streak:0,skins:[],outfit:'custom',lea
 try{const o=JSON.parse(localStorage.getItem('bb_prog')||'null');if(o&&typeof o==='object'){for(const k of['tr','best','g','d','streak','leagueSeen'])if(typeof o[k]==='number'&&isFinite(o[k]))PROG[k]=Math.max(0,Math.floor(o[k]));
   if(Array.isArray(o.claimed))PROG.claimed=o.claimed.filter(x=>typeof x==='number');if(Array.isArray(o.skins))PROG.skins=o.skins.filter(x=>SKINS_DEF[x]);if(SKINS_DEF[o.outfit]&&PROG.skins.includes(o.outfit))PROG.outfit=o.outfit;}}catch(_){}
 function saveProg(){try{localStorage.setItem('bb_prog',JSON.stringify(PROG));}catch(_){}try{refreshProfile();}catch(_){}}
+const BOT_N1=['Бублик','Громила','Железный','Король','Бешеный','Тихий','Кривой','Лысый','Шустрый','Хмурый','Дикий','Сонный','Ржавый','Злой','Ловкий','Бетонный','Ночной','Уличный'];
+const BOT_N2=['Боб','Гарри','Майк','Вован','Стас','Гоша','Тимур','Рома','Лёха','Санёк','Жора','Макс','Дэн','Кеша','Артур','Федя','Витёк','Костян'];
+function randomBotCfg(){   // случайный образ из обычных (не эксклюзивных) вещей
+  const L={};for(const k in LOOK_DEF){if(k==='printText'){L[k]='';continue;}const opts=Object.keys(LOOK_OPTS[k]).filter(o=>exclOk(LOOK_OPTS[k][o],false)&&!(LOOK_OPTS[k][o]&&LOOK_OPTS[k][o].excl));L[k]=pick(opts);}
+  if(Math.random()<.65)L.head='none';if(Math.random()<.7)L.glasses='no';if(Math.random()<.6)L.print='none';if(Math.random()<.5)L.face='none';if(L.print==='text')L.print='num';
+  const c=playerCfg(L);c.calm=Math.random()<.25;c.name=pick(BOT_N1)+' '+pick(BOT_N2);return c;
+}
 let look=cleanLook(null);
 try{look=cleanLook(JSON.parse(localStorage.getItem('bb_look')||'null'));}catch(_){}
 function playerCfg(L,all){L=cleanLook(L||look,all);const h=HOODIES[L.hoodie],bc=BOTCOL[L.botCol];
@@ -2483,7 +2494,7 @@ function setupFighters(){
   clearTimeout(window.__endT);
   resetViewState();cine.cool=0;
   if(enemy)enemy.dispose();
-  const cfg=net.on?Object.assign(playerCfg(net.rlook||{},true),{name:net.rnick}):LEVELS[Math.min(level,LEVELS.length-1)];   // онлайн: соперник в своей кастомизации
+  const cfg=net.on?Object.assign(playerCfg(net.rlook||{},true),{name:net.rnick}):randomBotCfg();   // бот: новая случайная внешность и имя на каждый бой   // онлайн: соперник в своей кастомизации
   if(player&&player.lookKey!==lookKey()){player.dispose();player=null;}
   if(!player){player=new Fighter(playerCfg(),true,V(0,0,1),.95);player.lookKey=lookKey();}
   enemy=new Fighter(cfg,false,V(0,0,-1),net.on?.95:.97+Math.min(level,3)*.02);
@@ -2564,7 +2575,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-08f';   // меняется с каждым обновлением игры
+const BUILD='2026-12-08g';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
@@ -3246,11 +3257,15 @@ const CUST_UI={
   glv:[['glove','ЦВЕТ ПЕРЧАТОК'],['acc','ПОЛОСА'],['gpat','УЗОР'],['gcuff','МАНЖЕТА'],['glace','ШНУРОВКА']]
 };
 let custTab='look';
-function setLook(k,v){if(PROG.outfit!=='custom'){PROG.outfit='custom';saveProg();}look[k]=v;look=cleanLook(look);try{localStorage.setItem('bb_look',JSON.stringify(look));}catch(_){}buildSwatches();buildPreview();}
+function setLook(k,v){if(PROG.outfit!=='custom')return;look[k]=v;look=cleanLook(look);try{localStorage.setItem('bb_look',JSON.stringify(look));}catch(_){}buildSwatches();buildPreview();}
 function buildSwatches(){
-  document.querySelectorAll('#cust .ctabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===custTab));
+  document.querySelectorAll('#cust .ctabs button').forEach(b=>{b.classList.toggle('on',b.dataset.t===custTab);b.classList.toggle('lk',PROG.outfit!=='custom'&&b.dataset.t!=='skins');});
   const host=$('custBody');const sc=host.scrollTop;host.innerHTML='';
   if(custTab==='skins'){buildSkinsTab(host);host.scrollTop=sc;return;}
+  if(PROG.outfit!=='custom'){   // надет готовый скин — его внешность не редактируется
+    const sk=SKINS_DEF[PROG.outfit],w=document.createElement('div');w.className='lockmsg';
+    w.innerHTML='<div class="lk">🔒</div><b>Надет скин «'+sk.n+'»</b><small>Готовый скин нельзя менять. Чтобы настраивать внешность, вернись к своему образу.</small>';
+    const b=document.createElement('button');b.textContent='НАДЕТЬ СВОЙ ОБРАЗ';b.addEventListener('click',()=>{sfx.tap();equipOutfit('custom');});w.appendChild(b);host.appendChild(w);return;}
   for(const [k,title] of CUST_UI[custTab]){
     const map=LOOK_OPTS[k],sec=document.createElement('div');sec.className='csec';const h=document.createElement('h3');h.textContent=title;sec.appendChild(h);
     const colorish=Object.values(map).every(v=>v&&typeof v==='object'&&v.c!==undefined),box=document.createElement('div');box.className=colorish?'sw':'chips';
@@ -3482,7 +3497,7 @@ function showReward(rw){
 function startFromLobby(){startRanked();}
 $('mStart').addEventListener('click',startFromLobby);
 
-$('mCust').addEventListener('click',()=>{initAudio();sfx.tap();vib(8);buildSwatches();buildPreview();showScr('cust');});
+$('mCust').addEventListener('click',()=>{initAudio();sfx.tap();vib(8);if(PROG.outfit!=='custom')custTab='skins';buildSwatches();buildPreview();showScr('cust');});
 $('cBack').addEventListener('click',()=>{initAudio();sfx.tap();showScr('main');buildPreview();});
 $('ovM').addEventListener('click',()=>{sfx.tap();netClose();showScr('main');});
 $('mGear').addEventListener('click',()=>{initAudio();sfx.tap();vib(8);showScr('set');});
