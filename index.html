@@ -382,6 +382,54 @@ body.lefty #blk .bb{left:calc((1 - var(--x,.09))*100%)}
 #cust .csec h3{margin-bottom:6px}
 .sw button.none{background:repeating-linear-gradient(45deg,#2a2d38 0 6px,#3a3f4e 6px 12px);color:#fff;font-weight:700}
 #cust .ptext{margin-top:8px;width:100%;font:inherit;font-weight:700;font-size:16px;letter-spacing:2px;text-transform:uppercase;padding:7px 10px;border-radius:10px;border:2px solid rgba(160,200,255,.5);background:rgba(0,0,0,.35);color:#fff;-webkit-user-select:text;user-select:text}
+/* профиль в лобби: монеты, лига, ник, трофеи */
+#menu .prof{position:absolute;top:max(10px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+#menu .coins{display:flex;gap:8px}
+#menu .coin{display:flex;align-items:center;gap:5px;height:30px;padding:0 10px 0 3px;border-radius:15px;background:rgba(18,19,22,.6);border:1px solid rgba(255,210,90,.35);font-weight:700;font-size:15px;color:#ffe08a;text-shadow:0 1px 1px #000}
+#menu .coin.dia{border-color:rgba(140,200,255,.4);color:#bfe2ff}
+#menu .coin img{width:26px;height:26px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.8))}
+#menu .pcard{display:flex;align-items:center;gap:8px;padding:5px 12px 5px 6px;border-radius:12px;background:rgba(18,19,22,.55);border:1px solid rgba(205,212,222,.3);box-shadow:0 2px 8px rgba(0,0,0,.55)}
+#menu .lbadge,.rbadge{width:44px;height:48px;padding:0;border:none;background:none;cursor:pointer;flex:none}
+#menu .lbadge svg,.rbadge svg{width:100%;height:100%;filter:drop-shadow(0 2px 3px rgba(0,0,0,.8))}
+#menu .pinfo{display:flex;flex-direction:column;gap:2px}
+#menu .nickbox{position:static;height:auto;padding:0;border:none;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+#menu .nickbox input{font-size:17px;width:clamp(90px,15vw,140px)}
+#menu .prank{display:flex;align-items:center;gap:8px;font-size:12px;letter-spacing:1.5px;font-weight:700}
+#menu .prank .tr{display:flex;align-items:center;gap:3px;color:#ffd23a}.prank .tr svg{width:15px;height:15px}
+/* трофейная дорога */
+#road{align-items:center;justify-content:center;background:rgba(0,0,0,.5)}
+#road .rpanel{position:relative;width:min(94vw,760px);border-radius:16px;overflow:hidden;color:#e9e6df;background:linear-gradient(160deg,rgba(28,27,26,.95),rgba(12,12,13,.97));border:1px solid rgba(255,255,255,.1);box-shadow:0 14px 40px rgba(0,0,0,.7)}
+#road .rtop{display:flex;align-items:center;gap:12px;padding:0 16px}
+#road .rbadge{width:52px;height:56px}
+#road #rInfo{font-size:clamp(13px,3.8vh,16px);line-height:1.35}#road #rInfo b{color:#ffd23a}
+#road .rtrack{display:flex;gap:10px;overflow-x:auto;padding:14px 16px 12px;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
+.rnode{position:relative;flex:none;width:118px;border-radius:12px;padding:8px 8px 10px;text-align:center;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);scroll-snap-align:center}
+.rnode .rt{font-weight:700;color:#ffd23a;font-size:14px;display:flex;align-items:center;justify-content:center;gap:4px}.rnode .rt svg{width:14px;height:14px}
+.rnode .ri{height:62px;display:grid;place-items:center;margin:6px 0}
+.rnode .ri img{width:54px;height:54px}.rnode .ri .sk{width:56px;height:58px}
+.rnode .rn{font-size:12px;letter-spacing:.5px;min-height:30px;line-height:1.2;color:#e9e6df}
+.rnode button{margin-top:6px;width:100%;font:inherit;font-weight:700;font-size:13px;letter-spacing:1px;border-radius:9px;padding:6px 4px;cursor:pointer;color:#120d04;background:linear-gradient(180deg,#ffd85a,#f0a020);border:2px solid #2a1a05;animation:startglow 2.4s ease-in-out infinite}
+.rnode .st{margin-top:6px;font-size:12px;color:rgba(230,225,215,.55);padding:7px 0}
+.rnode.got{opacity:.55}.rnode.got .st{color:#7fe08a}
+.rnode.lock .ri{filter:grayscale(.8) brightness(.7)}
+.rnode .bar{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.08)}.rnode .bar i{display:block;height:100%;background:#ffd23a}
+#road .rnote{margin:0 16px 14px;font:500 12px/1.35 'Roboto Condensed',sans-serif;color:rgba(230,225,215,.55)}
+/* поиск соперника */
+#mm{position:fixed;inset:0;z-index:31;display:grid;place-items:center;background:rgba(0,0,0,.45)}
+#mm.hide{display:none}
+#mm .mmbox{display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 26px;border-radius:16px;color:#e9e6df;background:linear-gradient(160deg,rgba(28,27,26,.95),rgba(12,12,13,.97));border:1px solid rgba(255,255,255,.12);box-shadow:0 14px 40px rgba(0,0,0,.7);min-width:240px}
+#mm b{font-size:clamp(17px,5vh,22px);letter-spacing:2px}
+#mm #mmInfo{font-size:13px;color:#ffd23a;letter-spacing:1px}#mm #mmT{font:600 22px/1 ui-monospace,Menlo,monospace;color:#fff}
+#mm button{font:inherit;font-weight:700;letter-spacing:1px;font-size:14px;color:#e9e6df;padding:7px 18px;border-radius:10px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);cursor:pointer}
+.mmspin{width:38px;height:38px;border-radius:50%;border:4px solid rgba(255,210,90,.2);border-top-color:#ffc84a;animation:mmspin .9s linear infinite}
+@keyframes mmspin{to{transform:rotate(360deg)}}
+/* скины в кастомизации */
+.skcard{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:8px 10px;border-radius:12px;cursor:pointer;color:#fff;font:inherit;background:rgba(255,255,255,.07);border:2px solid rgba(160,200,255,.3)}
+.skcard.on{border-color:#fff;background:linear-gradient(180deg,rgba(74,160,255,.4),rgba(28,84,216,.4))}
+.skcard.lock{opacity:.6}
+.skcard .sk{width:44px;height:46px;flex:none}.skcard b{display:block;font-size:15px;letter-spacing:1px}.skcard small{display:block;font-size:11px;color:#cfe0ff;font-family:'Roboto Condensed',sans-serif}
+.res{display:inline-flex;align-items:center;gap:4px;font-weight:700}.res img{width:22px;height:22px;vertical-align:middle}
+.ibtn.ping{color:#ffd23a;border-color:rgba(255,210,90,.7);box-shadow:0 0 12px rgba(255,190,60,.55),0 2px 8px rgba(0,0,0,.55);animation:startglow 2s ease-in-out infinite}
 #ov.end .cfg{display:none}
 #ov.end .onl{display:none}
 #ver{font:600 11px/1 'Roboto Condensed',sans-serif;color:rgba(255,255,255,.45);margin-top:4px;letter-spacing:.5px}
@@ -473,9 +521,15 @@ body.inmenu #png,body.cine #png,body.phonerep #png{display:none!important}
 <div id="menu" class="scr">
   <div class="tbar pn">
     <button class="ibtn" id="mCust" aria-label="Кастомизация" title="Кастомизация"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3.5 4 6l1.8 4 2.2-1V20.5h8V9l2.2 1L20 6l-4-2.5c-.6 1.6-2.1 2.6-4 2.6S8.6 5.1 8 3.5z"/></svg></button>
+    <button class="ibtn" id="mRoad" aria-label="Трофейная дорога" title="Трофейная дорога"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v4a5 5 0 0 1-10 0V4z"/><path d="M7 6H4.5a2.5 2.5 0 0 0 2.6 3.2M17 6h2.5a2.5 2.5 0 0 1-2.6 3.2"/><path d="M12 13v4M8.5 20h7M9.5 17h5"/></svg></button>
     <button class="ibtn" id="mGear" aria-label="Управление" title="Управление"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </div>
-  <label class="nickbox pn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><input id="nick" maxlength="12" value="Боксёр" autocomplete="off" spellcheck="false"></label>
+  <div class="prof pn">
+    <div class="coins"><span class="coin" title="Fist Coin"><img src="assets/coin_gold.png" alt=""><b id="cG">0</b></span><span class="coin dia" title="Алмазный Fist Coin"><img src="assets/coin_dia.png" alt=""><b id="cD">0</b></span></div>
+    <div class="pcard"><button class="lbadge" id="lBadge" aria-label="Трофейная дорога"></button>
+      <div class="pinfo"><label class="nickbox"><input id="nick" maxlength="12" value="Боксёр" autocomplete="off" spellcheck="false"></label>
+        <div class="prank"><span id="lName">БРОНЗА</span><span class="tr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v4a5 5 0 0 1-10 0V4z"/><path d="M7 6H4.5a2.5 2.5 0 0 0 2.6 3.2M17 6h2.5a2.5 2.5 0 0 1-2.6 3.2"/><path d="M12 13v4M8.5 20h7M9.5 17h5"/></svg><b id="trN">0</b></span></div></div></div>
+  </div>
   <div class="lcard pn">
     <h1 class="ttl">БОКС-БАМ<small>УЛИЧНЫЙ БОЙ</small></h1>
     <div id="ver"></div>
@@ -502,7 +556,7 @@ body.inmenu #png,body.cine #png,body.phonerep #png{display:none!important}
   <div class="hint">↔ <b>Крути персонажа</b> пальцем влево и вправо</div>
   <div class="panel2 pn">
     <h2>КАСТОМИЗАЦИЯ</h2>
-    <div class="ctabs"><button data-t="look" class="on">ВНЕШНОСТЬ</button><button data-t="wear">ОДЕЖДА</button><button data-t="acc">АКСЕССУАРЫ</button><button data-t="glv">ПЕРЧАТКИ</button></div>
+    <div class="ctabs"><button data-t="skins">СКИНЫ</button><button data-t="look" class="on">ВНЕШНОСТЬ</button><button data-t="wear">ОДЕЖДА</button><button data-t="acc">АКСЕССУАРЫ</button><button data-t="glv">ПЕРЧАТКИ</button></div>
     <div class="cbody" id="custBody"></div>
     <button class="mbtn main back" id="cBack">ГОТОВО</button>
   </div>
@@ -530,6 +584,13 @@ body.inmenu #png,body.cine #png,body.phonerep #png{display:none!important}
     <section data-t="fight" hidden></section>
   </div>
 </div></div>
+<div id="road" class="scr hide"><div class="rpanel pn">
+  <div class="shead"><b>ТРОФЕЙНАЯ ДОРОГА</b><button class="ibtn" id="roadX" aria-label="Закрыть">✕</button></div>
+  <div class="rtop"><span class="rbadge" id="rBadge"></span><span id="rInfo"></span></div>
+  <div class="rtrack" id="rTrack"></div>
+  <p class="rnote">Побеждай в боях — получай трофеи и Fist Coin. Ниже 300 трофеев поражения трофеи не отнимают.</p>
+</div></div>
+<div id="mm" class="hide"><div class="mmbox"><div class="mmspin"></div><b>ПОИСК СОПЕРНИКА</b><div id="mmInfo"></div><div id="mmT">0:00</div><button id="mmX">ОТМЕНА</button></div></div>
 <div id="eye"><i class="lid t"></i><i class="lid b"></i><i class="iris"></i></div>
 <div id="rot"><span>📱</span>Поверни телефон горизонтально</div>
 
@@ -926,10 +987,10 @@ const BEARDS={none:'Нет',stubble:'Щетина',mustache:'Усы',full:'Бо�
 const BROWS={normal:'Обычные',thick:'Густые',thin:'Тонкие',uni:'Сросшиеся'};
 const EYES={dark:{n:'Тёмные',c:0x151515},brown:{n:'Карие',c:0x5a3218},blue:{n:'Голубые',c:0x2f78d8},green:{n:'Зелёные',c:0x2f8a42},gray:{n:'Серые',c:0x6a7a88}};
 const FACEX={none:'Нет',scar:'Шрам на брови',plaster:'Пластырь на носу',both:'Шрам и пластырь'};
-const TOPS={hoodie:'Худи',hoodieUp:'Худи с капюшоном',track:'Олимпийка',tee:'Футболка',tank:'Майка',bare:'Торс с бинтами'};
+const TOPS={chest:{n:'Голый торс',excl:'legend|iron'},hoodie:'Худи',hoodieUp:'Худи с капюшоном',track:'Олимпийка',tee:'Футболка',tank:'Майка',bare:'Торс с бинтами'};
 const PRINTS={none:'Нет',tag:'Граффити',num:'Номер 13',skull:'Череп',bolt:'Молния',text:'Свой текст'};
 const BOTTOMS={cargo:'Карго',joggers:'Джоггеры',shorts:'Боксёрские шорты'};
-const BOTCOL={black:{n:'Чёрные',c:0x16161a},gray:{n:'Серые',c:0x55575e},navy:{n:'Синие',c:0x1e2a4a},olive:{n:'Хаки',c:0x4a5232},red:{n:'Красные',c:0x8e1d26},white:{n:'Белые',c:0xe8e8ea}};
+const BOTCOL={champW:{n:'Белые чемпионские',c:0xf4f4f4,band:0x111111,stripe:0x111111,excl:'legend'},ironB:{n:'Чёрные «Железные»',c:0x121214,band:0x121214,stripe:0x2a2a2e,nosocks:true,excl:'iron'},black:{n:'Чёрные',c:0x16161a},gray:{n:'Серые',c:0x55575e},navy:{n:'Синие',c:0x1e2a4a},olive:{n:'Хаки',c:0x4a5232},red:{n:'Красные',c:0x8e1d26},white:{n:'Белые',c:0xe8e8ea}};
 const SHOES={sneakers:'Кроссовки',hightops:'Кеды',boxing:'Боксёрки'};
 const SHOECOL={white:{n:'Белые',c:0xffffff},black:{n:'Чёрные',c:0x222228},red:{n:'Красные',c:0xc22432},blue:{n:'Синие',c:0x2a5ad6},yellow:{n:'Жёлтые',c:0xf0c020}};
 const LACECOL={auto:{n:'Авто',c:-1},white:{n:'Белые',c:0xf4f4f4},black:{n:'Чёрные',c:0x1a1a1e},red:{n:'Красные',c:0xe0283a},yellow:{n:'Жёлтые',c:0xffd23a}};
@@ -945,16 +1006,30 @@ const LOOK_DEF={hoodie:'black',glove:'black',acc:'orange',hair:'buzz',skin:'ligh
   head:'none',accCol:'red',mg:'no',chain:'no',glasses:'no',wraps:'none',gpat:'plain',gcuff:'same',glace:'none'};
 const LOOK_OPTS={hoodie:HOODIES,glove:GLOVE_COL,acc:GLOVE_ACC,hair:HAIRS,skin:SKINS,hairCol:HAIRCOL,beard:BEARDS,brows:BROWS,eyes:EYES,face:FACEX,top:TOPS,print:PRINTS,bottom:BOTTOMS,botCol:BOTCOL,
   shoe:SHOES,shoeCol:SHOECOL,laces:LACECOL,head:HEADACC,accCol:ACCCOL,mg:ONOFF,chain:ONOFF,glasses:ONOFF,wraps:WRAPS,gpat:GPAT,gcuff:GCUFF,glace:GLACE};
-function cleanLook(l){const o=Object.assign({},LOOK_DEF);if(l&&typeof l==='object')for(const k in LOOK_DEF){
-  if(k==='printText'){if(typeof l[k]==='string')o[k]=l[k].replace(/[<>]/g,'').slice(0,8);}else if(LOOK_OPTS[k]&&Object.prototype.hasOwnProperty.call(LOOK_OPTS[k],l[k]))o[k]=l[k];}return o;}
+const exclOk=(v,all)=>{const x=v&&typeof v==='object'&&v.excl;if(!x||all)return true;try{return x.split('|').some(id=>PROG.skins.includes(id));}catch(_){return false;}};   // эксклюзивные вещи — только у владельцев скина
+function cleanLook(l,all){const o=Object.assign({},LOOK_DEF);if(l&&typeof l==='object')for(const k in LOOK_DEF){
+  if(k==='printText'){if(typeof l[k]==='string')o[k]=l[k].replace(/[<>]/g,'').slice(0,8);}else if(LOOK_OPTS[k]&&Object.prototype.hasOwnProperty.call(LOOK_OPTS[k],l[k])&&exclOk(LOOK_OPTS[k][l[k]],all))o[k]=l[k];}return o;}
+/* ---------- ПРОГРЕСС: трофеи, монеты Fist Coin, лиги, трофейная дорога, скины ---------- */
+const LEAGUES=[{n:'БРОНЗА',min:0,c:'#c47a3a',c2:'#6e3c14'},{n:'СЕРЕБРО',min:300,c:'#cfd6e0',c2:'#6a7484'},{n:'ЗОЛОТО',min:800,c:'#ffcf3a',c2:'#a06a00'},
+  {n:'ПЛАТИНА',min:1500,c:'#7fe6d8',c2:'#1f7a74'},{n:'АЛМАЗ',min:2500,c:'#8fc8ff',c2:'#2a5fc8'},{n:'ЧЕМПИОН',min:4000,c:'#ff5a8a',c2:'#8a1a3e'}];
+const leagueOf=tr=>{let i=0;for(let k=0;k<LEAGUES.length;k++)if(tr>=LEAGUES[k].min)i=k;return i;};
+const ROAD=[{tr:100,type:'skin',id:'legend'},{tr:250,type:'skin',id:'iron'},{tr:400,type:'gold',n:300},{tr:550,type:'dia',n:10},{tr:700,type:'gold',n:500},
+  {tr:850,type:'dia',n:15},{tr:1000,type:'gold',n:800},{tr:1250,type:'dia',n:25},{tr:1500,type:'gold',n:1200},{tr:2000,type:'dia',n:40},{tr:2500,type:'gold',n:2000}];
+const SKINS_DEF={
+  legend:{n:'Легенда',d:'Белые чемпионские трусы, белые боксёрки, красные перчатки',look:{skin:'brown',hair:'buzz',hairCol:'black',beard:'none',brows:'normal',eyes:'brown',face:'none',top:'chest',hoodie:'white',print:'none',bottom:'shorts',botCol:'champW',shoe:'boxing',shoeCol:'white',laces:'black',head:'none',mg:'no',chain:'no',glasses:'no',wraps:'none',glove:'red',acc:'white',gpat:'plain',gcuff:'same',glace:'white'}},
+  iron:{n:'Железный кулак',d:'Всё чёрное, боксёрки на босу ногу, короткая стрижка',look:{skin:'dark',hair:'buzz',hairCol:'black',beard:'none',brows:'thick',eyes:'dark',face:'none',top:'chest',hoodie:'black',print:'none',bottom:'shorts',botCol:'ironB',shoe:'boxing',shoeCol:'black',laces:'black',head:'none',mg:'no',chain:'no',glasses:'no',wraps:'none',glove:'black',acc:'black',gpat:'plain',gcuff:'same',glace:'none'}}};
+const PROG={tr:0,best:0,g:0,d:0,claimed:[],streak:0,skins:[],outfit:'custom',leagueSeen:0};
+try{const o=JSON.parse(localStorage.getItem('bb_prog')||'null');if(o&&typeof o==='object'){for(const k of['tr','best','g','d','streak','leagueSeen'])if(typeof o[k]==='number'&&isFinite(o[k]))PROG[k]=Math.max(0,Math.floor(o[k]));
+  if(Array.isArray(o.claimed))PROG.claimed=o.claimed.filter(x=>typeof x==='number');if(Array.isArray(o.skins))PROG.skins=o.skins.filter(x=>SKINS_DEF[x]);if(SKINS_DEF[o.outfit]&&PROG.skins.includes(o.outfit))PROG.outfit=o.outfit;}}catch(_){}
+function saveProg(){try{localStorage.setItem('bb_prog',JSON.stringify(PROG));}catch(_){}try{refreshProfile();}catch(_){}}
 let look=cleanLook(null);
 try{look=cleanLook(JSON.parse(localStorage.getItem('bb_look')||'null'));}catch(_){}
-function playerCfg(L){L=cleanLook(L||look);const h=HOODIES[L.hoodie];
+function playerCfg(L,all){L=cleanLook(L||look,all);const h=HOODIES[L.hoodie],bc=BOTCOL[L.botCol];
   return{skin:SKINS[L.skin].c,hoodie:h.c,strC:h.str,pants:BOTCOL[L.botCol].c,hair:HAIRCOL[L.hairCol].c,hairStyle:L.hair,calm:true,beard:null,shoes:SHOECOL[L.shoeCol].c,
     gloveC:GLOVE_COL[L.glove].c,gloveA:GLOVE_ACC[L.acc].c,
     beardStyle:L.beard,browStyle:L.brows,eyeC:EYES[L.eyes].c,faceX:L.face,top:L.top,print:L.print,printText:L.printText,bottom:L.bottom,shoeStyle:L.shoe,
     laceC:LACECOL[L.laces].c,headAcc:L.head,accC:ACCCOL[L.accCol].c,mouthguard:L.mg==='yes',chain:L.chain==='yes',glasses:L.glasses==='yes',
-    wraps:L.wraps==='none'?-1:{white:0xf2efe6,red:0xc8202c,black:0x1c1c20}[L.wraps],gPat:L.gpat,gCuff:GCUFF[L.gcuff].c,gLace:GLACE[L.glace].c};}
+    wraps:L.wraps==='none'?-1:{white:0xf2efe6,red:0xc8202c,black:0x1c1c20}[L.wraps],gPat:L.gpat,gCuff:GCUFF[L.gcuff].c,gLace:GLACE[L.glace].c,beltC:bc.band,stripeC:bc.stripe,noSocks:!!bc.nosocks};}
 const lookKey=()=>JSON.stringify(look);
 /* текстуры узоров перчаток и принтов (кэш; материалы лежат в matCache, чтобы не удалялись вместе с бойцом) */
 function glovePatMat(base,acc,pat){
@@ -1137,7 +1212,7 @@ class Fighter{
     for(const s of[-1,1]){                                    // нога: бедро → КОЛЕНО (шарнир) → голень → лодыжка → обувь
       const lg=new THREE.Group();lg.position.set(s*.27,1.12,0);body.add(lg);this.legs.push(lg);
       if(shorts){const th=toon(new THREE.CylinderGeometry(.3,.29,.46,14),mat(c.pants));th.position.y=-.2;lg.add(th);              // широкие боксёрские шорты до колена
-        const sl=toon(new THREE.CylinderGeometry(.302,.292,.47,14,1,true,s>0?-.25:Math.PI-.25,.5),mat(0xf2f2f2));sl.position.y=-.2;lg.add(sl);   // лампас сбоку
+        const sl=toon(new THREE.CylinderGeometry(.302,.292,.47,14,1,true,s>0?-.25:Math.PI-.25,.5),mat(c.stripeC!==undefined?c.stripeC:0xf2f2f2));sl.position.y=-.2;lg.add(sl);   // лампас сбоку
         const lgS=toon(new THREE.CylinderGeometry(.2,.18,.2,12),skinM);lgS.position.y=-.47;lg.add(lgS);}                       // бедро под шортами
       else{const th=toon(new THREE.CylinderGeometry(.26,.225,.58,14),mat(c.pants));th.position.y=-.28;lg.add(th);                  // бедро
         if(BOT==='cargo'){const pk=toon(new THREE.BoxGeometry(.07,.26,.24),mat(new THREE.Color(c.pants).multiplyScalar(.78).getHex()));pk.position.set(s*.245,-.3,-.02);lg.add(pk);   // карго-карман
@@ -1148,7 +1223,7 @@ class Fighter{
       kn.add(toon(sph(shorts?.17:.225,16,12),legM));                                                                          // колено
       const cap=toon(sph(shorts?.11:.15,14,10),legM);cap.scale.set(1,1,.6);cap.position.set(0,.01,shorts?-.09:-.12);kn.add(cap);
       const sh=toon(new THREE.CylinderGeometry(shorts?.165:BOT==='joggers'?.2:.215,shorts?.13:BOT==='joggers'?.17:.245,.44,14),legM);sh.position.y=-.22;kn.add(sh);   // голень
-      if(shorts){const sock=toon(new THREE.CylinderGeometry(.145,.15,.16,12),mat(0xf2f2f2));sock.position.y=-.36;kn.add(sock);}   // гетры
+      if(shorts&&!c.noSocks){const sock=toon(new THREE.CylinderGeometry(.145,.15,.16,12),mat(0xf2f2f2));sock.position.y=-.36;kn.add(sock);}   // гетры
       else if(BOT==='joggers'){const cuff=toon(new THREE.CylinderGeometry(.18,.18,.09,14),mat(new THREE.Color(c.pants).multiplyScalar(.7).getHex()));cuff.position.y=-.4;kn.add(cuff);}   // резинка
       else{const cuff=toon(new THREE.CylinderGeometry(.27,.27,.07,14),mat(pantsL));cuff.position.y=-.41;kn.add(cuff);}        // низ штанины
       const an=new THREE.Group();an.position.y=-.44;kn.add(an);this.ankles.push(an);
@@ -1167,9 +1242,9 @@ class Fighter{
          if(SHO==='hightops'){const dot=toon(new THREE.CylinderGeometry(.05,.05,.01,12),mat(0xf2f2f2));dot.rotation.z=Math.PI/2;dot.position.set(s*.2,.12,.15);sh2.add(dot);}}}
     }
     const hips=this.hipsM=toon(sph(.56),mat(c.pants));hips.scale.set(1,.7,.78);add(hips,0,1.2,0,body);
-    if(shorts){const wb=toon(new THREE.TorusGeometry(.53,.06,8,28),mat(0xf2f2f2));wb.rotation.x=Math.PI/2;wb.scale.set(1,.78,1);add(wb,0,1.36,0,body);}   // широкий пояс шорт
+    if(shorts){const wb=toon(new THREE.TorusGeometry(.53,.06,8,28),mat(c.beltC!==undefined?c.beltC:0xf2f2f2));wb.rotation.x=Math.PI/2;wb.scale.set(1,.78,1);add(wb,0,1.36,0,body);}   // широкий пояс шорт
     // ВЕРХ: худи / худи с капюшоном / олимпийка / футболка / майка / голый торс с бинтами
-    const TOP=c.top||'hoodie',hoodie=TOP==='hoodie'||TOP==='hoodieUp',bare=TOP==='bare',tank=TOP==='tank';
+    const TOP=c.top||'hoodie',hoodie=TOP==='hoodie'||TOP==='hoodieUp',bare=TOP==='bare'||TOP==='chest',tank=TOP==='tank';
     const hoodD=new THREE.Color(c.hoodie).multiplyScalar(.72).getHex(),hoodL=new THREE.Color(c.hoodie).lerp(new THREE.Color(0xffffff),.08).getHex();
     const topM=bare?skinM:hoodM;
     const torso=this.torsoM=toon(sph(.6,28,20),topM);torso.scale.set(1.02,1,.72);add(torso,0,1.75,0,body);
@@ -1191,10 +1266,10 @@ class Fighter{
     if(TOP==='tee'){const cl=toon(new THREE.TorusGeometry(.24,.04,8,20),mat(hoodD));cl.rotation.x=Math.PI/2;add(cl,0,2.24,-.03,body);}   // ворот футболки
     if(tank){const nk=toon(sph(.3,16,12),skinM);nk.scale.set(1.15,.62,.4);add(nk,0,2.12,-.3,body);                                  // вырез майки
       for(const sx of[-1,1]){const strap=toon(new THREE.BoxGeometry(.1,.3,.5),hoodM);add(strap,sx*.27,2.15,0,body);}}
-    if(bare){const pec=new THREE.Color(c.skin).multiplyScalar(.9).getHex();                                                          // пресс и бинты на торсе
+    if(bare){const pec=new THREE.Color(c.skin).multiplyScalar(.9).getHex();                                                          // пресс (и бинты — у «Торс с бинтами»)
       for(const sx of[-1,1])add(toon(new THREE.BoxGeometry(.3,.03,.04),mat(pec)),sx*.17,1.82,-.41,body);
       for(let k=0;k<3;k++)for(const sx of[-1,1])add(toon(new THREE.BoxGeometry(.12,.025,.03),mat(pec)),sx*.08,1.62-k*.11,-.36+k*.005,body);
-      for(const [y,rz] of[[1.48,.12],[1.6,-.1]]){const bd=toon(new THREE.TorusGeometry(.54,.04,6,28),mat(0xf2efe6));bd.rotation.set(Math.PI/2,rz,0);bd.scale.set(1.02,.76,1);add(bd,0,y,0,body);}}
+      if(TOP==='bare')for(const [y,rz] of[[1.48,.12],[1.6,-.1]]){const bd=toon(new THREE.TorusGeometry(.54,.04,6,28),mat(0xf2efe6));bd.rotation.set(Math.PI/2,rz,0);bd.scale.set(1.02,.76,1);add(bd,0,y,0,body);}}
     // принт на груди
     if(c.print&&c.print!=='none'&&!bare){const zipT=hoodie||TOP==='track',sz=zipT?.3:.42,pm=new THREE.Mesh(new THREE.PlaneGeometry(sz,sz),printMat(c.print,c.printText,c.hoodie));   // с молнией — принт сбоку от неё, иначе по центру
       pm.position.set(zipT?.19:0,zipT?1.9:1.86,zipT?-.43:-.455);body.add(pm);pm.lookAt(pm.position.x,pm.position.y,-5);}
@@ -2359,7 +2434,7 @@ function setupFighters(){
   clearTimeout(window.__endT);
   resetViewState();cine.cool=0;
   if(enemy)enemy.dispose();
-  const cfg=net.on?Object.assign(playerCfg(net.rlook||{}),{name:net.rnick}):LEVELS[Math.min(level,LEVELS.length-1)];   // онлайн: соперник в своей кастомизации
+  const cfg=net.on?Object.assign(playerCfg(net.rlook||{},true),{name:net.rnick}):LEVELS[Math.min(level,LEVELS.length-1)];   // онлайн: соперник в своей кастомизации
   if(player&&player.lookKey!==lookKey()){player.dispose();player=null;}
   if(!player){player=new Fighter(playerCfg(),true,V(0,0,1),.95);player.lookKey=lookKey();}
   enemy=new Fighter(cfg,false,V(0,0,-1),net.on?.95:.97+Math.min(level,3)*.02);
@@ -2399,10 +2474,12 @@ function endFight(){
   $('ovT').textContent=t;
   $('ovP').innerHTML=d+(won?'<br>Следующий соперник будет сильнее.':'<br>Читай замахи, блокируй нужную зону, бей в окно после его удара!');
   $('ovB').textContent=won?'СЛЕДУЮЩИЙ БОЙ':'РЕВАНШ';
+  if(fightMode==='ranked'){try{$('ovP').innerHTML=d+rankedReward(r);}catch(e){console.error(e);}}
   $('ov').classList.add('end');$('ov').classList.remove('hide');
   $('msg').className='';
   ovAction=won?()=>{level++;startFight(2300);eyeBlinkFromBlack();}:()=>{startFight(2300);eyeBlinkFromBlack();};
-  if(net.on){net.fighting=false;$('ovB').textContent='РЕВАНШ';ovAction=netRematch;if(net.themReady)$('ovP').innerHTML+='<br><b>'+net.rnick+'</b> хочет реванш!';}
+  if(fightMode==='ranked'){$('ovB').textContent='ЕЩЁ БОЙ';ovAction=()=>{if(net.conn||net.peer)netClose();showScr('main');setTimeout(startRanked,250);};fightMode='done';}   // рейтинговый бой: новый поиск
+  else if(net.on){net.fighting=false;$('ovB').textContent='РЕВАНШ';ovAction=netRematch;if(net.themReady)$('ovP').innerHTML+='<br><b>'+net.rnick+'</b> хочет реванш!';}
 }
 /* полноэкранный режим: запрашивается при ПЕРВОМ касании в меню (браузер разрешает только по жесту пользователя) */
 let fsTries=0;
@@ -2437,7 +2514,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-08b';   // меняется с каждым обновлением игры
+const BUILD='2026-12-08c';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
@@ -2460,7 +2537,7 @@ function netOpts(){
   return{debug:0};
 }
 const NL=(...a)=>{if(window.__netlog)console.log('NET',...a);};
-function genCode(){if(window.__forceCode)return window.__forceCode;let s='';for(let i=0;i<4;i++)s+=Math.floor(Math.random()*10);return s;}   // код комнаты — только цифры
+function genCode(){if(net.forceCode)return net.forceCode;if(window.__forceCode)return window.__forceCode;let s='';for(let i=0;i<4;i++)s+=Math.floor(Math.random()*10);return s;}   // код комнаты — только цифры
 function netStatus(html,err){const el=$('netSt');el.innerHTML=html;el.className=err?'err':'';$('onlp').classList.toggle('netbusy',!err&&!!html);}
 function netSend(m){try{if(net.conn&&net.conn.open)net.conn.send(m);}catch(_){}}
 function netClose(quiet){
@@ -2469,7 +2546,7 @@ function netClose(quiet){
   try{if(net.upConn)net.upConn.close();}catch(_){}net.upConn=null;net.relayGid=null;
   try{if(net.conn)net.conn.close();}catch(_){}try{if(net.peer)net.peer.destroy();}catch(_){}
   try{if(net.mq)net.mq.end();}catch(_){}net.mq=null;net.mqReady=false;net.mqFail=false;net.mqStarted=false;net.mqConn=null;net.mqConns={};
-  net.on=false;net.fighting=false;net.conn=null;net.peer=null;net.role=null;net.remote=null;net.meReady=net.themReady=false;
+  net.on=false;net.fighting=false;net.conn=null;net.peer=null;net.role=null;net.remote=null;net.meReady=net.themReady=false;net.ranked=false;
   document.body.classList.remove('online');$('onlp').classList.remove('netbusy');
 }
 function netPeerRecon(p,ms){   // связь с сервером знакомства пропала (телефон свернули, сменилась сеть) — тихо переподключаемся с тем же кодом
@@ -2659,7 +2736,7 @@ function netBind(c){
   net.conn=c;const mine=()=>net.conn===c;let opened=false;NL('bind',net.role,c.connectionId);
   const onOpen=()=>{if(!mine()||opened)return;opened=true;clearTimeout(c._to);clearTimeout(net.fbT);clearInterval(net.mqJoinI);
     net.relay=!!c.relay;if(c.relay&&net.role==='guest'){net.upTries=0;clearInterval(net.upI);net.upI=setInterval(netUpgradeTry,4000);setTimeout(netUpgradeTry,800);}if(!c.relay&&net.role==='guest'&&net.mq&&!net.mqConn){try{net.mq.end();}catch(_){}net.mq=null;}net.lastRx=performance.now();net.on=true;document.body.classList.add('online');netStatus('Соединено! Готовимся к бою…');
-    netSend({t:'hi',nick,look,v:NET_VER,b:BUILD});};
+    netSend({t:'hi',nick,look,v:NET_VER,b:BUILD,tr:PROG.tr,rk:!!net.ranked});};
   const fail=()=>{NL('fail',net.role,c.connectionId,'mine',mine(),'opened',opened);if(!mine()||c._replaced)return;
     if(opened){netLost();return;}
     net.conn=null;try{c.close();}catch(_){}                       // соединение так и не открылось: хост ждёт дальше, гость пробует снова
@@ -2690,6 +2767,7 @@ function netStartFight(){
   $('onlp').classList.remove('netbusy');$('netSt').innerHTML='';
   net.meReady=net.themReady=false;net.remote=null;net.atks={};net.fighting=true;
   saveCfg();$('ov').classList.remove('end');
+  fightMode=net.ranked?'ranked':'friend';if(MM.on)mmStop(true);
   if(appScr!=='game')enterFight(()=>startFight(2300));   // из лобби: нырок камеры, загрузка, моргание
   else{startFight(2300);eyeBlinkFromBlack();}
 }
@@ -2726,7 +2804,7 @@ function netOnData(m){
   switch(m.t){
     case 'hi':if(m.v!==NET_VER){const mine=NET_VER>(m.v||0),txt=mine?'У соперника старая версия игры. Пусть обновит страницу (потяни вниз или закрой и открой заново)':'У тебя старая версия игры — обновляю страницу…';
         net.bad=txt;netStatus(txt,1);setTimeout(()=>{netClose(true);net.bad=null;netStatus(txt,1);if(!mine)freshReload();},1500);break;}   // даём сопернику тоже получить «привет» и увидеть причину
-      net.rnick=String(m.nick||'Соперник').slice(0,12);net.rlook=m.look||null;
+      net.rnick=String(m.nick||'Соперник').slice(0,12);net.rlook=m.look||null;net.rtr=typeof m.tr==='number'?Math.max(0,Math.min(99999,Math.floor(m.tr))):PROG.tr;if(m.rk)net.ranked=true;
       if(net.role==='host'){netSend({t:'go'});netStartFight();}
       break;
     case 'go':netStartFight();break;
@@ -3093,7 +3171,7 @@ function updPreview(dt){
 function showScr(n){
   appScr=n;
   if(n!=='game'){try{$('scut').innerHTML='';if(player)player.cutN={L:0,R:0};if(enemy)enemy.cutN={L:0,R:0};endCine(false);}catch(_){}}   // экранные эффекты (сечки, гематомы) не переживают выход в меню
-  $('menu').classList.toggle('hide',n!=='main');$('cust').classList.toggle('hide',n!=='cust');$('set').classList.toggle('hide',n!=='set');if(n==='set')buildSetUI();
+  $('menu').classList.toggle('hide',n!=='main');$('cust').classList.toggle('hide',n!=='cust');$('set').classList.toggle('hide',n!=='set');$('road').classList.toggle('hide',n!=='road');if(n!=='main'&&MM.on)mmStop();if(n==='set')buildSetUI();
   document.body.classList.toggle('inmenu',n!=='game');document.body.classList.toggle('incust',n==='cust');
   if(n!=='game'){$('ov').classList.add('hide');if(net.conn||net.peer)netClose();}   // выход в меню закрывает онлайн-комнату
   $('ctl').classList.toggle('hide',n!=='ctl');document.body.classList.toggle('inctl',n==='ctl');
@@ -3108,16 +3186,17 @@ const CUST_UI={
   glv:[['glove','ЦВЕТ ПЕРЧАТОК'],['acc','ПОЛОСА'],['gpat','УЗОР'],['gcuff','МАНЖЕТА'],['glace','ШНУРОВКА']]
 };
 let custTab='look';
-function setLook(k,v){look[k]=v;look=cleanLook(look);try{localStorage.setItem('bb_look',JSON.stringify(look));}catch(_){}buildSwatches();buildPreview();}
+function setLook(k,v){if(PROG.outfit!=='custom'){PROG.outfit='custom';saveProg();}look[k]=v;look=cleanLook(look);try{localStorage.setItem('bb_look',JSON.stringify(look));}catch(_){}buildSwatches();buildPreview();}
 function buildSwatches(){
   document.querySelectorAll('#cust .ctabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===custTab));
   const host=$('custBody');const sc=host.scrollTop;host.innerHTML='';
+  if(custTab==='skins'){buildSkinsTab(host);host.scrollTop=sc;return;}
   for(const [k,title] of CUST_UI[custTab]){
     const map=LOOK_OPTS[k],sec=document.createElement('div');sec.className='csec';const h=document.createElement('h3');h.textContent=title;sec.appendChild(h);
-    const colorish=Object.values(map).every(v=>v&&typeof v==='object'),box=document.createElement('div');box.className=colorish?'sw':'chips';
-    for(const opt in map){const b=document.createElement('button');const v=map[opt];
+    const colorish=Object.values(map).every(v=>v&&typeof v==='object'&&v.c!==undefined),box=document.createElement('div');box.className=colorish?'sw':'chips';
+    for(const opt in map){const v=map[opt];if(!exclOk(v))continue;const b=document.createElement('button');
       if(colorish){if(v.c<0){b.className='none';b.textContent='—';}else b.style.background='#'+v.c.toString(16).padStart(6,'0');b.title=v.n;b.setAttribute('aria-label',v.n);}
-      else b.textContent=v;
+      else b.textContent=typeof v==='string'?v:v.n;
       if(look[k]===opt)b.classList.add('on');
       b.addEventListener('click',()=>{initAudio();sfx.tap();vib(8);setLook(k,opt);});box.appendChild(b);}
     sec.appendChild(box);
@@ -3221,7 +3300,106 @@ function enterFight(begin){
     }));
   },1300);
 }
-function startFromLobby(){sfx.tap();vib(12);enterFight(()=>{ovAction=()=>startFight();startFight(2300);});}
+/* ---------- ПРОФИЛЬ, ТРОФЕЙНАЯ ДОРОГА, СКИНЫ, РЕЙТИНГОВЫЙ ПОИСК ---------- */
+const TR_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v4a5 5 0 0 1-10 0V4z"/><path d="M7 6H4.5a2.5 2.5 0 0 0 2.6 3.2M17 6h2.5a2.5 2.5 0 0 1-2.6 3.2"/><path d="M12 13v4M8.5 20h7M9.5 17h5"/></svg>';
+function leagueBadge(i){const L=LEAGUES[i],stars='★'.repeat(i+1>3?3:i+1);   // щит лиги
+  return '<svg viewBox="0 0 44 48"><defs><linearGradient id="lg'+i+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+L.c+'"/><stop offset="1" stop-color="'+L.c2+'"/></linearGradient></defs>'+
+  '<path d="M22 2 L40 8 V24 C40 35 31 42 22 46 C13 42 4 35 4 24 V8 Z" fill="url(#lg'+i+')" stroke="#111" stroke-width="2.5"/>'+
+  '<path d="M22 7 L35 11.5 V24 C35 32 29 37.5 22 40.5 C15 37.5 9 32 9 24 V11.5 Z" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="1.5"/>'+
+  '<g transform="translate(22 23)" fill="#fff" stroke="#111" stroke-width="1.2"><path d="M-7 -4 h14 v6 a7 6 0 0 1 -14 0 z"/><rect x="-2" y="7" width="4" height="4"/><rect x="-5" y="11" width="10" height="2.5"/></g>'+
+  (i>=4?'<path d="M22 2 l3 5 h-6z" fill="#fff"/>':'')+'</svg>';}
+function skinIcon(id){const p=SKINS_DEF[id].look,gl='#'+GLOVE_COL[p.glove].c.toString(16).padStart(6,'0'),tr='#'+BOTCOL[p.botCol].c.toString(16).padStart(6,'0'),sk='#'+SKINS[p.skin].c.toString(16).padStart(6,'0'),bd='#'+(BOTCOL[p.botCol].band||0).toString(16).padStart(6,'0');
+  return '<svg class="sk" viewBox="0 0 56 58"><circle cx="28" cy="12" r="9" fill="'+sk+'" stroke="#111" stroke-width="2"/><path d="M16 22 h24 l2 16 h-28z" fill="'+sk+'" stroke="#111" stroke-width="2"/>'+
+   '<path d="M14 37 h28 l2 11 h-32z" fill="'+tr+'" stroke="#111" stroke-width="2"/><rect x="14" y="36" width="28" height="4" fill="'+bd+'"/>'+
+   '<circle cx="11" cy="26" r="7" fill="'+gl+'" stroke="#111" stroke-width="2"/><circle cx="45" cy="26" r="7" fill="'+gl+'" stroke="#111" stroke-width="2"/></svg>';}
+const coinImg=d=>'<img src="assets/coin_'+(d?'dia':'gold')+'.png" alt="">';
+function refreshProfile(){
+  const li=leagueOf(PROG.tr);$('cG').textContent=PROG.g;$('cD').textContent=PROG.d;$('trN').textContent=PROG.tr;
+  $('lName').textContent=LEAGUES[li].n;$('lName').style.color=LEAGUES[li].c;$('lBadge').innerHTML=leagueBadge(li);
+  const ready=ROAD.some(r=>PROG.tr>=r.tr&&!PROG.claimed.includes(r.tr));$('mRoad').classList.toggle('ping',ready);   // есть что забрать — значок подсвечен
+}
+function buildRoad(){
+  const li=leagueOf(PROG.tr),nx=LEAGUES[li+1];
+  $('rBadge').innerHTML=leagueBadge(li);
+  $('rInfo').innerHTML='Лига <b style="color:'+LEAGUES[li].c+'">'+LEAGUES[li].n+'</b> · трофеи: <b>'+PROG.tr+'</b>'+(nx?'<br>До лиги '+nx.n+': '+(nx.min-PROG.tr):'<br>Высшая лига!')+'<br><span class="res">'+coinImg(0)+PROG.g+'</span> &nbsp; <span class="res">'+coinImg(1)+PROG.d+'</span>';
+  const tk=$('rTrack');tk.innerHTML='';let focus=null,prev=0;
+  for(const r of ROAD){const n=document.createElement('div'),got=PROG.claimed.includes(r.tr),ok=PROG.tr>=r.tr;n.className='rnode'+(got?' got':ok?'':' lock');
+    const icon=r.type==='skin'?skinIcon(r.id):coinImg(r.type==='dia'),name=r.type==='skin'?'Скин «'+SKINS_DEF[r.id].n+'»':(r.type==='dia'?'Алмазные':'')+' Fist Coin ×'+r.n;
+    const pr=clamp((PROG.tr-prev)/(r.tr-prev),0,1);prev=r.tr;
+    n.innerHTML='<div class="rt">'+TR_SVG+r.tr+'</div><div class="ri">'+icon+'</div><div class="rn">'+name+'</div>'+(got?'<div class="st">✓ ПОЛУЧЕНО</div>':ok?'<button>ЗАБРАТЬ</button>':'<div class="st">🔒 '+(r.tr-PROG.tr)+' до награды</div>')+'<div class="bar"><i style="width:'+pr*100+'%"></i></div>';
+    if(ok&&!got){n.querySelector('button').addEventListener('click',()=>claimRoad(r));if(!focus)focus=n;}
+    if(!ok&&!focus)focus=n;tk.appendChild(n);}
+  if(focus)setTimeout(()=>{tk.scrollLeft=Math.max(0,focus.offsetLeft-tk.clientWidth/2+focus.offsetWidth/2);},30);
+}
+function claimRoad(r){
+  if(PROG.claimed.includes(r.tr)||PROG.tr<r.tr)return;PROG.claimed.push(r.tr);
+  if(r.type==='gold')PROG.g+=r.n;else if(r.type==='dia')PROG.d+=r.n;else if(r.type==='skin'&&!PROG.skins.includes(r.id))PROG.skins.push(r.id);
+  saveProg();sfx.gong();vib([0,30,40,60]);buildRoad();
+  if(r.type==='skin')popText('НОВЫЙ СКИН: '+SKINS_DEF[r.id].n.toUpperCase()+'!',null,'#ffd23a',30,true);
+}
+$('mRoad').addEventListener('click',()=>{initAudio();sfx.tap();vib(8);buildRoad();showScr('road');});
+$('lBadge').addEventListener('click',()=>{initAudio();sfx.tap();buildRoad();showScr('road');});
+$('roadX').addEventListener('click',()=>{sfx.tap();showScr('main');});
+/* скины: «свой образ» хранится отдельно, чтобы к нему можно было вернуться */
+function equipOutfit(id){
+  if(id===PROG.outfit)return;
+  if(PROG.outfit==='custom')try{localStorage.setItem('bb_look_custom',JSON.stringify(look));}catch(_){}
+  if(id==='custom'){let c=null;try{c=JSON.parse(localStorage.getItem('bb_look_custom')||'null');}catch(_){}look=cleanLook(c);}
+  else look=cleanLook(SKINS_DEF[id].look);
+  PROG.outfit=id;saveProg();try{localStorage.setItem('bb_look',JSON.stringify(look));}catch(_){}buildSwatches();buildPreview();
+}
+function buildSkinsTab(host){
+  const mk=(id,name,desc,icon,locked)=>{const b=document.createElement('button');b.className='skcard'+(PROG.outfit===id?' on':'')+(locked?' lock':'');
+    b.innerHTML=icon+'<span><b>'+name+(locked?' 🔒':'')+'</b><small>'+desc+'</small></span>';
+    b.addEventListener('click',()=>{sfx.tap();if(locked){popText('Открывается на трофейной дороге',null,'#ffd23a',22,true);return;}equipOutfit(id);});host.appendChild(b);};
+  mk('custom','Свой образ','Всё, что ты собрал во вкладках','<svg class="sk" viewBox="0 0 56 58"><circle cx="28" cy="14" r="10" fill="#d6dbe2"/><path d="M10 54c3-14 10-20 18-20s15 6 18 20z" fill="#d6dbe2"/></svg>',false);
+  for(const id in SKINS_DEF){const rd=ROAD.find(r=>r.type==='skin'&&r.id===id),own=PROG.skins.includes(id);
+    mk(id,SKINS_DEF[id].n,own?SKINS_DEF[id].d:'Трофейная дорога: '+rd.tr+' трофеев',skinIcon(id),!own);}
+}
+/* ---------- рейтинговый бой: ищем живого соперника с похожими трофеями, иначе — бот твоей лиги ---------- */
+let fightMode='free';
+const MM={on:false,h:null,id:'',t0:0,pend:null,ti:null,pi:null,to:null};
+function mmStop(keepNet){MM.on=false;clearInterval(MM.ti);clearInterval(MM.pi);clearTimeout(MM.to);clearTimeout(MM.botT);try{if(MM.h)MM.h.end();}catch(_){}MM.h=null;MM.pend=null;$('mm').classList.add('hide');
+  if(!keepNet&&!net.on&&(net.conn||net.peer)){netClose(true);}}
+function mmRange(){return 150+Math.floor((performance.now()-MM.t0)/1000)*40;}
+function startRanked(){
+  if(MM.on||lobbyGo)return;initAudio();sfx.tap();vib(12);try{goFullscreen();}catch(_){}
+  MM.on=true;MM.id=Math.random().toString(36).slice(2,10);MM.t0=performance.now();MM.pend=null;$('mm').classList.remove('hide');
+  const tick=()=>{const s=Math.floor((performance.now()-MM.t0)/1000);$('mmT').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+    $('mmInfo').innerHTML=(MM.pend?'Соперник найден, подключаемся…':'Трофеи '+PROG.tr+' ± '+mmRange());};
+  tick();MM.ti=setInterval(tick,250);
+  MM.botT=setTimeout(()=>{if(MM.on&&!net.on){mmStop();rankedBot();}},20000);   // никого — бот твоей лиги
+  const Q='bxbam/mm/v1/q',ME='bxbam/mm/v1/u/'+MM.id;
+  MM.h=mqConnect(h=>{
+    if(!MM.on)return;h.client.subscribe([Q,ME]);
+    const announce=()=>{if(MM.on&&!MM.pend)try{h.client.publish(Q,JSON.stringify({id:MM.id,tr:PROG.tr}));}catch(_){}};announce();MM.pi=setInterval(announce,1500);
+    h.client.on('message',(t,buf)=>{if(!MM.on)return;const o=mqParse(buf);if(!o)return;
+      if(t===Q&&o.id&&o.id!==MM.id&&!MM.pend&&typeof o.tr==='number'&&Math.abs(o.tr-PROG.tr)<=mmRange()&&MM.id<o.id){   // старший id создаёт комнату
+        const code=genCode();MM.pend=o.id;try{h.client.publish('bxbam/mm/v1/u/'+o.id,JSON.stringify({t:'match',from:MM.id,code}));}catch(_){}
+        net.forceCode=code;netCreate();net.forceCode=null;net.ranked=true;
+        clearTimeout(MM.to);MM.to=setTimeout(()=>{if(MM.on&&!net.on){MM.pend=null;netClose(true);}},12000);}
+      else if(t===ME&&o.t==='match'&&!MM.pend&&o.code){MM.pend=o.from;netJoin(o.code);net.ranked=true;
+        clearTimeout(MM.to);MM.to=setTimeout(()=>{if(MM.on&&!net.on){MM.pend=null;netClose(true);}},15000);}
+    });
+  },()=>{});   // ретранслятор недоступен — просто дождёмся бота
+}
+$('mmX').addEventListener('click',()=>{sfx.tap();mmStop();});
+function rankedBot(){fightMode='ranked';level=Math.min(LEVELS.length-1,leagueOf(PROG.tr));enterFight(()=>{startFight(2300);});}
+/* награды после рейтингового боя */
+function rankedReward(r){
+  const won=r.winner==='player',draw=r.winner===null,me=PROG.tr,opp=net.on&&typeof net.rtr==='number'?net.rtr:me,ko=r.how==='ko'||r.how==='tko';
+  let dt=0,g=0;
+  if(won){PROG.streak++;dt=Math.round(28+clamp((opp-me)/25,-8,12)+(ko?5:0)+(PROG.streak>=3?5:0));g=20+(ko?10:0);}
+  else if(draw){dt=0;g=10;}
+  else{PROG.streak=0;dt=me<300?0:-Math.round(18+clamp((me-opp)/30,-8,10));g=6;}
+  const before=leagueOf(PROG.tr);PROG.tr=Math.max(0,PROG.tr+dt);PROG.best=Math.max(PROG.best,PROG.tr);PROG.g+=g;
+  const after=leagueOf(PROG.tr);let up='';
+  if(after>PROG.leagueSeen){PROG.d+=3*(after-PROG.leagueSeen);up='<br><b style="color:'+LEAGUES[after].c+'">НОВАЯ ЛИГА: '+LEAGUES[after].n+'!</b> <span class="res">+'+3*(after-PROG.leagueSeen)+coinImg(1)+'</span>';PROG.leagueSeen=after;}
+  saveProg();
+  return '<div style="margin-top:8px;font-size:1.15em"><span class="res" style="color:'+(dt>0?'#2a8a2a':dt<0?'#b3140c':'#555')+'">'+TR_SVG.replace('<svg','<svg style="width:20px;height:20px"')+(dt>0?'+':'')+dt+'</span> &nbsp; <span class="res">+'+g+coinImg(0)+'</span>'+(PROG.streak>=3&&won?' &nbsp;🔥 серия '+PROG.streak:'')+up+'</div>';
+}
+
+function startFromLobby(){startRanked();}
 $('mStart').addEventListener('click',startFromLobby);
 
 $('mCust').addEventListener('click',()=>{initAudio();sfx.tap();vib(8);buildSwatches();buildPreview();showScr('cust');});
@@ -3408,6 +3586,7 @@ function frame(now){
 
 setupFighters();
 applySet();
+refreshProfile();
 requestAnimationFrame(frame);
 window.__blink=()=>eyeBlinkFromBlack();window.__rebuild=()=>{try{look=cleanLook(JSON.parse(localStorage.getItem("bb_look")||"null"));}catch(_){}buildPreview();};window.__lobbyTr=()=>{lobby.trans=lobby.trans||{t0:performance.now(),dur:1.45};};window.__rep=()=>({rep,rec,cine,get fix(){return rep.fix;}});window.__net=()=>net;window.__pv=pv;window.__crowd=crowdAu;window.__dbl=()=>cine.double;window.__cineSet=v=>{cine.variant=v;};window.__cineVariant=()=>cine.variant;window.__corrupt=()=>{cine.on=true;document.body.classList.add('cine');fovKick=NaN;shake=NaN;camera.fov=NaN;camera.position.set(NaN,NaN,NaN);player.group.visible=false;mode='over';};window.__cineChance=v=>{CINE_CHANCE=v;};Object.defineProperty(window,'__camera',{get:()=>camera});window.__game={get player(){return player;},get enemy(){return enemy;},get mode(){return mode;},get result(){return lastResult;},startFight,fire,THREE,fx:{refreshScreenFx,noseFx,quake,timeUp,pickZone}};
 })();
