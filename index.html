@@ -431,6 +431,38 @@ body.lefty #blk .bb{left:calc((1 - var(--x,.09))*100%)}
 .res{display:inline-flex;align-items:center;gap:4px;font-weight:700}.res img{width:22px;height:22px;vertical-align:middle}
 .ibtn.ping{color:#ffd23a;border-color:rgba(255,210,90,.7);box-shadow:0 0 12px rgba(255,190,60,.55),0 2px 8px rgba(0,0,0,.55);animation:startglow 2s ease-in-out infinite}
 #ov.end .cfg{display:none}
+/* панель итогов — в стиле лобби */
+#ov{background:radial-gradient(ellipse at 50% 45%,rgba(10,9,8,.55),rgba(0,0,0,.8))}
+#ov .panel{position:relative;width:min(92vw,560px);padding:clamp(12px,3.6vh,20px) clamp(16px,3vw,26px);border-radius:16px;border:1px solid rgba(255,255,255,.1);color:#e9e6df;text-align:center;overflow:hidden;
+  background:linear-gradient(160deg,rgba(28,27,26,.95),rgba(12,12,13,.97));box-shadow:0 16px 44px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,255,255,.06)}
+#ov .panel::before{content:'';position:absolute;inset:0;pointer-events:none;opacity:.55;background:radial-gradient(ellipse 55% 35% at 90% 6%,rgba(150,70,25,.32),transparent 70%),var(--grunge,none);background-size:auto,180px 180px}
+#ov .panel>*{position:relative}
+#ov .panel h1{margin:0 0 4px;font-size:clamp(26px,9vh,46px);letter-spacing:2px;color:#f4f1ea;-webkit-text-stroke:0;text-shadow:0 3px 0 #000,0 0 24px rgba(0,0,0,.8);-webkit-mask-image:var(--wear,none);mask-image:var(--wear,none);-webkit-mask-size:220px 110px;mask-size:220px 110px}
+#ov.win .panel h1{color:#ffd23a;text-shadow:0 3px 0 #000,0 0 26px rgba(255,190,50,.45)}
+#ov.lose .panel h1{color:#ff6a5a}
+#ov .panel p{color:rgba(230,225,215,.7);font:500 clamp(12px,3.4vh,14px)/1.4 'Roboto Condensed',sans-serif;margin:2px 0 10px}
+#ov .panel p b{color:#f4f1ea}
+#ovRw{margin:4px 0 12px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
+.rwrow{display:flex;align-items:center;gap:12px}
+.rwbadge{width:52px;height:56px;flex:none}.rwbadge svg{width:100%;height:100%;filter:drop-shadow(0 2px 4px rgba(0,0,0,.8))}
+.rwmid{flex:1;min-width:0;text-align:left}
+.rwtr{display:flex;align-items:center;gap:6px;font-size:clamp(24px,8vh,36px);font-weight:700;line-height:1}
+.rwtr svg{width:.9em;height:.9em}.rwtr.up{color:#7fe08a}.rwtr.down{color:#ff6a5a}.rwtr.zero{color:#bdbcb7}
+.rwlg{display:flex;justify-content:space-between;margin:6px 0 4px;font-size:12px;letter-spacing:1.5px;font-weight:700;color:#d6d3cc}
+.rwbar{position:relative;height:9px;border-radius:5px;background:rgba(255,255,255,.08);overflow:hidden;border:1px solid rgba(255,255,255,.1)}
+.rwbar i{position:absolute;left:0;top:0;bottom:0;border-radius:5px}.rwbar i.ghost{background:rgba(255,255,255,.18)}
+.rwbar #rwFill{box-shadow:0 0 10px rgba(255,200,80,.5)}
+.rwcoins{display:flex;flex-direction:column;gap:4px;font-size:16px;color:#ffe08a;flex:none}
+.rwpromo{margin-top:10px;font-size:clamp(16px,5vh,22px);font-weight:700;letter-spacing:2px;color:var(--lc);text-shadow:0 2px 0 #000,0 0 16px var(--lc);animation:promo 1.6s ease-in-out infinite}
+@keyframes promo{50%{transform:scale(1.06)}}
+.rwnote{margin-top:6px;font:500 12px 'Roboto Condensed',sans-serif;color:rgba(230,225,215,.6)}
+#ov .ovbtns{display:flex;gap:10px;justify-content:center}
+#ov .ovbtns button{font:inherit;font-weight:700;letter-spacing:2px;cursor:pointer;touch-action:manipulation;border-radius:12px;text-shadow:none}
+#ov #ovB{flex:1;max-width:300px;font-size:clamp(18px,6vh,26px);color:#120d04;padding:clamp(7px,2.2vh,11px) 12px;border:2px solid #2a1a05;background:linear-gradient(180deg,#ffd85a 0%,#ffb21e 55%,#f08a10 100%);
+  box-shadow:0 5px 0 #6a3a05,0 0 22px rgba(255,170,40,.5);animation:startglow 2.4s ease-in-out infinite}
+#ov #ovB:active{transform:translateY(4px)}
+#ov #ovM{font-size:clamp(13px,4vh,16px);color:#d9dde3;padding:0 16px;background:rgba(255,255,255,.06);border:1px solid rgba(205,212,222,.3);box-shadow:none}
+
 #ov.end .onl{display:none}
 #ver{font:600 11px/1 'Roboto Condensed',sans-serif;color:rgba(255,255,255,.45);margin-top:4px;letter-spacing:.5px}
 #ov.netbusy #ovP,#ov.netbusy .cfg,#ov.netbusy #ovB,#ov.netbusy #ovM,#ov.netbusy .onl>button:not(#nCancel),#ov.netbusy .onl input,#ov.netbusy .onl .or{display:none}
@@ -565,7 +597,8 @@ body.inmenu #png,body.cine #png,body.phonerep #png{display:none!important}
   <div class="panel">
     <h1 id="ovT">БОКС-БАМ</h1>
     <p id="ovP"></p>
-    <button id="ovB">ПРОТИВ БОТА</button> <button id="ovM" style="background:linear-gradient(180deg,#8a8fa8,#4a4f68);font-size:clamp(14px,4.4vh,20px);padding:6px 16px">← МЕНЮ</button>
+    <div id="ovRw" hidden></div>
+    <div class="ovbtns"><button id="ovB">ПРОТИВ БОТА</button><button id="ovM">В МЕНЮ</button></div>
   </div>
 </div>
 <div id="onlp" class="hide"><div class="opanel">
@@ -2472,9 +2505,10 @@ function endFight(){
   else if(r.how==='acc'){t=won?'ПОБЕДА ПО ОЧКАМ':'ПОРАЖЕНИЕ ПО ОЧКАМ';d='HP равны ('+pc+'%), решили точные попадания: '+player.hits+' против '+enemy.hits+'.';}
   else{t='НИЧЬЯ';d='Время вышло: HP и точные попадания равны.';}
   $('ovT').textContent=t;
-  $('ovP').innerHTML=d+(won?'<br>Следующий соперник будет сильнее.':'<br>Читай замахи, блокируй нужную зону, бей в окно после его удара!');
+  $('ovP').innerHTML=d+(fightMode==='ranked'?'':won?'<br>Следующий соперник будет сильнее.':'<br>Читай замахи, блокируй нужную зону, бей в окно после его удара!');
   $('ovB').textContent=won?'СЛЕДУЮЩИЙ БОЙ':'РЕВАНШ';
-  if(fightMode==='ranked'){try{$('ovP').innerHTML=d+rankedReward(r);}catch(e){console.error(e);}}
+  $('ov').classList.toggle('win',won);$('ov').classList.toggle('lose',!won&&!draw);
+  if(fightMode==='ranked'){try{$('ovP').innerHTML=d;showReward(rankedReward(r));}catch(e){console.error(e);}}else showReward(null);
   $('ov').classList.add('end');$('ov').classList.remove('hide');
   $('msg').className='';
   ovAction=won?()=>{level++;startFight(2300);eyeBlinkFromBlack();}:()=>{startFight(2300);eyeBlinkFromBlack();};
@@ -2514,7 +2548,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-08c';   // меняется с каждым обновлением игры
+const BUILD='2026-12-08d';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
@@ -2540,10 +2574,20 @@ const NL=(...a)=>{if(window.__netlog)console.log('NET',...a);};
 function genCode(){if(net.forceCode)return net.forceCode;if(window.__forceCode)return window.__forceCode;let s='';for(let i=0;i<4;i++)s+=Math.floor(Math.random()*10);return s;}   // код комнаты — только цифры
 function netStatus(html,err){const el=$('netSt');el.innerHTML=html;el.className=err?'err':'';$('onlp').classList.toggle('netbusy',!err&&!!html);}
 function netSend(m){try{if(net.conn&&net.conn.open)net.conn.send(m);}catch(_){}}
+/* быстрый канал: без повторов и без очереди — свежее состояние не ждёт потерянный старый пакет (меньше пинг и рывков) */
+function netFastSetup(c){
+  try{if(net.fast)net.fast.close();}catch(_){}net.fast=null;net.rq=0;net.sq=0;
+  const pc=c&&c.peerConnection;if(!pc||c.relay)return;
+  try{const dc=pc.createDataChannel('bxfast',{negotiated:true,id:101,ordered:false,maxRetransmits:0});
+    dc.onmessage=e=>{if(net.conn!==c)return;let m;try{m=JSON.parse(e.data);}catch(_){return;}net.lastRx=performance.now();
+      if(m.t==='s'){if((m.q||0)<=net.rq)return;net.rq=m.q;}netOnData(m);};
+    net.fast=dc;}catch(_){net.fast=null;}
+}
+function netSendFast(m){const f=net.fast;if(f&&f.readyState==='open'){try{if(m.t==='s')m.q=++net.sq;f.send(JSON.stringify(m));return;}catch(_){}}netSend(m);}
 function netClose(quiet){
   if(net.conn&&net.conn.open&&!quiet)netSend({t:'bye'});
   clearTimeout(net.retryT);clearTimeout(net.joinTO);clearTimeout(net.hostRT);clearTimeout(net.fbT);clearInterval(net.mqJoinI);net.mqJoinI=null;clearInterval(net.upI);
-  try{if(net.upConn)net.upConn.close();}catch(_){}net.upConn=null;net.relayGid=null;
+  try{if(net.upConn)net.upConn.close();}catch(_){}net.upConn=null;try{if(net.fast)net.fast.close();}catch(_){}net.fast=null;net.pingS=0;net.relayGid=null;
   try{if(net.conn)net.conn.close();}catch(_){}try{if(net.peer)net.peer.destroy();}catch(_){}
   try{if(net.mq)net.mq.end();}catch(_){}net.mq=null;net.mqReady=false;net.mqFail=false;net.mqStarted=false;net.mqConn=null;net.mqConns={};
   net.on=false;net.fighting=false;net.conn=null;net.peer=null;net.role=null;net.remote=null;net.meReady=net.themReady=false;net.ranked=false;
@@ -2670,7 +2714,7 @@ function netUpgradeBind(c){
   c.on('open',()=>{
     if(done||!net.on||net.upConn!==c)return;done=true;clearTimeout(to);
     const old=net.conn;if(old){old._replaced=true;old._repAt=performance.now();}
-    net.conn=c;net.relay=false;net.upConn=null;clearInterval(net.upI);net.lastRx=performance.now();
+    net.conn=c;net.relay=false;net.upConn=null;netFastSetup(c);clearInterval(net.upI);net.lastRx=performance.now();
     NL('upgraded to direct');
     setTimeout(()=>{if(net.conn===c&&net.mq){try{net.mq.end();}catch(_){}net.mq=null;}},4000);   // сервер нужен ещё пару секунд — долетают последние сообщения
   });
@@ -2735,7 +2779,7 @@ function netRetry(){
 function netBind(c){
   net.conn=c;const mine=()=>net.conn===c;let opened=false;NL('bind',net.role,c.connectionId);
   const onOpen=()=>{if(!mine()||opened)return;opened=true;clearTimeout(c._to);clearTimeout(net.fbT);clearInterval(net.mqJoinI);
-    net.relay=!!c.relay;if(c.relay&&net.role==='guest'){net.upTries=0;clearInterval(net.upI);net.upI=setInterval(netUpgradeTry,4000);setTimeout(netUpgradeTry,800);}if(!c.relay&&net.role==='guest'&&net.mq&&!net.mqConn){try{net.mq.end();}catch(_){}net.mq=null;}net.lastRx=performance.now();net.on=true;document.body.classList.add('online');netStatus('Соединено! Готовимся к бою…');
+    net.relay=!!c.relay;netFastSetup(c);if(c.relay&&net.role==='guest'){net.upTries=0;clearInterval(net.upI);net.upI=setInterval(netUpgradeTry,4000);setTimeout(netUpgradeTry,800);}if(!c.relay&&net.role==='guest'&&net.mq&&!net.mqConn){try{net.mq.end();}catch(_){}net.mq=null;}net.lastRx=performance.now();net.on=true;document.body.classList.add('online');netStatus('Соединено! Готовимся к бою…');
     netSend({t:'hi',nick,look,v:NET_VER,b:BUILD,tr:PROG.tr,rk:!!net.ranked});};
   const fail=()=>{NL('fail',net.role,c.connectionId,'mine',mine(),'opened',opened);if(!mine()||c._replaced)return;
     if(opened){netLost();return;}
@@ -2780,9 +2824,9 @@ function netRematch(){
 function netTick(rdt){
   if(!net.on||!player)return;
   net.sendT-=rdt;net.pingT-=rdt;
-  if(net.sendT<=0){net.sendT=.033;const p=player;   // 30 раз в секунду
-    netSend({t:'s',x:+p.pos.x.toFixed(3),z:+p.pos.z.toFixed(3),vx:+(p.sx||0).toFixed(2),vz:+(p.sz||0).toFixed(2),mx:p.mvx,my:p.mvy,wb:p.wantBlock,hh:p.headHp,bh:p.bodyHp,st:p.stamina,ge:p.guardE,gl:p.guardLock,ex:p.exhaustT,cu:[p.cutN.L,p.cutN.R],ko:p.state==='ko'});}
-  if(net.pingT<=0){net.pingT=1;netSend({t:'pi',ts:performance.now()});}
+  if(net.sendT<=0){net.sendT=net.fast&&net.fast.readyState==='open'?.022:.033;const p=player;   // напрямую 45 раз в секунду, через сервер 30
+    netSendFast({t:'s',x:+p.pos.x.toFixed(3),z:+p.pos.z.toFixed(3),vx:+(p.sx||0).toFixed(2),vz:+(p.sz||0).toFixed(2),mx:p.mvx,my:p.mvy,wb:p.wantBlock,hh:p.headHp,bh:p.bodyHp,st:p.stamina,ge:p.guardE,gl:p.guardLock,ex:p.exhaustT,cu:[p.cutN.L,p.cutN.R],ko:p.state==='ko'});}
+  if(net.pingT<=0){net.pingT=1;netSendFast({t:'pi',ts:performance.now()});}
   if(performance.now()-net.lastRx>4500)netLost();   // соперник молчит — связь потеряна
 }
 /* соперник: входы из сети применяются к бойцу перед его обновлением */
@@ -2811,8 +2855,8 @@ function netOnData(m){
     case 'rm':net.themReady=true;if(net.meReady)netStartFight();
       else if(!$('ov').classList.contains('hide'))$('ovP').innerHTML='<b>'+net.rnick+'</b> хочет реванш! Жми «Реванш».';break;
     case 'bye':netLost();break;
-    case 'pi':netSend({t:'po',ts:m.ts});break;
-    case 'po':net.ping=Math.round(performance.now()-m.ts);{const el=$('png');el.textContent=net.ping+' мс'+(net.relay?' · через сервер':'');el.className=net.ping>160?'bad':net.ping>90?'mid':'';}break;
+    case 'pi':netSendFast({t:'po',ts:m.ts});break;
+    case 'po':{const r=performance.now()-m.ts;net.pingS=net.pingS?net.pingS*.7+r*.3:r;net.ping=Math.round(net.pingS);}{const el=$('png');el.textContent=net.ping+' мс'+(net.relay?' · через сервер':'');el.className=net.ping>160?'bad':net.ping>90?'mid':'';}break;
     case 's':{net.remote=m;net.tgt.set(-m.x,0,-m.z);net.tv.set(-(m.vx||0),0,-(m.vz||0));net.rxT=performance.now();   // мир соперника повёрнут на 180°
       const e=enemy;if(!e||e.state==='ko')break;
       e.headHp=m.hh;e.bodyHp=m.bh;e.stamina=m.st;e.guardE=m.ge;e.guardLock=m.gl;e.exhaustT=m.ex;
@@ -3302,9 +3346,10 @@ function enterFight(begin){
 }
 /* ---------- ПРОФИЛЬ, ТРОФЕЙНАЯ ДОРОГА, СКИНЫ, РЕЙТИНГОВЫЙ ПОИСК ---------- */
 const TR_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v4a5 5 0 0 1-10 0V4z"/><path d="M7 6H4.5a2.5 2.5 0 0 0 2.6 3.2M17 6h2.5a2.5 2.5 0 0 1-2.6 3.2"/><path d="M12 13v4M8.5 20h7M9.5 17h5"/></svg>';
-function leagueBadge(i){const L=LEAGUES[i],stars='★'.repeat(i+1>3?3:i+1);   // щит лиги
-  return '<svg viewBox="0 0 44 48"><defs><linearGradient id="lg'+i+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+L.c+'"/><stop offset="1" stop-color="'+L.c2+'"/></linearGradient></defs>'+
-  '<path d="M22 2 L40 8 V24 C40 35 31 42 22 46 C13 42 4 35 4 24 V8 Z" fill="url(#lg'+i+')" stroke="#111" stroke-width="2.5"/>'+
+let _lgN=0;
+function leagueBadge(i){const L=LEAGUES[i],gid='lgb'+(++_lgN);   // щит лиги (уникальный id градиента — иначе скрытая копия «перекрывает» цвет)
+  return '<svg viewBox="0 0 44 48"><defs><linearGradient id="'+gid+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+L.c+'"/><stop offset="1" stop-color="'+L.c2+'"/></linearGradient></defs>'+
+  '<path d="M22 2 L40 8 V24 C40 35 31 42 22 46 C13 42 4 35 4 24 V8 Z" fill="url(#'+gid+')" stroke="#111" stroke-width="2.5"/>'+
   '<path d="M22 7 L35 11.5 V24 C35 32 29 37.5 22 40.5 C15 37.5 9 32 9 24 V11.5 Z" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="1.5"/>'+
   '<g transform="translate(22 23)" fill="#fff" stroke="#111" stroke-width="1.2"><path d="M-7 -4 h14 v6 a7 6 0 0 1 -14 0 z"/><rect x="-2" y="7" width="4" height="4"/><rect x="-5" y="11" width="10" height="2.5"/></g>'+
   (i>=4?'<path d="M22 2 l3 5 h-6z" fill="#fff"/>':'')+'</svg>';}
@@ -3392,11 +3437,30 @@ function rankedReward(r){
   if(won){PROG.streak++;dt=Math.round(28+clamp((opp-me)/25,-8,12)+(ko?5:0)+(PROG.streak>=3?5:0));g=20+(ko?10:0);}
   else if(draw){dt=0;g=10;}
   else{PROG.streak=0;dt=me<300?0:-Math.round(18+clamp((me-opp)/30,-8,10));g=6;}
-  const before=leagueOf(PROG.tr);PROG.tr=Math.max(0,PROG.tr+dt);PROG.best=Math.max(PROG.best,PROG.tr);PROG.g+=g;
-  const after=leagueOf(PROG.tr);let up='';
-  if(after>PROG.leagueSeen){PROG.d+=3*(after-PROG.leagueSeen);up='<br><b style="color:'+LEAGUES[after].c+'">НОВАЯ ЛИГА: '+LEAGUES[after].n+'!</b> <span class="res">+'+3*(after-PROG.leagueSeen)+coinImg(1)+'</span>';PROG.leagueSeen=after;}
+  const trB=PROG.tr,before=leagueOf(trB);PROG.tr=Math.max(0,PROG.tr+dt);PROG.best=Math.max(PROG.best,PROG.tr);PROG.g+=g;
+  const after=leagueOf(PROG.tr);let dia=0,promo=false;
+  if(after>PROG.leagueSeen){dia=3*(after-PROG.leagueSeen);PROG.d+=dia;PROG.leagueSeen=after;promo=true;}
   saveProg();
-  return '<div style="margin-top:8px;font-size:1.15em"><span class="res" style="color:'+(dt>0?'#2a8a2a':dt<0?'#b3140c':'#555')+'">'+TR_SVG.replace('<svg','<svg style="width:20px;height:20px"')+(dt>0?'+':'')+dt+'</span> &nbsp; <span class="res">+'+g+coinImg(0)+'</span>'+(PROG.streak>=3&&won?' &nbsp;🔥 серия '+PROG.streak:'')+up+'</div>';
+  return{dt,g,dia,trB,trA:PROG.tr,before,after,promo,streak:won?PROG.streak:0,protect:!won&&!draw&&dt===0};
+}
+/* панель итогов в стиле лобби: счётчик трофеев, полоса лиги, монеты */
+function showReward(rw){
+  const box=$('ovRw');if(!rw){box.innerHTML='';box.hidden=true;return;}box.hidden=false;
+  const L=LEAGUES[rw.after],nx=LEAGUES[rw.after+1],lo=L.min,hi=nx?nx.min:Math.max(rw.trA,L.min+1000);
+  const pct=v=>clamp((v-lo)/(hi-lo),0,1)*100,sign=rw.dt>0?'+':'',cls=rw.dt>0?'up':rw.dt<0?'down':'zero';
+  box.innerHTML='<div class="rwrow"><span class="rwbadge">'+leagueBadge(rw.after)+'</span>'+
+    '<div class="rwmid"><div class="rwtr '+cls+'">'+TR_SVG+'<b id="rwDt">'+sign+'0</b></div>'+
+    '<div class="rwlg"><span style="color:'+L.c+'">'+L.n+'</span><span><b id="rwTr">'+rw.trB+'</b>'+(nx?' / '+nx.min:'')+'</span></div>'+
+    '<div class="rwbar"><i class="ghost" style="width:'+pct(Math.min(rw.trB,rw.trA))+'%"></i><i id="rwFill" style="width:'+pct(rw.trB)+'%;background:linear-gradient(90deg,'+L.c2+','+L.c+')"></i></div></div>'+
+    '<div class="rwcoins"><span class="res">'+coinImg(0)+'+<b id="rwG">0</b></span>'+(rw.dia?'<span class="res">'+coinImg(1)+'+'+rw.dia+'</span>':'')+'</div></div>'+
+    (rw.promo?'<div class="rwpromo" style="--lc:'+L.c+'">НОВАЯ ЛИГА: '+L.n+'!</div>':'')+
+    (rw.streak>=3?'<div class="rwnote">🔥 Серия побед: '+rw.streak+'</div>':'')+(rw.protect?'<div class="rwnote">Защита новичка: до 300 трофеев поражения не отнимают</div>':'');
+  const t0=performance.now(),D=1100;
+  const step=()=>{const u=clamp((performance.now()-t0-250)/D,0,1),e=1-Math.pow(1-u,3);   // счёт «набегает»
+    const dt=Math.round(rw.dt*e),tr=Math.round(rw.trB+(rw.trA-rw.trB)*e),el=$('rwDt');if(!el)return;
+    el.textContent=(rw.dt>0?'+':'')+dt;$('rwTr').textContent=tr;$('rwG').textContent=Math.round(rw.g*e);$('rwFill').style.width=pct(tr)+'%';
+    if(u<1)requestAnimationFrame(step);else if(rw.dt>0){try{sfx.tap();}catch(_){}}};
+  requestAnimationFrame(step);
 }
 
 function startFromLobby(){startRanked();}
