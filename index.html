@@ -1220,7 +1220,7 @@ const STANCE_RY=-35*Math.PI/180,_UPY=new THREE.Vector3(0,1,0);   // боксёр
 const IDLE_P=[V(-.5,2.3,-1.0),V(.52,2.2,-.72)],IDLE_E=[V(-.42,2.35,-.9),V(.44,2.3,-.64)];   // правосторонняя стойка: левая рука впереди, правая у подбородка
 /* защитная стойка соперника (вид со стороны) — в системе «лицом к сопернику», центр головы ≈ (0, 2.58, 0), радиус черепа 0.57.
    Перчатки: вперёд от лица с зазором, по ширине — на уровне скул, левая (ведущая) чуть выше и дальше, правая плотнее у правой челюсти. */
-const GUARD_E=[V(-.31,2.53,-.88),V(.33,2.42,-.78)];
+const GUARD_E=[V(-.33,2.39,-.9),V(.35,2.29,-.8)];   // перчатки чуть ниже — глаза открыты
 const GUARD_MIN=.9;
 const _tg1=new THREE.Vector3(),_tg2=new THREE.Vector3();
 const _gv=new THREE.Vector3(),_gb=new THREE.Box3(),_gm4=new THREE.Matrix4();
@@ -2585,7 +2585,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-08h';   // меняется с каждым обновлением игры
+const BUILD='2026-12-08i';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
