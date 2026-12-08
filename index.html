@@ -2564,7 +2564,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-08e';   // меняется с каждым обновлением игры
+const BUILD='2026-12-08f';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
@@ -3429,7 +3429,7 @@ function startRanked(){
   const tick=()=>{const s=Math.floor((performance.now()-MM.t0)/1000);$('mmT').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
     $('mmInfo').innerHTML=(MM.pend?'Соперник найден, подключаемся…':'Трофеи '+PROG.tr+' ± '+mmRange());};
   tick();MM.ti=setInterval(tick,250);
-  MM.botT=setTimeout(()=>{if(MM.on&&!net.on){mmStop();rankedBot();}},20000);   // никого — бот твоей лиги
+  MM.botT=setTimeout(()=>{if(MM.on&&!net.on){mmStop();rankedBot();}},5000);   // 5 с никого — сразу бот твоей лиги
   const Q='bxbam/mm/v1/q',ME='bxbam/mm/v1/u/'+MM.id;
   MM.h=mqConnect(h=>{
     if(!MM.on)return;h.client.subscribe([Q,ME]);
