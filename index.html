@@ -1060,12 +1060,22 @@ const PROG={tr:0,best:0,g:0,d:0,claimed:[],streak:0,skins:[],outfit:'custom',lea
 try{const o=JSON.parse(localStorage.getItem('bb_prog')||'null');if(o&&typeof o==='object'){for(const k of['tr','best','g','d','streak','leagueSeen'])if(typeof o[k]==='number'&&isFinite(o[k]))PROG[k]=Math.max(0,Math.floor(o[k]));
   if(Array.isArray(o.claimed))PROG.claimed=o.claimed.filter(x=>typeof x==='number');if(Array.isArray(o.skins))PROG.skins=o.skins.filter(x=>SKINS_DEF[x]);if(SKINS_DEF[o.outfit]&&PROG.skins.includes(o.outfit))PROG.outfit=o.outfit;}}catch(_){}
 function saveProg(){try{localStorage.setItem('bb_prog',JSON.stringify(PROG));}catch(_){}try{refreshProfile();}catch(_){}}
-const BOT_N1=['Бублик','Громила','Железный','Король','Бешеный','Тихий','Кривой','Лысый','Шустрый','Хмурый','Дикий','Сонный','Ржавый','Злой','Ловкий','Бетонный','Ночной','Уличный'];
-const BOT_N2=['Боб','Гарри','Майк','Вован','Стас','Гоша','Тимур','Рома','Лёха','Санёк','Жора','Макс','Дэн','Кеша','Артур','Федя','Витёк','Костян'];
+/* ники ботов в стиле гетто-улиц: приставка + кличка, иногда номер квартала или район */
+const BOT_PRE=['Lil','Big','Yung','OG','Slim','Lil’','Baby','Tiny','Fat','Mad','Ice','Dirty','Lucky','Crazy','Smoove'];
+const BOT_CORE=['Razor','Bricks','Kash','Stackz','Hustla','Ghost','Blokk','Dolla','Rocco','Shady','Tre','Junebug','Biscuit','Knuckz','Popz','Smokey','Rello','Nitro','Lefty','Bandz','Spudz','Chainz','Tank','Pookie','Rugz','Mookie','Ziggy','Deuce','Scrap','Brickhead'];
+const BOT_HOOD=['Eastside','Westside','Southside','Northside','Uptown','Downtown','Projects','Blokk','Hood','Corner','Alley','Gutter'];
+function botNick(){const r=Math.random(),core=pick(BOT_CORE),num=()=>pick(['13','21','47','69','88','187','5th','7th','23rd','Ave']);
+  if(r<.42)return pick(BOT_PRE)+' '+core;                              // Lil Razor, Yung Stackz
+  if(r<.6)return core+' '+num();                                       // Bricks 47, Tre 5th
+  if(r<.74)return pick(BOT_HOOD)+' '+core;                             // Eastside Ghost
+  if(r<.86)return pick(BOT_PRE)+' '+core+' '+num();                    // Big Kash 187
+  if(r<.94)return core.replace(/s$/,'')+'z_'+pick(['Boi','Gang','Blokk','Hood']);   // Bandz_Boi
+  return '$'+core.toUpperCase();                                       // $RAZOR
+}
 function randomBotCfg(){   // случайный образ из обычных (не эксклюзивных) вещей
   const L={};for(const k in LOOK_DEF){if(k==='printText'){L[k]='';continue;}const opts=Object.keys(LOOK_OPTS[k]).filter(o=>exclOk(LOOK_OPTS[k][o],false)&&!(LOOK_OPTS[k][o]&&LOOK_OPTS[k][o].excl));L[k]=pick(opts);}
   if(Math.random()<.65)L.head='none';if(Math.random()<.7)L.glasses='no';if(Math.random()<.6)L.print='none';if(Math.random()<.5)L.face='none';if(L.print==='text')L.print='num';
-  const c=playerCfg(L);c.calm=Math.random()<.25;c.name=pick(BOT_N1)+' '+pick(BOT_N2);return c;
+  const c=playerCfg(L);c.calm=Math.random()<.25;{let n=botNick();for(let i=0;i<8&&n.length>16;i++)n=botNick();c.name=n.length>16?pick(BOT_PRE)+' '+pick(BOT_CORE):n;}return c;
 }
 let look=cleanLook(null);
 try{look=cleanLook(JSON.parse(localStorage.getItem('bb_look')||'null'));}catch(_){}
@@ -2575,7 +2585,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-08g';   // меняется с каждым обновлением игры
+const BUILD='2026-12-08h';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
