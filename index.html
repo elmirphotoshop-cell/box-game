@@ -434,6 +434,18 @@ body.lefty #blk .bb{left:calc((1 - var(--x,.09))*100%)}
 #cust .lockmsg .lk{font-size:34px}#cust .lockmsg b{font-size:17px;letter-spacing:1px}#cust .lockmsg small{font-size:12px;color:#cfe0ff;font-family:'Roboto Condensed',sans-serif;line-height:1.35}
 #cust .lockmsg button{font:inherit;font-weight:700;letter-spacing:1px;font-size:14px;color:#fff;padding:8px 16px;border-radius:10px;background:linear-gradient(180deg,#4aa0ff,#1c54d8);border:2px solid #fff;cursor:pointer}
 #cust .ctabs button.lk{opacity:.5}
+#cust .skgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.sktile{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 6px 8px;border-radius:12px;cursor:pointer;font:inherit;color:#fff;text-align:center;
+  background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.03));border:2px solid rgba(160,200,255,.3);transition:transform .08s}
+.sktile:active{transform:scale(.97)}
+.sktile.on{border-color:#ffd23a;box-shadow:0 0 0 2px rgba(255,210,60,.35),0 0 16px rgba(255,190,50,.35)}
+.sktile .skimg{width:100%;aspect-ratio:205/250;border-radius:9px;overflow:hidden;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 35%,rgba(110,150,230,.45),rgba(10,18,44,.9))}
+.sktile .skimg img{width:100%;height:100%;object-fit:cover}
+.sktile.lock .skimg img{filter:grayscale(.85) brightness(.45)}
+.sktile b{font-size:12px;letter-spacing:.5px;margin-top:3px;line-height:1.1}.sktile small{font-size:10px;color:#cfe0ff;font-family:'Roboto Condensed',sans-serif}
+.sktag{position:absolute;top:10px;left:10px;font-style:normal;font-size:10px;font-weight:700;letter-spacing:1px;color:#120d04;background:#ffd23a;border-radius:6px;padding:2px 6px}
+.sklock{position:absolute;top:38%;left:50%;transform:translate(-50%,-50%);font-style:normal;font-size:13px;font-weight:700;color:#ffd23a;background:rgba(0,0,0,.6);border-radius:8px;padding:4px 8px;white-space:nowrap}
+.skload{width:26px;height:26px;border-radius:50%;border:3px solid rgba(255,255,255,.2);border-top-color:#fff;animation:mmspin .8s linear infinite}
 #ov.end .cfg{display:none}
 /* панель итогов — в стиле лобби */
 #ov{background:radial-gradient(ellipse at 50% 45%,rgba(10,9,8,.55),rgba(0,0,0,.8))}
@@ -2585,7 +2597,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-08i';   // меняется с каждым обновлением игры
+const BUILD='2026-12-08j';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
@@ -3434,13 +3446,36 @@ function equipOutfit(id){
   else look=cleanLook(SKINS_DEF[id].look);
   PROG.outfit=id;saveProg();try{localStorage.setItem('bb_look',JSON.stringify(look));}catch(_){}buildSwatches();buildPreview();
 }
+/* превью скинов: настоящий 3D-рендер модели в стойке во внеэкранный буфер → картинка (кэш по образу) */
+const thumbCache={};let thumbKit=null;
+function skinThumb(lookObj){
+  const key=JSON.stringify(lookObj);if(thumbCache[key])return thumbCache[key];
+  try{
+    if(!thumbKit){const sc=new THREE.Scene();sc.add(new THREE.HemisphereLight(0xc8d4ff,0x20242c,.9));
+      const k=new THREE.DirectionalLight(0xfff0dc,1.6);k.position.set(2.5,5,6);sc.add(k);const r=new THREE.DirectionalLight(0x6a9cff,1.1);r.position.set(-4,3,-3);sc.add(r);
+      const cam=new THREE.PerspectiveCamera(27,.82,.1,40);cam.position.set(0,1.95,9.2);cam.lookAt(0,1.62,0);
+      thumbKit={sc,cam,rt:new THREE.WebGLRenderTarget(205,250),px:new Uint8Array(205*250*4)};}
+    const {sc,cam,rt,px}=thumbKit,f=new Fighter(playerCfg(lookObj,true),false,V(0,0,0),1);scene.remove(f.group);scene.remove(f.shadow);sc.add(f.group);
+    f.opp={pos:V(0,0,-2)};f.state='idle';f.group.rotation.y=Math.PI-.42;
+    const t0=time;for(let i=0;i<30;i++){f.update(1/60);f.group.rotation.y=Math.PI-.42;}
+    const prevBg=sc.background;renderer.setRenderTarget(rt);renderer.setClearColor(0x000000,0);renderer.clear();renderer.render(sc,cam);
+    renderer.readRenderTargetPixels(rt,0,0,205,250,px);renderer.setRenderTarget(null);
+    sc.remove(f.group);f.dispose();
+    const cv=document.createElement('canvas');cv.width=205;cv.height=250;const g=cv.getContext('2d'),im=g.createImageData(205,250);
+    for(let y=0;y<250;y++)im.data.set(px.subarray((249-y)*205*4,(250-y)*205*4),y*205*4);   // буфер перевёрнут по вертикали
+    g.putImageData(im,0,0);return thumbCache[key]=cv.toDataURL();
+  }catch(e){console.error(e);try{renderer.setRenderTarget(null);}catch(_){}return '';}
+}
 function buildSkinsTab(host){
-  const mk=(id,name,desc,icon,locked)=>{const b=document.createElement('button');b.className='skcard'+(PROG.outfit===id?' on':'')+(locked?' lock':'');
-    b.innerHTML=icon+'<span><b>'+name+(locked?' 🔒':'')+'</b><small>'+desc+'</small></span>';
-    b.addEventListener('click',()=>{sfx.tap();if(locked){popText('Открывается на трофейной дороге',null,'#ffd23a',22,true);return;}equipOutfit(id);});host.appendChild(b);};
-  mk('custom','Свой образ','Всё, что ты собрал во вкладках','<svg class="sk" viewBox="0 0 56 58"><circle cx="28" cy="14" r="10" fill="#d6dbe2"/><path d="M10 54c3-14 10-20 18-20s15 6 18 20z" fill="#d6dbe2"/></svg>',false);
+  const grid=document.createElement('div');grid.className='skgrid';host.appendChild(grid);
+  const mk=(id,name,desc,lookObj,locked,need)=>{const b=document.createElement('button');b.className='sktile'+(PROG.outfit===id?' on':'')+(locked?' lock':'');
+    b.innerHTML='<div class="skimg"><span class="skload"></span></div><b>'+name+'</b><small>'+desc+'</small>'+(PROG.outfit===id?'<i class="sktag">НАДЕТ</i>':'')+(locked?'<i class="sklock">🔒 '+need+'</i>':'');
+    b.addEventListener('click',()=>{sfx.tap();if(locked){popText('Открывается на трофейной дороге: '+need+' трофеев',null,'#ffd23a',22,true);return;}equipOutfit(id);});grid.appendChild(b);
+    setTimeout(()=>{const url=skinThumb(lookObj),box=b.querySelector('.skimg');if(box&&url)box.innerHTML='<img src="'+url+'" alt="">';},30);};   // превью рисуются по очереди — интерфейс не замирает
+  let custom=look;if(PROG.outfit!=='custom'){try{custom=cleanLook(JSON.parse(localStorage.getItem('bb_look_custom')||'null'));}catch(_){custom=cleanLook(null);}}
+  mk('custom','Свой образ','Собран во вкладках',custom,false);
   for(const id in SKINS_DEF){const rd=ROAD.find(r=>r.type==='skin'&&r.id===id),own=PROG.skins.includes(id);
-    mk(id,SKINS_DEF[id].n,own?SKINS_DEF[id].d:'Трофейная дорога: '+rd.tr+' трофеев',skinIcon(id),!own);}
+    mk(id,SKINS_DEF[id].n,own?'Эксклюзив':'Трофейная дорога',cleanLook(SKINS_DEF[id].look,true),!own,rd.tr);}
 }
 /* ---------- рейтинговый бой: ищем живого соперника с похожими трофеями, иначе — бот твоей лиги ---------- */
 let fightMode='free';
