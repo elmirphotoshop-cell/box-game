@@ -1234,7 +1234,7 @@ const IDLE_P=[V(-.5,2.3,-1.0),V(.52,2.2,-.72)],IDLE_E=[V(-.42,2.35,-.9),V(.44,2.
    Перчатки: вперёд от лица с зазором, по ширине — на уровне скул, левая (ведущая) чуть выше и дальше, правая плотнее у правой челюсти. */
 const GUARD_E=[V(-.33,2.39,-.9),V(.35,2.29,-.8)];   // перчатки чуть ниже — глаза открыты
 const GUARD_MIN=.9;
-const _tg1=new THREE.Vector3(),_tg2=new THREE.Vector3();
+const _tg1=new THREE.Vector3(),_tg2=new THREE.Vector3(),_lbv=new THREE.Vector3();
 const _gv=new THREE.Vector3(),_gb=new THREE.Box3(),_gm4=new THREE.Matrix4();
 function meshMinY(m,n){   // нижняя точка меша в мире (по части вершин — достаточно точно и быстро)
   const pa=m.geometry.attributes.position,mw=m.matrixWorld,step=Math.max(1,Math.floor(pa.count/(n||160)));let mn=9;
@@ -1885,6 +1885,39 @@ dd(d.clone().multiplyScalar(.575).add(V(0,.02,0)),.35+srand()*.45,.042+srand()*.
     }
     this.sanitize();this.pose(dt);this.sanitize();
   }
+  /* ЛОББИ: руки опущены, дыхание, взгляд по сторонам; иногда — неспешный бой с тенью вверх. Всё через плавные смешивания и пружины */
+  lobbyAnim(H,poleT,dt){
+    const L=this.lb||(this.lb={t:0,next:4+Math.random()*3,box:0,bt:0,np:4,bw:0,lookT:0,ly:0,lp:0,tly:0,tlp:0,ry:-.05,tw:0,
+      hs:[V(-.82,.78,-.08),V(.82,.78,-.08)],hv:[V(0,0,0),V(0,0,0)],ps:[V(-.25,-.25,1),V(.25,-.25,1)]});
+    dt=Math.min(dt,.05);L.t+=dt;const t=L.t,r=this.root;
+    // расписание боя с тенью
+    let want=0,ext=[0,0],look=0;
+    if(!L.box&&t>L.next){L.box=1;L.bt=0;L.np=3+Math.floor(Math.random()*3);}
+    if(L.box){L.bt+=dt;const pre=1.1,per=.78,end=pre+L.np*per;want=L.bt<end?1:0;look=1;
+      if(L.bt>pre&&L.bt<end){const q=(L.bt-pre)/per,i=Math.floor(q),u=q-i,e=u<.38?1-Math.pow(1-u/.38,3):u<.5?1:1-smooth01((u-.5)/.5);ext[i%2?1:0]=e;}
+      if(L.bt>end+1.6){L.box=0;L.next=t+8+Math.random()*7;}}
+    L.bw+=(want-L.bw)*(1-Math.exp(-dt*1.6));const bw=smooth01(L.bw);
+    // дыхание и лёгкое покачивание
+    const br=Math.sin(t*1.25),sw=Math.sin(t*.55);
+    // взгляд: новая точка раз в 2.5–5.5 с, голова доворачивается медленно
+    L.lookT-=dt;if(L.lookT<=0){L.lookT=2.5+Math.random()*3;L.tly=(Math.random()-.5)*1.1;L.tlp=(Math.random()-.45)*.3;}
+    const tly=look?L.tly*.3:L.tly,tlp=look?.22:L.tlp;
+    L.ly+=(tly-L.ly)*(1-Math.exp(-dt*1.4));L.lp+=(tlp-L.lp)*(1-Math.exp(-dt*1.4));
+    // цели рук
+    const relax=[V(-.82,.8+br*.025,-.06+sw*.02),V(.82,.8+br*.025,-.06-sw*.02)],guard=[V(-.34,2.38,-.82),V(.36,2.28,-.74)],sky=[V(-.26,3.15,-1.2),V(.28,3.2,-1.15)];
+    L.ext=ext;for(let i=0;i<2;i++){const g=guard[i].clone();g.y+=br*.02;const tg=relax[i].clone().lerp(g.lerp(sky[i],ext[i]),bw);
+      // пружина (критическое затухание): мягкий разгон и торможение без рывков
+      const K=ext[i]>0?140:28,C=2*Math.sqrt(K),hv=L.hv[i],hs=L.hs[i],n=Math.ceil(dt/.006),h=dt/n;
+      for(let q=0;q<n;q++){hv.addScaledVector(_lbv.copy(tg).sub(hs),K*h).addScaledVector(hv,-C*h);hs.addScaledVector(hv,h);}   // критически затухающая пружина, подшаги — одинаково плавно при любом FPS
+      H[i].copy(hs);
+      const s=i?1:-1,pt=V(s*.25,-.25,1).lerp(V(s*.55,-1,.08),bw);L.ps[i].lerp(pt,1-Math.exp(-dt*3));poleT[i].copy(L.ps[i]);}
+    // корпус: лицом вперёд, в бою с тенью — лёгкий разворот за рукой
+    const tw=(ext[1]-ext[0])*.22;L.tw+=(tw-L.tw)*(1-Math.exp(-dt*7));
+    const ryT=-.05+sw*.04+bw*STANCE_RY*.45+L.tw;L.ry+=(ryT-L.ry)*(1-Math.exp(-dt*2.5));
+    r.rotation.y=L.ry;r.rotation.x=.02*br-bw*.04;r.rotation.z=.015*sw;
+    this.head.rotation.set(L.lp+br*.015,L.ly-L.tw*.5,.03*sw);
+    return 40;
+  }
   touchTarget(){   // перчатка пересекла хитбокс цели? (голова — сфера черепа, корпус — торс)
     const o=this.opp,A=this.atk;if(!o||!A||o.state==='ko'||!o.head)return false;
     this.gloves[A.side].getWorldPosition(_tg1);
@@ -2111,6 +2144,7 @@ dd(d.clone().multiplyScalar(.575).add(V(0,.02,0)),.35+srand()*.45,.042+srand()*.
     else if(st==='stun'){for(const g of H){g.y-=.65;g.z+=.1;}}
     else if(st==='ko'&&this.koType==='body'){H[0]=V(-.2,1.5,-.5);H[1]=V(.2,1.42,-.5);}   // обе руки к животу
     else if(st==='ko'){const k=koParts(this.t);H[0]=V(-.85-.35*k.settle,1.55-.5*k.buckle-.35*k.topple,-.3+.5*k.topple);H[1]=V(.85+.35*k.settle,1.5-.5*k.buckle-.35*k.topple,-.3+.5*k.topple);}   // руки обмякают и раскидываются
+    if(this.lobby&&st==='idle')kk=this.lobbyAnim(H,poleT,dt);   // лобби: расслабленная анимация
     const k=1-Math.exp(-dt*kk),kp=1-Math.exp(-dt*(A?40:14));
     for(let i=0;i<2;i++){
       this.pole[i].lerp(poleT[i],kp);
@@ -2597,7 +2631,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-08j';   // меняется с каждым обновлением игры
+const BUILD='2026-12-08l';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
@@ -3237,7 +3271,7 @@ function buildPreview(){
   if(preview){custScene.remove(preview.group);custScene.remove(preview.shadow);}
   preview=new Fighter(playerCfg(),false,V(0,0,0),1.0);
   custScene.add(preview.group);custScene.add(preview.shadow);preview.shadow.visible=false;
-  preview.opp={pos:V(0,0,-2)};preview.state='idle';preview.floorY=.09;
+  preview.opp={pos:V(0,0,-2)};preview.state='idle';preview.floorY=.09;preview.lobby=true;
   preview.group.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});   // тени от плафона: голова и руки затеняют корпус, силуэт падает на люк
 }
 function updPreview(dt){
@@ -3728,7 +3762,7 @@ setupFighters();
 applySet();
 refreshProfile();
 requestAnimationFrame(frame);
-window.__blink=()=>eyeBlinkFromBlack();window.__rebuild=()=>{try{look=cleanLook(JSON.parse(localStorage.getItem("bb_look")||"null"));}catch(_){}buildPreview();};window.__lobbyTr=()=>{lobby.trans=lobby.trans||{t0:performance.now(),dur:1.45};};window.__rep=()=>({rep,rec,cine,get fix(){return rep.fix;}});window.__net=()=>net;window.__pv=pv;window.__crowd=crowdAu;window.__dbl=()=>cine.double;window.__cineSet=v=>{cine.variant=v;};window.__cineVariant=()=>cine.variant;window.__corrupt=()=>{cine.on=true;document.body.classList.add('cine');fovKick=NaN;shake=NaN;camera.fov=NaN;camera.position.set(NaN,NaN,NaN);player.group.visible=false;mode='over';};window.__cineChance=v=>{CINE_CHANCE=v;};Object.defineProperty(window,'__camera',{get:()=>camera});window.__game={get player(){return player;},get enemy(){return enemy;},get mode(){return mode;},get result(){return lastResult;},startFight,fire,THREE,fx:{refreshScreenFx,noseFx,quake,timeUp,pickZone}};
+window.__blink=()=>eyeBlinkFromBlack();window.__prev=()=>preview;window.__rebuild=()=>{try{look=cleanLook(JSON.parse(localStorage.getItem("bb_look")||"null"));}catch(_){}buildPreview();};window.__lobbyTr=()=>{lobby.trans=lobby.trans||{t0:performance.now(),dur:1.45};};window.__rep=()=>({rep,rec,cine,get fix(){return rep.fix;}});window.__net=()=>net;window.__pv=pv;window.__crowd=crowdAu;window.__dbl=()=>cine.double;window.__cineSet=v=>{cine.variant=v;};window.__cineVariant=()=>cine.variant;window.__corrupt=()=>{cine.on=true;document.body.classList.add('cine');fovKick=NaN;shake=NaN;camera.fov=NaN;camera.position.set(NaN,NaN,NaN);player.group.visible=false;mode='over';};window.__cineChance=v=>{CINE_CHANCE=v;};Object.defineProperty(window,'__camera',{get:()=>camera});window.__game={get player(){return player;},get enemy(){return enemy;},get mode(){return mode;},get result(){return lastResult;},startFight,fire,THREE,fx:{refreshScreenFx,noseFx,quake,timeUp,pickZone}};
 })();
 </script>
 </body>
