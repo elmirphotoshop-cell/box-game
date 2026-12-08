@@ -1892,9 +1892,11 @@ dd(d.clone().multiplyScalar(.575).add(V(0,.02,0)),.35+srand()*.45,.042+srand()*.
     dt=Math.min(dt,.05);L.t+=dt;const t=L.t,r=this.root;
     // расписание боя с тенью
     let want=0,ext=[0,0],look=0;
-    if(!L.box&&t>L.next){L.box=1;L.bt=0;L.np=2+Math.floor(Math.random()*3);L.lead=Math.random()<.7?0:1;}
+    if(!L.box&&t>L.next){L.box=1;L.bt=0;L.seq=pick([['jab','jab','hookR'],['jab','hookR'],['jab','hookL'],['hookL','hookR'],['jab','jab'],['jab','hookR','hookL']]);L.np=L.seq.length;}
     if(L.box){L.bt+=dt;const pre=1.15,per=.5,end=pre+L.np*per;want=L.bt<end?1:0;look=1;   // удар обычной скорости: выброс ~0.1 с, возврат ~0.2 с, короткая пауза
-      if(L.bt>pre&&L.bt<end){const q=(L.bt-pre)/per,i=Math.floor(q),u=q-i,e=u<.2?1-Math.pow(1-u/.2,3):u<.27?1:u<.62?1-smooth01((u-.27)/.35):0;ext[(i+(L.lead||0))%2?1:0]=e;}
+      if(L.bt>pre&&L.bt<end){const q=(L.bt-pre)/per,i=Math.floor(q),u=q-i,e=u<.2?1-Math.pow(1-u/.2,3):u<.27?1:u<.62?1-smooth01((u-.27)/.35):0,ty=L.seq[i]||'jab';
+        ext[ty==='hookR'?1:0]=e;L.pk={ty,out:u<.27};}
+      else L.pk=null;
       if(L.bt>end+1.6){L.box=0;L.next=t+8+Math.random()*7;}}
     L.bw+=(want-L.bw)*(1-Math.exp(-dt*(want?3.4:1.5)));const bw=smooth01(L.bw);   // в стойку — собранно, из стойки — лениво
     // дыхание и лёгкое покачивание
@@ -1908,14 +1910,23 @@ dd(d.clone().multiplyScalar(.575).add(V(0,.02,0)),.35+srand()*.45,.042+srand()*.
     L.ly+=(tly-L.ly)*(1-Math.exp(-dt*3.2));L.lp+=(tlp-L.lp)*(1-Math.exp(-dt*3.2));
     // цели рук
     const relax=[V(-.82,.8+br*.025,-.06+sw*.02),V(.82,.8+br*.025,-.06-sw*.02)],guard=[V(-.34,2.38,-.82),V(.36,2.28,-.74)],sky=[V(-.24,2.95,-1.35),V(.26,3.0,-1.3)];
-    L.ext=ext;for(let i=0;i<2;i++){const g=guard[i].clone();g.y+=br*.02;const tg=relax[i].clone().lerp(g.lerp(sky[i],ext[i]),bw);
+    L.ext=ext;const pk=L.box?L.pk:null;
+    for(let i=0;i<2;i++){const g=guard[i].clone();g.y+=br*.02;let hit=g.clone();const e=ext[i];
+      if(e>0&&pk){const sg=i?1:-1;
+        if(pk.ty==='jab'){hit=g.clone().lerp(V(-.12,2.45,-1.62),e);}                                    // джеб: прямо вперёд в голову
+        else{const end=V(-sg*.12,2.4,-1.12),ctl=V(sg*1.05,2.42,-.85);                                      // хук: дуга сбоку на уровне головы
+          if(pk.out){const a=1-e,b=e;hit=g.clone().multiplyScalar(a*a).addScaledVector(ctl,2*a*b).addScaledVector(end,b*b);}
+          else hit=g.clone().lerp(end,e);}}
+      const tg=relax[i].clone().lerp(hit,bw);
       // пружина (критическое затухание): мягкий разгон и торможение без рывков
       const K=ext[i]>0?650:24,C=2*Math.sqrt(K),hv=L.hv[i],hs=L.hs[i],n=Math.ceil(dt/.006),h=dt/n;
       for(let q=0;q<n;q++){hv.addScaledVector(_lbv.copy(tg).sub(hs),K*h).addScaledVector(hv,-C*h);hs.addScaledVector(hv,h);}   // критически затухающая пружина, подшаги — одинаково плавно при любом FPS
       H[i].copy(hs);
-      const s=i?1:-1,pt=V(s*.25,-.25,1).lerp(V(s*.55,-1,.08),bw);L.ps[i].lerp(pt,1-Math.exp(-dt*3));poleT[i].copy(L.ps[i]);}
+      const s=i?1:-1,pt=V(s*.25,-.25,1).lerp(V(s*.55,-1,.08),bw);if(pk&&pk.ty!=='jab'&&ext[i]>0)pt.lerp(V(s*1.2,.5,.1),ext[i]);
+      L.ps[i].lerp(pt,1-Math.exp(-dt*(pk?22:3)));poleT[i].copy(L.ps[i]);}
     // корпус: лицом вперёд, в бою с тенью — лёгкий разворот за рукой
-    const tw=(ext[1]-ext[0])*.22;L.tw+=(tw-L.tw)*(1-Math.exp(-dt*7));
+    const tw=pk?(pk.ty==='jab'?-.12*ext[0]:pk.ty==='hookL'?-.38*ext[0]:.42*ext[1]):0;
+    L.tw+=(tw-L.tw)*(1-Math.exp(-dt*14));
     const ryT=-.05+sw*.04+bw*STANCE_RY*.45+L.tw;L.ry+=(ryT-L.ry)*(1-Math.exp(-dt*2.5));
     r.rotation.y=L.ry+L.ly*.15;r.rotation.x=.02*br-bw*.04;r.rotation.z=.02*sw;r.position.x+=sw*.035*(1-bw);   // вес перетекает с ноги на ногу, корпус чуть доворачивается за взглядом
     this.head.rotation.set(L.lp+br*.012,L.ly*.85-L.tw*.5,.025*sw+L.ly*.05);
@@ -2634,7 +2645,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-08m';   // меняется с каждым обновлением игры
+const BUILD='2026-12-08n';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
