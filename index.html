@@ -474,6 +474,26 @@ body.lefty #blk .bb{left:calc((1 - var(--x,.09))*100%)}
 .bfx span{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;color:rgba(255,255,255,.45);background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.2);transition:all .25s}
 .bfx span .bic{width:14px;height:14px}
 .bfx span.on{color:#ffd23a;border-color:#ffd23a;background:rgba(80,55,0,.65);box-shadow:0 0 10px rgba(255,190,50,.7)}
+/* кастомизация в стиле игры: тёмное стекло с размытием, жёлтые акценты */
+#cust .panel2{background:linear-gradient(160deg,rgba(20,19,18,.55),rgba(8,8,9,.62))!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.1)!important;
+  box-shadow:0 14px 40px rgba(0,0,0,.6)!important;border-radius:16px!important;color:#e9e6df;animation:kitIn .45s cubic-bezier(.2,.8,.2,1)}
+#cust .panel2 h2{color:#f4f1ea;text-shadow:0 2px 0 #000;letter-spacing:2px}
+#cust .panel2 h3{color:#ffc84a!important;font-weight:700!important;font-size:12px!important;letter-spacing:2px}
+#cust .ctabs button{color:#a9a8a3!important;background:rgba(255,255,255,.04)!important;border:1px solid rgba(255,255,255,.1)!important}
+#cust .ctabs button.on{color:#120d04!important;background:linear-gradient(180deg,#ffd85a,#f0a020)!important;border-color:#2a1a05!important}
+#cust .ctabs button.lk{opacity:.4}
+#cust .chips button{color:#e9e6df!important;background:rgba(255,255,255,.05)!important;border:1px solid rgba(255,255,255,.16)!important;border-radius:10px!important}
+#cust .chips button.on{color:#120d04!important;background:#ffc84a!important;border-color:#2a1a05!important}
+#cust .sw button{border:2px solid rgba(255,255,255,.25)!important;box-shadow:0 2px 6px rgba(0,0,0,.5)!important}
+#cust .sw button.on{border-color:#ffd23a!important;box-shadow:0 0 0 3px rgba(255,200,60,.35),0 0 12px rgba(255,190,50,.45)!important}
+#cust .mbtn.back,#cust #cBack{background:linear-gradient(180deg,#ffd85a 0%,#ffb21e 55%,#f08a10 100%)!important;color:#120d04!important;border:2px solid #2a1a05!important;box-shadow:0 4px 0 #6a3a05,0 0 16px rgba(255,170,40,.4)!important;text-shadow:none!important}
+#cust .sktile{background:rgba(255,255,255,.05)!important;border:1px solid rgba(255,255,255,.14)!important}
+#cust .sktile .skimg{background:radial-gradient(ellipse at 50% 35%,rgba(255,200,90,.18),rgba(10,10,12,.85))!important}
+#cust .sktile small{color:rgba(230,225,215,.6)!important}
+#cust .lockmsg small{color:rgba(230,225,215,.65)!important}
+#cust .lockmsg button{background:linear-gradient(180deg,#ffd85a,#f0a020)!important;color:#120d04!important;border:2px solid #2a1a05!important}
+#cust .ptext{background:rgba(0,0,0,.4)!important;border:1px solid rgba(255,255,255,.25)!important;color:#f4f1ea!important}
+#cust .hint{color:rgba(230,225,215,.7)}
 #ov.end .cfg{display:none}
 /* панель итогов — в стиле лобби */
 #ov{background:radial-gradient(ellipse at 50% 45%,rgba(10,9,8,.55),rgba(0,0,0,.8))}
@@ -1974,7 +1994,8 @@ dd(d.clone().multiplyScalar(.575).add(V(0,.02,0)),.35+srand()*.45,.042+srand()*.
     L.bw+=(want-L.bw)*(1-Math.exp(-dt*(want?1.3:1.1)));const bw=smooth01(L.bw);   // и вниз, и вверх — медленно
     const deep=L.rest?Math.sin(clamp(L.rt/Math.max(.1,L.rdur),0,1)*Math.PI):0;   // глубокий вдох-выдох во время передышки
     // дыхание и лёгкое покачивание
-    const br=Math.sin(t*(1.25-.45*deep))*(1+deep*.8),sw=Math.sin(t*.55);
+    L.bph=(L.bph||0)+dt*(1.25-.45*deep);L.dp=(L.dp||0)+(deep-(L.dp||0))*(1-Math.exp(-dt*3));   // фаза дыхания накапливается — частота меняется без скачков
+    const br=Math.sin(L.bph)*(1+L.dp*.8),sw=Math.sin(t*.55);
     // взгляд: новая точка раз в 2.5–5.5 с, голова доворачивается медленно
     L.lookT-=dt;if(L.lookT<=0){const r=Math.random();   // взгляд: чаще прямо, иногда в сторону, иногда вниз/вверх; держит дольше, чем поворачивается
       if(r<.4){L.tly=(Math.random()-.5)*.25;L.tlp=(Math.random()-.5)*.08;L.lookT=3+Math.random()*4;}
@@ -2723,7 +2744,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-09b';   // меняется с каждым обновлением игры
+const BUILD='2026-12-09c';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
