@@ -1865,7 +1865,7 @@ dd(d.clone().multiplyScalar(.575).add(V(0,.02,0)),.35+srand()*.45,.042+srand()*.
     }
     const sc=.6+pw*.6;
     this.bump(back*sc,lat*sc,sweep);this.pos.x+=(-this.f.x*back+sweep.x*lat)*sc*.5;this.pos.z+=(-this.f.z*back+sweep.z*lat)*sc*.5;
-    hitStop=Math.max(hitStop,.06+pw*.07+(counter>1?.04:0));
+    hitStop=Math.max(hitStop,from.atk&&from.atk.sp==='kick'?.035:.06+pw*.07+(counter>1?.04:0));   /* удар ногой: короткий стоп, нога не зависает у лица */
     shake=Math.max(shake,.12+pw*.3+(counter>1?.1:0));
     fovKick=from.isP?(heavy?9:5):(heavy?7:4);camPush=from.isP?.28:-.3;
     hitSpark(W,this.hitInfo.dir.clone().setY(.12),8+Math.round(dmg/7),heavy);shockRing(W,counter>1?0xff6a3c:0xffffff,heavy?1.3:.9);
@@ -2114,7 +2114,7 @@ dd(d.clone().multiplyScalar(.575).add(V(0,.02,0)),.35+srand()*.45,.042+srand()*.
   }
   spLegs(A,ep,wp){
     const kick=A&&A.sp==='kick'&&(wp>0||ep>0);
-    if(this.isP){const fl=this.fpLeg;if(!fl)return;fl.visible=kick&&this.t>=A.wind+A.ext*.15&&this.t<=A.wind+A.ext+A.rec*.2;if(!fl.visible)return;}   // от первого лица нога видна только в сам момент удара и сразу убирается   // от первого лица нога видна только когда выброшена в цель — не висит в кадре на замахе и возврате
+    if(this.isP){const fl=this.fpLeg;if(!fl)return;fl.visible=kick&&this.t>=A.wind+A.ext*.15&&this.t<=A.wind+A.ext+A.rec*.2&&!(this.hit&&performance.now()-this.kickHitAt>110);if(!fl.visible)return;}   // от первого лица нога видна только в сам момент удара и сразу убирается   // от первого лица нога видна только когда выброшена в цель — не висит в кадре на замахе и возврате
     else if(!kick){if(this.legs&&this.state!=='ko')for(const lg of this.legs)lg.rotation.z=0;return;}
     const i=A.side,sg=i?1:-1,hi=A.hi?1:0,lam=punchLambda(A,this.t);
     const cw=lam<=1?smooth01(lam):1,ex=smooth01(clamp(lam-1,0,1));   // cw — колено поднято, ex — нога выброшена
@@ -2146,7 +2146,7 @@ dd(d.clone().multiplyScalar(.575).add(V(0,.02,0)),.35+srand()*.45,.042+srand()*.
     return _tg1.distanceTo(_tg2)<=R+.03;
   }
   contactHold(t){   // дожим кулака и возврат руки ОТ точки контакта (без рывка к полному выпрямлению)
-    const A=this.atk;this.ftT=.045;
+    const A=this.atk;this.kickHitAt=performance.now();if(A.sp==='kick'){this.ftT=0;return;}this.ftT=.045;   /* нога сразу идёт назад */
     const tc=A.wind+A.ext*.9;if(t>=tc)return;
     const lam=punchLambda(A,t);if(lam<=1)return;
     const y=clamp((2-lam)/2,0,1),u=y<.5?Math.sqrt(y/2):1-Math.sqrt((1-y)*2)/2,total=A.wind+A.ext+A.rec;   // обратная функция easeInOutQuad
@@ -2863,7 +2863,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-09i';   // меняется с каждым обновлением игры
+const BUILD='2026-12-09j';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
