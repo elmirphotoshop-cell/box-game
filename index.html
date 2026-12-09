@@ -2088,8 +2088,8 @@ dd(d.clone().multiplyScalar(.575).add(V(0,.02,0)),.35+srand()*.45,.042+srand()*.
     const guard=k=>{const g=(P?IDLE_P[k]:GUARD_E[k]).clone();if(!P)g.applyAxisAngle(_UPY,-STANCE_RY);return g;};
     if(A.sp==='kick'){const c=Math.min(1,wp+ep);   // раундхаус: рука со стороны ноги маховым движением уходит вниз-назад (противовес), другая закрывает подбородок
       H[o].copy(guard(o));H[o].x+=-sg*.08*c;H[o].y+=.06*c;
-      if(P){const e=smooth01(ep);H[i].copy(guard(i)).lerp(V(sg*.85,1.2,-.7),e);H[i].y-=.12*wp*(1-ep);poleT[i].set(sg*.7,-1,-.1);   // от первого лица: рука со стороны ноги маховым движением уходит вниз-назад
-        H[o].x+=-sg*.14*c;H[o].y+=.05*c;H[o].z+=.06*c;return;}   // другая перчатка подтягивается к подбородку
+      if(P){const e=smooth01(Math.min(1,ep*1.4+wp*.35));H[i].copy(guard(i)).lerp(V(sg*.85,1.25,-.75),e);H[i].y-=.25*wp*(1-ep);poleT[i].set(sg*.8,-1,-.3);this.shP[i].visible=e<.4;   // рука уходит вниз из поля зрения (и скрывается, чтобы плечо не лезло в камеру); рука остаётся впереди (плечо от первого лица не должно уходить в камеру), перчатка падает вниз-наружу из кадра   // от первого лица: рука со стороны ноги маховым движением уходит вниз-назад
+        H[o].x+=-sg*.28*c;H[o].y+=.12*c;H[o].z+=.12*c;return;}   // другая перчатка подтягивается к подбородку
       else{H[i].copy(guard(i)).lerp(V(sg*.95,1.35,.55),smooth01(ep));H[i].y-=.15*wp*(1-ep);}
       poleT[i].set(sg*.4,-1,.6);poleT[o].set(-sg*.3,-1,.2);return;}
     this.root.updateMatrixWorld(true);const reach=this.root.worldToLocal(this.aim.clone());if(this.spin)reach.applyAxisAngle(_UPY,this.spin);   // цель в «неповёрнутой» системе — рука бьёт в соперника, а не туда, куда смотрит спина
@@ -2114,7 +2114,7 @@ dd(d.clone().multiplyScalar(.575).add(V(0,.02,0)),.35+srand()*.45,.042+srand()*.
   }
   spLegs(A,ep,wp){
     const kick=A&&A.sp==='kick'&&(wp>0||ep>0);
-    if(this.isP){const fl=this.fpLeg;if(!fl)return;const lm=kick?punchLambda(A,this.t):0;fl.visible=kick&&lm>1.18;if(!fl.visible)return;}   // от первого лица нога видна только когда выброшена в цель — не висит в кадре на замахе и возврате
+    if(this.isP){const fl=this.fpLeg;if(!fl)return;fl.visible=kick&&this.t>=A.wind+A.ext*.15&&this.t<=A.wind+A.ext+A.rec*.2;if(!fl.visible)return;}   // от первого лица нога видна только в сам момент удара и сразу убирается   // от первого лица нога видна только когда выброшена в цель — не висит в кадре на замахе и возврате
     else if(!kick){if(this.legs&&this.state!=='ko')for(const lg of this.legs)lg.rotation.z=0;return;}
     const i=A.side,sg=i?1:-1,hi=A.hi?1:0,lam=punchLambda(A,this.t);
     const cw=lam<=1?smooth01(lam):1,ex=smooth01(clamp(lam-1,0,1));   // cw — колено поднято, ex — нога выброшена
@@ -2372,6 +2372,7 @@ dd(d.clone().multiplyScalar(.575).add(V(0,.02,0)),.35+srand()*.45,.042+srand()*.
     else if(st==='stun'){for(const g of H){g.y-=.65;g.z+=.1;}}
     else if(st==='ko'&&this.koType==='body'){H[0]=V(-.2,1.5,-.5);H[1]=V(.2,1.42,-.5);}   // обе руки к животу
     else if(st==='ko'){const k=koParts(this.t);H[0]=V(-.85-.35*k.settle,1.55-.5*k.buckle-.35*k.topple,-.3+.5*k.topple);H[1]=V(.85+.35*k.settle,1.5-.5*k.buckle-.35*k.topple,-.3+.5*k.topple);}   // руки обмякают и раскидываются
+    if(this.isP&&this.shP)for(const q of this.shP)q.visible=true;
     if(A&&A.sp)this.spArms(A,H,poleT,lam,wp,ep);   // ★ особые удары: свои траектории рук
     if(this.lobby&&st==='idle')kk=this.lobbyAnim(H,poleT,dt);   // лобби: расслабленная анимация
     const k=1-Math.exp(-dt*kk),kp=1-Math.exp(-dt*(A?40:14));
@@ -2862,7 +2863,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-09g';   // меняется с каждым обновлением игры
+const BUILD='2026-12-09i';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
@@ -4039,8 +4040,8 @@ function frame(now){
     if(player.spin)camera.rotateY(player.spin);   // крутящийся бэкфист: камера поворачивается вместе с бойцом
     {const sw=player.sway||0;camera.translateX(sw*.11);camera.rotateZ(-sw*.05);camera.rotateX(-Math.abs(sw)*.03);camera.rotateY(-sw*.02);}   // небольшая тряска в сторону бьющей руки
     if(player.state==='punch'&&player.atk&&player.atk.sp==='kick'){const A=player.atk,lm=punchLambda(A,player.t),sg=A.side?1:-1,c=smooth01(Math.min(1,lm)),e=smooth01(clamp(lm-1,0,1)),hi=A.hi?1:0;
-      camera.translateX(-sg*(.18*c+.12*e));camera.translateY(-.12*c);   // голова уходит в сторону от бьющей ноги
-      camera.rotateZ(sg*((.12+.06*hi)*c+(.1+.08*hi)*e));camera.rotateX(-(.05+.04*hi)*c);camera.rotateY(sg*.05*e);}   // и наклоняется — горизонт заваливается, как в жизни
+      camera.translateX(-sg*(.36*c+.24*e));camera.translateY(-.24*c);   // голова уходит в сторону от бьющей ноги
+      camera.rotateZ(sg*Math.min(.62,(.3+.12*hi)*c+(.2+.12*hi)*e));camera.rotateX((.05+.04*hi)*c);camera.rotateY(sg*.12*e);}   // крен в 4 раза сильнее (до ~35°), взгляд остаётся на сопернике   // наклон в 4 раза сильнее (крен ~25–40°)   // и наклоняется — горизонт заваливается, как в жизни
     camera.rotateX(clamp(player.hk,-1,1.4)*.3-player.hunch*.2+player.rock*.15);camera.rotateY(clamp(player.hy,-1.5,1.5)*.2);camera.rotateZ(Math.sin(player.stepPh||0)*.014*(player.stepAmp||0)-player.mvx*.04+player.hs*.12+(ko?ko*.5:0)-player.camRoll*.05);
     if(quake.t<.3){quake.t+=rdt;const f=quake.a*Math.exp(-quake.t*10);
       camera.rotateZ(Math.sin(quake.t*80)*f*.12*Math.PI/180);camera.rotateX(Math.sin(quake.t*95+1)*f*.1*Math.PI/180);camera.rotateY(Math.cos(quake.t*70)*f*.1*Math.PI/180);
