@@ -1313,9 +1313,9 @@ function animFor(A){
 }
 /* [startup мс, active мс, recovery мс, базовый урон, totalStamina, burstStamina] */
 const MD={
-  head:{backfistL:[360,70,260,38,8,10],backfistR:[380,70,270,40,8,10],elbowL:[260,80,320,64,13,15],elbowR:[270,80,330,70,14,16],highkickL:[480,110,560,92,22,24],highkickR:[500,110,580,98,23,25],midkickL:[440,100,500,74,18,20],midkickR:[460,100,520,80,19,21],
+  head:{backfistL:[360,70,260,38,15,16],backfistR:[380,70,270,40,16,17],elbowL:[260,80,320,64,18,18],elbowR:[270,80,330,70,19,19],highkickL:[480,120,560,92,30,28],highkickR:[500,120,580,98,32,30],midkickL:[440,110,500,74,24,24],midkickR:[460,110,520,80,26,25],
     jab:[220,70,210,16,6,8],straight:[300,75,290,44,10,12],hookL:[340,80,330,52,12,14],hookR:[360,80,350,58,14,15],upL:[380,85,360,62,15,16],upR:[400,85,380,68,16,17]},
-  body:{backfistL:[360,70,260,34,8,10],backfistR:[380,70,270,36,8,10],elbowL:[260,80,320,58,13,15],elbowR:[270,80,330,62,14,16],highkickL:[480,110,560,84,22,24],highkickR:[500,110,580,88,23,25],midkickL:[440,100,500,76,18,20],midkickR:[460,100,520,82,19,21],
+  body:{backfistL:[360,70,260,34,15,16],backfistR:[380,70,270,36,16,17],elbowL:[260,80,320,58,18,18],elbowR:[270,80,330,62,19,19],highkickL:[480,120,560,84,30,28],highkickR:[500,120,580,88,32,30],midkickL:[440,110,500,76,24,24],midkickR:[460,110,520,82,26,25],
     jab:[230,70,220,16,6,8],straight:[310,75,300,42,10,12],hookL:[350,80,340,50,12,14],hookR:[370,80,355,56,14,15],upL:[370,85,350,54,14,15],upR:[390,85,370,60,15,16]}
 };
 const HB={jaw:1.4,organ:1.3};
@@ -1359,7 +1359,8 @@ const REGEN_MULT=3.9;                                   // множитель в
 const PUNCH_SPEED={startup:1.3,active:1.45,recovery:1.8};   // ускорение ударов и возврата в стойку относительно боевой таблицы
 const ARM_P={L1:.85,L2:.85},ARM_E={L1:.8,L2:.78};     // длины сегментов руки: плечо→локоть, локоть→запястье
 const PSH=[V(-.5,2.0,.4),V(.5,2.0,.4)];       // ShoulderPivot игрока: снизу и сбоку от камеры, вне кадра
-const HEAD_T=V(0,2.75,-.85),BODY_T=V(0,1.8,-.72);
+const LEG_T=.8,LEG_S=.7,LEGX=(LEG_T-.55)+(LEG_S-.44);   // длинные ноги: бедро и голень длиннее, вся фигура выше на LEGX
+const HEAD_T=V(0,2.75+LEGX,-.85),BODY_T=V(0,1.8+LEGX,-.72);
 const SH=[V(-.62,2.05,0),V(.62,2.05,0)];
 const STANCE_RY=-35*Math.PI/180,_UPY=new THREE.Vector3(0,1,0);   // боксёрская стойка всем телом (вид со стороны): левое плечо вперёд, корпус развёрнут ~25°
 const IDLE_P=[V(-.5,2.3,-1.0),V(.52,2.2,-.72)],IDLE_E=[V(-.42,2.35,-.9),V(.44,2.3,-.64)];   // правосторонняя стойка: левая рука впереди, правая у подбородка
@@ -1441,6 +1442,10 @@ class Fighter{
          for(let k=0;k<(SHO==='boxing'?5:2);k++){const lc=toon(new THREE.BoxGeometry(.14,.016,.03),mat(accC));lc.position.set(0,.1+k*.075,-.05);sh2.add(lc);}
          if(SHO==='hightops'){const dot=toon(new THREE.CylinderGeometry(.05,.05,.01,12),mat(0xf2f2f2));dot.rotation.z=Math.PI/2;dot.position.set(s*.2,.12,.15);sh2.add(dot);}}}
     }
+    for(let i=0;i<2;i++){   // удлиняем ногу: детали бедра и голени растягиваются по длине, суставы — без искажений
+      const lg=this.legs[i],kn=this.knees[i],an=this.ankles[i];
+      const thG=new THREE.Group();thG.scale.y=LEG_T/.55;for(const ch of[...lg.children])if(ch!==kn)thG.add(ch);lg.add(thG);kn.position.y=-LEG_T;
+      const shG=new THREE.Group();shG.scale.y=LEG_S/.44;const keep=[kn.children[0],kn.children[1],an];for(const ch of[...kn.children])if(!keep.includes(ch))shG.add(ch);kn.add(shG);an.position.y=-LEG_S;}
     const hips=this.hipsM=toon(sph(.56),mat(c.pants));hips.scale.set(1,.7,.78);add(hips,0,1.2,0,body);
     if(shorts){const wb=toon(new THREE.TorusGeometry(.53,.06,8,28),mat(c.beltC!==undefined?c.beltC:0xf2f2f2));wb.rotation.x=Math.PI/2;wb.scale.set(1,.78,1);add(wb,0,1.36,0,body);}   // широкий пояс шорт
     // ВЕРХ: худи / худи с капюшоном / олимпийка / футболка / майка / голый торс с бинтами
@@ -1717,13 +1722,16 @@ dd(d.clone().multiplyScalar(.575).add(V(0,.02,0)),.35+srand()*.45,.042+srand()*.
       g.rotation.y=Math.PI;g.position.z=-FIST;g.scale.setScalar(this.isP?.95:1);                                // костяшки смотрят вдоль -Z руки
       wrP.add(g);this.gloves.push(g);
     }
-    if(this.isP){   // нога от первого лица — появляется в кадре только при ударе ногой
-      const pm=mat(c.pants||0x16161a),fl=this.fpLeg=new THREE.Group();fl.visible=false;r.add(fl);
-      const th=toon(new THREE.CylinderGeometry(.26,.23,.62,12),pm);th.position.y=-.31;fl.add(th);
-      const kn=this.fpKnee=new THREE.Group();kn.position.y=-.62;fl.add(kn);kn.add(toon(sph(.22,12,10),pm));
-      const sh=toon(new THREE.CylinderGeometry(.22,.2,.55,12),pm);sh.position.y=-.27;kn.add(sh);
-      const shoe=toon(sph(.22,14,10),mat(c.shoes||0xffffff));shoe.scale.set(.95,.6,1.5);shoe.position.set(0,-.6,-.12);kn.add(shoe);
-      const sole=toon(new THREE.CylinderGeometry(.2,.21,.07,14),mat(0xf2f2f2));sole.scale.set(1,1,1.7);sole.position.set(0,-.7,-.12);kn.add(sole);}
+    if(this.isP){   // нога от первого лица — та же модель ноги (штанина, колено, кроссовок), появляется только при ударе ногой
+      const pm=mat(c.pants||0x16161a),pmL=mat(new THREE.Color(c.pants||0x16161a).lerp(new THREE.Color(0xffffff),.12).getHex()),fl=this.fpLeg=new THREE.Group();fl.visible=false;r.add(fl);
+      const th=toon(new THREE.CylinderGeometry(.27,.235,LEG_T,14),pm);th.position.y=-LEG_T/2;fl.add(th);
+      const kn=this.fpKnee=new THREE.Group();kn.position.y=-LEG_T;fl.add(kn);kn.add(toon(sph(.235,14,10),pm));
+      const sh=toon(new THREE.CylinderGeometry(.22,.25,LEG_S,14),pm);sh.position.y=-LEG_S/2;kn.add(sh);
+      const cuff=toon(new THREE.CylinderGeometry(.27,.27,.08,14),pmL);cuff.position.y=-LEG_S+.06;kn.add(cuff);
+      const an=this.fpAnkle=new THREE.Group();an.position.y=-LEG_S;kn.add(an);
+      const shoe=toon(sph(.22,16,12),mat(c.shoes||0xffffff));shoe.scale.set(.95,.55,1.5);shoe.position.set(0,-.06,-.13);an.add(shoe);
+      const sole=toon(new THREE.CylinderGeometry(.2,.21,.07,16),mat(0xf2f2f2));sole.scale.set(1.02,1,1.75);sole.position.set(0,-.15,-.13);an.add(sole);
+      const toe=toon(sph(.12,12,8),mat(0xe6e6e6));toe.scale.set(1.2,.45,.9);toe.position.set(0,-.1,-.37);an.add(toe);}
     this.stars=new THREE.Group();this.stars.position.y=3.6;this.stars.visible=false;r.add(this.stars);
     for(let i=0;i<3;i++){const s=new THREE.Mesh(new THREE.OctahedronGeometry(.13),new THREE.MeshBasicMaterial({color:0xffe14a}));s.userData.a=i*2.1;this.stars.add(s);}
   }
@@ -1774,7 +1782,7 @@ dd(d.clone().multiplyScalar(.575).add(V(0,.02,0)),.35+srand()*.45,.042+srand()*.
     const M=MOVES[move],D=MD[target][move];
     if(!this.canPunch(move,target)){this.queue=[];if(this.isP)denyFx();return false;}
     const low=this.stamina<25;
-    this.burst-=D[5];this.burstDelay=.38;this.spend(D[4]);
+    this.burst-=D[5];this.burstDelay=.38;this.spend(D[4]);if(MOVES[move].sp){this.regenDelay=Math.max(this.regenDelay,1.1);this.burstDelay=.7;}   // особые удары: стамина тратится заметно и не сразу восстанавливается
     const k=(low?1.15:1)/1000/(this.buffOn('adrenaline')?1.15:1);   // «Адреналин»: удары на 15% быстрее
     this.state='punch';this.t=0;this.hit=false;
     const pr=this.parryT>0;if(pr)this.parryT=0;     // окно 200 мс: удар должен быть НАЧАТ в него
@@ -1852,7 +1860,7 @@ dd(d.clone().multiplyScalar(.575).add(V(0,.02,0)),.35+srand()*.45,.042+srand()*.
     if((cine.on||fin)&&from.isP){
       const hd=this.head.getWorldPosition(V(0,0,0));fovKick=Math.max(fovKick,10);
       if(!body){sweatBurst(hd,this.hitInfo.dir.clone().setY(.15),70);hitSpark(hd,this.hitInfo.dir.clone().setY(.12),40,true);shockRing(hd,0xffffff,1.8);}
-      else{const bp=this.group.localToWorld(V(0,1.8,-.4));sweatBurst(bp,this.hitInfo.dir.clone(),30);hitSpark(bp,this.hitInfo.dir.clone().setY(.1),30,true);}
+      else{const bp=this.group.localToWorld(V(0,1.8+LEGX,-.4));sweatBurst(bp,this.hitInfo.dir.clone(),30);hitSpark(bp,this.hitInfo.dir.clone().setY(.1),30,true);}
     }
     const sc=.6+pw*.6;
     this.bump(back*sc,lat*sc,sweep);this.pos.x+=(-this.f.x*back+sweep.x*lat)*sc*.5;this.pos.z+=(-this.f.z*back+sweep.z*lat)*sc*.5;
@@ -2077,8 +2085,11 @@ dd(d.clone().multiplyScalar(.575).add(V(0,.02,0)),.35+srand()*.45,.042+srand()*.
   spArms(A,H,poleT,lam,wp,ep){   // траектории рук для бэкфиста, локтя и защиты при ударе ногой
     const i=A.side,sg=i?1:-1,o=1-i,P=this.isP;
     const guard=k=>{const g=(P?IDLE_P[k]:GUARD_E[k]).clone();if(!P)g.applyAxisAngle(_UPY,-STANCE_RY);return g;};
-    if(A.sp==='kick'){H[i].copy(guard(i));H[o].copy(guard(o));H[i].x+=sg*.25*ep;H[i].y-=.35*ep;   // руки в защите, рука со стороны ноги уходит назад для баланса
-      poleT[i].set(sg*.3,-1,.3);poleT[o].set(-sg*.3,-1,.3);return;}
+    if(A.sp==='kick'){const c=Math.min(1,wp+ep);   // раундхаус: рука со стороны ноги маховым движением уходит вниз-назад (противовес), другая закрывает подбородок
+      H[o].copy(guard(o));H[o].x+=-sg*.08*c;H[o].y+=.06*c;
+      if(P){H[i].copy(guard(i));H[i].x+=sg*.1*c;H[i].y-=.12*c;}   // от первого лица руки остаются в защите — не перекрывают обзор
+      else{H[i].copy(guard(i)).lerp(V(sg*.95,1.35,.55),smooth01(ep));H[i].y-=.15*wp*(1-ep);}
+      poleT[i].set(sg*.4,-1,.6);poleT[o].set(-sg*.3,-1,.2);return;}
     this.root.updateMatrixWorld(true);const reach=this.root.worldToLocal(this.aim.clone());if(this.spin)reach.applyAxisAngle(_UPY,this.spin);   // цель в «неповёрнутой» системе — рука бьёт в соперника, а не туда, куда смотрит спина
     if(A.sp==='backfist'){   // кулак взводится к груди и хлёстко выбрасывается наружу по дуге, тыльной стороной
       const wind=V(-sg*.12,P?2.35:2.4,P?-.75:-.55),end=reach.clone().add(V(sg*.38,0,.18)),ctl=V(sg*.05,2.55,(wind.z+end.z)/2-.35);
@@ -2089,25 +2100,38 @@ dd(d.clone().multiplyScalar(.575).add(V(0,.02,0)),.35+srand()*.45,.042+srand()*.
       if(lam<=1)H[i].copy(guard(i).lerp(wind,lam));else H[i].copy(wind).lerp(strike,Math.min(1,ep));
       poleT[i].set(sg*.7,.55,-1).normalize();H[o].copy(guard(o));return;}
   }
-  spLegs(A,ep,wp){   // удар ногой: бедро поднимается (колено согнуто), голень «выстреливает»; от первого лица — нога в кадре
-    if(this.isP){const fl=this.fpLeg;if(!fl)return;const on=A&&A.sp==='kick'&&(wp>0||ep>0);fl.visible=on;if(!on)return;
-      const sg=A.side?1:-1,ch=Math.max(wp,0),hi=A.hi?1:0;fl.position.set(sg*.42,1.3,.1);fl.updateMatrixWorld(true);
-      const qp=fl.parent.getWorldQuaternion(new THREE.Quaternion()).invert(),hip=fl.getWorldPosition(new THREE.Vector3());
-      const dirL=this.aim.clone().sub(hip).normalize().applyQuaternion(qp),DOWN=V(0,-1,0),chL=V(sg*.3,-.35,-.9).normalize();
-      const q=new THREE.Quaternion().setFromUnitVectors(DOWN,chL);q.slerp(new THREE.Quaternion().setFromUnitVectors(DOWN,dirL),Math.min(1,ep));
-      fl.quaternion.copy(new THREE.Quaternion().slerp(q,Math.min(1,ch+ep)));fl.scale.set(1,1+(clamp(hip.distanceTo(this.aim)/1.25,1,2.2)-1)*smooth01(ep),1);this.fpKnee.rotation.x=-(1.6*ch+.08*ep);return;}
-    if(!A||A.sp!=='kick'||!this.legs){if(this.legs){if(this.state!=='ko')for(const lg of this.legs)lg.rotation.z=0;for(let k=0;k<2;k++){this.legs[k].scale.set(1,1,1);this.ankles[k].scale.set(1,1,1);}}return;}
-    const i=A.side,sg=i?1:-1,lg=this.legs[i],kn=this.knees[i],ch=wp*(1-ep);
-    // бедро наводится на цель (голова/корпус соперника) с учётом поворота корпуса: замах — колено вверх-вперёд, удар — нога выпрямляется в цель
+  /* РАУНДХАУС (удар ногой сбоку), как в кикбоксинге/тайском боксе:
+     1) колено поднимается вверх-вперёд-наружу, голень сложена (chamber), опорная стопа начинает разворот;
+     2) бедро «перекатывается» (turnover), голень захлёстывает по горизонтальной дуге снаружи внутрь и почти выпрямляется в цели — бьёт голенью/подъёмом;
+     3) возврат тем же путём через сложенное колено. Длина ноги НЕ меняется: дистанцию добирает подшаг корпуса */
+  kickLegQ(groupQ,parentQ,dirW,foldW,out){   // ориентация бедра: ось ноги = dirW, сгиб колена — в сторону foldW
+    const iq=groupQ.clone().invert(),Yl=dirW.clone().negate(),F=foldW.clone();
+    const Zl=F.addScaledVector(Yl,-F.dot(Yl));if(Zl.lengthSq()<1e-5)Zl.set(0,0,1);Zl.normalize();const Xl=new THREE.Vector3().crossVectors(Yl,Zl).normalize();
+    const m=new THREE.Matrix4().makeBasis(Xl,Yl,Zl);out.setFromRotationMatrix(m);   // в мировых осях
+    return out.premultiply(parentQ.clone().invert());                               // → в систему родителя
+  }
+  spLegs(A,ep,wp){
+    const kick=A&&A.sp==='kick'&&(wp>0||ep>0);
+    if(this.isP){const fl=this.fpLeg;if(!fl)return;fl.visible=kick;if(!kick)return;}
+    else if(!kick){if(this.legs&&this.state!=='ko')for(const lg of this.legs)lg.rotation.z=0;return;}
+    const i=A.side,sg=i?1:-1,hi=A.hi?1:0,lam=punchLambda(A,this.t);
+    const cw=lam<=1?smooth01(lam):1,ex=smooth01(clamp(lam-1,0,1));   // cw — колено поднято, ex — нога выброшена
+    const lg=this.isP?this.fpLeg:this.legs[i],kn=this.isP?this.fpKnee:this.knees[i],an=this.isP?this.fpAnkle:this.ankles[i];
+    if(this.isP)lg.position.set(sg*.27,1.12,.05);
     const par=lg.parent;par.updateMatrixWorld(true);const hip=lg.getWorldPosition(new THREE.Vector3());
-    const qp=par.getWorldQuaternion(new THREE.Quaternion()).invert();
-    const dirL=this.aim.clone().sub(hip).normalize().applyQuaternion(qp);
-    const chL=V(sg*.55,-.1,-.85).normalize(),DOWN=V(0,-1,0);
-    const q=lg.quaternion.clone().slerp(new THREE.Quaternion().setFromUnitVectors(DOWN,chL),Math.min(1,wp));
-    q.slerp(new THREE.Quaternion().setFromUnitVectors(DOWN,dirL),Math.min(1,ep));lg.quaternion.copy(q);
-    kn.rotation.set(-(1.75*ch+.08*ep),0,0);this.ankles[i].rotation.x=.35*ep;
-    {const need=clamp(hip.distanceTo(this.aim)/(1.08*this.S),1,1.9),st=1+(need-1)*smooth01(ep);lg.scale.set(1,st,1);this.ankles[i].scale.set(1,1/st,1);this.kStretch=i;}   // нога «дотягивается» до цели
-    const sup=this.legs[1-i];sup.rotation.y+=-sg*.5*ep;this.knees[1-i].rotation.x=Math.min(this.knees[1-i].rotation.x,-.25);   // опорная нога: разворот стопы, колено чуть согнуто
+    const gq=this.group.getWorldQuaternion(new THREE.Quaternion()),pq=par.getWorldQuaternion(new THREE.Quaternion());
+    const loc=v=>v.clone().applyQuaternion(gq);   // из системы бойца (смотрит в −Z) в мир
+    const out=loc(V(sg,0,0)),up=V(0,1,0);
+    const chDir=loc(V(sg*.5,hi?.12:-.12,-.86)).normalize();                       // бедро в замахе: вперёд-наружу, у хайкика — выше горизонта
+    const tgDir=this.aim.clone().sub(hip).normalize();                                // в цель
+    const fold=out.clone().addScaledVector(up,-.25).normalize();                      // голень сложена наружу — потом захлёстывает внутрь
+    const qStand=lg.quaternion.clone(),qCh=this.kickLegQ(gq,pq,chDir,fold,new THREE.Quaternion()),qTg=this.kickLegQ(gq,pq,tgDir,fold,new THREE.Quaternion());
+    const q=qStand.clone().slerp(qCh,cw);q.slerp(qTg,ex);lg.quaternion.copy(q);
+    const bend=(hi?2.1:1.95)*cw*(1-ex)+.06*ex;kn.rotation.set(-bend,0,0);                 // колено: сложено в замахе, почти прямое в ударе
+    an.rotation.set(.45*ex+.2*cw*(1-ex),0,0);                                           // носок вытянут — бьёт подъёмом стопы/голенью
+    if(this.isP)return;
+    const sup=this.legs[1-i];sup.rotation.y+=-sg*1.1*smooth01(Math.min(1,wp+ep));       // опорная стопа разворачивается пяткой к сопернику
+    this.knees[1-i].rotation.x=Math.min(this.knees[1-i].rotation.x,-.3);this.ankles[1-i].rotation.x=Math.max(this.ankles[1-i].rotation.x,.15);   // опорное колено мягкое, на носке
   }
   lowHp(){return this.headHp<300||this.bodyHp<300;}   // голова или корпус ниже 30%
   buffOn(id){if(!this.buffs||!this.buffs.has(id))return false;
@@ -2184,7 +2208,7 @@ dd(d.clone().multiplyScalar(.575).add(V(0,.02,0)),.35+srand()*.45,.042+srand()*.
      this.stepPh=(this.stepPh||0)+dt*(this.mvSpd||0)*3.2;
      const amp=this.stepAmp,ph=this.stepPh,legs=this.legs;
      if(legs){                                                              // правосторонняя стойка + цикл шага с работой коленей
-       const T=.58-.03,S=.44,sw=.5*amp,flex=(a,kk)=>T*Math.cos(a)+S*Math.cos(a-kk);
+       const T=LEG_T-.03,S=LEG_S,sw=.5*amp,flex=(a,kk)=>T*Math.cos(a)+S*Math.cos(a-kk);
        const base=this.isP?[{a:.3,k:.1},{a:-.24,k:.2}]:[{a:.36,k:.26},{a:-.2,k:.34}];                           // левая вперёд (почти прямая), правая сзади (согнута, на носке)
        let reach=[0,0];
        for(let i=0;i<2;i++){
@@ -2221,6 +2245,8 @@ dd(d.clone().multiplyScalar(.575).add(V(0,.02,0)),.35+srand()*.45,.042+srand()*.
       const an=animFor(A),am=this.isP?1:1.4;
       rx+=(an.rxW*wp+an.rxE*ep*(this.isP?1:.45))*am;ry+=(an.ryW*wp+an.ryE*(this.isP?ep:epB))*am;py+=(an.pyW*wp+an.pyE*ep)*am;
       {const rg=this.group.worldToLocal(this.aim.clone());const full=Math.sqrt(this.L1*this.L1+this.L2*this.L2-2*this.L1*this.L2*Math.cos(170*Math.PI/180))+.22,sh=this.shoulder[A.side],dd=Math.hypot(rg.x-sh.x,rg.y-sh.y,rg.z-sh.z),need=Math.max(0,dd-full*(A.kind==='straight'?.95:A.kind==='hook'?.75:.66));lunge=clamp(Math.max(an.lunge,need),0,A.kind==='straight'?.85:.35)*(this.isP?1:.5)*ep;}
+      if(A.sp==='kick'){const sg=A.side?1:-1,rg=this.group.worldToLocal(this.aim.clone()),hipL=V(sg*.27,1.12+LEGX,0);   // удар ногой: подшаг, чтобы прямая нога достала до цели
+        lunge=clamp(rg.distanceTo(hipL)-(LEG_T+LEG_S+.14)+.06,0,.9)*smooth01(Math.min(1,wp+ep));}
       const cf=PUNCH_ANIM[A.kind+'_'+A.target];
       py-=cf.crouch*am*(wp+ep*.6);rx-=cf.crouch*.4*am*(wp+ep*.6);                    // присед под удар в корпус / апперкот
       if(A.target==='head'&&A.kind!=='upper'){py+=.06*wp;rx+=.05*wp;}
@@ -2228,7 +2254,7 @@ dd(d.clone().multiplyScalar(.575).add(V(0,.02,0)),.35+srand()*.45,.042+srand()*.
     py-=this.hunch*.18+this.drop;rx-=this.hunch*.85;rx+=this.rock*.5;ry+=this.twist;py+=this.lift;
     rz+=Math.sin(tt*16)*this.wob;ry+=Math.sin(tt*13)*this.wob*.6;
     if(A&&A.sp){const sg=A.side?1:-1;
-      if(A.sp==='kick'){rz+=sg*(A.hi?.45:.32)*ep-sg*.05*wp;ry+=sg*.5*ep-sg*.2*wp;rx+=-.12*ep;}   // удар ногой: корпус откидывается от бьющей ноги, разворот на опорной
+      if(A.sp==='kick'){const c=smooth01(Math.min(1,wp+ep));rz+=sg*(A.hi?.38:.24)*c;ry+=sg*(.55*ep+.25*wp*(1-ep));rx+=(A.hi?-.16:-.08)*c;}   // корпус отклоняется от бьющей ноги, бёдра доворачиваются в удар   // удар ногой: корпус откидывается от бьющей ноги, разворот на опорной
       else if(A.sp==='elbow'){ry+=sg*.75*ep-sg*.35*wp;rx+=.1*ep;}                                  // локоть: резкий разворот корпуса
       else if(A.sp==='backfist'){ry+=-sg*.45*ep+sg*.25*wp;}}                                       // бэкфист: корпус раскрывается наружу
     if(this.isP){rx*=.25;ry*=.12;rz*=.3;}   // от первого лица корпус не крутится — иначе руки уезжают в сторону от камеры
@@ -2256,7 +2282,8 @@ dd(d.clone().multiplyScalar(.575).add(V(0,.02,0)),.35+srand()*.45,.042+srand()*.
     {const sm=this.sm||(this.sm={rx:0,ry:0,rz:0,py:0,lu:0}),kb=st==='ko'?1:1-Math.exp(-dt*(st==='punch'?90:22));
      sm.rx+=(rx-sm.rx)*kb;sm.ry+=(ry-sm.ry)*kb;sm.rz+=(rz-sm.rz)*kb;sm.py+=(py-sm.py)*kb;sm.lu+=(lunge-sm.lu)*kb;
      rx=sm.rx;ry=sm.ry;rz=sm.rz;py=sm.py;lunge=sm.lu;}
-    r.rotation.set(rx,ry,rz);r.position.set(0,py,-lunge);
+    {let lx=LEGX;if(st==='ko')lx*=1-(this.koType==='body'?clamp((this.t-.25)/.6,0,1):koParts(this.t).topple);   // падая, точка вращения опускается к полу
+     r.rotation.set(rx,ry,rz);r.position.set(0,py+lx,-lunge);}
     this.spin=0;if(A&&A.sp==='backfist'){const u=smooth01(this.t/(A.wind+A.ext*.6));this.spin=-(A.side?1:-1)*Math.PI*2*u;r.rotation.y+=this.spin;}   // бэкфист с разворотом на 360°
     // head
     this.head.position.set(this.hP.x,2.58+this.hP.u,this.hP.z);
@@ -2501,9 +2528,9 @@ function applyCineCam(rdt){
   const f=V(E.x-P.x,0,E.z-P.z);if(f.lengthSq()<1e-6)f.set(0,0,-1);f.normalize();
   const ra=V(-f.z,0,f.x),t=cine.rt,k=clamp(t/4.5,0,1),vr=cine.variant;
   let sgn=cine.side?1:-1,dist,back,h,look,fov,roll;
-  if(vr===1){dist=5.6-.9*k;back=-.9;h=7.4-.9*k;look=V(M.x+f.x*.2,.9,M.z+f.z*.2);fov=66-4*k;roll=0;}         // сверху: камера над боем, взгляд вниз
-  else if(vr===2){dist=3.9-.7*k;back=-.3+.3*k;h=1.5+.15*k;look=V(M.x+f.x*.5,1.8,M.z+f.z*.5);fov=48-4*k;roll=.03;}  // сбоку вблизи: голова соперника крупно
-  else{dist=6.2-1.6*easeOut(k);back=-1.6+.8*k;h=.3+.35*k;look=V(M.x+f.x*.25,1.55+.1*k,M.z+f.z*.25);fov=58-4*k;roll=.05;}   // снизу (классика)
+  if(vr===1){dist=5.6-.9*k;back=-.9;h=7.4-.9*k;look=V(M.x+f.x*.2,.9+LEGX*.6,M.z+f.z*.2);fov=66-4*k;roll=0;}         // сверху: камера над боем, взгляд вниз
+  else if(vr===2){dist=3.9-.7*k;back=-.3+.3*k;h=1.5+.15*k;look=V(M.x+f.x*.5,1.8+LEGX,M.z+f.z*.5);fov=48-4*k;roll=.03;}  // сбоку вблизи: голова соперника крупно
+  else{dist=6.2-1.6*easeOut(k);back=-1.6+.8*k;h=.3+.35*k;look=V(M.x+f.x*.25,1.55+LEGX+.1*k,M.z+f.z*.25);fov=58-4*k;roll=.05;}   // снизу (классика)
   if(cine.koT!==null&&enemy.torsoM){   // падающий боец остаётся в кадре до конца: взгляд плавно уходит за корпусом, камера чуть отъезжает
     const kf=smooth01(clamp(cine.koT/2.2,0,1)),tw=enemy.torsoM.getWorldPosition(V(0,0,0));
     if(!cine.lk)cine.lk=look.clone();cine.lk.lerp(V(tw.x,Math.max(.55,tw.y+.15),tw.z),1-Math.exp(-rdt*4));
@@ -2669,7 +2696,7 @@ function repFist(){rep.off=fistOffset(cine.double,rep.fix);}
 function repCam(rdt){
   const d=cine.double,e=enemy,tt=rep.gt-rep.hitT;
   const hd=V(0,0,0);(rep.loser?d:e).head.getWorldPosition(hd);   // камера тянется к голове того, кого нокаутируют
-  const mid=V((d.pos.x+e.pos.x)/2,1.75,(d.pos.z+e.pos.z)/2);
+  const mid=V((d.pos.x+e.pos.x)/2,1.75+LEGX,(d.pos.z+e.pos.z)/2);
   const tgt=mid.lerp(hd,tt>0?clamp(tt*.6,0,.45):.2);tgt.y=Math.max(tgt.y,1.1);
   if(!rep.lookInit){rep.look.copy(tgt);rep.lookInit=true;}
   rep.look.lerp(tgt,1-Math.exp(-rdt*3.2));
@@ -2833,21 +2860,27 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-09e';   // меняется с каждым обновлением игры
+const BUILD='2026-12-09f';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
-(function checkUpdate(){   // браузер телефона мог взять страницу из кэша — проверяем, нет ли на сервере версии новее, и тихо перезагружаемся
-  try{$('ver').textContent='версия '+BUILD;}catch(_){}
+/* устаревшая версия закрывается сама: при запуске, при возврате в игру и раз в минуту проверяем сервер;
+   нашли новую — в меню сразу перезагружаемся, в бою ждём окончания боя */
+let updPending=null;
+function updTry(){if(!updPending)return;const busy=net.conn||net.on||lobbyGo||MM.on||appScr==='game';/* только в меню: не в бою, итогах, поиске и загрузке */if(!busy)freshReload(updPending);}
+function checkUpdate(){
   if(!/^https?:/.test(location.protocol))return;
   const url=location.pathname+(location.search?location.search+'&':'?')+'_v='+Date.now();
   fetch(url,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
     const m=/const BUILD='([^']+)'/.exec(t||'');if(!m||m[1]===BUILD)return;
     let done=null;try{done=sessionStorage.getItem('bb_upd');}catch(_){}
     if(done===m[1])return;try{sessionStorage.setItem('bb_upd',m[1]);}catch(_){}
-    if(!net.conn&&!net.on)freshReload(m[1]);
+    updPending=m[1];updTry();
   }).catch(()=>{});
-})();
+}
+try{$('ver').textContent='версия '+BUILD;}catch(_){}
+checkUpdate();setInterval(checkUpdate,60000);setInterval(updTry,3000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate();});
 const NET_VER=3;                // версия сетевого протокола: если у соперников разная — честно говорим «обновите страницу»
 const net={tv:V(0,0,0),on:false,role:null,peer:null,conn:null,code:'',rnick:'Соперник',rlook:null,remote:null,tgt:V(0,0,-1),sendT:0,pingT:0,ping:0,aid:0,atks:{},meReady:false,themReady:false,fighting:false};
 function netOpts(){
@@ -3485,7 +3518,7 @@ function updPreview(dt){
   preview.update(dt);preview.group.rotation.y=pv.yaw;
   updLobby(dt,time);
   const tx=appScr==="cust"?1.5:appScr==="kit"?1.75:0;pv.camX+=(tx-pv.camX)*(1-Math.exp(-dt*3.2));
-  const tz=appScr==="kit"?-2.3:0;pv.camZ=(pv.camZ||0)+(tz-(pv.camZ||0))*(1-Math.exp(-dt*2.6));   // набор на бой: камера плавно подъезжает к бойцу, он остаётся слева   // лобби: персонаж строго по центру экрана
+  const tz=appScr==="kit"?-1.5:0;pv.camZ=(pv.camZ||0)+(tz-(pv.camZ||0))*(1-Math.exp(-dt*2.6));   // набор на бой: камера плавно подъезжает к бойцу, он остаётся слева   // лобби: персонаж строго по центру экрана
   const ar=custCam.aspect||1.8,cz=ar<1.6?10.6:9.6;
   if(window.__cco){const o=window.__cco;custCam.position.set(...o.p);custCam.lookAt(...o.l);custCam.fov=o.f||30;custCam.updateProjectionMatrix();return;}   // отладка: камера превью
   const tr=lobby.trans;
@@ -3497,7 +3530,7 @@ function updPreview(dt){
     custCam.lookAt(0,1.62+(-2.6-1.62)*lk,pz*lk*.75+0*(1-lk)-1.4*lk);custCam.rotateZ(.07*Math.sin(u*Math.PI));
     custCam.fov=30+16*d;custCam.updateProjectionMatrix();lobby.dim=1-clamp((u-.55)/.4,0,1);
   }else{if(custCam.fov!==30){custCam.fov=30;custCam.updateProjectionMatrix();}lobby.dim=1;
-    custCam.position.set(0,2.15-pv.camZ*.03,cz+pv.camZ);custCam.lookAt(pv.camX,1.62-pv.camZ*.06,0);}
+    custCam.position.set(0,2.35-pv.camZ*.03,cz+.5+pv.camZ);custCam.lookAt(pv.camX,1.85-pv.camZ*.02,0);}
 }
 function showScr(n){
   appScr=n;
@@ -3744,7 +3777,7 @@ function skinThumb(lookObj){
   try{
     if(!thumbKit){const sc=new THREE.Scene();sc.add(new THREE.HemisphereLight(0xc8d4ff,0x20242c,.9));
       const k=new THREE.DirectionalLight(0xfff0dc,1.6);k.position.set(2.5,5,6);sc.add(k);const r=new THREE.DirectionalLight(0x6a9cff,1.1);r.position.set(-4,3,-3);sc.add(r);
-      const cam=new THREE.PerspectiveCamera(27,.82,.1,40);cam.position.set(0,1.95,9.2);cam.lookAt(0,1.62,0);
+      const cam=new THREE.PerspectiveCamera(27,.82,.1,40);cam.position.set(0,2.2,10.2);cam.lookAt(0,1.9,0);
       thumbKit={sc,cam,rt:new THREE.WebGLRenderTarget(205,250),px:new Uint8Array(205*250*4)};}
     const {sc,cam,rt,px}=thumbKit,f=new Fighter(playerCfg(lookObj,true),false,V(0,0,0),1);scene.remove(f.group);scene.remove(f.shadow);sc.add(f.group);
     f.opp={pos:V(0,0,-2)};f.state='idle';f.group.rotation.y=Math.PI-.42;
@@ -3993,14 +4026,14 @@ function frame(now){
   if(!isFinite(shake))shake=0;if(!isFinite(fovKick))fovKick=0;if(!isFinite(camPush))camPush=0;   // NaN в этих значениях давал бы чёрный экран навсегда
   if(player&&enemy){
     const g=player.group;g.updateMatrixWorld(true);
-    const eye=g.localToWorld(V(0,2.75,.25+player.root.position.z*.5));
+    const eye=g.localToWorld(V(0,2.75+LEGX,.25+player.root.position.z*.5));
     const sh=shake*shake*3,mv=Math.min(1,Math.hypot(player.mvx,player.mvy));
     let ko=0;if(player.state==='ko')ko=player.koType==='body'?Math.pow(clamp(player.t/.85,0,1),2):koFall(player.t).a;
     eye.addScaledVector(player.f,camPush);
-    eye.y=eye.y*(1-ko)+.5*ko+Math.abs(Math.sin(player.stepPh))*.05*player.stepAmp-.05+player.root.position.y*.6;
+    eye.y=eye.y*(1-ko)+.5*ko+Math.abs(Math.sin(player.stepPh))*.05*player.stepAmp-.05+(player.root.position.y-LEGX)*.6;
     camera.position.set(eye.x+rand(-1,1)*sh*.3,eye.y+rand(-1,1)*sh*.3,eye.z);
     {const a=player.stepAmp||0,ph=player.stepPh||0;camera.translateX(Math.sin(ph)*.04*a);}   // покачивание из стороны в сторону при шагах
-    camera.lookAt(enemy.pos.x,2.05+ko*4,enemy.pos.z);
+    camera.lookAt(enemy.pos.x,2.05+LEGX*.97+ko*4,enemy.pos.z);
     if(player.spin)camera.rotateY(player.spin);   // крутящийся бэкфист: камера поворачивается вместе с бойцом
     {const sw=player.sway||0;camera.translateX(sw*.11);camera.rotateZ(-sw*.05);camera.rotateX(-Math.abs(sw)*.03);camera.rotateY(-sw*.02);}   // небольшая тряска в сторону бьющей руки
     camera.rotateX(clamp(player.hk,-1,1.4)*.3-player.hunch*.2+player.rock*.15);camera.rotateY(clamp(player.hy,-1.5,1.5)*.2);camera.rotateZ(Math.sin(player.stepPh||0)*.014*(player.stepAmp||0)-player.mvx*.04+player.hs*.12+(ko?ko*.5:0)-player.camRoll*.05);
