@@ -447,8 +447,9 @@ body.lefty #blk .bb{left:calc((1 - var(--x,.09))*100%)}
 .sklock{position:absolute;top:38%;left:50%;transform:translate(-50%,-50%);font-style:normal;font-size:13px;font-weight:700;color:#ffd23a;background:rgba(0,0,0,.6);border-radius:8px;padding:4px 8px;white-space:nowrap}
 .skload{width:26px;height:26px;border-radius:50%;border:3px solid rgba(255,255,255,.2);border-top-color:#fff;animation:mmspin .8s linear infinite}
 /* набор на бой */
-#kit{align-items:center;justify-content:center;background:rgba(0,0,0,.5)}
-#kit .kpanel{position:relative;display:flex;flex-direction:column;width:min(94vw,700px);height:min(92vh,520px);border-radius:16px;overflow:hidden;color:#e9e6df;background:linear-gradient(160deg,rgba(28,27,26,.95),rgba(12,12,13,.97));border:1px solid rgba(255,255,255,.1);box-shadow:0 14px 40px rgba(0,0,0,.7)}
+#kit{align-items:stretch;justify-content:flex-end;background:none;padding:max(10px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) 0}
+#kit .kpanel{position:relative;display:flex;flex-direction:column;width:min(56vw,500px);height:auto;border-radius:16px;overflow:hidden;color:#e9e6df;background:linear-gradient(160deg,rgba(20,19,18,.55),rgba(8,8,9,.62));-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:kitIn .45s cubic-bezier(.2,.8,.2,1);border:1px solid rgba(255,255,255,.1);box-shadow:0 14px 40px rgba(0,0,0,.7)}
+@keyframes kitIn{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
 #kit .kpanel::before{content:'';position:absolute;inset:0;pointer-events:none;opacity:.5;background:radial-gradient(ellipse 50% 35% at 92% 6%,rgba(150,70,25,.3),transparent 70%),var(--grunge,none);background-size:auto,180px 180px}
 #kit .kpanel>*{position:relative}#kit .setrow{color:#e9e6df}
 #kit .stabs{padding-top:0}#kit .stabs button{max-width:200px}
@@ -458,7 +459,7 @@ body.lefty #blk .bb{left:calc((1 - var(--x,.09))*100%)}
 .kslot.full{border:2px solid #ffd23a;background:radial-gradient(circle at 50% 35%,rgba(255,200,60,.28),rgba(40,30,10,.6));color:#ffd23a;box-shadow:0 0 16px rgba(255,190,50,.3)}
 .kslot .bic{width:58%;height:58%}.kslot small{position:absolute;bottom:-17px;left:-10px;right:-10px;font-size:10px;color:#e9e6df;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .knote{margin:14px 0 8px;font:500 12px/1.35 'Roboto Condensed',sans-serif;color:rgba(230,225,215,.6);text-align:center}
-.kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.kgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
 .kcard{display:flex;gap:9px;align-items:flex-start;text-align:left;padding:9px 10px;border-radius:12px;cursor:pointer;font:inherit;color:#e9e6df;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12)}
 .kcard .kic{flex:none;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;color:#ffd23a;background:radial-gradient(circle,rgba(255,200,60,.25),rgba(0,0,0,.2));border:1px solid rgba(255,210,90,.4)}
 .kcard .kic .bic{width:24px;height:24px}
@@ -2722,7 +2723,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-09a';   // меняется с каждым обновлением игры
+const BUILD='2026-12-09b';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
@@ -3372,7 +3373,8 @@ function updPreview(dt){
       else pv.yaw+=dt*.35;}}
   preview.update(dt);preview.group.rotation.y=pv.yaw;
   updLobby(dt,time);
-  const tx=appScr==="cust"?1.5:0;pv.camX+=(tx-pv.camX)*(1-Math.exp(-dt*5));   // лобби: персонаж строго по центру экрана
+  const tx=appScr==="cust"?1.5:appScr==="kit"?1.75:0;pv.camX+=(tx-pv.camX)*(1-Math.exp(-dt*3.2));
+  const tz=appScr==="kit"?-2.3:0;pv.camZ=(pv.camZ||0)+(tz-(pv.camZ||0))*(1-Math.exp(-dt*2.6));   // набор на бой: камера плавно подъезжает к бойцу, он остаётся слева   // лобби: персонаж строго по центру экрана
   const ar=custCam.aspect||1.8,cz=ar<1.6?10.6:9.6;
   if(window.__cco){const o=window.__cco;custCam.position.set(...o.p);custCam.lookAt(...o.l);custCam.fov=o.f||30;custCam.updateProjectionMatrix();return;}   // отладка: камера превью
   const tr=lobby.trans;
@@ -3384,7 +3386,7 @@ function updPreview(dt){
     custCam.lookAt(0,1.62+(-2.6-1.62)*lk,pz*lk*.75+0*(1-lk)-1.4*lk);custCam.rotateZ(.07*Math.sin(u*Math.PI));
     custCam.fov=30+16*d;custCam.updateProjectionMatrix();lobby.dim=1-clamp((u-.55)/.4,0,1);
   }else{if(custCam.fov!==30){custCam.fov=30;custCam.updateProjectionMatrix();}lobby.dim=1;
-    custCam.position.set(0,2.15,cz);custCam.lookAt(pv.camX,1.62,0);}
+    custCam.position.set(0,2.15-pv.camZ*.03,cz+pv.camZ);custCam.lookAt(pv.camX,1.62-pv.camZ*.06,0);}
 }
 function showScr(n){
   appScr=n;
