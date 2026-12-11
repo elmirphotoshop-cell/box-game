@@ -1323,6 +1323,7 @@ const buffSvg=(id,cls)=>'<svg class="'+(cls||'bic')+'" viewBox="0 0 24 24" fill=
 const PROG={tr:0,best:0,g:0,d:0,claimed:[],streak:0,skins:[],outfit:'custom',items:[],leagueSeen:0,buffs:[],kit:[null,null,null],spec:['overhand','fjHook']};
 try{const o=JSON.parse(localStorage.getItem('bb_prog')||'null');if(o&&typeof o==='object'){for(const k of['tr','best','g','d','streak','leagueSeen'])if(typeof o[k]==='number'&&isFinite(o[k]))PROG[k]=Math.max(0,Math.floor(o[k]));
   if(Array.isArray(o.claimed))PROG.claimed=o.claimed.filter(x=>typeof x==='number');if(Array.isArray(o.spec))PROG.spec=[0,1].map(i=>SPECIALS[o.spec[i]]?o.spec[i]:/kick/.test(o.spec[i]||'')?['overhand','fjHook'][i]:null);/* удары ногами убраны — слот получает новый удар */if(Array.isArray(o.buffs))PROG.buffs=o.buffs.filter(x=>BUFFS[x]);if(Array.isArray(o.kit))PROG.kit=[0,1,2].map(i=>BUFFS[o.kit[i]]&&PROG.buffs.includes(o.kit[i])?o.kit[i]:null);if(Array.isArray(o.skins))PROG.skins=o.skins.filter(x=>SKINS_DEF[x]);if(SKINS_DEF[o.outfit]&&PROG.skins.includes(o.outfit))PROG.outfit=o.outfit;if(Array.isArray(o.items))PROG.items=o.items.filter(x=>ITEM_BY[x]);}}catch(_){}
+if(!PROG.gift1){PROG.gift1=1;PROG.d=(PROG.d||0)+1000;try{localStorage.setItem('bb_prog',JSON.stringify(PROG));}catch(_){}}   /* разовый подарок: +1000 алмазов */
 ITEMS.forEach(it=>{if(!it.price&&!it.caseOnly&&!PROG.items.includes(it.id))PROG.items.push(it.id);});   // стартовые вещи — бесплатно у всех
 function saveProg(){try{localStorage.setItem('bb_prog',JSON.stringify(PROG));}catch(_){}try{refreshProfile();}catch(_){}}
 /* ники ботов в стиле гетто-улиц: приставка + кличка, иногда номер квартала или район */
@@ -3368,7 +3369,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-13b';   // меняется с каждым обновлением игры
+const BUILD='2026-12-13c';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
