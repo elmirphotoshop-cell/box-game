@@ -2527,6 +2527,41 @@ dd(d.clone().multiplyScalar(.575).add(V(0,.02,0)),.35+srand()*.45,.042+srand()*.
     const gx=this.tilt[i];this.wrP[i].rotation.set(-gx[0]*DEG,gx[1]*DEG,gx[2]*DEG);
     this.gp[i].copy(_c).addScaledVector(_f2,FIST);
   }
+  /* НОКАУТ ПО ФИЗИКЕ: тело — твёрдое тело на подкашивающихся ногах. Удар даёт импульс (наклон, крен, разворот, отъезд),
+     дальше работают гравитация (обратный маятник), удар о пол с отскоком и трение. Ничего не проигрывается «по таймеру». */
+  koSim(dt){
+    const body=this.koType==='body',sd=this.koSide||1,kind=this.koKind||'straight';
+    let p=this.kp;
+    if(!p||this.t<p.t-1e-3){
+      const hk=kind==='hook',up=kind==='upper',pw=.85+Math.random()*.3;
+      p=this.kp={t:0,c:0,vc:0,th:0,wth:body?0:(up?3.1:hk?1.5:2.5)*pw,ph:0,wph:body?0:sd*(hk?1.9:.45)*pw,ps:0,wps:body?0:sd*(hk?2.6:.5)*pw,
+        sl:0,vsl:body?.15:(hk?.7:1.15)*pw,h:0,vh:0,land:-1,hits:0,fold:0};}
+    const G=9.8/1.05,n=Math.max(1,Math.ceil(dt/(1/240))),h=dt/n;
+    for(let i=0;i<n;i++){p.t+=h;
+      // ноги «выключаются»: колени подламываются (пружина без опоры)
+      const ck=body?(p.t<.3?.5:1):1,w=body?7:11;p.vc+=(w*w*(ck-p.c)-2*w*p.vc)*h;p.c+=p.vc*h;
+      if(body){p.fold+=(1-p.fold)*(1-Math.exp(-h*9));
+        if(p.t>.25&&!p.land0){p.land0=1;p.wph=sd*1.25;}}   // корпус: держится за живот, потом валится набок
+      const ground=p.land>=0;
+      if(!body){ // наклон назад/вперёд: обратный маятник + опора о пол
+        p.wth+=(G*Math.sin(p.th)*(1-.35*p.c*0))*h;p.wth*=Math.exp(-h*(ground?6:.4));p.th+=p.wth*h;
+        if(p.th>=1.5){p.th=1.5;if(p.wth>0){const v=p.wth;p.wth=v>1.2?-v*.22:0;p.vh=Math.max(p.vh,v*.11);this.koImpact(v,p);}}
+        if(p.th<-.3){p.th=-.3;p.wth=Math.max(0,p.wth);}}
+      // крен вбок (тот же маятник, телом в сторону удара); для удара в корпус — это и есть падение
+      const PH=body?1.52:.5;
+      p.wph+=G*Math.sin(p.ph)*(body?1:ground?0:.35)*h;   /* лёжа на спине на бок уже не перекатывается */p.wph*=Math.exp(-h*(ground?6:.3));p.ph+=p.wph*h;
+      if(Math.abs(p.ph)>=PH){const s_=Math.sign(p.ph);p.ph=s_*PH;if(p.wph*s_>0){const v=Math.abs(p.wph);p.wph=v>1.2?-p.wph*.22:0;if(body){p.vh=Math.max(p.vh,v*.07);this.koImpact(v,p);}}}
+      // разворот и отъезд назад: инерция удара, гасится трением (на полу — сильно)
+      p.wps*=Math.exp(-h*(ground?7:1.6));p.ps+=p.wps*h;
+      p.vsl*=Math.exp(-h*(ground?7:1.2));p.sl+=p.vsl*h;
+      // отскок от пола
+      if(p.h>0||p.vh>0){p.vh-=9.8*h;p.h+=p.vh*h;if(p.h<=0){p.h=0;p.vh=p.vh<-.35?-p.vh*.3:0;}}}
+    const top=body?clamp(Math.abs(p.ph)/1.52,0,1):clamp(p.th/1.5,0,1);
+    this.kpK={buckle:clamp(p.c,0,1.1),topple:top,bounce:p.h,settle:p.land>=0?clamp((p.t-p.land)/.9,0,1):0,fold:p.fold};
+    return p;}
+  koImpact(v,p){ if(p.land<0)p.land=p.t;if(p.hits++)return;   // первое касание пола: тряска, пыль и звук — по силе удара о пол
+    if(this.cine)return;shake=Math.max(shake,clamp(v*.18,.25,.6));if(this.isP)vib([0,80]);burst(this.group.position.clone().setY(.3),Math.round(10+v*3),0xffffff);sfx.big();}
+  koK(){return this.kpK||koParts(this.t);}
   pose(dt){
     const r=this.root,tt=time+this.ph,st=this.state;
     this.kv.multiplyScalar(Math.max(0,1-dt*9));
@@ -2619,27 +2654,23 @@ dd(d.clone().multiplyScalar(.575).add(V(0,.02,0)),.35+srand()*.45,.042+srand()*.
     if(st==='stun'){rx+=.18;rz+=Math.sin(tt*5)*.14;py-=.08;}
     if(st==='ko'&&this.koType==='body'){
       // нокаут в корпус: хватается за живот, слегка сгибается и валится ПРЯМО НА БОК (вправо или влево), удерживая живот
-      const t=this.t,fold=easeOut(clamp(t/.3,0,1)),fall=Math.pow(clamp((t-.25)/.6,0,1),2.1),
-            bounce=t>.85?.06*Math.exp(-(t-.85)*10)*Math.abs(Math.sin((t-.85)*20)):0,th=-.55*fold,H0=1.12;
-      rx=th;rz=this.koSide*1.52*fall;ry=this.koSide*.1*fold;
+      const p=this.koSim(dt),fold=easeOut(clamp(p.fold,0,1)),fall=this.kpK.topple,bounce=p.h,th=-.55*fold,H0=1.12;
+      rx=th;rz=p.ph;ry=this.koSide*.1*fold+p.ps;
       py=(H0-H0*Math.cos(th))*-1-.1*fold+.5*fall+bounce;lunge=H0*Math.sin(th);
-      if(!this.koHit&&t>=.85){this.koHit=true;shake=Math.max(shake,.4);if(this.isP)vib([0,80]);burst(this.group.position.clone().setY(.3),14,0xffffff);sfx.big();}
       if(this.legs){const bk=.5*fold+.35*fall;this.legs[0].rotation.x=-th+.25+bk;this.legs[1].rotation.x=-th-.2+bk*.9;this.legs[0].position.y=1.12;this.legs[1].position.y=1.12;this.bodyG.position.y=0;this.knees[0].rotation.x=-(.5+1.0*fold+.4*fall);this.knees[1].rotation.x=-(.7+.9*fold+.4*fall);this.ankles[0].rotation.x=0;this.ankles[1].rotation.x=0;}
     }else if(st==='ko'){
-      const k=koParts(this.t),sd=this.koSide||1,sw=Math.sin(this.t*7)*.08*(1-k.topple);
-      const snap=this.t<.28?Math.sin(this.t/.28*Math.PI)*(1-this.t/.28*.4):0,hk_=this.koKind==='hook';   // резкий отброс корпуса по направлению удара
-      rx=-.12*k.buckle*(1-Math.min(1,k.topple*2))+1.5*k.topple-.05*k.bounce*8;          // сначала чуть вперёд (колени подкосились), затем назад
-      rz=sd*(.12*k.buckle+.22*k.topple)+sw+sd*(hk_?.3:.08)*snap;ry=sd*.45*k.topple+sd*(hk_?.35:.1)*snap;rx+=(hk_?.12:this.koKind==='upper'?.42:.3)*snap;                            // заваливается на бок и разворачивается
-      py=-.24*k.buckle*(1-k.topple)+.12*k.topple+k.bounce;lunge=-.35*k.topple;            // оседает, затем отъезжает назад при падении
+      const p=this.koSim(dt),k=this.kpK,sd=this.koSide||1;   // всё из физики: импульс удара → гравитация → пол
+      rx=-.12*Math.min(1,k.buckle)*(1-Math.min(1,k.topple*2))+p.th;          // колени подломились — корпус чуть вперёд, импульс и гравитация валят назад
+      rz=sd*.12*Math.min(1,k.buckle)+p.ph;ry=p.ps;
+      py=-.24*Math.min(1,k.buckle)*(1-k.topple)+.12*k.topple+k.bounce;lunge=-p.sl;
       if(this.legs){const kb=.95*k.buckle*(1-k.topple*.7);this.legs[0].rotation.x=.3+.25*k.buckle-.25*k.topple;this.legs[1].rotation.x=-.2+.15*k.buckle+.2*k.topple;
         this.legs[0].rotation.z=-.05-.18*k.settle*sd;this.legs[1].rotation.z=.05+.22*k.settle*sd;                                    // ноги расходятся
         this.knees[0].rotation.x=-kb;this.knees[1].rotation.x=-(kb*1.1+.1*k.settle);this.ankles[0].rotation.x=0;this.ankles[1].rotation.x=0;this.bodyG.position.y=0;this.legs[0].position.y=1.12;this.legs[1].position.y=1.12;}
-      if(!this.koHit&&this.t>=.84){this.koHit=true;shake=Math.max(shake,.5);if(this.isP)vib([0,80]);burst(this.group.position.clone().setY(.3),16,0xffffff);sfx.big();}
     }
     {const sm=this.sm||(this.sm={rx:0,ry:0,rz:0,py:0,lu:0}),kb=st==='ko'?1:1-Math.exp(-dt*(st==='punch'?90:22));
      sm.rx+=(rx-sm.rx)*kb;sm.ry+=(ry-sm.ry)*kb;sm.rz+=(rz-sm.rz)*kb;sm.py+=(py-sm.py)*kb;sm.lu+=(lunge-sm.lu)*kb;
      rx=sm.rx;ry=sm.ry;rz=sm.rz;py=sm.py;lunge=sm.lu;}
-    {let lx=LEGX;if(st==='ko')lx*=1-(this.koType==='body'?clamp((this.t-.25)/.6,0,1):koParts(this.t).topple);   // падая, точка вращения опускается к полу
+    {let lx=LEGX;if(st==='ko')lx*=1-this.koK().topple;   // падая, точка вращения опускается к полу
      r.rotation.set(rx,ry,rz);r.position.set(0,py+lx,-lunge);
      {const sm=this.sm;sm.wx=(sm.wx||0)+(wx-(sm.wx||0))*(1-Math.exp(-dt*14));r.position.x+=sm.wx;}}   // вес бойца перетекает плавно, с инерцией
     if(this.legs&&st!=='ko'){const a=st==='punch'?-(this.pry||0)*.62:0,c=Math.cos(a),sn=Math.sin(a);   // корпус крутится, а стопы остаются на полу: ноги поворачиваются обратно (бёдра — ~40% поворота плеч)
@@ -2647,7 +2678,7 @@ dd(d.clone().multiplyScalar(.575).add(V(0,.02,0)),.35+srand()*.45,.042+srand()*.
     this.spin=0;if(A&&(A.sp==='backfist'||A.sp==='spinEl')){const x=clamp(this.t/(A.wind+A.ext*(A.sp==='spinEl'?.9:.6)),0,1),u=A.sp==='spinEl'?x*x*(1.5-.5*x):smooth01(x);   /* крутящийся локоть: разворот ещё идёт в момент удара — локоть «прилетает» по ходу вращения */this.spin=-(A.side?1:-1)*Math.PI*2*u;r.rotation.y+=this.spin;}   // бэкфист с разворотом на 360°
     // head
     this.head.position.set(this.hP.x,2.58+this.hP.u,this.hP.z);
-    this.head.rotation.set(this.hk-this.hunch*.4+(st==='stun'?.25:0)+(st==='ko'?(this.koType==='body'?-.55*smooth01(this.t/.15):.25*smooth01(this.t/.15)+.7*koParts(this.t).topple-.5*koParts(this.t).bounce*5):0)-hi*.12-lo*.1-(tired?-.1:0)-(this.isP||st==='ko'?0:.1),this.hy-(this.isP||st==='ko'?0:STANCE_RY*.85),this.hs+(st==='stun'?Math.sin(tt*5)*.25:0)+(st==='ko'&&this.koType!=='body'?(this.koSide||1)*.5*koParts(this.t).topple:0));
+    this.head.rotation.set(this.hk-this.hunch*.4+(st==='stun'?.25:0)+(st==='ko'?(this.koType==='body'?-.55*smooth01(this.t/.15):.25*smooth01(this.t/.15)+.7*this.koK().topple-.5*this.koK().bounce*5-.06*(this.kp?this.kp.wth:0)):0)-hi*.12-lo*.1-(tired?-.1:0)-(this.isP||st==='ko'?0:.1),this.hy-(this.isP||st==='ko'?0:STANCE_RY*.85),this.hs+(st==='stun'?Math.sin(tt*5)*.25:0)+(st==='ko'&&this.koType!=='body'?(this.koSide||1)*.5*this.koK().topple:0));
     // flash on hit
     const fl=this.flash>0?this.flash*4:0;for(const m of this.flashMats)m.emissive.setRGB(fl*.7,fl*.65,fl*.55);
     // face expression
@@ -2729,7 +2760,7 @@ dd(d.clone().multiplyScalar(.575).add(V(0,.02,0)),.35+srand()*.45,.042+srand()*.
     }else if(st==='hurt'){for(const g of H){g.y-=.25;g.z+=.15;}}
     else if(st==='stun'){for(const g of H){g.y-=.65;g.z+=.1;}}
     else if(st==='ko'&&this.koType==='body'){H[0]=V(-.2,1.5,-.5);H[1]=V(.2,1.42,-.5);}   // обе руки к животу
-    else if(st==='ko'){const k=koParts(this.t);H[0]=V(-.85-.35*k.settle,1.55-.5*k.buckle-.35*k.topple,-.3+.5*k.topple);H[1]=V(.85+.35*k.settle,1.5-.5*k.buckle-.35*k.topple,-.3+.5*k.topple);}   // руки обмякают и раскидываются
+    else if(st==='ko'){const k=this.koK();H[0]=V(-.85-.35*k.settle,1.55-.5*k.buckle-.35*k.topple,-.3+.5*k.topple);H[1]=V(.85+.35*k.settle,1.5-.5*k.buckle-.35*k.topple,-.3+.5*k.topple);}   // руки обмякают и раскидываются
     if(this.isP&&this.shP)for(const q of this.shP)q.visible=true;
     if(A&&A.sp)this.spArms(A,H,poleT,lam,wp,ep);   // ★ особые удары: свои траектории рук
     if(this.lobby&&st==='idle')kk=this.lobbyAnim(H,poleT,dt);   // лобби: расслабленная анимация
@@ -2770,8 +2801,7 @@ dd(d.clone().multiplyScalar(.575).add(V(0,.02,0)),.35+srand()*.45,.042+srand()*.
     }
     let floorY=0,allowDown=st!=='ko';
     if(st==='ko'){const t=this.t;   // падая — тело в воздухе по-честному; после касания пола — лежит на полу с лёгким отскоком
-      if(this.koType==='body'){allowDown=t>.85;floorY=t>.85?.06*Math.exp(-(t-.85)*10)*Math.abs(Math.sin((t-.85)*20)):0;}
-      else{const k=koParts(t);allowDown=k.topple>=.99;floorY=k.bounce;}}
+      const k=this.koK();allowDown=this.kp?this.kp.land>=0:k.topple>=.99;floorY=k.bounce;}
     mn-=FY;   // уровень «пола» (в лобби боксёр стоит на крышке люка)
     if(st==='ko'&&allowDown){   // боец УПАЛ: на пол ложатся корпус, таз и голова — руки и ноги не подпирают тело, а сами опадают на пол
       const core=Math.min(meshMinY(this.torsoM,120),meshMinY(this.hipsM,80))-FY,need=core-floorY-.012;   // на пол ложатся спина и таз; голова подстраивается ниже
@@ -2957,7 +2987,7 @@ function startPhoneSeq(){
   rblack.style.transition='none';rblack.style.opacity='1';
   document.body.classList.add('phonerep');document.body.classList.remove('cine');
   const F=rec.frames,tt=rep.tt=new Float64Array(F.length);let s=0;for(let i=0;i<F.length;i++){s+=F[i].dt;tt[i]=s;}
-  rep.hitT=tt[rec.hit];rep.gt=Math.max(0,rep.hitT-1.75);rep.endT=Math.min(tt[F.length-1]-.06,rep.hitT+1.9);rep.i=0;rep.ie=0;
+  rep.hitT=tt[rec.hit];rep.gt=Math.max(0,rep.hitT-2.2);rep.endT=Math.min(tt[F.length-1]-.06,rep.hitT+2.25);rep.i=0;rep.ie=0;
   // место съёмки: зритель с телефоном в первом ряду, смотрящий на бой сбоку (видно и игрока, и соперника)
   const hf=F[rec.hit],pp=hf.P.pos,eb=0,ex=hf.E[eb],ez=hf.E[eb+2];
   rep.M.set((pp.x+ex)/2,0,(pp.z+ez)/2);
@@ -3085,7 +3115,7 @@ function repCam(rdt){
 function stepReplay(rdt){
   rep.t+=rdt;
   if(rep.phase==='black'){if(rep.t>=.5){rep.phase='play';rep.t=0;rblack.style.transition='opacity .18s';rblack.style.opacity='0';phui.classList.add('on');}repCam(rdt);return;}
-  const rel=rep.gt-rep.hitT,want=rel<-.4?1:rel<.75?.3:.6;   // замедление вокруг решающего удара
+  const want=1;   // повтор в оригинальной скорости — без замедлений и искажений
   rep.speed+=(want-rep.speed)*(1-Math.exp(-rdt*8));
   const step=rep.phase==='play'?rdt*rep.speed:rdt*.4;
   const prev=rep.gt;rep.gt=Math.min(rep.endT,rep.gt+step);
@@ -3230,7 +3260,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-12m';   // меняется с каждым обновлением игры
+const BUILD='2026-12-12n';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
@@ -4456,7 +4486,7 @@ function frame(now){
     const g=player.group;g.updateMatrixWorld(true);
     const eye=g.localToWorld(V(0,2.75+LEGX,.25+player.root.position.z*.5));
     const sh=shake*shake*3,mv=Math.min(1,Math.hypot(player.mvx,player.mvy));
-    let ko=0;if(player.state==='ko')ko=player.koType==='body'?Math.pow(clamp(player.t/.85,0,1),2):koFall(player.t).a;
+    let ko=0;if(player.state==='ko')ko=player.koK().topple;
     eye.addScaledVector(player.f,camPush);
     eye.y=eye.y*(1-ko)+.5*ko+Math.abs(Math.sin(player.stepPh))*.05*player.stepAmp-.05+(player.root.position.y-LEGX)*.6;
     camera.position.set(eye.x+rand(-1,1)*sh*.3,eye.y+rand(-1,1)*sh*.3,eye.z);
