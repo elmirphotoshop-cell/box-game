@@ -2983,7 +2983,7 @@ function startPhoneSeq(){
   if(rep.on||!repReady())return false;
   clearTimeout(window.__endT);window.__endT=setTimeout(()=>{stopReplay();endFight();},16000);   // страховка
   endCine(false);
-  rep.on=true;rep.lset=null;rep.phase='black';rep.t=0;rep.hitDone=false;rep.jolt=0;rep.speed=1;
+  rep.on=true;rep.lset=null;rep.lt=null;rep.vOff=null;rep.phase='black';rep.t=0;rep.hitDone=false;rep.jolt=0;rep.speed=1;
   rblack.style.transition='none';rblack.style.opacity='1';
   document.body.classList.add('phonerep');document.body.classList.remove('cine');
   const F=rec.frames,tt=rep.tt=new Float64Array(F.length);let s=0;for(let i=0;i<F.length;i++){s+=F[i].dt;tt[i]=s;}
@@ -3083,15 +3083,31 @@ function repPrepFix(){
   rep.fix={atk:A,pt:tg.pt,aim:tg.aim,tHit:hf.P.t,dT:Math.max(0,A.wind+A.ext-hf.P.t)};
   solveAim(cine.double,rep.fix,()=>{const fx=rep.fix;rep.fix=null;repSetDouble(hf,hf,0);rep.fix=fx;});
 }
-function repFist(){rep.off=fistOffset(cine.double,rep.fix);if(!rep.off&&!(rep.fix&&cine.double.atk===rep.fix.atk))repAlign(cine.double);}
-function repAlign(d){   /* повтор: каждый удар, который в бою ДОШЁЛ до цели, и в повторе касается головы/корпуса (у двойника другие пропорции рук) */
-  const A=d.atk,L=rep.lset||(rep.lset=new Set(rec.frames.map(f=>f.P.landed).filter(Boolean)));if(d.state!=='punch'||!A||!L.has(A)){d._al=null;return;}   /* заранее знаем, какие удары в бою дошли */
-  const t=d.t,e0=A.wind-.1,e1=A.wind+A.ext,w=t<e0?0:t<e1?smooth01((t-e0)/(e1-e0)):1-smooth01((t-e1)/(A.rec*1.2));if(w<=0)return;
+function repFist(){rep.off=0;const d=cine.double;if(rep.loser)repAlignVictim(d);else repAlign(d);}
+function repTouchShift(g,hc,Rt){   /* горизонтальный сдвиг, после которого точка g касается сферы (hc,Rt) — без ограничений по длине: касание обязательно */
+  const dy=hc.y-g.y,dh=V(hc.x-g.x,0,hc.z-g.z),L=dh.length(),r=Math.sqrt(Math.max(Rt*Rt-dy*dy,0))*.92;
+  return L>r&&L>1e-5?dh.multiplyScalar(1-r/L):V(0,0,0);}
+function repContactTimes(){   /* для каждого удара, дошедшего в бою, — момент касания (по времени удара) */
+  if(rep.lt)return rep.lt;const m=rep.lt=new Map();
+  for(const f of rec.frames){const A=f.P.landed;if(A&&!m.has(A))m.set(A,f.P.t);}
+  if(rep.fix&&!m.has(rep.fix.atk))m.set(rep.fix.atk,rep.fix.tHit);
+  return m;}
+function repAlign(d){   /* повтор: каждый удар, который в бою ДОШЁЛ до цели, в повторе обязательно касается головы/корпуса — точно в момент реакции соперника */
+  const A=d.atk,M=repContactTimes();if(d.state!=='punch'||!A||!M.has(A)){d._al=null;return;}
+  const tc=Math.max(M.get(A),A.wind*.5+.01),t=d.t,e0=Math.max(0,Math.min(A.wind-.1,tc-.18));
+  const w=t<e0?0:t<tc?smooth01((t-e0)/(tc-e0)):1-smooth01((t-tc)/(A.rec*1.2+.05));if(w<=0)return;
   let off;
-  if(t<=e1+.002){const m=A.target==='head'?enemy.head:enemy.torsoM;if(!m)return;const hc=m.getWorldPosition(V(0,0,0)),part=(A.sp==='elbow'||A.sp==='spinEl')?d.elP[A.side]:d.gloves[A.side],g=part.getWorldPosition(V(0,0,0));
-    const Rt=(A.target==='head'?.57:.5)*enemy.S+.22*d.S,dir=g.clone().sub(hc);const l=dir.length()||1;const err=hc.clone().addScaledVector(dir,Rt/l).sub(g);err.y=0;
-    if(l<Rt)err.set(0,0,0);if(err.length()>.6)err.setLength(.6);d._al={atk:A,off:err.clone()};off=err.multiplyScalar(w);}
+  if(t<=tc+.002){const m=A.target==='head'?enemy.head:enemy.torsoM;if(!m)return;const hc=m.getWorldPosition(V(0,0,0)),part=(A.sp==='elbow'||A.sp==='spinEl')?d.elP[A.side]:d.gloves[A.side],g=part.getWorldPosition(V(0,0,0));
+    const Rt=(A.target==='head'?.57:.5)*enemy.S+(A.sp==='elbow'||A.sp==='spinEl'?.14:.22)*d.S;
+    const err=repTouchShift(g,hc,Rt);d._al={atk:A,off:err.clone()};off=err.multiplyScalar(w);}
   else off=d._al&&d._al.atk===A?d._al.off.clone().multiplyScalar(w):V(0,0,0);
+  d.group.position.add(off);d.shadow.position.set(d.group.position.x,.03,d.group.position.z);d.group.updateMatrixWorld(true);}
+function repAlignVictim(d){   /* поражение: голова (двойника) игрока обязательно встречает перчатку соперника в момент удара */
+  const A=rec.eAtk;if(!A)return;const tr=rep.gt-rep.hitT,w=tr<-.18?0:tr<0?smooth01((tr+.18)/.18):1-smooth01(tr/.5);if(w<=0)return;
+  let off;
+  if(tr<=.002){const g=enemy.gloves[A.side].getWorldPosition(V(0,0,0)),m=A.target==='head'?d.head:d.torsoM,hc=m.getWorldPosition(V(0,0,0));
+    const Rt=(A.target==='head'?.57:.5)*d.S+.22*enemy.S,err=repTouchShift(g,hc,Rt).negate();rep.vOff=err.clone();off=err.multiplyScalar(w);}
+  else off=(rep.vOff||V(0,0,0)).clone().multiplyScalar(w);
   d.group.position.add(off);d.shadow.position.set(d.group.position.x,.03,d.group.position.z);d.group.updateMatrixWorld(true);}
 function repCam(rdt){
   const d=cine.double,e=enemy,tt=rep.gt-rep.hitT;
@@ -3260,7 +3276,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-12o';   // меняется с каждым обновлением игры
+const BUILD='2026-12-12p';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
