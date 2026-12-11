@@ -2005,7 +2005,7 @@ dd(d.clone().multiplyScalar(.575).add(V(0,.02,0)),.35+srand()*.45,.042+srand()*.
       const shP=new THREE.Group();shP.position.copy(this.shoulder[i]);r.add(shP);this.shP.push(shP);          // 1. ShoulderPivot
       shP.add(toon(sph(this.isP?.27:.19),sleeve));
       shP.add(limb(this.isP?.18:.13,this.isP?.24:.16,L1,1,1,sleeve));                                            //    плечевая кость/бицепс: вперёд от плеча
-      if(this.isP){const back=toon(new THREE.CylinderGeometry(.3,.3,1.6,12),sleeve);back.geometry.rotateX(Math.PI/2);back.geometry.translate(0,0,.8);shP.add(back);} // продолжение плеча за камеру
+      if(this.isP){const back=toon(new THREE.CylinderGeometry(.27,.27,.22,12),sleeve);back.geometry.rotateX(Math.PI/2);back.geometry.translate(0,0,.11);shP.add(back);} // продолжение плеча за камеру
       const elP=new THREE.Group();elP.position.set(0,0,-L1);shP.add(elP);this.elP.push(elP);                   // 2. ElbowPivot (на конце плеча)
       elP.add(toon(sph(this.isP?.21:.14),foreM));
       const fa=limb(this.isP?.13:.11,this.isP?.19:.14,L2,1.3,.85,foreM);elP.add(fa);                        //    предплечье: от локтя вперёд к запястью
@@ -2534,14 +2534,14 @@ dd(d.clone().multiplyScalar(.575).add(V(0,.02,0)),.35+srand()*.45,.042+srand()*.
     let p=this.kp;
     if(!p||this.t<p.t-1e-3){
       const hk=kind==='hook',up=kind==='upper',pw=.85+Math.random()*.3;
-      p=this.kp={t:0,c:0,vc:0,th:0,wth:body?0:(up?3.1:hk?1.5:2.5)*pw,ph:0,wph:body?0:sd*(hk?1.9:.45)*pw,ps:0,wps:body?0:sd*(hk?2.6:.5)*pw,
-        sl:0,vsl:body?.15:(hk?.7:1.15)*pw,h:0,vh:0,land:-1,hits:0,fold:0};}
-    const G=9.8/1.05,n=Math.max(1,Math.ceil(dt/(1/240))),h=dt/n;
+      p=this.kp={t:0,c:0,vc:0,th:0,wth:body?0:(up?1.55:hk?.85:1.25)*pw,ph:0,wph:body?0:sd*(hk?1.2:.3)*pw,ps:0,wps:body?0:sd*(hk?1.7:.35)*pw,
+        sl:0,vsl:body?.12:(hk?.5:.8)*pw,h:0,vh:0,land:-1,hits:0,fold:0};}
+    const G=8.2,n=Math.max(1,Math.ceil(dt/(1/240))),h=dt/n;
     for(let i=0;i<n;i++){p.t+=h;
       // ноги «выключаются»: колени подламываются (пружина без опоры)
-      const ck=body?(p.t<.3?.5:1):1,w=body?7:11;p.vc+=(w*w*(ck-p.c)-2*w*p.vc)*h;p.c+=p.vc*h;
+      const ck=body?(p.t<.4?.5:1):1,w=body?5.5:7;p.vc+=(w*w*(ck-p.c)-2*w*p.vc)*h;p.c+=p.vc*h;
       if(body){p.fold+=(1-p.fold)*(1-Math.exp(-h*9));
-        if(p.t>.25&&!p.land0){p.land0=1;p.wph=sd*1.25;}}   // корпус: держится за живот, потом валится набок
+        if(p.t>.35&&!p.land0){p.land0=1;p.wph=sd*.8;}}   // корпус: держится за живот, потом валится набок
       const ground=p.land>=0;
       if(!body){ // наклон назад/вперёд: обратный маятник + опора о пол
         p.wth+=(G*Math.sin(p.th)*(1-.35*p.c*0))*h;p.wth*=Math.exp(-h*(ground?6:.4));p.th+=p.wth*h;
@@ -3115,7 +3115,7 @@ function repCam(rdt){
 function stepReplay(rdt){
   rep.t+=rdt;
   if(rep.phase==='black'){if(rep.t>=.5){rep.phase='play';rep.t=0;rblack.style.transition='opacity .18s';rblack.style.opacity='0';phui.classList.add('on');}repCam(rdt);return;}
-  const want=1;   // повтор в оригинальной скорости — без замедлений и искажений
+  const rel=rep.gt-rep.hitT,want=rel<.12?1:.45;   // удар — в оригинальной скорости, падение после него — замедленно (слоу-мо телефона)
   rep.speed+=(want-rep.speed)*(1-Math.exp(-rdt*8));
   const step=rep.phase==='play'?rdt*rep.speed:rdt*.4;
   const prev=rep.gt;rep.gt=Math.min(rep.endT,rep.gt+step);
@@ -3260,7 +3260,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-12n';   // меняется с каждым обновлением игры
+const BUILD='2026-12-12o';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
