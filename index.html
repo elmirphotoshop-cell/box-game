@@ -442,10 +442,10 @@ body.lefty #blk .bb{left:calc((1 - var(--x,.09))*100%)}
 .sktile.on{border-color:#ffd23a;box-shadow:0 0 0 2px rgba(255,210,60,.35),0 0 16px rgba(255,190,50,.35)}
 .sktile .skimg{width:100%;aspect-ratio:205/250;border-radius:9px;overflow:hidden;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 35%,rgba(110,150,230,.45),rgba(10,18,44,.9))}
 .sktile .skimg img{width:100%;height:100%;object-fit:cover}
-.sktile.lock .skimg img{filter:grayscale(.85) brightness(.45)}
+.sktile.lock .skimg img{filter:brightness(.85)}.sktile.try{border-color:#5fd0ff!important;box-shadow:0 0 0 2px rgba(95,208,255,.35),0 0 16px rgba(95,208,255,.35)}
 .sktile b{font-size:12px;letter-spacing:.5px;margin-top:3px;line-height:1.1}.sktile small{font-size:10px;color:#cfe0ff;font-family:'Roboto Condensed',sans-serif}
 .sktag{position:absolute;top:10px;left:10px;font-style:normal;font-size:10px;font-weight:700;letter-spacing:1px;color:#120d04;background:#ffd23a;border-radius:6px;padding:2px 6px}
-.sklock{position:absolute;top:38%;left:50%;transform:translate(-50%,-50%);font-style:normal;font-size:13px;font-weight:700;color:#ffd23a;background:rgba(0,0,0,.6);border-radius:8px;padding:4px 8px;white-space:nowrap}
+.sklock{position:absolute;top:10px;right:10px;font-style:normal;font-size:13px;font-weight:700;color:#ffd23a;background:rgba(0,0,0,.6);border-radius:8px;padding:4px 8px;white-space:nowrap}
 .skload{width:26px;height:26px;border-radius:50%;border:3px solid rgba(255,255,255,.2);border-top-color:#fff;animation:mmspin .8s linear infinite}
 /* набор на бой */
 #kit{align-items:stretch;justify-content:flex-end;background:none;padding:max(10px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) 0}
@@ -1140,7 +1140,7 @@ const LEVELS=[
   {name:'Король Нокаут',hairStyle:'wavy',skin:0xffd9b8,hoodie:0x5a2a7a,pants:0x55505e,hair:0xe3cf86,beard:0xf0e2b0,shoes:0xffd23f}
 ];
 /* внешний вид игрока (настраивается в «Кастомизации», хранится в localStorage) */
-const HOODIES={money:{n:'Долларовый',c:0x1f9e4a,str:0xffd23a,excl:'mogul'},black:{n:'Чёрный',c:0x1b1c20,str:0xffffff},white:{n:'Белый',c:0xf1f1f4,str:0x8a8a96},gray:{n:'Серый',c:0x6a6c72,str:0xffffff},red:{n:'Красный',c:0xa3212c,str:0xffffff},
+const HOODIES={black:{n:'Чёрный',c:0x1b1c20,str:0xffffff},white:{n:'Белый',c:0xf1f1f4,str:0x8a8a96},gray:{n:'Серый',c:0x6a6c72,str:0xffffff},red:{n:'Красный',c:0xa3212c,str:0xffffff},
   navy:{n:'Тёмно-синий',c:0x1c2c56,str:0xffffff},green:{n:'Хаки',c:0x4a5a34,str:0xf0e8d0},yellow:{n:'Жёлтый',c:0xe0b020,str:0x222222},purple:{n:'Фиолетовый',c:0x55306e,str:0xffffff}};
 const GLOVE_COL={black:{n:'Чёрные',c:0x1c1c22},red:{n:'Красные',c:0xc9202c},blue:{n:'Синие',c:0x2459d6},white:{n:'Белые',c:0xf0f0f2},gold:{n:'Золотые',c:0xe0a800},green:{n:'Зелёные',c:0x1fa84a}};
 const GLOVE_ACC={orange:{n:'Оранжевая',c:0xff7a1f},white:{n:'Белая',c:0xf2f2f6},red:{n:'Красная',c:0xe0283a},cyan:{n:'Голубая',c:0x2ec4ff},black:{n:'Чёрная',c:0x15151a}};
@@ -1152,10 +1152,10 @@ const BEARDS={santa:{n:'Борода Санты',excl:'santa'},none:'Нет',stu
 const BROWS={normal:'Обычные',thick:'Густые',thin:'Тонкие',uni:'Сросшиеся'};
 const EYES={sky:{n:'Небесные',c:0x3ab4ff,excl:'storm|skeleton'},dark:{n:'Тёмные',c:0x151515},brown:{n:'Карие',c:0x5a3218},blue:{n:'Голубые',c:0x2f78d8},green:{n:'Зелёные',c:0x2f8a42},gray:{n:'Серые',c:0x6a7a88}};
 const FACEX={skull:{n:'Череп',excl:'skeleton'},none:'Нет',scar:'Шрам на брови',plaster:'Пластырь на носу',both:'Шрам и пластырь'};
-const TOPS={collar:{n:'Куртка-стойка',excl:'storm'},santa:{n:'Шуба Санты',excl:'santa'},ribs:{n:'Рёбра',excl:'skeleton'},chest:{n:'Голый торс',excl:'legend|iron'},hoodie:'Худи',hoodieUp:'Худи с капюшоном',track:'Олимпийка',tee:'Футболка',tank:'Майка',bare:'Торс с бинтами'};
-const PRINTS={dollar:{n:'Доллар',excl:'mogul'},none:'Нет',tag:'Граффити',num:'Номер 13',skull:'Череп',bolt:'Молния',text:'Свой текст'};
+const TOPS={collar:{n:'Куртка-стойка',excl:'storm'},santa:{n:'Шуба Санты',excl:'santa'},ribs:{n:'Рёбра',excl:'skeleton'},chest:'Голый торс',hoodie:'Худи',hoodieUp:'Худи с капюшоном',track:'Олимпийка',tee:'Футболка',tank:'Майка',bare:'Торс с бинтами'};
+const PRINTS={none:'Нет',tag:'Граффити',num:'Номер 13',skull:'Череп',bolt:'Молния',text:'Свой текст'};
 const BOTTOMS={cargo:'Карго',joggers:'Джоггеры',shorts:'Боксёрские шорты'};
-const BOTCOL={santaR:{n:'Красные «Санта»',c:0xb81c28,excl:'santa'},champW:{n:'Белые чемпионские',c:0xf4f4f4,band:0x111111,stripe:0x111111,excl:'legend'},ironB:{n:'Чёрные «Железные»',c:0x121214,band:0x121214,stripe:0x2a2a2e,nosocks:true,excl:'iron'},black:{n:'Чёрные',c:0x16161a},gray:{n:'Серые',c:0x55575e},navy:{n:'Синие',c:0x1e2a4a},olive:{n:'Хаки',c:0x4a5232},red:{n:'Красные',c:0x8e1d26},white:{n:'Белые',c:0xe8e8ea}};
+const BOTCOL={santaR:{n:'Красные «Санта»',c:0xb81c28,excl:'santa'},champW:{n:'Белые чемпионские',c:0xf4f4f4,band:0x111111,stripe:0x111111},ironB:{n:'Чёрные «Железные»',c:0x121214,band:0x121214,stripe:0x2a2a2e,nosocks:true},black:{n:'Чёрные',c:0x16161a},gray:{n:'Серые',c:0x55575e},navy:{n:'Синие',c:0x1e2a4a},olive:{n:'Хаки',c:0x4a5232},red:{n:'Красные',c:0x8e1d26},white:{n:'Белые',c:0xe8e8ea}};
 const SHOES={sneakers:'Кроссовки',hightops:'Кеды',boxing:'Боксёрки'};
 const SHOECOL={white:{n:'Белые',c:0xffffff},black:{n:'Чёрные',c:0x222228},red:{n:'Красные',c:0xc22432},blue:{n:'Синие',c:0x2a5ad6},yellow:{n:'Жёлтые',c:0xf0c020}};
 const LACECOL={auto:{n:'Авто',c:-1},white:{n:'Белые',c:0xf4f4f4},black:{n:'Чёрные',c:0x1a1a1e},red:{n:'Красные',c:0xe0283a},yellow:{n:'Жёлтые',c:0xffd23a}};
@@ -1178,14 +1178,11 @@ function cleanLook(l,all){const o=Object.assign({},LOOK_DEF);if(l&&typeof l==='o
 const LEAGUES=[{n:'БРОНЗА',min:0,c:'#c47a3a',c2:'#6e3c14'},{n:'СЕРЕБРО',min:300,c:'#cfd6e0',c2:'#6a7484'},{n:'ЗОЛОТО',min:800,c:'#ffcf3a',c2:'#a06a00'},
   {n:'ПЛАТИНА',min:1500,c:'#7fe6d8',c2:'#1f7a74'},{n:'АЛМАЗ',min:2500,c:'#8fc8ff',c2:'#2a5fc8'},{n:'ЧЕМПИОН',min:4000,c:'#ff5a8a',c2:'#8a1a3e'}];
 const leagueOf=tr=>{let i=0;for(let k=0;k<LEAGUES.length;k++)if(tr>=LEAGUES[k].min)i=k;return i;};
-const ROAD=[{tr:50,type:'buff',id:'fastStart'},{tr:100,type:'skin',id:'legend'},{tr:150,type:'skin',id:'santa'},{tr:175,type:'buff',id:'steelGuard'},{tr:250,type:'skin',id:'iron'},{tr:300,type:'skin',id:'mogul'},{tr:325,type:'buff',id:'ironWill'},{tr:400,type:'skin',id:'storm'},{tr:450,type:'skin',id:'skeleton'},{tr:475,type:'gold',n:300},{tr:550,type:'dia',n:10},{tr:625,type:'buff',id:'adrenaline'},{tr:700,type:'gold',n:500},
+const ROAD=[{tr:50,type:'buff',id:'fastStart'},{tr:100,type:'gold',n:150},{tr:150,type:'skin',id:'santa'},{tr:175,type:'buff',id:'steelGuard'},{tr:250,type:'gold',n:250},{tr:300,type:'dia',n:5},{tr:325,type:'buff',id:'ironWill'},{tr:400,type:'skin',id:'storm'},{tr:450,type:'skin',id:'skeleton'},{tr:475,type:'gold',n:300},{tr:550,type:'dia',n:10},{tr:625,type:'buff',id:'adrenaline'},{tr:700,type:'gold',n:500},
   {tr:850,type:'dia',n:15},{tr:900,type:'buff',id:'secondWind'},{tr:1000,type:'gold',n:800},{tr:1250,type:'dia',n:25},{tr:1500,type:'gold',n:1200},{tr:2000,type:'dia',n:40},{tr:2500,type:'gold',n:2000}];
 const SKINS_DEF={
-  legend:{n:'Легенда',d:'Белые чемпионские трусы, белые боксёрки, красные перчатки',look:{skin:'brown',hair:'buzz',hairCol:'black',beard:'none',brows:'normal',eyes:'brown',face:'none',top:'chest',hoodie:'white',print:'none',bottom:'shorts',botCol:'champW',shoe:'boxing',shoeCol:'white',laces:'black',head:'none',mg:'no',chain:'no',glasses:'no',wraps:'none',glove:'red',acc:'white',gpat:'plain',gcuff:'same',glace:'white'}},
   storm:{n:'Белый шторм',d:'Белые волосы торчком, небесные глаза, чёрная куртка-стойка, белый низ',look:{skin:'fair',hair:'spiky',hairCol:'snow',beard:'none',brows:'thin',eyes:'sky',face:'none',top:'collar',hoodie:'black',print:'none',bottom:'joggers',botCol:'white',shoe:'sneakers',shoeCol:'black',laces:'white',head:'none',mg:'no',chain:'no',glasses:'no',wraps:'none',glove:'white',acc:'black',gpat:'plain',gcuff:'black',glace:'none'}},
-  iron:{n:'Железный кулак',d:'Всё чёрное, боксёрки на босу ногу, короткая стрижка',look:{skin:'dark',hair:'buzz',hairCol:'black',beard:'none',brows:'thick',eyes:'dark',face:'none',top:'chest',hoodie:'black',print:'none',bottom:'shorts',botCol:'ironB',shoe:'boxing',shoeCol:'black',laces:'black',head:'none',mg:'no',chain:'no',glasses:'no',wraps:'none',glove:'black',acc:'black',gpat:'plain',gcuff:'same',glace:'none'}},
   santa:{n:'Санта',d:'Красная шуба с белым мехом, колпак с помпоном и пышная белая борода',look:{skin:'light',hair:'wavy',hairCol:'snow',beard:'santa',brows:'thick',eyes:'blue',face:'none',top:'santa',hoodie:'red',print:'none',bottom:'cargo',botCol:'santaR',shoe:'boxing',shoeCol:'black',laces:'black',head:'santa',accCol:'red',mg:'no',chain:'no',glasses:'no',wraps:'none',glove:'white',acc:'red',gpat:'plain',gcuff:'red',glace:'none'}},
-  mogul:{n:'Миллионер',d:'Зелёное худи с долларом, золотая цепь, тёмные очки и золотые перчатки',look:{skin:'tan',hair:'wavy',hairCol:'brown',beard:'stubble',brows:'normal',eyes:'brown',face:'none',top:'hoodie',hoodie:'money',print:'dollar',bottom:'joggers',botCol:'black',shoe:'sneakers',shoeCol:'white',laces:'auto',head:'cap',accCol:'black',mg:'no',chain:'yes',glasses:'yes',wraps:'none',glove:'gold',acc:'black',gpat:'plain',gcuff:'black',glace:'none'}},
   skeleton:{n:'Скелет',d:'Кости вместо тела, череп со светящимися глазами',look:{skin:'bone',hair:'bald',hairCol:'black',beard:'none',brows:'normal',eyes:'sky',face:'skull',top:'ribs',hoodie:'black',print:'none',bottom:'shorts',botCol:'black',shoe:'boxing',shoeCol:'black',laces:'white',head:'none',mg:'no',chain:'no',glasses:'no',wraps:'none',glove:'black',acc:'white',gpat:'plain',gcuff:'white',glace:'none'}}};
 /* редкие баффы: открываются на дороге фистов, до 3 штук в набор на бой */
 const SPECIALS={backfist:{tg:'head',n:'Бэкфист',d:'Быстрый удар тыльной стороной кулака наотмашь'},elbow:{tg:'head',n:'Локоть',d:'Мощный удар локтем вблизи. Короткая дистанция'},
@@ -2896,7 +2893,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-10a';   // меняется с каждым обновлением игры
+const BUILD='2026-12-11a';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
@@ -3539,9 +3536,10 @@ function drawBg(t,dark){
   bgTex.needsUpdate=true;
 }
 let preview=null,pv={yaw:Math.PI-.32,vel:0,drag:false,auto:true,camX:0};
+let pvTry=null;   /* примерка закрытого скина: только на превью, не надевается */
 function buildPreview(){
   if(preview){custScene.remove(preview.group);custScene.remove(preview.shadow);}
-  preview=new Fighter(playerCfg(),false,V(0,0,0),1.0);
+  preview=new Fighter(pvTry&&appScr==='cust'?playerCfg(cleanLook(SKINS_DEF[pvTry].look,true),true):playerCfg(),false,V(0,0,0),1.0);
   custScene.add(preview.group);custScene.add(preview.shadow);preview.shadow.visible=false;
   preview.opp={pos:V(0,0,-2)};preview.state='idle';preview.floorY=.09;preview.lobby=true;
   preview.group.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});   // тени от плафона: голова и руки затеняют корпус, силуэт падает на люк
@@ -3828,9 +3826,9 @@ function skinThumb(lookObj){
 }
 function buildSkinsTab(host){
   const grid=document.createElement('div');grid.className='skgrid';host.appendChild(grid);
-  const mk=(id,name,desc,lookObj,locked,need)=>{const b=document.createElement('button');b.className='sktile'+(PROG.outfit===id?' on':'')+(locked?' lock':'');
+  const mk=(id,name,desc,lookObj,locked,need)=>{const b=document.createElement('button');b.className='sktile'+(PROG.outfit===id&&!pvTry?' on':'')+(locked?' lock':'')+(pvTry===id?' try':'');
     b.innerHTML='<div class="skimg"><span class="skload"></span></div><b>'+name+'</b><small>'+desc+'</small>'+(PROG.outfit===id?'<i class="sktag">НАДЕТ</i>':'')+(locked?'<i class="sklock">🔒 '+need+'</i>':'');
-    b.addEventListener('click',()=>{sfx.tap();if(locked){popText('Открывается на дороге фистов: '+need+' фистов',null,'#ffd23a',22,true);return;}equipOutfit(id);});grid.appendChild(b);
+    b.addEventListener('click',()=>{sfx.tap();if(locked){pvTry=pvTry===id?null:id;buildSwatches();buildPreview();if(pvTry)popText('Открывается на дороге фистов: '+need+' фистов',null,'#ffd23a',22,true);return;}pvTry=null;if(id===PROG.outfit){buildSwatches();buildPreview();}else equipOutfit(id);});grid.appendChild(b);
     setTimeout(()=>{const url=skinThumb(lookObj),box=b.querySelector('.skimg');if(box&&url)box.innerHTML='<img src="'+url+'" alt="">';},30);};   // превью рисуются по очереди — интерфейс не замирает
   let custom=look;if(PROG.outfit!=='custom'){try{custom=cleanLook(JSON.parse(localStorage.getItem('bb_look_custom')||'null'));}catch(_){custom=cleanLook(null);}}
   mk('custom','Свой образ','Собран во вкладках',custom,false);
@@ -3902,10 +3900,10 @@ function showReward(rw){
 function startFromLobby(){startRanked();}
 $('mStart').addEventListener('click',startFromLobby);
 
-function openCust(skins){$('cust').classList.toggle('skmode',skins);$('custH').textContent=skins?'СКИНЫ':'КАСТОМИЗАЦИЯ';if(skins)custTab='skins';else if(custTab==='skins')custTab='look';$('custBody').scrollTop=0;buildSwatches();buildPreview();showScr('cust');}
+function openCust(skins){pvTry=null;$('cust').classList.toggle('skmode',skins);$('custH').textContent=skins?'СКИНЫ':'КАСТОМИЗАЦИЯ';if(skins)custTab='skins';else if(custTab==='skins')custTab='look';$('custBody').scrollTop=0;buildSwatches();buildPreview();showScr('cust');}
 $('mCust').addEventListener('click',()=>{initAudio();sfx.tap();vib(8);openCust(false);});
 $('mSkins').addEventListener('click',()=>{initAudio();sfx.tap();vib(8);openCust(true);});
-$('cBack').addEventListener('click',()=>{initAudio();sfx.tap();showScr('main');buildPreview();});
+$('cBack').addEventListener('click',()=>{initAudio();sfx.tap();pvTry=null;showScr('main');buildPreview();});
 $('ovM').addEventListener('click',()=>{sfx.tap();netClose();showScr('main');});
 $('mGear').addEventListener('click',()=>{initAudio();sfx.tap();vib(8);showScr('set');});
 $('ctlDone').addEventListener('click',()=>{sfx.tap();saveCtl();applyAllCtl();showScr('set');});
