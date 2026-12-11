@@ -2417,9 +2417,11 @@ dd(d.clone().multiplyScalar(.575).add(V(0,.02,0)),.35+srand()*.45,.042+srand()*.
       const wind=V(-sg*.12,P?2.35:2.4,P?-.75:-.55),end=this.toSkin(reach.clone().add(V(sg*.38,0,.18)),'head'),ctl=V(sg*.05,2.55,(wind.z+end.z)/2-.35);
       if(lam<=1)H[i].copy(guard(i).lerp(wind,lam));else{const u=Math.min(1,ep),a=1-u;H[i].copy(wind).multiplyScalar(a*a).addScaledVector(ctl,2*a*u).addScaledVector(end,u*u);}
       poleT[i].set(sg*.6,.4,.3);H[o].copy(guard(o));this.pron[i]=this.pron[i]*.6+(-60)*.4*ep;return;}
-    const feintArm=(k,F)=>{   // ложный джеб в корпус: рука коротко «показывает» удар вниз и сразу возвращается (до цели не долетает)
-      const u=clamp(this.t/F,0,1),f=u<.42?smooth01(u/.42):1-smooth01((u-.42)/.58),sk=k?1:-1,bt=this.root.worldToLocal(this.opp.faceWorld('body'));
-      H[k].copy(guard(k)).lerp(V(bt.x*.5+sk*.06,bt.y+.1,bt.z*.55),.62*f);poleT[k].set(sk*.25,-1,.2);this.pron[k]=this.pron[k]*.7+60*.3*f;};
+    const feintArm=(k,F)=>{   // финт: только начальная стадия джеба в корпус — взвод вниз-назад и короткий старт выброса, потом рука возвращается в защиту
+      const u=clamp(this.t/F,0,1),sk=k?1:-1,g0=guard(k),bt=this.root.worldToLocal(this.opp.faceWorld('body')),wd=PUNCH_ANIM.straight_body.wind,ws=PUNCH_ANIM.windScale.jab;
+      const W=g0.clone().add(V(sk*wd[0]*ws,wd[1]*ws,wd[2]*ws)),X=W.clone().lerp(bt,.22);   // поза замаха джеба в корпус и самое начало выброса (≈20% пути)
+      const p=u<.45?g0.clone().lerp(W,smooth01(u/.45)):u<.68?W.clone().lerp(X,smooth01((u-.45)/.23)):X.clone().lerp(g0,smooth01((u-.68)/.32));
+      H[k].copy(p);poleT[k].set(sk*.2,-1,.3);this.pron[k]=this.pron[k]*.7+(u>.45&&u<.8?40:0)*.3;};
     if(A.sp==='overhand'||A.sp==='fjOver'){   // оверхенд: кулак взводится вверх-назад и падает на голову по дуге СВЕРХУ через защиту
       const wind=guard(i).add(V(sg*.4,.62,P?.16:.36)),end=this.toSkin(reach.clone().add(V(sg*.12,.32,.1)),'head'),ctl=V((wind.x+end.x)/2+sg*.18,Math.max(wind.y,end.y)+.55,(wind.z+end.z)/2-.05);   // кулак высоко над плечом → петля над защитой → вниз на голову
       let h;if(lam<=1)h=guard(i).lerp(wind,lam);else{const u=Math.min(1,ep),a=1-u;h=wind.clone().multiplyScalar(a*a).addScaledVector(ctl,2*a*u).addScaledVector(end,u*u);}
@@ -2432,7 +2434,7 @@ dd(d.clone().multiplyScalar(.575).add(V(0,.02,0)),.35+srand()*.45,.042+srand()*.
     if(A.sp==='elbow'||A.sp==='spinEl'){   // ЛОКОТЬ: бьёт сам локоть — сустав ставится в точку на лице соперника, предплечье сложено поперёк перед своим лицом, кулак у подбородка
       const S=this.shoulder[i],L1=this.L1,L2=this.L2,spin=A.sp==='spinEl';
       const Et=this.toSkin(reach.clone(),'head',.16);let d=Et.clone().sub(S);if(d.length()>L1*.98)d.setLength(L1*.98);const Ehit=S.clone().add(d);   // куда должен прийти локоть
-      const Ew=S.clone().add(V(sg*(spin?.35:1),spin?-.25:.15,spin?.25:-.1).normalize().multiplyScalar(L1*.98));   // взвод: локоть отведён в сторону (у крутящегося — прижат вниз)
+      const Ew=S.clone().add(V(spin?-sg*.9:sg,spin?.05:.15,spin?-.35:-.1).normalize().multiplyScalar(L1*.98));   // взвод: боковой — локоть снаружи; крутящийся — локоть с ДРУГОЙ стороны (правый летит слева направо)   // взвод: локоть отведён в сторону (у крутящегося — прижат вниз)
       const u=lam<=1?0:smooth01(Math.min(1,ep));let E=Ew.clone().lerp(Ehit,u).sub(S).setLength(L1*.98).add(S);   // дуга: локоть описывает горизонтальный мах к лицу
       const fW=V(-sg*.55,.2,.8).normalize(),fH=V(-sg,.08,.42).normalize(),f=fW.clone().lerp(fH,u).normalize();   // предплечье: в замахе кулак у плеча, в ударе — поперёк лица
       const hand=E.clone().addScaledVector(f,L2+.22),hs=lam<=1?guard(i).lerp(hand,lam):hand;
@@ -2595,6 +2597,7 @@ dd(d.clone().multiplyScalar(.575).add(V(0,.02,0)),.35+srand()*.45,.042+srand()*.
       const cf=PUNCH_ANIM[A.kind+'_'+A.target];
       py-=cf.crouch*am*(wp+ep*.6);rx-=cf.crouch*.4*am*(wp+ep*.6);                    // присед под удар в корпус / апперкот
       if(A.target==='head'&&A.kind!=='upper'){py+=.06*wp;rx+=.05*wp;}
+      if(A.target==='body'){const b=wp+ep*.8;rz-=sgA*.11*b;rx+=.07*b;py-=.05*b;}   // удар в корпус: мини-наклон к бьющей руке и вниз — отличается от удара в голову
     }
     py-=this.hunch*.18+this.drop;rx-=this.hunch*.85;rx+=this.rock*.5;ry+=this.twist;py+=this.lift;
     rz+=Math.sin(tt*16)*this.wob;ry+=Math.sin(tt*13)*this.wob*.6;
@@ -2633,7 +2636,7 @@ dd(d.clone().multiplyScalar(.575).add(V(0,.02,0)),.35+srand()*.45,.042+srand()*.
      rx=sm.rx;ry=sm.ry;rz=sm.rz;py=sm.py;lunge=sm.lu;}
     {let lx=LEGX;if(st==='ko')lx*=1-(this.koType==='body'?clamp((this.t-.25)/.6,0,1):koParts(this.t).topple);   // падая, точка вращения опускается к полу
      r.rotation.set(rx,ry,rz);r.position.set(0,py+lx,-lunge);}
-    this.spin=0;if(A&&(A.sp==='backfist'||A.sp==='spinEl')){const u=smooth01(this.t/(A.wind+A.ext*(A.sp==='spinEl'?.3:.6)));this.spin=-(A.side?1:-1)*Math.PI*2*u;r.rotation.y+=this.spin;}   // бэкфист с разворотом на 360°
+    this.spin=0;if(A&&(A.sp==='backfist'||A.sp==='spinEl')){const x=clamp(this.t/(A.wind+A.ext*(A.sp==='spinEl'?.9:.6)),0,1),u=A.sp==='spinEl'?x*x*(1.5-.5*x):smooth01(x);   /* крутящийся локоть: разворот ещё идёт в момент удара — локоть «прилетает» по ходу вращения */this.spin=-(A.side?1:-1)*Math.PI*2*u;r.rotation.y+=this.spin;}   // бэкфист с разворотом на 360°
     // head
     this.head.position.set(this.hP.x,2.58+this.hP.u,this.hP.z);
     this.head.rotation.set(this.hk-this.hunch*.4+(st==='stun'?.25:0)+(st==='ko'?(this.koType==='body'?-.55*smooth01(this.t/.15):.25*smooth01(this.t/.15)+.7*koParts(this.t).topple-.5*koParts(this.t).bounce*5):0)-hi*.12-lo*.1-(tired?-.1:0)-(this.isP||st==='ko'?0:.1),this.hy-(this.isP||st==='ko'?0:STANCE_RY*.85),this.hs+(st==='stun'?Math.sin(tt*5)*.25:0)+(st==='ko'&&this.koType!=='body'?(this.koSide||1)*.5*koParts(this.t).topple:0));
@@ -3210,7 +3213,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-12j';   // меняется с каждым обновлением игры
+const BUILD='2026-12-12k';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
@@ -4444,9 +4447,11 @@ function frame(now){
     camera.lookAt(enemy.pos.x,2.05+LEGX*.97+ko*4,enemy.pos.z);
     if(player.spin)camera.rotateY(player.spin);   // крутящийся бэкфист: камера поворачивается вместе с бойцом
     {const sw=player.sway||0;camera.translateX(sw*.11);camera.rotateZ(-sw*.05);camera.rotateX(-Math.abs(sw)*.03);camera.rotateY(-sw*.02);}   // небольшая тряска в сторону бьющей руки
-    if(player.state==='punch'&&player.atk&&player.atk.sp==='kick'){const A=player.atk,lm=punchLambda(A,player.t),sg=A.side?1:-1,c=smooth01(Math.min(1,lm)),e=smooth01(clamp(lm-1,0,1)),hi=A.hi?1:0;
-      camera.translateX(-sg*(.36*c+.24*e));camera.translateY(-.24*c);   // голова уходит в сторону от бьющей ноги
-      camera.rotateZ(sg*Math.min(.62,(.3+.12*hi)*c+(.2+.12*hi)*e));camera.rotateX((.05+.04*hi)*c);camera.rotateY(sg*.12*e);}   // крен в 4 раза сильнее (до ~35°), взгляд остаётся на сопернике   // наклон в 4 раза сильнее (крен ~25–40°)   // и наклоняется — горизонт заваливается, как в жизни
+    if(player.state==='punch'&&player.atk){const A=player.atk,lm=punchLambda(A,player.t),sg=A.side?1:-1,k=smooth01(clamp(lm/2,0,1));   // k: 0 → замах 0.5 → контакт 1 → возврат 0
+      if(A.sp==='overhand'||A.sp==='fjOver'){const o=A.feint&&player.t<A.feint?0:k;   // оверхенд: голова ныряет в сторону от бьющей руки и вниз, взгляд опускается — кулак падает сверху
+        camera.translateX(-sg*.16*o);camera.translateY(-.17*o);camera.rotateX(-.13*o);camera.rotateZ(sg*.11*o);}
+      else if(A.target==='body'){camera.translateX(-sg*.05*k);camera.translateY(-.15*k);camera.rotateX(-.08*k);camera.rotateZ(-sg*.05*k);}   // удар в корпус: мини-наклон вниз и к бьющей руке
+      if(A.feint&&player.t<A.feint+.06){const u=clamp(player.t/A.feint,0,1),f=Math.sin(Math.PI*u);camera.translateY(-.1*f);camera.rotateX(-.05*f);}}   // финт: короткий нырок, как начало джеба в корпус
     camera.rotateX(clamp(player.hk,-1,1.4)*.3-player.hunch*.2+player.rock*.15);camera.rotateY(clamp(player.hy,-1.5,1.5)*.2);camera.rotateZ(Math.sin(player.stepPh||0)*.014*(player.stepAmp||0)-player.mvx*.04+player.hs*.12+(ko?ko*.5:0)-player.camRoll*.05);
     if(quake.t<.3){quake.t+=rdt;const f=quake.a*Math.exp(-quake.t*10);
       camera.rotateZ(Math.sin(quake.t*80)*f*.12*Math.PI/180);camera.rotateX(Math.sin(quake.t*95+1)*f*.1*Math.PI/180);camera.rotateY(Math.cos(quake.t*70)*f*.1*Math.PI/180);
