@@ -2423,7 +2423,7 @@ dd(d.clone().multiplyScalar(.575).add(V(0,.02,0)),.35+srand()*.45,.042+srand()*.
           const touch=!this.cine&&this.touchTarget();   // попадание — в момент реального касания перчатки с головой/корпусом (или в конце выброса)
           if(touch||t>=A.wind+A.ext+.07){this.hit=true;this._touched=touch;this.landed=touch?A:null;this.swayK=(this.swayK||0)+(A.side?1:-1)*.5;
             this.contactHold(t);this.resolve();this._touched=false;if(this.state!=='punch')break;}}
-        if(A.sp==='dblBack'&&!A.second&&t>=A.wind+A.ext+.04){this.punch(A.move.replace('dblBack','dbl2'),A.target,true);break;}   /* двойной бэкфист: сразу второй разворот и второй удар */
+        if(A.sp==='dblBack'&&!A.second&&t>=A.wind+A.ext+.04){this.punch(A.side?'dbl2L':'dbl2R',A.target,true);break;}   /* второй разворот — в обратную сторону и ДРУГОЙ рукой: правый → левый */   /* двойной бэкфист: сразу второй разворот и второй удар */
         // окно комбо-отмены: через 75 мс после начала recovery
         if(t>=A.wind+A.ext+.075&&t<end){
           if(this.queue.length){const n=this.queue[0];if(this.canPunch(n.move,n.target)){this.queue.shift();this.punch(n.move,n.target);break;}else this.queue=[];}
@@ -2519,7 +2519,16 @@ dd(d.clone().multiplyScalar(.575).add(V(0,.02,0)),.35+srand()*.45,.042+srand()*.
       const fW=V(-sg*.55,.2,.8).normalize(),fH=V(-sg,.08,.42).normalize(),f=fW.clone().lerp(fH,u).normalize();   // предплечье: в замахе кулак у плеча, в ударе — поперёк лица
       const hand=E.clone().addScaledVector(f,L2+.22),hs=lam<=1?guard(i).lerp(hand,lam):hand;
       H[i].copy(hs);poleT[i].copy(E).sub(S).normalize();this.pron[i]=this.pron[i]*.6+(-80)*.4*u;H[o].copy(guard(o));return;}
-    if(A.sp==='upEl'||A.sp==='downEl'){   // ЛОКОТЬ СНИЗУ ВВЕРХ / СВЕРХУ ВНИЗ: бьёт сам локоть, кулак прижат к себе (у уха / у груди)
+    if(A.sp==='downEl'){   // ЛОКОТЬ СВЕРХУ ВНИЗ (12–6): локоть поднимается высоко, кисть вверх ладонью к небу, затем локоть рубит вертикально вниз и проходит по лицу
+      const S=this.shoulder[i],L1=this.L1,L2=this.L2,R=L1*.98,cl=v=>{const d=v.clone().sub(S);if(d.length()>R)d.setLength(R);return S.clone().add(d);};
+      const Etop=cl(this.toSkin(reach.clone().add(V(0,.3,0)),'head',.16)),Elow=cl(this.toSkin(reach.clone().add(V(0,-.12,0)),'head',.16));   // лоб → подбородок
+      const Ew=S.clone().add(V(-sg*.05,1,-.12).normalize().multiplyScalar(R));   // взвод: локоть над головой, чуть впереди
+      const u=lam<=1?0:Math.min(1,ep),k1=smooth01(clamp(u/.65,0,1)),k2=smooth01(clamp((u-.65)/.35,0,1));
+      const E=(u<.65?Ew.clone().lerp(Etop,k1):Etop.clone().lerp(Elow,k2)).sub(S).setLength(R).add(S);
+      const fW=V(sg*.05,1,.12).normalize(),fH=V(-sg*.08,.75,.6).normalize(),f=fW.clone().lerp(fH,smooth01(u)).normalize();   // предплечье вверх (кисть над локтем), в ударе кисть уходит за голову
+      const hand=E.clone().addScaledVector(f,L2+.22),hs=lam<=1?guard(i).lerp(hand,smooth01(lam)):hand;
+      H[i].copy(hs);poleT[i].copy(E).sub(S).normalize();this.pron[i]=this.pron[i]*.6+90*.4;H[o].copy(guard(o));return;}   // ладонь вверх
+    if(A.sp==='upEl'){   // ЛОКОТЬ СНИЗУ ВВЕРХ / СВЕРХУ ВНИЗ: бьёт сам локоть, кулак прижат к себе (у уха / у груди)
       const S=this.shoulder[i],L1=this.L1,L2=this.L2,up=A.sp==='upEl';
       const Et=this.toSkin(reach.clone().add(V(0,up?-.22:.24,0)),'head',.16);let d=Et.clone().sub(S);if(d.length()>L1*.98)d.setLength(L1*.98);const Ehit=S.clone().add(d);
       const Ew=S.clone().add((up?V(sg*.3,-.9,.2):V(sg*.25,.95,.25)).normalize().multiplyScalar(L1*.98));   // взвод: локоть внизу у бедра / высоко над плечом
@@ -3391,7 +3400,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-13d';   // меняется с каждым обновлением игры
+const BUILD='2026-12-13e';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
