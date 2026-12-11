@@ -2884,7 +2884,7 @@ function startCine(att){
   enemy.holdGuard=0;enemy.wantBlock=null;enemy.buf=null;enemy.queue=[];enemy.mvx=enemy.mvy=0;
   for(const f of[d,enemy])f.group.traverse(o=>{o.frustumCulled=false;});   // в катсцене бойцов не отсекает по пирамиде видимости
   d.state='punch';d.atk=att.atk;d.t=att.t;d.hit=true;d.aim=att.aim.clone();d.aimPos=att.aimPos.clone();   // двойник повторяет уже нанесённый удар с момента контакта
-  cine.fix=null;
+  cine.fix=null;cine.st=null;
   try{const A=att.atk,f=player.f.clone(),tg=hitTarget(A,player.pos,f,enemy);   // кулак двойника — точно в голову/корпус соперника в момент контакта
     const fx={atk:A,pt:tg.pt,aim:tg.aim};
     solveAim(d,fx,()=>{d.pos.copy(player.pos);d.f.copy(f);d.dist=player.dist;d.group.rotation.y=Math.atan2(-f.x,-f.z);});
@@ -3084,31 +3084,55 @@ function repPrepFix(){
   solveAim(cine.double,rep.fix,()=>{const fx=rep.fix;rep.fix=null;repSetDouble(hf,hf,0);rep.fix=fx;});
 }
 function repFist(){rep.off=0;const d=cine.double;if(rep.loser)repAlignVictim(d);else repAlign(d);}
-function repTouchShift(g,hc,Rt){   /* горизонтальный сдвиг, после которого точка g касается сферы (hc,Rt) — без ограничений по длине: касание обязательно */
-  const dy=hc.y-g.y,dh=V(hc.x-g.x,0,hc.z-g.z),L=dh.length(),r=Math.sqrt(Math.max(Rt*Rt-dy*dy,0))*.92;
-  return L>r&&L>1e-5?dh.multiplyScalar(1-r/L):V(0,0,0);}
 function repContactTimes(){   /* для каждого удара, дошедшего в бою, — момент касания (по времени удара) */
   if(rep.lt)return rep.lt;const m=rep.lt=new Map();
   for(const f of rec.frames){const A=f.P.landed;if(A&&!m.has(A))m.set(A,f.P.t);}
   if(rep.fix&&!m.has(rep.fix.atk))m.set(rep.fix.atk,rep.fix.tHit);
   return m;}
+/* ДОТЯГИВАНИЕ БЕЗ ТЕЛЕПОРТА И БЕЗ УДЛИНЕНИЯ РУК: боец стоит на своём месте, стопы на полу.
+   Чтобы удар дошёл, корпус доворачивается (плечо бьющей руки вперёд) и наклоняется к цели, рука — обычной длины — выпрямляется в точку касания.
+   Только если даже так не хватает — маленький подшаг (остаток), как настоящий шаг вперёд в удар. */
+const _rq=new THREE.Quaternion(),_rq2=new THREE.Quaternion(),_rgq=new THREE.Quaternion();
+function feetW(d){const a=d.ankles[0].getWorldPosition(V(0,0,0)),b=d.ankles[1].getWorldPosition(V(0,0,0));return a.add(b).multiplyScalar(.5);}
+function bodyTo(d,dirW,yawSg,s,lean,yaw){
+  const r=d.root;r.position.copy(d._rp0);r.quaternion.copy(d._rq0);r.updateMatrixWorld(true);
+  if(s>1e-4){d.group.getWorldQuaternion(_rgq).invert();
+    const ax=V(0,1,0).cross(dirW);if(ax.lengthSq()<1e-6)ax.set(1,0,0);ax.normalize().applyQuaternion(_rgq);
+    _rq.setFromAxisAngle(ax,lean*s);_rq2.setFromAxisAngle(_UPY,yawSg*yaw*s);r.quaternion.premultiply(_rq).premultiply(_rq2);r.updateMatrixWorld(true);
+    const F1=feetW(d),l0=d.group.worldToLocal(d._F0.clone()),l1=d.group.worldToLocal(F1);r.position.add(l0.sub(l1));r.updateMatrixWorld(true);}}   // стопы остаются на месте
+function reachAlign(d,A,tc,st,opp){
+  const t=d.t,e0=Math.max(0,Math.min(A.wind-.1,tc-.18)),w=t<e0?0:t<tc?smooth01((t-e0)/Math.max(.01,tc-e0)):1-smooth01((t-tc)/(A.rec*1.2+.05));
+  if(w<=0){st.al=null;return;}
+  const r=d.root,el=A.sp==='elbow'||A.sp==='spinEl',sg=A.side?1:-1;
+  d.group.updateMatrixWorld(true);d._rp0=r.position.clone();d._rq0=r.quaternion.clone();d._F0=feetW(d);
+  if(t<=tc+.002||!st.al||st.al.atk!==A){
+    const m=A.target==='head'?opp.head:opp.torsoM;if(!m)return;const hc=m.getWorldPosition(V(0,0,0));
+    const Rt=(A.target==='head'?.57:.5)*opp.S+(el?.14:.22)*d.S,Sw=d.shP[A.side].getWorldPosition(V(0,0,0));
+    const dirW=V(hc.x-Sw.x,0,hc.z-Sw.z);if(dirW.lengthSq()<1e-6)dirW.set(0,0,-1);dirW.normalize();
+    const C=hc.clone().addScaledVector(Sw.clone().sub(hc).normalize(),Rt-.03),gp0=d.gp[A.side].clone(),part=el?d.elP[A.side]:d.gloves[A.side];
+    const gap=(sv,ww)=>{bodyTo(d,dirW,sg,sv,.42,.55);if(!el){const h=r.worldToLocal(C.clone());d.armIK(A.side,gp0.clone().lerp(h,ww));r.updateMatrixWorld(true);}
+      return part.getWorldPosition(V(0,0,0)).distanceTo(hc)-Rt;};
+    let sv=0,step=0;
+    if(gap(0,1)>0){if(gap(1,1)>0){sv=1;step=gap(1,1)+.01;}else{let lo=0,hi=1;for(let k=0;k<9;k++){const mi=(lo+hi)/2;if(gap(mi,1)>0)lo=mi;else hi=mi;}sv=hi;}}
+    st.al={atk:A,s:sv,step:dirW.clone().multiplyScalar(step),dir:dirW,C};
+    gap(sv*w,w);}
+  else{bodyTo(d,st.al.dir,sg,st.al.s*w,.42,.55);}
+  if(st.al.step.lengthSq()>0){d.group.position.addScaledVector(st.al.step,w);d.shadow.position.set(d.group.position.x,.03,d.group.position.z);}
+  d.group.updateMatrixWorld(true);}
 function repAlign(d){   /* повтор: каждый удар, который в бою ДОШЁЛ до цели, в повторе обязательно касается головы/корпуса — точно в момент реакции соперника */
-  const A=d.atk,M=repContactTimes();if(d.state!=='punch'||!A||!M.has(A)){d._al=null;return;}
-  const tc=Math.max(M.get(A),A.wind*.5+.01),t=d.t,e0=Math.max(0,Math.min(A.wind-.1,tc-.18));
-  const w=t<e0?0:t<tc?smooth01((t-e0)/(tc-e0)):1-smooth01((t-tc)/(A.rec*1.2+.05));if(w<=0)return;
-  let off;
-  if(t<=tc+.002){const m=A.target==='head'?enemy.head:enemy.torsoM;if(!m)return;const hc=m.getWorldPosition(V(0,0,0)),part=(A.sp==='elbow'||A.sp==='spinEl')?d.elP[A.side]:d.gloves[A.side],g=part.getWorldPosition(V(0,0,0));
-    const Rt=(A.target==='head'?.57:.5)*enemy.S+(A.sp==='elbow'||A.sp==='spinEl'?.14:.22)*d.S;
-    const err=repTouchShift(g,hc,Rt);d._al={atk:A,off:err.clone()};off=err.multiplyScalar(w);}
-  else off=d._al&&d._al.atk===A?d._al.off.clone().multiplyScalar(w):V(0,0,0);
-  d.group.position.add(off);d.shadow.position.set(d.group.position.x,.03,d.group.position.z);d.group.updateMatrixWorld(true);}
-function repAlignVictim(d){   /* поражение: голова (двойника) игрока обязательно встречает перчатку соперника в момент удара */
+  const A=d.atk,M=repContactTimes();if(d.state!=='punch'||!A||!M.has(A)){d._st=null;return;}
+  const st=d._st||(d._st={});reachAlign(d,A,Math.max(M.get(A),A.wind*.5+.01),st,enemy);}
+function repAlignVictim(d){   /* поражение: голова игрока встречает перчатку соперника — корпус чуть подаётся к удару, стопы на месте */
   const A=rec.eAtk;if(!A)return;const tr=rep.gt-rep.hitT,w=tr<-.18?0:tr<0?smooth01((tr+.18)/.18):1-smooth01(tr/.5);if(w<=0)return;
-  let off;
-  if(tr<=.002){const g=enemy.gloves[A.side].getWorldPosition(V(0,0,0)),m=A.target==='head'?d.head:d.torsoM,hc=m.getWorldPosition(V(0,0,0));
-    const Rt=(A.target==='head'?.57:.5)*d.S+.22*enemy.S,err=repTouchShift(g,hc,Rt).negate();rep.vOff=err.clone();off=err.multiplyScalar(w);}
-  else off=(rep.vOff||V(0,0,0)).clone().multiplyScalar(w);
-  d.group.position.add(off);d.shadow.position.set(d.group.position.x,.03,d.group.position.z);d.group.updateMatrixWorld(true);}
+  const r=d.root;d.group.updateMatrixWorld(true);d._rp0=r.position.clone();d._rq0=r.quaternion.clone();d._F0=feetW(d);
+  if(tr<=.002||!rep.vAl){const g=enemy.gloves[A.side].getWorldPosition(V(0,0,0)),m=A.target==='head'?d.head:d.torsoM,Rt=(A.target==='head'?.57:.5)*d.S+.22*enemy.S;
+    const hc0=m.getWorldPosition(V(0,0,0)),dirW=V(g.x-hc0.x,0,g.z-hc0.z);if(dirW.lengthSq()<1e-6)dirW.set(0,0,1);dirW.normalize();
+    const gap=sv=>{bodyTo(d,dirW,0,sv,.3,0);return m.getWorldPosition(V(0,0,0)).distanceTo(g)-Rt;};
+    let sv=0,step=0;if(gap(0)>0){if(gap(1)>0){sv=1;step=gap(1)+.01;}else{let lo=0,hi=1;for(let k=0;k<9;k++){const mi=(lo+hi)/2;if(gap(mi)>0)lo=mi;else hi=mi;}sv=hi;}}
+    rep.vAl={s:sv,dir:dirW,step:dirW.clone().multiplyScalar(-step)};}   // остаток закрывает соперник (его запись не трогаем) — двигаем лишь на остаток
+  bodyTo(d,rep.vAl.dir,0,rep.vAl.s*w,.3,0);
+  if(rep.vAl.step.lengthSq()>0){d.group.position.addScaledVector(rep.vAl.step,-w);d.shadow.position.set(d.group.position.x,.03,d.group.position.z);}
+  d.group.updateMatrixWorld(true);}
 function repCam(rdt){
   const d=cine.double,e=enemy,tt=rep.gt-rep.hitT;
   const hd=V(0,0,0);(rep.loser?d:e).head.getWorldPosition(hd);   // камера тянется к голове того, кого нокаутируют
@@ -3129,6 +3153,7 @@ function repCam(rdt){
   const zm=(Math.tan(24*Math.PI/180)/Math.tan(rep.fov*Math.PI/360));phZm.textContent=zm.toFixed(1)+'×';
 }
 function stepReplay(rdt){
+  if(rep.pause){repCam(0);return;}   /* отладка: стоп-кадр повтора */
   rep.t+=rdt;
   if(rep.phase==='black'){if(rep.t>=.5){rep.phase='play';rep.t=0;rblack.style.transition='opacity .18s';rblack.style.opacity='0';phui.classList.add('on');}repCam(rdt);return;}
   const rel=rep.gt-rep.hitT,want=rel<.12?1:.45;   // удар — в оригинальной скорости, падение после него — замедленно (слоу-мо телефона)
@@ -3276,7 +3301,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-12p';   // меняется с каждым обновлением игры
+const BUILD='2026-12-12q';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
@@ -4487,7 +4512,7 @@ function frame(now){
     const d=cine.double;d.pos.copy(player.pos);
     if(cine.fix&&d.atk===cine.fix.atk&&d.state==='punch'){const A=cine.fix.atk,e1=A.wind+A.ext;cine.ct=(cine.ct||0)+dt;   // кулак держится в точке контакта ~0.1 с, затем возврат
       d.t=e1+Math.max(0,cine.ct-.1)*.85-(charFreeze>0?0:dt);}
-    d.update(charFreeze>0?0:dt);cine.off=fistOffset(d,cine.fix);
+    d.update(charFreeze>0?0:dt);cine.off=0;if(cine.fix&&d.state==='punch'&&d.atk===cine.fix.atk){const st=cine.st||(cine.st={});reachAlign(d,d.atk,d.atk.wind+d.atk.ext,st,enemy);}   /* катсцена: тоже без сдвига — корпус доворачивается, рука дотягивается */
     d.group.visible=true;d.shadow.visible=true;enemy.group.visible=true;player.group.visible=false;   // страховка: бойцы всегда видимы в катсцене
     d.group.updateMatrixWorld(true);enemy.group.updateMatrixWorld(true);
     if(cine.koT===null&&player.state!=='punch'&&cine.rt>.4)endCine(true);
