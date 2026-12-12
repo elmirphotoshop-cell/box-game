@@ -2070,14 +2070,15 @@ dd(d.clone().multiplyScalar(.575).add(V(0,.02,0)),.35+srand()*.45,.042+srand()*.
        const vg=new THREE.CylinderGeometry(.44,.44,.03,24,1,false,Math.PI/2,Math.PI);const vis=toon(vg,blk);vis.position.set(0,.27,-.4);vis.rotation.x=.3;vis.scale.set(1,1,.8);head.add(vis);
        const bdg=toon(new THREE.CylinderGeometry(.07,.07,.02,6),mat(0xf0c040));bdg.rotation.x=Math.PI/2;bdg.position.set(0,.44,-.6);head.add(bdg);
      }else if(c.headAcc==='blackhat'){   /* чёрная шляпа-федора: широкие поля, тулья с заломом, лента */
-       const bk=mat(0x111114),bd=mat(0x2c2c32),g=new THREE.Group();g.position.set(0,.5,.02);g.rotation.set(-.08,0,.06);head.add(g);
-       const brim=toon(new THREE.CylinderGeometry(.95,.95,.035,40),bk);brim.scale.set(1,1,.92);g.add(brim);
-       const cr=toon(new THREE.CylinderGeometry(.5,.6,.42,32),bk);cr.position.y=.22;g.add(cr);
-       const dent=toon(new THREE.SphereGeometry(.5,24,10,0,Math.PI*2,0,Math.PI/2),bk);dent.scale.set(1,.28,.86);dent.position.y=.42;g.add(dent);
-       const rib=toon(new THREE.CylinderGeometry(.6,.61,.1,32),bd);rib.position.y=.07;g.add(rib);
+       const bk=mat(0x111114),bd=mat(0x2c2c32),g=new THREE.Group();g.position.set(0,.3,.03);g.rotation.set(-.1,0,.05);head.add(g);   // шляпа сидит на голове, а не на макушке
+       const brim=toon(new THREE.CylinderGeometry(1,1,.035,40),bk);brim.scale.set(1,1,.92);g.add(brim);
+       const cr=toon(new THREE.CylinderGeometry(.56,.66,.46,32),bk);cr.position.y=.24;g.add(cr);
+       const dent=toon(new THREE.SphereGeometry(.5,24,10,0,Math.PI*2,0,Math.PI/2),bk);dent.scale.set(1.12,.28,.96);dent.position.y=.46;g.add(dent);
+       const rib=toon(new THREE.CylinderGeometry(.665,.675,.11,32),bd);rib.position.y=.08;g.add(rib);
      }else if(c.headAcc==='catears'){   /* кошачьи ушки на ободке: чёрные, внутри розовые */
-       const bk=mat(0x3a3a44),pk=mat(0xff8cbc);const bandT=new THREE.Mesh(new THREE.TorusGeometry(.66,.035,8,40,Math.PI),bk);bandT.position.set(0,.06,.05);bandT.rotation.y=Math.PI/2;head.add(bandT);
-       for(const sx of[-1,1]){const e=new THREE.Group();e.position.set(sx*.36,.62,-.02);e.rotation.set(-.15,0,-sx*.38);head.add(e);
+       const bk=mat(0x3a3a44),pk=mat(0xff8cbc);
+       const hR={buzz:.605,curly:.76,wavy:.73,long:.625,dreads:.635}[hs]||.62,lift=(hR-.6)*.9;   // ушки поверх пышной причёски, а не внутри
+       for(const sx of[-1,1]){const e=new THREE.Group();e.position.set(sx*(.36+lift*.3),.62+lift,-.02);e.rotation.set(-.15,0,-sx*.38);head.add(e);
          const o=toon(new THREE.ConeGeometry(.24,.44,3),bk);o.rotation.y=Math.PI/6;e.add(o);const inr=toon(new THREE.ConeGeometry(.15,.3,3),pk);inr.rotation.y=Math.PI/6;inr.position.set(0,-.03,-.07);inr.scale.set(1,1,.5);e.add(inr);}
      }else if(c.headAcc==='santa'){   /* колпак Санты: красный купол, мягкий конус свисает назад, белый мех по краю и помпон */
        const ax=c.faceX==='drunk'?axisAt(22*deg).add(V(.32,0,0)).normalize():axisAt(22*deg),R=.64,cap=80*deg,n=ax.clone().normalize();shell(R,cap,ax,dbl(c.accC));
@@ -3567,7 +3568,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-13j';   // меняется с каждым обновлением игры
+const BUILD='2026-12-13k';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
