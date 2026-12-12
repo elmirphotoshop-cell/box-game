@@ -3582,7 +3582,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-13p';   // меняется с каждым обновлением игры
+const BUILD='2026-12-13q';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
@@ -4731,9 +4731,10 @@ const GLOVE_SVG='<svg viewBox="0 0 100 80" xmlns="http://www.w3.org/2000/svg"><d
   '<rect x="0" y="22" width="26" height="38" rx="6" fill="#f2f2f2" stroke="#000" stroke-width="3"/><path d="M4 30H22M4 52H22" stroke="#c9c3b6" stroke-width="2"/>'+
   '<path d="M24 18Q30 2 60 4Q96 6 98 38Q99 72 62 76Q34 78 24 64Z" fill="url(#glg)" stroke="#000" stroke-width="3.4"/>'+
   '<path d="M40 52Q52 66 72 56Q78 52 76 46" fill="none" stroke="#000" stroke-width="2.6"/><path d="M42 14Q62 8 80 20" stroke="#fff" stroke-opacity=".45" stroke-width="5" stroke-linecap="round" fill="none"/></svg>';
-function rollCase(k){   /* шансы на 100% кейса: монеты, алмазы и баффы трёх редкостей. Бафф выпадает только новый; если баффов этой редкости уже все — вместо него монеты */
+function rollCase(k,noBuff){   /* шансы на 100% кейса: монеты, алмазы и баффы трёх редкостей. Бафф выпадает только новый; если баффов этой редкости уже все — вместо него монеты */
   const C=CASES[k],W=C.w,amt=a=>Math.round((a[0]+Math.random()*(a[1]-a[0]))/(a[1]>50?10:1))*(a[1]>50?10:1);
-  let r=Math.random()*Object.values(W).reduce((a,b)=>a+b,0),cat='gold';for(const c in W){if((r-=W[c])<0){cat=c;break;}}
+  const ks=Object.keys(W).filter(c=>!noBuff||c==='gold'||c==='dia');   // бафф в кейсе уже выпал — остальные слоты делят шанс между монетами и алмазами
+  let r=Math.random()*ks.reduce((a,c)=>a+W[c],0),cat='gold';for(const c of ks){if((r-=W[c])<0){cat=c;break;}}
   if(cat==='dia')return {kind:'dia',n:amt(C.dia),rar:'rare'};
   if(cat!=='gold'){const fresh=Object.keys(BUFFS).filter(id=>BUFFS[id].rar===cat&&!PROG.buffs.includes(id));if(fresh.length)return {kind:'buff',id:pick(fresh),rar:cat};}
   return {kind:'gold',n:amt(C.gold),rar:'common'};}
@@ -4774,7 +4775,7 @@ function buyCase(k){const C=CASES[k];   /* свой бокс из запаса �
   if((PROG.boxes[k]||0)>0)PROG.boxes[k]--;else if(C.price){if(PROG.d<C.price){popText('Не хватает алмазов',null,'#ff7070',26,true);vib(30);return;}PROG.d-=C.price;}
   else{popText(C.src==='За квесты'?'Лилбэги дают за выполненные квесты':'Этот бокс выдаётся на дороге фистов',null,'#ffd23a',22,true);return;}
   const ps=[],RO=['common','rare','epic','legend'];   // 3 предмета из кейса: каждый разыгрывается отдельно с теми же шансами (монеты или алмазы могут выпасть 2–3 раза)
-  for(let n=0;n<3;n++){const p=rollCase(k);ps.push(p);
+  for(let n=0;n<3;n++){const p=rollCase(k,ps.some(x=>x.kind==='buff'));ps.push(p);   // не больше одного баффа на кейс
     if(p.kind==='gold')PROG.g+=p.n;else if(p.kind==='dia')PROG.d+=p.n;else if(p.kind==='skin')PROG.skins.push(p.id);
     else if(p.kind==='buff'){PROG.buffs.push(p.id);const e=PROG.kit.indexOf(null);if(e>=0&&!PROG.kit.includes(p.id))PROG.kit[e]=p.id;}else PROG.items.push(p.id);}   // призы начисляются сразу — даже если окно закроют
   const p=ps.reduce((a,b)=>RO.indexOf(b.rar)>RO.indexOf(a.rar)?b:a);p.all=ps;   // свечение и вспышка — по самому редкому из трёх
