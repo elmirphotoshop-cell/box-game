@@ -3610,7 +3610,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-13r';   // меняется с каждым обновлением игры
+const BUILD='2026-12-13s';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
@@ -4708,9 +4708,9 @@ function buildShopTab(host){   /* магазин: кейсы-мешки за а�
 /* ---------- КЕЙСЫ: боксёрские мешки двух редкостей ---------- */
 const RAR={common:{n:'ОБЫЧНАЯ',c:'#9fb4c8',dup:60},rare:{n:'РЕДКАЯ',c:'#5cc8ff',dup:120},epic:{n:'ЭПИЧЕСКАЯ',c:'#c26bff',dup:220},legend:{n:'ЛЕГЕНДАРНАЯ',c:'#ffb020',dup:450}};
 const CASES={   /* seq — удары, которыми открывается бокс: st прямой, jb джеб, hk хук, up апперкот, ov оверхенд */
-  free:{n:'ЛИЛБЭГ',w1:['ЛИЛ','LIL'],src:'За квесты',seq:['st','st','st','st'],w:{gold:78,dia:15,xp:4.667,rare:2,epic:.2833,legend:.05},gold:[40,150],dia:[1,4],xpA:[25,70],odds:'Монеты 78% · алмазы 15% · опыт 4,7% · баффы 2,3%'},
-  giga:{n:'БИГБЭГ',w1:['БИГ','BIG'],src:'Дорога фистов',seq:['hk','hk','jb'],w:{gold:64,dia:19,xp:11.333,rare:4,epic:1.3333,legend:.3333},gold:[150,450],dia:[5,12],xpA:[70,180],odds:'Монеты 64% · алмазы 19% · опыт 11,3% · баффы 5,7%'},
-  sigma:{n:'КИНГБЭГ',w1:['КИНГ','KING'],src:'Магазин · редко на дороге',price:40,seq:['jb','st','hk','hk','up','ov'],w:{gold:46,dia:22,xp:21.333,rare:5.6667,epic:3.5,legend:1.5},gold:[500,1200],dia:[15,40],xpA:[180,450],odds:'Монеты 46% · алмазы 22% · опыт 21,3% · баффы 10,7%'}};
+  free:{n:'ЛИЛБЭГ',w1:['ЛИЛ','LIL'],src:'За квесты',seq:['st','st','st','st'],w:{gold:78,dia:15,xp:4.667,rare:2,epic:.2833,legend:.05},gold:[40,150],dia:{n:[1,3],b:[5,10],bp:.03,jp:.002},xpA:[25,70],odds:'Монеты 78% · алмазы 15% · опыт 4,7% · баффы 2,3%'},
+  giga:{n:'БИГБЭГ',w1:['БИГ','BIG'],src:'Дорога фистов',seq:['hk','hk','jb'],w:{gold:64,dia:19,xp:11.333,rare:4,epic:1.3333,legend:.3333},gold:[150,450],dia:{n:[2,6],b:[10,20],bp:.04,jp:.004},xpA:[70,180],odds:'Монеты 64% · алмазы 19% · опыт 11,3% · баффы 5,7%'},
+  sigma:{n:'КИНГБЭГ',w1:['КИНГ','KING'],src:'Магазин · редко на дороге',price:40,seq:['jb','st','hk','hk','up','ov'],w:{gold:46,dia:22,xp:21.333,rare:5.6667,epic:3.5,legend:1.5},gold:[500,1200],dia:{n:[4,10],b:[15,30],bp:.05,jp:.007},xpA:[180,450],odds:'Монеты 46% · алмазы 22% · опыт 21,3% · баффы 10,7%'}};
 for(const k in CASES)CASES[k].hits=CASES[k].seq.length;
 function bagCracks(y1){const C=[['M48 '+(y1+28)+'l5 7-4 5 6 8-3 6','M53 '+(y1+35)+'l7-2'],['M78 '+(y1+104)+'l-6 6 3 6-7 7 2 8','M75 '+(y1+116)+'l6 3'],['M32 '+(y1+70)+'l8 4-2 7 9 3','M38 '+(y1+81)+'l-4 8'],
     ['M86 '+(y1+40)+'l-7 9 4 6-8 9 3 10-5 6','M79 '+(y1+64)+'l-9-2'],['M44 '+(y1+120)+'l7-8 6 4 5-9 8 3 4-8','M57 '+(y1+116)+'l-2 9']];
@@ -4770,7 +4770,8 @@ function rollCase(k,noBuff){   /* шансы на 100% кейса: монеты,
   const C=CASES[k],W=C.w,amt=a=>Math.round((a[0]+Math.random()*(a[1]-a[0]))/(a[1]>50?10:1))*(a[1]>50?10:1);
   const ks=Object.keys(W).filter(c=>!noBuff||c==='gold'||c==='dia'||c==='xp');   // бафф в кейсе уже выпал — остальные слоты делят шанс между монетами и алмазами
   let r=Math.random()*ks.reduce((a,c)=>a+W[c],0),cat='gold';for(const c of ks){if((r-=W[c])<0){cat=c;break;}}
-  if(cat==='dia')return {kind:'dia',n:amt(C.dia),rar:'rare'};
+  if(cat==='dia'){const D=C.dia,q=Math.random(),ri=a=>a[0]+Math.floor(Math.random()*(a[1]-a[0]+1));   /* алмазов обычно немного; иногда — пачка, совсем редко — джекпот до 100 */
+    if(q<D.jp)return {kind:'dia',n:ri([50,100]),rar:'legend'};if(q<D.jp+D.bp)return {kind:'dia',n:ri(D.b),rar:'epic'};return {kind:'dia',n:ri(D.n),rar:'rare'};}
   if(cat==='xp')return {kind:'xp',n:Math.round((C.xpA[0]+Math.random()*(C.xpA[1]-C.xpA[0]))/5)*5,rar:'epic'};
   if(cat!=='gold'){const fresh=Object.keys(BUFFS).filter(id=>BUFFS[id].rar===cat&&!PROG.buffs.includes(id));if(fresh.length)return {kind:'buff',id:pick(fresh),rar:cat};}
   return {kind:'gold',n:amt(C.gold),rar:'common'};}
