@@ -2526,8 +2526,7 @@ dd(d.clone().multiplyScalar(.575).add(V(0,.02,0)),.35+srand()*.45,.042+srand()*.
       if(this.ndH>=5){this.ndH=0;if(this.headHp<1000)this.heal('head',100);}if(this.ndB>=5){this.ndB=0;if(this.bodyHp<1000)this.heal('body',100);}}
     if(this.wantBlock!==this._pw){if(this.wantBlock)this.pressT=time;this._pw=this.wantBlock;}   // момент нажатия блока (для парирования)
     // стойка блока с задержками: рука вниз 120 мс, смена верх/низ 160 мс
-    if(this.state==='punch'&&this.wantBlock&&!this.guardLock&&this.atk&&this.t>=this.atk.wind+this.atk.ext){this.state='idle';this.t=0;this.queue=[];this.buf=null;}   // блок прерывает восстановление после своего удара
-    if(this.state==='idle'||this.state==='hurt'){   // БЛОК СТАВИТСЯ МОМЕНТАЛЬНО: и с нуля, и при смене голова ↔ корпус; даже сразу после пропущенного удара
+    if(this.state==='idle'||this.state==='hurt'){   // БЛОК СТАВИТСЯ МОМЕНТАЛЬНО, но только когда свой удар полностью закончен (во время удара — нельзя); держишь кнопку — блок встаёт в первый же кадр после удара
       const want=this.guardLock?null:this.wantBlock;
       if(want){this.stance=want;this.relT=0;this.swT=0;this.pend=null;}
       else if(this.relT>0){this.relT-=dt;if(this.relT<=0)this.stance=null;}
@@ -3568,7 +3567,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-13k';   // меняется с каждым обновлением игры
+const BUILD='2026-12-13l';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
@@ -4044,15 +4043,17 @@ const CTL_DEF={hi:{x:.1,y:.4,s:1,o:1,auto:true},lo:{x:.1,y:.59,s:1,o:1,auto:true
 let ctl=JSON.parse(JSON.stringify(CTL_DEF));
 try{const c=JSON.parse(localStorage.getItem('bb_ctl')||'null');if(c)for(const k of['hi','lo'])if(c[k]){const d=ctl[k],q=c[k];
   if(isFinite(q.x))d.x=clamp(+q.x,.04,.96);if(isFinite(q.y))d.y=clamp(+q.y,.06,.94);if(isFinite(q.s))d.s=clamp(+q.s,.6,1.8);if(isFinite(q.o))d.o=clamp(+q.o,.2,1);d.auto=q.auto===true||q.auto===undefined&&Math.abs(d.x-.1)<.001&&(Math.abs(d.y-.4)<.001||Math.abs(d.y-.59)<.001);}}catch(_){}
-function applyCtl(el,c){el.style.setProperty('--x',c.x);el.style.setProperty('--y',c.y);el.style.setProperty('--s',c.s);el.style.setProperty('--o',c.o);}
+function applyCtl(el,c){el.style.setProperty('--x',c.x);el.style.setProperty('--y',c.y);el.style.setProperty('--s',c.s*(c.auto&&c._rs||1));el.style.setProperty('--o',c.o);}
 function ctlAuto(){   /* кнопки блока: ниже панели здоровья, справа от джойстика (или над ним, если хватает места) — ни с чем не пересекаются */
-  const W=innerWidth,H=innerHeight,hud=$('hudL'),hr=hud&&hud.getBoundingClientRect(),hudB=(hr&&hr.height>0?hr.bottom:Math.min(130,H*.34))+10;
+  const W=innerWidth,H=innerHeight,hud=$('hudL'),hr=hud&&hud.getBoundingClientRect(),hudB=(hr&&hr.height>0?hr.bottom:Math.min(130,H*.34))+6,hudW=hr&&hr.width>0?hr.width:Math.min(190,W*.25);
   const jsz=+(getComputedStyle(document.documentElement).getPropertyValue('--jsz')||1)||1,jd=Math.min(Math.max(110,H*.34),160)*jsz,jL=22,jB=18,jT=H-jB-jd,jR=jL+jd;
   for(const k of['hi','lo']){const c=ctl[k];if(!c.auto)continue;c.s=c.s||1;}
   const bw=Math.min(Math.max(76,H*.21),104),bh=Math.min(Math.max(52,H*.14),70),sH=ctl.hi.s,sL=ctl.lo.s,gap=12;
   let xh,xl,yh,yl;
-  if(jT-gap-hudB>=bh*sH+bh*sL+gap){xh=xl=jL+jd/2;yl=jT-gap-bh*sL/2;yh=yl-bh*sL/2-gap-bh*sH/2;}   // над джойстиком
-  else{xh=jR+16+bw*sH/2;xl=jR+16+bw*sL/2;yl=H-jB-bh*sL/2;yh=yl-bh*sL/2-gap-bh*sH/2;if(yh-bh*sH/2<hudB)yh=hudB+bh*sH/2;}   // справа от джойстика, по низу экрана
+  const rg=8,rs=Math.min(1,(hudW+6-rg)/(bw*sH+bw*sL)),rowOk=jT-rg-hudB>=Math.max(bh*sH,bh*sL)*rs&&rs>=.78;ctl.hi._rs=ctl.lo._rs=1;
+  if(rowOk){ctl.hi._rs=ctl.lo._rs=rs;const wh=bw*sH*rs,wl=bw*sL*rs;xh=12+wh/2;xl=12+wh+rg+wl/2;yh=hudB+bh*sH*rs/2;yl=hudB+bh*sL*rs/2;}   // в ряд прямо под панелью здоровья, в её ширину: высоко, у края экрана, не мешают обзору и прицелу   // в ряд прямо под панелью здоровья, у края экрана: высоко и не мешают обзору
+  else if(jT-gap-hudB>=bh*sH+bh*sL+gap){xh=xl=jL+jd/2;yl=jT-gap-bh*sL/2;yh=yl-bh*sL/2-gap-bh*sH/2;}   // над джойстиком
+  else{xh=jR+16+bw*sH/2;xl=jR+16+bw*sL/2;yh=hudB+bh*sH/2+4;yl=yh+bh*sH/2+gap+bh*sL/2;}   // справа от джойстика, сразу под панелью здоровья (выше, ближе к большому пальцу)
   if(ctl.hi.auto){ctl.hi.x=xh/W;ctl.hi.y=yh/H;}if(ctl.lo.auto){ctl.lo.x=xl/W;ctl.lo.y=yl/H;}}
 addEventListener('resize',()=>{ctlAuto();applyAllCtl();});
 function applyAllCtl(){ctlAuto();applyCtl($('bHi'),ctl.hi);applyCtl($('bLo'),ctl.lo);applyCtl($('eHi'),ctl.hi);applyCtl($('eLo'),ctl.lo);}
