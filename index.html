@@ -63,7 +63,7 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:'Oswald','Roboto Cond
 #timer.warn{color:#ff5a3c;animation:blink .35s infinite alternate}
 @keyframes blink{to{transform:translateX(-50%) scale(1.18)}}
 /* screen damage fx */
-#fxs{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#fxs{position:fixed;inset:0;pointer-events:none;overflow:hidden}#bloodCv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #cuts{position:absolute;inset:0}
 .cut{position:absolute;top:0;height:110px;border-radius:0 0 10px 10px;background:linear-gradient(rgba(150,10,15,0),rgba(175,12,18,.85) 35%,rgba(105,5,10,.92));animation:drip linear infinite}
 @keyframes drip{from{transform:translateY(-120px)}to{transform:translateY(105vh)}}
@@ -764,7 +764,7 @@ body.inmenu #png,body.cine #png,body.phonerep #png{display:none!important}
 <div id="custBg"><i class="sh2"></i><i class="sh1"></i><i class="st"></i></div>
 <canvas id="c"></canvas>
 
-<div id="fxs"><div id="cuts"></div><div id="scut"></div><div class="br" id="brL"></div><div class="br" id="brR"></div><div id="nose"></div><div id="drop"></div></div>
+<div id="fxs"><canvas id="bloodCv"></canvas><div id="cuts"></div><div id="scut"></div><div class="br" id="brL"></div><div class="br" id="brR"></div><div id="nose"></div><div id="drop"></div></div>
 <div class="hud" id="hudL"><div class="name" id="nP">Боксёр</div>
   <div class="sub"><div class="xb hp hd" id="hdP"><u></u><i></i><em class="val"></em><svg class="ic"><use href="#ic-skull"/></svg></div><div class="xb hp bd" id="bdP"><u></u><i></i><em class="val"></em><svg class="ic"><use href="#ic-ribs"/></svg></div></div>
   <div class="srow"><div class="xb st" id="stP"><u></u><i></i><em class="val"></em><svg class="ic"><use href="#ic-bolt"/></svg></div></div><div class="gbar" id="gdP"><i></i></div><div class="bfx" id="bfP"></div></div>
@@ -3614,7 +3614,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-13w';   // меняется с каждым обновлением игры
+const BUILD='2026-12-13x';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
@@ -5048,12 +5048,59 @@ function cutSVG(i,seed){
    +'<path d="'+inner+'" stroke="#e5303f" stroke-width=".8" fill="none" stroke-linecap="round" opacity=".9"/>'
    +'<path d="'+inner+'" stroke="#ffb0b4" stroke-width=".25" fill="none" opacity=".7" transform="translate(0,-.5)"/>';
 }
+/* КРОВЬ ИЗ СЕЧКИ: живые струйки стекают сверху вниз — неровно, с остановками и рывками, с тяжёлой каплей на конце,
+   мокрым бликом и подсыханием. Над раной у верхнего края — тёмное влажное пятно, из которого сочится кровь */
+const blood={cv:$('bloodCv'),cx:null,R:[],pools:[],n:{L:0,R:0},spawnT:{L:0,R:0},d:1,W:0,H:0,on:false};
+blood.cx=blood.cv.getContext('2d');
+function bloodSize(){const d=Math.min(2,window.devicePixelRatio||1);blood.d=d;blood.W=innerWidth;blood.H=innerHeight;blood.cv.width=Math.round(innerWidth*d);blood.cv.height=Math.round(innerHeight*d);}
+bloodSize();addEventListener('resize',bloodSize);
+function bloodSpawn(side,burst){const W=blood.W,H=blood.H,L=side==='L',x0=(L?.05+Math.random()*.27:.68+Math.random()*.27)*W,s=H/420;
+  blood.R.push({side,x:x0,y:-4+Math.random()*H*.06,v:20*s,vt:60*s,vx:0,w:(6+Math.random()*6)*s*(burst?1.15:1),bead:1,pts:[],age:0,stop:false,nt:0,seed:Math.random()*100});}
 function renderScreenCuts(f){
-  const el=$('scut');el.innerHTML='';if(!f)return;
-  for(const side of['L','R']){const n=f.cutN[side];if(!n)continue;
-    let svg='<svg viewBox="0 0 60 100" preserveAspectRatio="none" width="100%" height="100%"><defs><linearGradient id="ev'+side+'" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7a0810" stop-opacity=".38"/><stop offset="1" stop-color="#7a0810" stop-opacity="0"/></linearGradient></defs><rect width="60" height="100" fill="url(#ev'+side+')"/>';
-    for(let i=0;i<n;i++)svg+=cutSVG(i,(f.cutSeed||1)+(side==='R'?97:0));
-    el.insertAdjacentHTML('beforeend','<div class="sc '+side+'">'+svg+'</div>');}
+  $('scut').innerHTML='';if(!f)return;
+  for(const side of['L','R']){const n=f.cutN[side]||0,was=blood.n[side];blood.n[side]=n;
+    if(n>was){for(let k=0;k<2+2*n;k++)bloodSpawn(side,true);   // свежая сечка: сразу несколько струек
+      for(let k=0;k<3;k++)blood.pools.push({side,x:(side==='L'?.08+Math.random()*.25:.67+Math.random()*.25)*blood.W,rx:(24+Math.random()*30)*blood.H/420,ry:(10+Math.random()*10)*blood.H/420,a:0});}
+    if(!n){blood.R=blood.R.filter(r=>r.side!==side);blood.pools=blood.pools.filter(p=>p.side!==side);}}
+}
+function bloodTick(dt){
+  const c=blood.cx,d=blood.d,W=blood.W,H=blood.H,act=blood.R.length||blood.pools.length;
+  if(!act){if(blood.on){c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,blood.cv.width,blood.cv.height);blood.on=false;}return;}blood.on=true;
+  dt=Math.min(dt,.05);
+  for(const side of['L','R']){const n=blood.n[side];if(!n)continue;blood.spawnT[side]-=dt;   // рана продолжает сочиться
+    const alive=blood.R.filter(r=>r.side===side&&!r.stop).length;
+    if(blood.spawnT[side]<=0&&alive<2+2*n){bloodSpawn(side,false);blood.spawnT[side]=(2.6+Math.random()*2.4)/n;}}
+  const s=H/420;
+  for(const r of blood.R){r.age+=dt;
+    if(!r.stop){r.nt-=dt;if(r.nt<=0){r.nt=.15+Math.random()*.45;const p=Math.random();r.vt=(p<.3?4:p<.75?25+Math.random()*45:70+Math.random()*90)*s;r.vxT=(Math.random()-.5)*14*s;}   // жидкость то задерживается, то срывается вниз
+      r.v+=(r.vt-r.v)*(1-Math.exp(-dt*4));r.vx+=((r.vxT||0)-r.vx)*(1-Math.exp(-dt*3));
+      r.bead+=(r.v<12*s?1.7:1.05)-r.bead>0?dt*.9:-dt*1.4;r.bead=clamp(r.bead,1,1.9);   // на остановке на конце набирается тяжёлая капля
+      r.x+=r.vx*dt;r.y+=r.v*dt;r.w*=Math.exp(-dt*.035);
+      const lp=r.pts[r.pts.length-1];if(!lp||Math.hypot(r.x-lp.x,r.y-lp.y)>3*s)r.pts.push({x:r.x,y:r.y,w:r.w*(r.v<12*s?1.45:1)*(1+.18*Math.sin(r.seed+r.pts.length*.6))});   // ширина неровная: где кровь задерживалась — натёк шире
+      else if(r.v<12*s)lp.w=Math.min(lp.w*1.004,r.w*1.7);
+      if(r.y>H+30||r.w<1.1*s)r.stop=true;}}
+  blood.R=blood.R.filter(r=>r.age<26);
+  if(blood.R.length>40)blood.R.splice(0,blood.R.length-40);
+  c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,W,H);c.lineCap='round';c.lineJoin='round';
+  for(const p of blood.pools){p.a=Math.min(1,p.a+dt*1.5);   // влажное пятно у раны вверху
+    const g=c.createRadialGradient(p.x,0,0,p.x,0,p.rx);g.addColorStop(0,'rgba(120,4,12,'+(.85*p.a)+')');g.addColorStop(.6,'rgba(90,2,8,'+(.55*p.a)+')');g.addColorStop(1,'rgba(60,0,6,0)');
+    c.fillStyle=g;c.beginPath();c.ellipse(p.x,0,p.rx,p.ry*2,0,0,Math.PI*2);c.fill();
+    c.fillStyle='rgba(255,170,170,'+(.18*p.a)+')';c.beginPath();c.ellipse(p.x-p.rx*.25,p.ry*.35,p.rx*.35,p.ry*.18,0,0,Math.PI*2);c.fill();}
+  for(const r of blood.R){if(r.pts.length<2)continue;
+    const dry=clamp((r.age-9)/12,0,1),A=1-dry*.92,dk=dry;   // подсыхает: темнеет и бледнеет
+    const P=r.pts,N=P.length,shape=(k)=>{c.beginPath();const L=[],R=[];   // струйка — залитый контур переменной ширины, а не линия
+      for(let q=0;q<N;q++){const a=P[Math.max(0,q-1)],b=P[Math.min(N-1,q+1)],dx=b.x-a.x,dy=b.y-a.y,l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l,hw=P[q].w*k*.5*(q<3?.6+q*.13:1);
+        L.push([P[q].x+nx*hw,P[q].y+ny*hw]);R.push([P[q].x-nx*hw,P[q].y-ny*hw]);}
+      c.moveTo(L[0][0],L[0][1]);for(const p of L)c.lineTo(p[0],p[1]);for(let q=R.length-1;q>=0;q--)c.lineTo(R[q][0],R[q][1]);c.closePath();return L;};
+    const col=(a,b,g_,al)=>'rgba('+Math.round(a*(1-dk*.45))+','+Math.round(b*(1-dk*.4))+','+Math.round(g_*(1-dk*.3))+','+al+')';
+    shape(1.3);c.fillStyle=col(70,0,8,.55*A);c.fill();               // влажная кайма по краям
+    shape(1);c.fillStyle=col(140,4,16,.95*A);c.fill();                // тело жидкости
+    shape(.5);c.fillStyle=col(200,22,34,.55*A);c.fill();              // просвечивающая середина
+    {const Lp=shape(.62);c.beginPath();c.moveTo(Lp[0][0],Lp[0][1]);for(const p of Lp)c.lineTo(p[0],p[1]);c.strokeStyle='rgba(255,185,185,'+(.42*A*(1-dk))+')';c.lineWidth=Math.max(.8,r.w*.13);c.stroke();}   // мокрый блик по одному краю
+    const br=r.w*.62*r.bead,hx=r.x,hy=r.y+br*.35;   // капля на конце
+    const g=c.createRadialGradient(hx-br*.3,hy-br*.35,br*.1,hx,hy,br*1.3);g.addColorStop(0,col(225,40,50,A));g.addColorStop(.55,col(150,6,18,A));g.addColorStop(1,col(70,0,8,A));
+    c.fillStyle=g;c.beginPath();c.ellipse(hx,hy,br,br*1.3,0,0,Math.PI*2);c.fill();
+    c.fillStyle='rgba(255,230,230,'+(.7*A*(1-dk))+')';c.beginPath();c.ellipse(hx-br*.35,hy-br*.45,br*.22,br*.3,-.4,0,Math.PI*2);c.fill();}
 }
 let last=performance.now();
 const edge=$('edge');
@@ -5109,6 +5156,7 @@ function frame(now){
       st.querySelector('i').style.width=f.stamina+'%';st.querySelector('u').style.width=f.stamina+'%';st.classList.toggle('empty',f.exhaustT>0);st.classList.toggle('low',f.stamina<25&&f.exhaustT<=0);};
     hbar(player,$('hdP'),$('bdP'),stP);hbar(enemy,$('hdE'),$('bdE'),stE);buffTick(rdt);
     for(const f of[player,enemy])if(f.cutsDirty){f.cutsDirty=false;if(f===player)renderScreenCuts(f);}
+    bloodTick(rdt);
     for(const [f,id] of[[player,'gdP'],[enemy,'gdE']]){const g=$(id);g.firstElementChild.style.width=f.guardE+'%';g.classList.toggle('lock',f.guardLock);}
     edge.className=player.parryT>0?'par':player.guardType==='high'?'hi':player.guardType==='low'?'lo':'';
   }
