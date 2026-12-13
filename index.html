@@ -3623,7 +3623,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-14a';   // меняется с каждым обновлением игры
+const BUILD='2026-12-14b';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
@@ -4108,9 +4108,9 @@ function ctlAuto(){   /* кнопки блока: ниже панели здор
   let xh,xl,yh,yl;
   const rg=8,rs=Math.min(1,(hudW+6-rg)/(bw*sH+bw*sL)),rowOk=jT-rg-hudB>=Math.max(bh*sH,bh*sL)*rs&&rs>=.78;ctl.hi._rs=ctl.lo._rs=1;
   const hudR=hr&&hr.width>0?hr.right:Math.min(190,W*.25);let colOk=hudB+bh*sH+gap+bh*sL<H-12;
-  {const L=document.body.classList.contains('lefty'),x0=hudR+6,x1=x0+bw,X0=L?W-x1:x0,X1=L?W-x0:x1,y0=hudB-16,y1=hudB-16+bh*sH+gap+bh*sL,xe=$('xh')&&$('xh').querySelector('.c'),q=xe&&xe.getBoundingClientRect();   // колонка не должна закрывать прицел
+  {const L=document.body.classList.contains('lefty'),x0=hudR+6,x1=x0+bw,X0=L?W-x1:x0,X1=L?W-x0:x1,y0=hudB-56,y1=hudB-56+bh*sH+gap+bh*sL,xe=$('xh')&&$('xh').querySelector('.c'),q=xe&&xe.getBoundingClientRect();   // колонка не должна закрывать прицел
    if(q&&q.width>0&&q.left<X1+24&&q.right>X0-24&&q.top<y1+24&&q.bottom>y0-24)colOk=false;}
-  if(colOk){xh=hudR+6+bw*sH/2;xl=hudR+6+bw*sL/2;yh=hudB+bh*sH/2-16;yl=yh+bh*sH/2+gap+bh*sL/2;}   // колонка правее края панели — поэтому может стоять чуть выше её низа   // колонкой справа от панели здоровья, под полосками: голова сверху, корпус снизу
+  if(colOk){xh=hudR+6+bw*sH/2;xl=hudR+6+bw*sL/2;yh=hudB+bh*sH/2-56;yl=yh+bh*sH/2+gap+bh*sL/2;}   // колонка правее края панели — поэтому может стоять чуть выше её низа   // колонкой справа от панели здоровья, под полосками: голова сверху, корпус снизу
   else if(rowOk){ctl.hi._rs=ctl.lo._rs=rs;const wh=bw*sH*rs,wl=bw*sL*rs;xh=12+wh/2;xl=12+wh+rg+wl/2;yh=hudB+bh*sH*rs/2;yl=hudB+bh*sL*rs/2;}   // в ряд прямо под панелью здоровья, в её ширину: высоко, у края экрана, не мешают обзору и прицелу   // в ряд прямо под панелью здоровья, у края экрана: высоко и не мешают обзору
   else if(jT-gap-hudB>=bh*sH+bh*sL+gap){xh=xl=jL+jd/2;yl=jT-gap-bh*sL/2;yh=yl-bh*sL/2-gap-bh*sH/2;}   // над джойстиком
   else{xh=jR+16+bw*sH/2;xl=jR+16+bw*sL/2;yh=hudB+bh*sH/2+4;yl=yh+bh*sH/2+gap+bh*sL/2;}   // справа от джойстика, сразу под панелью здоровья (выше, ближе к большому пальцу)
