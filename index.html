@@ -2237,7 +2237,7 @@ dd(d.clone().multiplyScalar(.575).add(V(0,.02,0)),.35+srand()*.45,.042+srand()*.
     // раны на лице: опухшие края, тёмная глубина, блик крови и потёки с каплями (по поверхности головы)
     const surf=(x,y,o=0)=>{const yy=y/.96,z=-Math.sqrt(Math.max(.01,.2809-x*x-yy*yy))*.99;const n=V(x,yy,z).normalize();return V(x,y,z).addScaledVector(n,o+.012);};
     const dm_=c=>new THREE.MeshBasicMaterial({color:c,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
-    const WM={lip:dm_(0xc4434e),deep:dm_(0x3a0409),gleam:dm_(0xe02a3a),blood:new THREE.MeshBasicMaterial({color:0x9a0c16}),bloodD:new THREE.MeshBasicMaterial({color:0x62070f})};
+    const WM={lip:dm_(0xc4434e),deep:dm_(0x05204a),gleam:dm_(0x2ee8ff),blood:new THREE.MeshBasicMaterial({color:0x1fd8ff}),bloodD:new THREE.MeshBasicMaterial({color:0x0b78e0})};   // кровь — неоновая голубая
     const jag=(len,wd,seedv,k)=>{let q=seedv;const r=()=>{q=(q*9301+49297)%233280;return q/233280;};const N=9,up=[],dn=[];
       for(let i=0;i<=N;i++){const t=i/N,w=Math.sin(Math.PI*t)*wd*(.7+r()*.6)+.002,x=(t-.5)*len,j=(r()-.5)*wd*.5;up.push([x,j+w*k]);dn.push([x,j-w*k]);}
       const sh=new THREE.Shape();sh.moveTo(up[0][0],up[0][1]);for(const u of up)sh.lineTo(u[0],u[1]);for(const d of dn.reverse())sh.lineTo(d[0],d[1]);return new THREE.ShapeGeometry(sh);};
@@ -3681,7 +3681,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-14c';   // меняется с каждым обновлением игры
+const BUILD='2026-12-14d';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
@@ -5118,7 +5118,7 @@ function cutSVG(i,seed){
 }
 /* КРОВЬ ИЗ СЕЧКИ: живые струйки стекают сверху вниз — неровно, с остановками и рывками, с тяжёлой каплей на конце,
    мокрым бликом и подсыханием. Над раной у верхнего края — тёмное влажное пятно, из которого сочится кровь */
-const blood={cv:$('bloodCv'),cx:null,R:[],pools:[],n:{L:0,R:0},spawnT:{L:0,R:0},d:1,W:0,H:0,on:false};
+const blood={cv:$('bloodCv'),cx:null,R:[],pools:[],arcs:[],zaps:[],n:{L:0,R:0},spawnT:{L:0,R:0},d:1,W:0,H:0,on:false};
 blood.cx=blood.cv.getContext('2d');
 function bloodSize(){const d=Math.min(2,window.devicePixelRatio||1);blood.d=d;blood.W=innerWidth;blood.H=innerHeight;blood.cv.width=Math.round(innerWidth*d);blood.cv.height=Math.round(innerHeight*d);}
 bloodSize();addEventListener('resize',bloodSize);
@@ -5127,17 +5127,18 @@ function bloodSpawn(side,burst){const W=blood.W,H=blood.H,L=side==='L',x0=(L?.05
 function renderScreenCuts(f){
   $('scut').innerHTML='';if(!f)return;
   for(const side of['L','R']){const n=f.cutN[side]||0,was=blood.n[side];blood.n[side]=n;
-    if(n>was){for(let k=0;k<2+2*n;k++)bloodSpawn(side,true);   // свежая сечка: сразу несколько струек
+    if(n>was){for(let k=0;k<1+2*n;k++)bloodSpawn(side,true);   // свежая сечка: сразу несколько струек
+      for(let k=0;k<3;k++)bloodZap((side==='L'?.1+Math.random()*.22:.68+Math.random()*.22)*blood.W,Math.random()*blood.H*.08,6*blood.H/420);
       for(let k=0;k<3;k++)blood.pools.push({side,x:(side==='L'?.08+Math.random()*.25:.67+Math.random()*.25)*blood.W,rx:(24+Math.random()*30)*blood.H/420,ry:(10+Math.random()*10)*blood.H/420,a:0});}
     if(!n){blood.R=blood.R.filter(r=>r.side!==side);blood.pools=blood.pools.filter(p=>p.side!==side);}}
 }
 function bloodTick(dt){
-  const c=blood.cx,d=blood.d,W=blood.W,H=blood.H,act=blood.R.length||blood.pools.length;
+  const c=blood.cx,d=blood.d,W=blood.W,H=blood.H,act=blood.R.length||blood.pools.length||blood.zaps.length;
   if(!act){if(blood.on){c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,blood.cv.width,blood.cv.height);blood.on=false;}return;}blood.on=true;
   dt=Math.min(dt,.05);
   for(const side of['L','R']){const n=blood.n[side];if(!n)continue;blood.spawnT[side]-=dt;   // рана продолжает сочиться
     const alive=blood.R.filter(r=>r.side===side&&!r.stop).length;
-    if(blood.spawnT[side]<=0&&alive<2+2*n){bloodSpawn(side,false);blood.spawnT[side]=(2.6+Math.random()*2.4)/n;}}
+    if(blood.spawnT[side]<=0&&alive<1+2*n){bloodSpawn(side,false);blood.spawnT[side]=(3.3+Math.random()*2.8)/n;}}
   const s=H/420;
   for(const r of blood.R){r.age+=dt;
     if(!r.stop){r.nt-=dt;if(r.nt<=0){r.nt=.15+Math.random()*.45;const p=Math.random();r.vt=(p<.3?4:p<.75?25+Math.random()*45:70+Math.random()*90)*s;r.vxT=(Math.random()-.5)*14*s;}   // жидкость то задерживается, то срывается вниз
@@ -5151,25 +5152,42 @@ function bloodTick(dt){
   if(blood.R.length>40)blood.R.splice(0,blood.R.length-40);
   c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,W,H);c.lineCap='round';c.lineJoin='round';
   for(const p of blood.pools){p.a=Math.min(1,p.a+dt*1.5);   // влажное пятно у раны вверху
-    const g=c.createRadialGradient(p.x,0,0,p.x,0,p.rx);g.addColorStop(0,'rgba(120,4,12,'+(.85*p.a)+')');g.addColorStop(.6,'rgba(90,2,8,'+(.55*p.a)+')');g.addColorStop(1,'rgba(60,0,6,0)');
+    const g=c.createRadialGradient(p.x,0,0,p.x,0,p.rx);g.addColorStop(0,'rgba(60,230,255,'+(.8*p.a)+')');g.addColorStop(.55,'rgba(0,130,255,'+(.5*p.a)+')');g.addColorStop(1,'rgba(0,40,140,0)');
     c.fillStyle=g;c.beginPath();c.ellipse(p.x,0,p.rx,p.ry*2,0,0,Math.PI*2);c.fill();
-    c.fillStyle='rgba(255,170,170,'+(.18*p.a)+')';c.beginPath();c.ellipse(p.x-p.rx*.25,p.ry*.35,p.rx*.35,p.ry*.18,0,0,Math.PI*2);c.fill();}
+    c.fillStyle='rgba(220,255,255,'+(.3*p.a)+')';c.beginPath();c.ellipse(p.x-p.rx*.25,p.ry*.35,p.rx*.35,p.ry*.18,0,0,Math.PI*2);c.fill();}
   for(const r of blood.R){if(r.pts.length<2)continue;
     const dry=clamp((r.age-9)/12,0,1),A=1-dry*.92,dk=dry;   // подсыхает: темнеет и бледнеет
     const P=r.pts,N=P.length,shape=(k)=>{c.beginPath();const L=[],R=[];   // струйка — залитый контур переменной ширины, а не линия
       for(let q=0;q<N;q++){const a=P[Math.max(0,q-1)],b=P[Math.min(N-1,q+1)],dx=b.x-a.x,dy=b.y-a.y,l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l,hw=P[q].w*k*.5*(q<3?.6+q*.13:1);
         L.push([P[q].x+nx*hw,P[q].y+ny*hw]);R.push([P[q].x-nx*hw,P[q].y-ny*hw]);}
       c.moveTo(L[0][0],L[0][1]);for(const p of L)c.lineTo(p[0],p[1]);for(let q=R.length-1;q>=0;q--)c.lineTo(R[q][0],R[q][1]);c.closePath();return L;};
-    const col=(a,b,g_,al)=>'rgba('+Math.round(a*(1-dk*.45))+','+Math.round(b*(1-dk*.4))+','+Math.round(g_*(1-dk*.3))+','+al+')';
-    shape(1.3);c.fillStyle=col(70,0,8,.55*A);c.fill();               // влажная кайма по краям
-    shape(1);c.fillStyle=col(140,4,16,.95*A);c.fill();                // тело жидкости
-    shape(.5);c.fillStyle=col(200,22,34,.55*A);c.fill();              // просвечивающая середина
-    {const Lp=shape(.62);c.beginPath();c.moveTo(Lp[0][0],Lp[0][1]);for(const p of Lp)c.lineTo(p[0],p[1]);c.strokeStyle='rgba(255,185,185,'+(.42*A*(1-dk))+')';c.lineWidth=Math.max(.8,r.w*.13);c.stroke();}   // мокрый блик по одному краю
+    const col=(a,b,g_,al)=>'rgba('+Math.round(a*(1-dk*.5))+','+Math.round(b*(1-dk*.45))+','+Math.round(g_*(1-dk*.3))+','+al+')';
+    c.save();c.shadowColor='rgba(0,229,255,'+(.9*A)+')';c.shadowBlur=14*(1-dk*.7);shape(1.3);c.fillStyle=col(0,60,170,.6*A);c.fill();c.restore();   // неоновое свечение вокруг струйки               // влажная кайма по краям
+    shape(1);c.fillStyle=col(0,165,255,.95*A);c.fill();                // тело жидкости
+    shape(.5);c.fillStyle=col(150,245,255,.7*A);c.fill();              // просвечивающая середина
+    {const Lp=shape(.62);c.beginPath();c.moveTo(Lp[0][0],Lp[0][1]);for(const p of Lp)c.lineTo(p[0],p[1]);c.strokeStyle='rgba(235,255,255,'+(.6*A*(1-dk))+')';c.lineWidth=Math.max(.8,r.w*.13);c.stroke();}   // мокрый блик по одному краю
     const br=r.w*.62*r.bead,hx=r.x,hy=r.y+br*.35;   // капля на конце
-    const g=c.createRadialGradient(hx-br*.3,hy-br*.35,br*.1,hx,hy,br*1.3);g.addColorStop(0,col(225,40,50,A));g.addColorStop(.55,col(150,6,18,A));g.addColorStop(1,col(70,0,8,A));
+    const g=c.createRadialGradient(hx-br*.3,hy-br*.35,br*.1,hx,hy,br*1.3);g.addColorStop(0,col(200,255,255,A));g.addColorStop(.5,col(0,180,255,A));g.addColorStop(1,col(0,50,160,A));
     c.fillStyle=g;c.beginPath();c.ellipse(hx,hy,br,br*1.3,0,0,Math.PI*2);c.fill();
-    c.fillStyle='rgba(255,230,230,'+(.7*A*(1-dk))+')';c.beginPath();c.ellipse(hx-br*.35,hy-br*.45,br*.22,br*.3,-.4,0,Math.PI*2);c.fill();}
+    c.fillStyle='rgba(255,255,255,'+(.8*A*(1-dk))+')';c.beginPath();c.ellipse(hx-br*.35,hy-br*.45,br*.22,br*.3,-.4,0,Math.PI*2);c.fill();
+    if(dk<.6&&N>4&&Math.random()<.22){   // электрическая микродуга вдоль жидкости
+      const k0=Math.floor(Math.random()*(N-3)),k1=Math.min(N-1,k0+2+Math.floor(Math.random()*4)),a0=P[k0],a1=P[k1];blood.arcs.push({pts:(()=>{const q=[];const n=5+Math.floor(Math.random()*3);for(let m=0;m<=n;m++){const u=m/n,j=(m===0||m===n)?0:(Math.random()-.5)*r.w*2.6;q.push([a0.x+(a1.x-a0.x)*u+j,a0.y+(a1.y-a0.y)*u+(Math.random()-.5)*r.w*.6]);}return q;})(),life:.06+Math.random()*.08,t:0});}
+    if(dk<.5&&Math.random()<.012)bloodZap(hx,hy+br,r.w);}   // электрический всплеск на капле
+  // дуги и искры рисуются «светом» поверх жидкости
+  c.save();c.globalCompositeOperation='lighter';c.lineCap='round';c.lineJoin='round';
+  for(const a of blood.arcs){a.t+=dt;const al=1-a.t/a.life;if(al<=0)continue;c.shadowColor='#7ff6ff';c.shadowBlur=10;
+    c.beginPath();c.moveTo(a.pts[0][0],a.pts[0][1]);for(const q of a.pts)c.lineTo(q[0],q[1]);c.strokeStyle='rgba(160,250,255,'+al+')';c.lineWidth=1.6;c.stroke();
+    c.strokeStyle='rgba(255,255,255,'+al+')';c.lineWidth=.7;c.stroke();}
+  blood.arcs=blood.arcs.filter(a=>a.t<a.life);
+  for(const z of blood.zaps){z.t+=dt;const al=1-z.t/z.life;if(al<=0)continue;
+    const g=c.createRadialGradient(z.x,z.y,0,z.x,z.y,z.r*(1+z.t*6));g.addColorStop(0,'rgba(220,255,255,'+(.9*al)+')');g.addColorStop(.35,'rgba(0,220,255,'+(.5*al)+')');g.addColorStop(1,'rgba(0,80,255,0)');
+    c.fillStyle=g;c.beginPath();c.arc(z.x,z.y,z.r*(1+z.t*6),0,Math.PI*2);c.fill();
+    c.shadowColor='#9ff8ff';c.shadowBlur=8;c.strokeStyle='rgba(200,255,255,'+al+')';c.lineWidth=1.3;
+    for(const b of z.b){const L=b.l*(.4+z.t/z.life*.8);c.beginPath();let x=z.x,y=z.y;c.moveTo(x,y);for(let m=1;m<=3;m++){x=z.x+Math.cos(b.a)*L*m/3+(Math.random()-.5)*4;y=z.y+Math.sin(b.a)*L*m/3+(Math.random()-.5)*4;c.lineTo(x,y);}c.stroke();}}
+  blood.zaps=blood.zaps.filter(z=>z.t<z.life);
+  c.restore();
 }
+function bloodZap(x,y,w){const n=5+Math.floor(Math.random()*5),b=[];for(let i=0;i<n;i++)b.push({a:Math.random()*Math.PI*2,l:(10+Math.random()*22)*blood.H/420});blood.zaps.push({x,y,r:w*1.6,b,t:0,life:.22+Math.random()*.1});}
 let last=performance.now();
 const edge=$('edge');
 function constrain(){
