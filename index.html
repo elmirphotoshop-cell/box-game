@@ -1676,10 +1676,10 @@ function animFor(A){
 }
 /* [startup мс, active мс, recovery мс, базовый урон, totalStamina, burstStamina] */
 const MD={
-  head:{backfistL:[360,70,260,38,15,16],backfistR:[380,70,270,40,16,17],elbowL:[260,80,320,64,18,18],elbowR:[270,80,330,70,19,19],overhandL:[400,80,380,66,16,17],overhandR:[420,80,390,72,17,18],fjOverL:[600,80,380,70,18,18],fjOverR:[620,80,390,76,19,19],fjHookL:[560,80,360,60,17,17],fjHookR:[580,80,370,64,18,18],spinElL:[460,90,400,80,22,22],spinElR:[480,90,410,86,23,23],upElL:[320,80,340,68,19,19],upElR:[340,80,350,74,20,20],downElL:[400,80,370,72,20,20],downElR:[420,80,380,78,21,21],dblBackL:[380,70,120,34,24,24],dblBackR:[400,70,120,36,25,25],dbl2L:[300,70,300,40,0,0],dbl2R:[310,70,310,42,0,0],
-    jab:[220,70,210,16,6,8],straight:[300,75,290,44,10,12],hookL:[340,80,330,52,12,14],hookR:[360,80,350,58,14,15],upL:[380,85,360,62,15,16],upR:[400,85,380,68,16,17]},
-  body:{backfistL:[360,70,260,34,15,16],backfistR:[380,70,270,36,16,17],elbowL:[260,80,320,58,18,18],elbowR:[270,80,330,62,19,19],
-    jab:[230,70,220,16,6,8],straight:[310,75,300,42,10,12],hookL:[350,80,340,50,12,14],hookR:[370,80,355,56,14,15],upL:[370,85,350,54,14,15],upR:[390,85,370,60,15,16]}
+  head:{backfistL:[360,70,260,75,15,16],backfistR:[380,70,270,75,16,17],elbowL:[260,80,320,40,18,18],elbowR:[270,80,330,40,19,19],overhandL:[480,80,380,80,16,17],overhandR:[500,80,390,80,17,18],fjOverL:[600,80,380,80,18,18],fjOverR:[620,80,390,80,19,19],fjHookL:[560,80,360,50,17,17],fjHookR:[580,80,370,60,18,18],spinElL:[460,90,400,75,22,22],spinElR:[480,90,410,75,23,23],upElL:[320,80,340,40,19,19],upElR:[340,80,350,40,20,20],downElL:[400,80,370,40,20,20],downElR:[420,80,380,40,21,21],dblBackL:[380,70,120,15,24,24],dblBackR:[400,70,120,15,25,25],dbl2L:[300,70,300,75,0,0],dbl2R:[310,70,310,75,0,0],
+    jab:[220,70,210,15,6,8],straight:[300,75,290,40,10,12],hookL:[340,80,330,50,12,14],hookR:[360,80,350,60,14,15],upL:[380,85,360,50,15,16],upR:[400,85,380,60,16,17]},
+  body:{backfistL:[360,70,260,75,15,16],backfistR:[380,70,270,75,16,17],elbowL:[260,80,320,40,18,18],elbowR:[270,80,330,40,19,19],
+    jab:[230,70,220,15,6,8],straight:[310,75,300,40,10,12],hookL:[350,80,340,50,12,14],hookR:[370,80,355,60,14,15],upL:[370,85,350,50,14,15],upR:[390,85,370,60,15,16]}
 };
 const HB={jaw:1.4,organ:1.3};
 const TOUCH_TOL=.12;   // запас на уши, волосы, челюсть и мягкую перчатку: касание «по поверхности», а не по центру
@@ -2401,7 +2401,8 @@ dd(d.clone().multiplyScalar(.575).add(V(0,.02,0)),.35+srand()*.45,.042+srand()*.
     if(target==='head'){
       const fa0=from.f,ra=V(-fa0.z,0,fa0.x),dirT=A.side?-1:1,tx=ra.x*dirT,tz=ra.z*dirT;      // боковое направление полёта кулака (внутрь от стороны руки)
       const sp_=Math.hypot(this.vx,this.vz),against=sp_>.5?-(this.vx*tx+this.vz*tz)/sp_:0;   // >0 — идёт навстречу удару
-      if(against>.35&&!(net.on&&!this.isP)&&Math.random()<CUT_CHANCE*(from.buffOn('cutMaster')?1+from.bv('cutMaster')/100:1)){   // онлайн: сечки соперника приходят по сети
+      const elC=(A.sp==='elbow'||A.sp==='upEl'||A.sp==='downEl')&&Math.random()<.2*(from.buffOn('cutMaster')?1+from.bv('cutMaster')/100:1);   // локти рассекают: 20% на каждое попадание
+      if(!(net.on&&!this.isP)&&(elC||against>.35&&Math.random()<CUT_CHANCE*(from.buffOn('cutMaster')?1+from.bv('cutMaster')/100:1))){   // онлайн: сечки соперника приходят по сети
 
         const side=A.side?'L':'R';
         if(this.cutN[side]<3){this.cutN[side]++;this.cutsDirty=true;if(from.isP)qEv('cut',1);
@@ -2504,7 +2505,8 @@ dd(d.clone().multiplyScalar(.575).add(V(0,.02,0)),.35+srand()*.45,.042+srand()*.
     if(d.state==='ko')return;
     const far=!this._touched&&this.dist>(RANGE_BY[A.move]||2.5);
     const offline=!this._touched;   // урон — ТОЛЬКО при реальном касании перчаткой (локтем) головы/корпуса: удар в воздух всегда мимо
-    if(far||offline){if(this.isP)QF.streak=0;if(NR)netReport({r:far?'far':'miss',aid});popText(far?'ДАЛЕКО':'МИМО',this.isP?W.clone().add(V(0,.5,0)):null,'#9fe8ff',28);sfx.whoosh();return;}
+    if(far||offline){if(A.sp==='backfist'||A.sp==='spinEl'||A.sp==='dblBack'){this.whiffT=time+.1;this.whiffM=A.sp==='dblBack'?7:6;}   // промах бэкфистом / крутящимся локтем: 100 мс ты открыт — удар соперника ×6 (двойной бэкфист ×7)
+      if(this.isP)QF.streak=0;if(NR)netReport({r:far?'far':'miss',aid});popText(far?'ДАЛЕКО':'МИМО',this.isP?W.clone().add(V(0,.5,0)):null,'#9fe8ff',28);sfx.whoosh();return;}
     // counterMult: фаза startup удара защищающегося
     let counter=1;
     if(d.state==='punch'){
@@ -2517,6 +2519,7 @@ dd(d.clone().multiplyScalar(.575).add(V(0,.02,0)),.35+srand()*.45,.042+srand()*.
     const hbm=z.name==='jaw'?HB.jaw:(z.name==='liver'||z.name==='solar')?HB.organ:1;   // голова 1×, челюсть 1,4×, печень/солнечное 1,3×
     const zm=(z.name==='edge'||z.name==='edgeB')?.75:1;
     let dmg=A.base*counter*hbm*zm*(A.lowSt?.85:1);
+    if(d.whiffT&&time<d.whiffT)dmg*=d.whiffM;   // наказание за промах крутящимся ударом
     if(this.buffOn('fastStart'))dmg*=1+this.bv('fastStart')/100;if(d.buffOn('ironWill'))dmg*=1-d.bv('ironWill')/100;   // баффы: «Быстрый старт» и «Железная воля»
     if(this.buffOn('finisher'))dmg*=1+this.bv('finisher')/100;if(this.buffOn('desperado'))dmg*=this.bv('desperado');   // «Добивание», «Последний шанс»
     let pm=1;
@@ -3610,7 +3613,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-13u';   // меняется с каждым обновлением игры
+const BUILD='2026-12-13v';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
