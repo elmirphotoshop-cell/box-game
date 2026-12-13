@@ -3223,6 +3223,15 @@ function startCine(att){
 let cineBag=[];
 function nextCineVariant(){if(!cineBag.length){cineBag=[0,1,2];for(let i=2;i>0;i--){const j=Math.floor(Math.random()*(i+1));[cineBag[i],cineBag[j]]=[cineBag[j],cineBag[i]];}}return cineBag.pop();}
 /* полный сброс вида и эффектов — вызывается при старте каждого раунда, чтобы остатки катсцены не ломали экран */
+function leaveFight(){
+  try{if(crowdAu.bed&&ac)crowdAu.bed.gain.setTargetAtTime(0,ac.currentTime,.12);}catch(_){}   // толпа затихает — в меню тишина
+  crowdAu.pulse=0;excite=0;clearTimeout(window.__endT);clearTimeout(window.__koMsgT);
+  try{resetViewState();}catch(_){}try{endCine(false);}catch(_){}cine.gen=null;
+  try{clearScreenFx();fxKey='';blood.n={L:0,R:0};}catch(_){}
+  for(const p of parts){p.life=0;if(p.m)p.m.visible=false;}for(const q of sweat){q.life=0;q.m.visible=false;}try{for(const sp of sparks){sp.life=0;if(sp.m)sp.m.visible=false;}}catch(_){}
+  if(mode!=='menu'){mode='menu';}if(enemy){enemy.rp=false;enemy.dbgT=undefined;}
+  const m=$('msg');if(m)m.className='';$('rblack').style.opacity='0';
+}
 function resetViewState(){
   charFreeze=0;
   try{stopReplay();}catch(_){}
@@ -3687,7 +3696,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-14e';   // меняется с каждым обновлением игры
+const BUILD='2026-12-14f';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
@@ -4378,7 +4387,8 @@ function updPreview(dt){
     custCam.position.set(0,2.35-pv.camZ*.03,cz+.5+pv.camZ);custCam.lookAt(pv.camX,1.85-pv.camZ*.02,0);}
 }
 function showScr(n){
-  appScr=n;
+  const wasGame=appScr==='game';appScr=n;
+  if(n!=='game'&&wasGame)leaveFight();   // выход из боя в меню: всё от боя (звук зала, повтор, эффекты) полностью убирается
   if(n!=='game'){try{$('scut').innerHTML='';if(player)player.cutN={L:0,R:0};if(enemy)enemy.cutN={L:0,R:0};endCine(false);}catch(_){}}   // экранные эффекты (сечки, гематомы) не переживают выход в меню
   $('menu').classList.toggle('hide',n!=='main');$('cust').classList.toggle('hide',n!=='cust');$('set').classList.toggle('hide',n!=='set');$('road').classList.toggle('hide',n!=='road');$('kit').classList.toggle('hide',n!=='kit');if(n==='kit')buildKit();if(n!=='main'&&MM.on)mmStop();if(n==='set')buildSetUI();
   document.body.classList.toggle('inmenu',n!=='game');document.body.classList.toggle('incust',n==='cust');
@@ -5315,7 +5325,7 @@ setupFighters();
 applySet();
 refreshProfile();
 requestAnimationFrame(frame);
-window.__blink=()=>eyeBlinkFromBlack();window.__prev=()=>preview;window.__rebuild=()=>{try{look=cleanLook(JSON.parse(localStorage.getItem("bb_look")||"null"));}catch(_){}buildPreview();};window.__lobbyTr=()=>{lobby.trans=lobby.trans||{t0:performance.now(),dur:1.45};};window.__rep=()=>({rr,rep,rec,cine,get fix(){return rep.fix;}});window.__net=()=>net;window.__pv=pv;window.__crowd=crowdAu;window.__dbl=()=>cine.double;window.__cineSet=v=>{cine.variant=v;};window.__cineVariant=()=>cine.variant;window.__corrupt=()=>{cine.on=true;document.body.classList.add('cine');fovKick=NaN;shake=NaN;camera.fov=NaN;camera.position.set(NaN,NaN,NaN);player.group.visible=false;mode='over';};window.__cineChance=v=>{CINE_CHANCE=v;};Object.defineProperty(window,'__camera',{get:()=>camera});window.__game={get player(){return player;},get enemy(){return enemy;},get mode(){return mode;},get result(){return lastResult;},startFight,fire,THREE,fx:{refreshScreenFx,noseFx,quake,timeUp,pickZone}};
+window.__blink=()=>eyeBlinkFromBlack();window.__prev=()=>preview;window.__rebuild=()=>{try{look=cleanLook(JSON.parse(localStorage.getItem("bb_look")||"null"));}catch(_){}buildPreview();};window.__lobbyTr=()=>{lobby.trans=lobby.trans||{t0:performance.now(),dur:1.45};};window.__crowdG=()=>crowdAu.bed?crowdAu.bed.gain.value:null;window.__rep=()=>({rr,rep,rec,cine,get fix(){return rep.fix;}});window.__net=()=>net;window.__pv=pv;window.__crowd=crowdAu;window.__dbl=()=>cine.double;window.__cineSet=v=>{cine.variant=v;};window.__cineVariant=()=>cine.variant;window.__corrupt=()=>{cine.on=true;document.body.classList.add('cine');fovKick=NaN;shake=NaN;camera.fov=NaN;camera.position.set(NaN,NaN,NaN);player.group.visible=false;mode='over';};window.__cineChance=v=>{CINE_CHANCE=v;};Object.defineProperty(window,'__camera',{get:()=>camera});window.__game={get player(){return player;},get enemy(){return enemy;},get mode(){return mode;},get result(){return lastResult;},startFight,fire,THREE,fx:{refreshScreenFx,noseFx,quake,timeUp,pickZone}};
 })();
 </script>
 </body>
