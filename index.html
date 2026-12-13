@@ -2518,7 +2518,8 @@ dd(d.clone().multiplyScalar(.575).add(V(0,.02,0)),.35+srand()*.45,.042+srand()*.
     const z=pickZone(A);
     const hbm=z.name==='jaw'?HB.jaw:(z.name==='liver'||z.name==='solar')?HB.organ:1;   // голова 1×, челюсть 1,4×, печень/солнечное 1,3×
     const zm=(z.name==='edge'||z.name==='edgeB')?.75:1;
-    let dmg=A.base*counter*hbm*zm*(A.lowSt?.85:1);
+    const jit=Math.floor(Math.random()*11)-5;   // живость: базовый урон каждый раз случайно от −5 до +5
+    let dmg=Math.max(1,A.base+jit)*counter*hbm*zm*(A.lowSt?.85:1);
     if(d.whiffT&&time<d.whiffT)dmg*=d.whiffM;
     if(A.target==='head'&&d.cutN){const nc=d.cutN[A.side?'L':'R']||0;if(nc)dmg*=Math.pow(1.5,nc);}   // по рассечённой стороне: ×1,5 за каждую сечку (×2,25 за две)   // наказание за промах крутящимся ударом
     if(this.buffOn('fastStart'))dmg*=1+this.bv('fastStart')/100;if(d.buffOn('ironWill'))dmg*=1-d.bv('ironWill')/100;   // баффы: «Быстрый старт» и «Железная воля»
@@ -3614,7 +3615,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-13x';   // меняется с каждым обновлением игры
+const BUILD='2026-12-13y';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
