@@ -3696,7 +3696,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-14f';   // меняется с каждым обновлением игры
+const BUILD='2026-12-14g';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
@@ -5138,8 +5138,13 @@ const blood={cv:$('bloodCv'),cx:null,R:[],pools:[],arcs:[],zaps:[],n:{L:0,R:0},s
 blood.cx=blood.cv.getContext('2d');
 function bloodSize(){const d=Math.min(2,window.devicePixelRatio||1);blood.d=d;blood.W=innerWidth;blood.H=innerHeight;blood.cv.width=Math.round(innerWidth*d);blood.cv.height=Math.round(innerHeight*d);}
 bloodSize();addEventListener('resize',bloodSize);
-function bloodSpawn(side,burst){const W=blood.W,H=blood.H,L=side==='L',x0=(L?.05+Math.random()*.27:.68+Math.random()*.27)*W,s=H/420;
-  blood.R.push({side,x:x0,y:-4+Math.random()*H*.06,v:20*s,vt:60*s,vx:0,w:(6+Math.random()*6)*s*(burst?1.15:1),bead:1,pts:[],age:0,stop:false,nt:0,seed:Math.random()*100});}
+function bloodSpawn(side,burst,from){   /* струйка стекает с самого верха экрана; толщина очень разная: тонкие нити, средние ручейки и толстые потоки */
+  const W=blood.W,H=blood.H,L=side==='L',s=H/420,q=Math.random(),w=(q<.35?2+Math.random()*2.5:q<.8?4.5+Math.random()*5:10+Math.random()*8)*s*(burst?1.1:1);
+  let x0=(L?.05+Math.random()*.27:.68+Math.random()*.27)*W,path=null;
+  const old=!from&&Math.random()<.4?blood.R.filter(r=>r.side===side&&r.pts.length>12&&r.age<14):[];   // новая порция часто бежит по уже мокрому руслу — как настоящая кровь
+  if(old.length){const o=pick(old);path=o.pts.map(p=>({x:p.x,y:p.y}));x0=path[0].x;}
+  if(from){x0=from.x;}
+  blood.R.push({side,x:x0,y:from?from.y:-6-Math.random()*10*s,v:from?10*s:(26+w*2)*s,vt:60*s,vx:0,w,w0:w,bead:1,pts:[],age:0,stop:false,nt:0,seed:Math.random()*100,path,pi:0,br:0});}
 function renderScreenCuts(f){
   $('scut').innerHTML='';if(!f||fxKey==='__ko')return;
   for(const side of['L','R']){const n=f.cutN[side]||0,was=blood.n[side];blood.n[side]=n;
@@ -5158,13 +5163,21 @@ function bloodTick(dt){
     if(blood.spawnT[side]<=0&&alive<1+2*n){bloodSpawn(side,false);blood.spawnT[side]=(3.3+Math.random()*2.8)/n;}}
   const s=H/420;
   for(const r of blood.R){r.age+=dt;
-    if(!r.stop){r.nt-=dt;if(r.nt<=0){r.nt=.15+Math.random()*.45;const p=Math.random();r.vt=(p<.3?4:p<.75?25+Math.random()*45:70+Math.random()*90)*s;r.vxT=(Math.random()-.5)*14*s;}   // жидкость то задерживается, то срывается вниз
-      r.v+=(r.vt-r.v)*(1-Math.exp(-dt*4));r.vx+=((r.vxT||0)-r.vx)*(1-Math.exp(-dt*3));
-      r.bead+=(r.v<12*s?1.7:1.05)-r.bead>0?dt*.9:-dt*1.4;r.bead=clamp(r.bead,1,1.9);   // на остановке на конце набирается тяжёлая капля
-      r.x+=r.vx*dt;r.y+=r.v*dt;r.w*=Math.exp(-dt*.035);
-      const lp=r.pts[r.pts.length-1];if(!lp||Math.hypot(r.x-lp.x,r.y-lp.y)>3*s)r.pts.push({x:r.x,y:r.y,w:r.w*(r.v<12*s?1.45:1)*(1+.18*Math.sin(r.seed+r.pts.length*.6))});   // ширина неровная: где кровь задерживалась — натёк шире
-      else if(r.v<12*s)lp.w=Math.min(lp.w*1.004,r.w*1.7);
-      if(r.y>H+30||r.w<1.1*s)r.stop=true;}}
+    if(!r.stop){const m=r.w/(7*s);   // масса: толстый поток тяжелее — течёт быстрее и реже застревает, тонкая нить цепляется и ползёт
+      r.nt-=dt;if(r.nt<=0){r.nt=.12+Math.random()*.4;const p=Math.random(),stick=clamp(.42-m*.14,.08,.45);
+        r.vt=(p<stick?2+Math.random()*4:p<.78?(22+Math.random()*40)*(.6+m*.4):(70+Math.random()*100)*(.7+m*.3))*s;r.vxT=(Math.random()-.5)*(10+8/(m+.4))*s;
+        if(r.vt<8*s&&r.w>8*s&&Math.random()<.18&&r.br<2){r.br++;bloodSpawn(r.side,false,{x:r.x+(Math.random()<.5?-1:1)*r.w*.3,y:r.y});const nb=blood.R[blood.R.length-1];nb.w=nb.w0=r.w*(.3+Math.random()*.25);r.w*=.85;}}   // из тяжёлой капли иногда отделяется боковой ручеёк
+      r.v+=(r.vt-r.v)*(1-Math.exp(-dt*(r.vt>r.v?3:6)));r.vx+=((r.vxT||0)-r.vx)*(1-Math.exp(-dt*2.5));
+      r.bead+=(r.v<12*s?1.8:1.05)-r.bead>0?dt*.9:-dt*1.6;r.bead=clamp(r.bead,1,2);   // на остановке набирается тяжёлая капля, потом срывается
+      if(r.path&&r.pi<r.path.length){const t=r.path[r.pi];const dx=t.x-r.x,dy=t.y-r.y,dl=Math.hypot(dx,dy);   // по мокрому руслу — быстрее и без остановок
+        const sp=Math.max(r.v,55*s)*dt;if(dl<=sp){r.x=t.x;r.y=t.y;r.pi++;}else{r.x+=dx/dl*sp;r.y+=dy/dl*sp;}}
+      else{r.x+=r.vx*dt;r.y+=r.v*dt;}
+      r.w*=Math.exp(-dt*(.03+.05/(m+.5)));   // кровь расходуется: поток постепенно тоньше
+      for(const p of r.pts)p.w*=Math.exp(-dt*.012);   // плёнка позади стекает и истончается
+      const lp=r.pts[r.pts.length-1],k=r.pts.length;
+      if(!lp||Math.hypot(r.x-lp.x,r.y-lp.y)>2.5*s)r.pts.push({x:r.x,y:r.y,w:r.w*(r.v<10*s?1.5:1)*(1+.22*Math.sin(r.seed+k*.37)+.12*Math.sin(r.seed*2.3+k*1.31))});   // толщина неровная по всей длине, натёки там, где застревала
+      else if(r.v<10*s)lp.w=Math.min(lp.w*1.006,r.w*1.9);
+      if(r.y>H+30||r.w<.8*s)r.stop=true;}}
   blood.R=blood.R.filter(r=>r.age<26);
   if(blood.R.length>40)blood.R.splice(0,blood.R.length-40);
   c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,W,H);c.lineCap='round';c.lineJoin='round';
