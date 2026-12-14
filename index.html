@@ -1410,7 +1410,7 @@ const ROAD=(()=>{   /* ТРОФЕЙНАЯ ЛИГА: спецудар кажды�
   for(let t=50;t<=3000;t+=50){if(used.has(t)||t%100)continue;R.push({tr:t,type:'gold',n:Math.round((60+t*.35)/10)*10});used.add(t);}   // монеты каждые 100 фистов, чем дальше — тем больше
   return R;})();
 ROAD.sort((a,b)=>a.tr-b.tr);
-const SKIN_PRICE={nerd:40,glutton:50,santa:60,cop:70,rapper:80,boss:90,skeleton:100};   // от простого образа к самому эффектному   /* скины — в магазине внешнего вида за алмазы */
+const SKIN_PRICE={nerd:40,glutton:40,santa:80,cop:80,rapper:80,boss:120,skeleton:120};   // от простого образа к самому эффектному   /* скины — в магазине внешнего вида за алмазы */
 const SKINS_DEF={
   glutton:{n:'Обжора',d:'Толстяк с причёской из макарон с пепперони, рот в нутелле, перчатки-бургеры',look:{mg:'no',wraps:'none',gcuff:'same',glace:'none',laces:'auto',accCol:'black',chain:'no',glasses:'no',head:'none',print:'none',face:'none',beard:'none',brows:'normal',build:'normal',skin:'light',hair:'pasta',hairCol:'blond',eyes:'brown',top:'tee',hoodie:'yellow',print:'foodmix',face:'nutella',bottom:'joggers',botCol:'red',shoe:'sneakers',shoeCol:'red',glove:'gold',acc:'red',gpat:'burger',gcuff:'red',build:'fat',beard:'stubble',head:'none',accCol:'red'}},
   rapper:{n:'MC Бит',d:'Рэпер: дреды, цепь «67», перчатки 6 и 7 и штаны с монограммой «67»',look:{mg:'no',wraps:'none',gcuff:'same',glace:'none',laces:'auto',accCol:'black',chain:'no',glasses:'no',head:'none',print:'none',face:'none',beard:'none',brows:'normal',build:'normal',skin:'dark',hair:'dreads',hairCol:'black',eyes:'brown',beard:'goatee',top:'hoodie',hoodie:'black',print:'mic',bottom:'joggers',botCol:'m67',shoe:'hightops',shoeCol:'white',chain:'yes',glasses:'yes',glove:'gold',acc:'black',gpat:'n67',gcuff:'black',chain:'s67'}},
@@ -3703,7 +3703,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-14n';   // меняется с каждым обновлением игры
+const BUILD='2026-12-14o';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
