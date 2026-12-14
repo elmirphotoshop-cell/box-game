@@ -3703,7 +3703,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-14o';   // меняется с каждым обновлением игры
+const BUILD='2026-12-14p';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
@@ -5025,12 +5025,14 @@ function startRanked(){
 $('mmX').addEventListener('click',()=>{sfx.tap();mmStop();});
 function rankedBot(){fightMode='ranked';level=Math.min(LEVELS.length-1,leagueOf(PROG.tr));enterFight(()=>{startFight(2300);});}
 /* награды после рейтингового боя */
+const TR_WIN=[15,13,11,9,7,5],TR_LOSS=[5,7,8,9,9,9];
 function rankedReward(r){
   const won=r.winner==='player',draw=r.winner===null,me=PROG.tr,opp=net.on&&typeof net.rtr==='number'?net.rtr:me,ko=r.how==='ko'||r.how==='tko';
   let dt=0,g=0;
-  if(won){PROG.streak++;dt=Math.round(28+clamp((opp-me)/25,-8,12)+(ko?5:0)+(PROG.streak>=3?5:0));g=20+(ko?10:0);}
+  const tier=Math.min(5,Math.floor(me/1000));   /* каждая 1000 фистов: победа −2 (15→5), поражение строже */
+  if(won){PROG.streak++;dt=TR_WIN[tier];g=20+(ko?10:0);}
   else if(draw){dt=0;g=10;}
-  else{PROG.streak=0;dt=me<300?0:-Math.round(18+clamp((me-opp)/30,-8,10));g=6;}
+  else{PROG.streak=0;dt=me<300?0:-TR_LOSS[tier];g=6;}
   const trB=PROG.tr,before=leagueOf(trB);PROG.tr=Math.max(0,PROG.tr+dt);PROG.best=Math.max(PROG.best,PROG.tr);PROG.g+=g;
   const after=leagueOf(PROG.tr);let dia=0,promo=false;
   if(after>PROG.leagueSeen){dia=3*(after-PROG.leagueSeen);PROG.d+=dia;PROG.leagueSeen=after;promo=true;}
@@ -5347,7 +5349,7 @@ setupFighters();
 applySet();
 refreshProfile();
 requestAnimationFrame(frame);
-window.__blink=()=>eyeBlinkFromBlack();window.__prev=()=>preview;window.__rebuild=()=>{try{look=cleanLook(JSON.parse(localStorage.getItem("bb_look")||"null"));}catch(_){}buildPreview();};window.__lobbyTr=()=>{lobby.trans=lobby.trans||{t0:performance.now(),dur:1.45};};window.__crowdG=()=>crowdAu.bed?crowdAu.bed.gain.value:null;window.__rep=()=>({rr,rep,rec,cine,get fix(){return rep.fix;}});window.__net=()=>net;window.__pv=pv;window.__crowd=crowdAu;window.__dbl=()=>cine.double;window.__cineSet=v=>{cine.variant=v;};window.__cineVariant=()=>cine.variant;window.__corrupt=()=>{cine.on=true;document.body.classList.add('cine');fovKick=NaN;shake=NaN;camera.fov=NaN;camera.position.set(NaN,NaN,NaN);player.group.visible=false;mode='over';};window.__cineChance=v=>{CINE_CHANCE=v;};Object.defineProperty(window,'__camera',{get:()=>camera});window.__game={get player(){return player;},get enemy(){return enemy;},get mode(){return mode;},get result(){return lastResult;},startFight,fire,THREE,fx:{refreshScreenFx,noseFx,quake,timeUp,pickZone}};
+window.__blink=()=>eyeBlinkFromBlack();window.__rr=(tr,w)=>{PROG.tr=tr;return rankedReward({winner:w,how:'pts'}).dt;};window.__prev=()=>preview;window.__rebuild=()=>{try{look=cleanLook(JSON.parse(localStorage.getItem("bb_look")||"null"));}catch(_){}buildPreview();};window.__lobbyTr=()=>{lobby.trans=lobby.trans||{t0:performance.now(),dur:1.45};};window.__crowdG=()=>crowdAu.bed?crowdAu.bed.gain.value:null;window.__rep=()=>({rr,rep,rec,cine,get fix(){return rep.fix;}});window.__net=()=>net;window.__pv=pv;window.__crowd=crowdAu;window.__dbl=()=>cine.double;window.__cineSet=v=>{cine.variant=v;};window.__cineVariant=()=>cine.variant;window.__corrupt=()=>{cine.on=true;document.body.classList.add('cine');fovKick=NaN;shake=NaN;camera.fov=NaN;camera.position.set(NaN,NaN,NaN);player.group.visible=false;mode='over';};window.__cineChance=v=>{CINE_CHANCE=v;};Object.defineProperty(window,'__camera',{get:()=>camera});window.__game={get player(){return player;},get enemy(){return enemy;},get mode(){return mode;},get result(){return lastResult;},startFight,fire,THREE,fx:{refreshScreenFx,noseFx,quake,timeUp,pickZone}};
 })();
 </script>
 </body>
