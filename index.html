@@ -585,7 +585,7 @@ body.lefty #blk .bb{left:calc((1 - var(--x,.09))*100%)}
 #smm b{font-size:clamp(17px,5vh,22px);letter-spacing:2px}#smm #smmInfo{font-size:13px;color:#ffd23a;letter-spacing:.5px;line-height:1.35}#smm #smmInfo.err{color:#ff8a7a}#smm #smmT{font:600 22px/1 ui-monospace,Menlo,monospace;color:#fff}
 #smm button{font:inherit;font-weight:700;letter-spacing:1px;font-size:14px;color:#e9e6df;padding:7px 18px;border-radius:10px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);cursor:pointer}
 #smm .mmspin{width:34px;height:34px;border-radius:50%;border:3px solid rgba(255,255,255,.15);border-top-color:#ffd23a;animation:smmspin 1s linear infinite}#smm.err .mmspin{display:none}@keyframes smmspin{to{transform:rotate(360deg)}}
-.onrow{display:flex;gap:6px}.onrow .onlb{flex:1;min-width:0;letter-spacing:1px}.onlb.pvpb{color:#120d04;background:linear-gradient(180deg,#ffd85a,#f0a020);border-color:#2a1a05}
+.onrow{display:flex;gap:6px}.onrow .onlb{flex:1;min-width:0;letter-spacing:.5px;white-space:nowrap;padding-left:4px;padding-right:4px}.onlb.pvpb{color:#120d04;background:linear-gradient(180deg,#ffd85a,#f0a020);border-color:#2a1a05}
 #mm.hide{display:none}
 #mm .mmbox{display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 26px;border-radius:16px;color:#e9e6df;background:linear-gradient(160deg,rgba(28,27,26,.95),rgba(12,12,13,.97));border:1px solid rgba(255,255,255,.12);box-shadow:0 14px 40px rgba(0,0,0,.7);min-width:240px}
 #mm b{font-size:clamp(17px,5vh,22px);letter-spacing:2px}
@@ -840,7 +840,7 @@ if(document.readyState==='complete')run();else window.addEventListener('load',fu
     <h1 class="ttl"><img src="assets/logo.png" alt="FIST FIGHT CLUB"></h1>
     <div id="ver"></div>
     <button class="startb" id="mStart"><span>НАЧАТЬ</span></button>
-    <div class="onrow"><button class="onlb pvpb" id="mPvp">⚔ PvP 1 НА 1</button><button class="onlb" id="mOnline">С ДРУГОМ</button></div>
+    <div class="onrow"><button class="onlb pvpb" id="mPvp">PvP 1 НА 1</button><button class="onlb" id="mOnline">С ДРУГОМ</button></div>
   </div>
 </div>
 <div id="ctl" class="hide">
@@ -3750,7 +3750,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-16c';   // меняется с каждым обновлением игры
+const BUILD='2026-12-16d';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
@@ -4747,16 +4747,17 @@ function accDirty(){if(!acc.user)return;clearTimeout(acc.timer);acc.timer=setTim
 {const orig=acc.set=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){let mine=false;try{mine=this===localStorage&&ACC_KEYS.includes(k);}catch(_){}if(mine&&acc.lock)return;orig.call(this,k,v);if(mine){try{orig.call(localStorage,'ffc_dirty','1');}catch(_){}accDirty();}};}   // любое сохранение прогресса уходит на сервер (с задержкой)
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&acc.timer){clearTimeout(acc.timer);acc.timer=0;accPush();}});
 /* после входа: сервер ↔ устройство. Нет профиля — переносим прогресс из localStorage (миграция старых сохранений). Профиль новее — берём его. */
+async function accReload(){try{await acc.sb.auth.getSession();}catch(_){}await new Promise(r=>setTimeout(r,150));location.reload();}   /* перезагрузка только после того, как библиотека сохранила сессию */
 async function accSync(){const u=acc.user;if(!u)return;
   const r=await acc.sb.from('profiles').select('updated_at,save,trophies,best_trophies').eq('id',u.id).maybeSingle();if(r.error)throw r.error;const row=r.data;
   if(row&&row.save&&typeof row.save.bb_prog==='string'&&typeof row.trophies==='number'){   // фисты из колонок базы главнее снимка (их пишет сервер боёв)
     try{const o=JSON.parse(row.save.bb_prog);o.tr=row.trophies;o.best=Math.max(o.best|0,row.best_trophies|0);row.save=Object.assign({},row.save,{bb_prog:JSON.stringify(o)});}catch(_){}}
   let localUid=null,localAt=null,dirty=false;try{localUid=localStorage.getItem('ffc_uid');localAt=localStorage.getItem('ffc_at');dirty=!!localStorage.getItem('ffc_dirty');}catch(_){}
   if(!row||!row.save||typeof row.save.bb_prog!=='string'){
-    if(localUid&&localUid!==u.id){accApply({});for(const k of ACC_WIPE)try{localStorage.removeItem(k);}catch(_){}location.reload();return 'reload';}   // на устройстве прогресс другого аккаунта — новый аккаунт начинает с нуля
+    if(localUid&&localUid!==u.id){accApply({});for(const k of ACC_WIPE)try{localStorage.removeItem(k);}catch(_){}await accReload();return 'reload';}   // на устройстве прогресс другого аккаунта — новый аккаунт начинает с нуля
     accSet('ffc_uid',u.id);acc.lock=false;await accPush();if(!localUid)accMsg('Прогресс с этого устройства перенесён на сервер',true);return 'pushed';}
   const newer=row.updated_at&&(!localAt||new Date(row.updated_at)>new Date(localAt));
-  if(localUid!==u.id||newer){accApply(row.save);accSet('ffc_uid',u.id);accSet('ffc_at',row.updated_at||'');try{localStorage.removeItem('ffc_dirty');}catch(_){}location.reload();return 'reload';}
+  if(localUid!==u.id||newer){accApply(row.save);accSet('ffc_uid',u.id);accSet('ffc_at',row.updated_at||'');try{localStorage.removeItem('ffc_dirty');}catch(_){}await accReload();return 'reload';}
   if(row&&typeof row.trophies==='number'&&row.trophies!==(PROG.tr|0)){PROG.tr=row.trophies;PROG.best=Math.max(PROG.best|0,row.best_trophies|0);saveProg();}
   if(dirty||localStorage.getItem('ffc_dirty'))await accPush();return 'ok';}
 function accGate(){let off=false;try{off=localStorage.getItem('ffc_offline')==='1';}catch(_){}
@@ -4767,10 +4768,14 @@ async function accAfterLogin(user){acc.user=user;try{localStorage.removeItem('ff
   if(!$('aMsg').textContent)accMsg('Вход выполнен',true);vib(20);accUI();setTimeout(()=>{if(acc.user&&!acc.gate)$('accp').classList.add('hide');},900);}
 (async()=>{const S=window.supabase;
   if(!S||!S.createClient){acc.sb=false;accUI();return;}
-  try{acc.sb=S.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'ffc_auth'}});}catch(e){console.warn(e);acc.sb=false;accUI();return;}
+  try{acc.sb=S.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'ffc_auth',
+    lock:async(_n,_t,fn)=>await fn()}});   /* без navigator.locks: при перезагрузке страницы старая копия не держит сессию «под замком» (одно окно игры) */}catch(e){console.warn(e);acc.sb=false;accUI();return;}
   acc.ready=true;let ses=null;try{ses=(await acc.sb.auth.getSession()).data.session;}catch(_){}
+  if(!ses){let raw=null;try{raw=localStorage.getItem('ffc_auth');}catch(_){}if(raw){await new Promise(r=>setTimeout(r,1200));try{ses=(await acc.sb.auth.getSession()).data.session;}catch(_){}}}   // сессия на устройстве есть, но библиотека ещё не успела её поднять
   acc.user=ses?ses.user:null;accUI();
-  acc.sb.auth.onAuthStateChange((ev,se)=>{if(ev==='SIGNED_OUT')acc.user=null;else if(se&&se.user)acc.user=se.user;accUI();});
+  acc.sb.auth.onAuthStateChange((ev,se)=>{if(ev==='SIGNED_OUT')acc.user=null;else if(se&&se.user){const was=acc.user;acc.user=se.user;
+    if(!was&&acc.gate&&(ev==='INITIAL_SESSION'||ev==='SIGNED_IN'||ev==='TOKEN_REFRESHED')){acc.gate=false;$('accp').classList.add('hide');setTimeout(()=>accSync().catch(()=>{}),0);}}   // сессия нашлась позже — окно входа не нужно
+    accUI();});
   if(acc.user){try{await accSync();}catch(e){console.warn('supabase pull',e);$('aSync').textContent=tr('Нет связи с сервером — играем на устройстве, сохраним позже');}}
   else accGate();})();
 document.querySelectorAll('#accp .atabs button').forEach(b=>b.addEventListener('click',()=>{sfx.tap();accMode(b.dataset.m);accUI();}));
