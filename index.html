@@ -1421,13 +1421,13 @@ const itemLook=(it,base)=>{const o=Object.assign({},base,it.set);if(it.slot&&ite
 const LEAGUES=[{n:'БРОНЗА',min:0,c:'#c47a3a',c2:'#6e3c14'},{n:'СЕРЕБРО',min:300,c:'#cfd6e0',c2:'#6a7484'},{n:'ЗОЛОТО',min:800,c:'#ffcf3a',c2:'#a06a00'},
   {n:'ПЛАТИНА',min:1500,c:'#7fe6d8',c2:'#1f7a74'},{n:'АЛМАЗ',min:2500,c:'#8fc8ff',c2:'#2a5fc8'},{n:'ЧЕМПИОН',min:4000,c:'#ff5a8a',c2:'#8a1a3e'}];
 const leagueOf=tr=>{let i=0;for(let k=0;k<LEAGUES.length;k++)if(tr>=LEAGUES[k].min)i=k;return i;};
-const ROAD=(()=>{   /* ТРОФЕЙНАЯ ЛИГА. До 100 фистов — частые мелкие награды, дальше шаг 100 и награды крупнее. Спецудары каждые 300 (по сложности), КИНГБЭГ только на 1000/2000/3000, БИГБЭГ ~раз в 500, гемы растут к концу */
+const ROAD=(()=>{   /* ТРОФЕЙНАЯ ЛИГА. Старт — бэги почти на каждом шаге, первый БИГБЭГ уже на 100. Дальше шаг 100: спецудары каждые 300, БИГБЭГ на каждые 500, КИНГБЭГ на каждую 1000, гемы редко, но крупно, монеты — растущими суммами */
   const g=n=>({type:'gold',n}),d=n=>({type:'dia',n}),b=id=>({type:'box',id}),SP=['backfist','elbow','upEl','downEl','fjOver','spinEl','dblBack'];
-  const R=[[10,g(30)],[25,b('free')],[45,g(40)],[70,d(5)],[100,b('free')],
-    [150,g(80)],[200,b('giga')],[250,d(10)],[400,b('free')],[500,b('giga')],[700,b('free')],[800,d(15)],[1000,b('sigma')],
-    [1100,b('free')],[1300,g(300)],[1400,d(15)],[1600,b('giga')],[1700,b('free')],[1900,d(20)],[2000,b('sigma')],
-    [2200,b('giga')],[2300,b('free')],[2400,g(500)],[2500,d(25)],[2600,b('free')],[2700,b('giga')],[2800,b('free')],[2900,d(30)],[3000,b('sigma')]].map(([tr,o])=>Object.assign(o,{tr}));
-  SP.forEach((id,i)=>R.push({tr:300*(i+1),type:'spec',id}));
+  const R=[[10,b('free')],[25,g(50)],[45,b('free')],[70,g(80)],[100,b('giga')],[150,b('free')],[200,d(20)],[250,g(150)],
+    [400,b('free')],[500,b('giga')],[700,g(250)],[800,b('free')],[1000,b('sigma')],
+    [1100,b('free')],[1300,d(30)],[1400,g(350)],[1550,b('giga')],[1600,b('free')],[1700,g(450)],[1900,b('free')],[2000,b('sigma')],
+    [2200,b('free')],[2300,d(40)],[2400,g(550)],[2500,b('giga')],[2600,b('free')],[2700,g(650)],[2800,b('free')],[2900,d(50)],[3000,b('sigma')]].map(([tr,o])=>Object.assign(o,{tr}));
+  SP.forEach((id,i)=>R.push({tr:300*(i+1),type:'spec',id}));   /* 1500 занят спецударом — БИГБЭГ этой пятисотни стоит на 1550 */
   return R;})();
 ROAD.sort((a,b)=>a.tr-b.tr);
 const SKIN_PRICE={nerd:40,glutton:40,santa:80,cop:80,rapper:80,boss:120,skeleton:120};   // от простого образа к самому эффектному   /* скины — в магазине внешнего вида за алмазы */
@@ -3724,7 +3724,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-15e';   // меняется с каждым обновлением игры
+const BUILD='2026-12-15f';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
