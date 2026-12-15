@@ -4,7 +4,7 @@ import {
   MD, MOVES, RANGE_BY, Target, TOT_MAX, BURST_MAX, REGEN_MULT, REGEN, LOW_STAMINA, EXHAUST_TIME, HP_MAX,
   FIGHT_TIME, ARENA_R, MINDIST, MOVE_SPEED, CH_EARLY, CH_LATE, PARRY_WIN, PARRY_COUNTER, PARRY_MULT, HB,
   BLOCK_CHIP, GUARD_REGEN, GUARD_DELAY, GUARD_BREAK_DELAY, GUARD_BREAK_STUN, GUARD_UNLOCK, WHIFF_WINDOW,
-  NET_RANGE_TOLERANCE, pickZone, punchTiming, rankedReward, RewardOut,
+  NET_RANGE_TOLERANCE, DASH, SPIN_SP, pickZone, punchTiming, rankedReward, RewardOut,
 } from "../game/combat";
 import { applyResult, recordMatch, ProfileSnap } from "../supabase";
 
@@ -16,7 +16,7 @@ const SPAWN_Z = 1;               // в игре игрок стоит в (0,0,1)
 interface Attack {
   id: number; move: string; target: Target; kind: string; side: number; sp: string | null; second: boolean;
   wind: number; ext: number; rec: number; base: number; cost: number; parry: boolean; lowSt: boolean; feint: number;
-  resolved: boolean;
+  resolved: boolean; dashM: number;
 }
 /** Всё, что сервер помнит о бойце помимо синхронизируемого состояния. */
 interface Sim {
@@ -24,6 +24,7 @@ interface Sim {
   atk: Attack | null; t: number; hurtDur: number; stunDur: number;
   regenDelay: number; burstDelay: number; regenPause: number; guardDelay: number;
   parryT: number; pressT: number; whiffT: number; whiffM: number; lastPosAt: number;
+  dashT: number; dashRiskT: number; dashBuffT: number; dashSide: number;
 }
 
 const num = (v: unknown, d = 0) => (typeof v === "number" && isFinite(v) ? v : d);
@@ -46,6 +47,7 @@ export class BoxingRoom extends Room<{ state: BoxingState }> {
 
     this.onMessage("s", (c, m) => this.onState(c, m));        // позиция, джойстик, кнопка блока
     this.onMessage("p", (c, m) => this.onPunch(c, m));        // начало удара
+    this.onMessage("dash", (c, m) => this.onDash(c, m));      // рывок (специальный приём)
     this.onMessage("pi", (c, m) => c.send("po", { ts: m && m.ts }));
     this.onMessage("bye", (c) => c.leave());
 
@@ -79,6 +81,7 @@ export class BoxingRoom extends Room<{ state: BoxingState }> {
       fs, client, userId: String(o.userId || ""), verified: !!o.verified, profile,
       atk: null, t: 0, hurtDur: 0, stunDur: 0, regenDelay: 0, burstDelay: 0, regenPause: 0, guardDelay: 0,
       parryT: 0, pressT: -9, whiffT: 0, whiffM: 1, lastPosAt: Date.now(),
+      dashT: 0, dashRiskT: 0, dashBuffT: 0, dashSide: 0,
     });
     if (this.state.players.size === 2) this.beginCountdown();
   }
@@ -124,7 +127,7 @@ export class BoxingRoom extends Room<{ state: BoxingState }> {
     if (fs.state === "ko") return;
     let x = num(m.x, fs.x * flip) * flip, z = num(m.z, fs.z * flip) * flip;
     const now = Date.now(), el = Math.min(0.5, (now - s.lastPosAt) / 1000); s.lastPosAt = now;
-    const maxStep = MOVE_SPEED * 1.6 * el + 0.25;              // запас на неровную доставку пакетов
+    const maxStep = MOVE_SPEED * 1.6 * el + 0.25 + (s.dashT > -0.3 ? DASH.speed * DASH.time : 0);   // запас на неровную доставку пакетов и на рывок
     let dx = x - fs.x, dz = z - fs.z; const d = Math.hypot(dx, dz);
     if (d > maxStep) { x = fs.x + dx / d * maxStep; z = fs.z + dz / d * maxStep; }
     const r = Math.hypot(x, z); if (r > ARENA_R) { x *= ARENA_R / r; z *= ARENA_R / r; }
@@ -157,13 +160,23 @@ export class BoxingRoom extends Room<{ state: BoxingState }> {
     fs.burst -= T.burst; s.burstDelay = 0.38; this.spend(s, T.cost);
     if (M.sp) { s.regenDelay = Math.max(s.regenDelay, 1.1); s.burstDelay = 0.7; }
     s.atk = { id: num(a.id) | 0, move, target, kind: M.kind, side: M.side, sp: M.sp, second: M.second,
-      wind: T.wind, ext: T.ext, rec: T.rec, base: T.base, cost: T.cost, parry, lowSt, feint: T.feint, resolved: false };
+      wind: T.wind, ext: T.ext, rec: T.rec, base: T.base, cost: T.cost, parry, lowSt, feint: T.feint, resolved: false, dashM: 1 };
+    if (!chain && s.dashBuffT > 0 && M.side === s.dashSide) { s.atk.dashM = DASH.mult; s.dashBuffT = 0; }   // удар той же рукой после рывка ×2,5
     s.t = 0; fs.state = "punch"; fs.guard = "";
     if (!chain) {   // соперник видит удар (второй удар двойного бэкфиста его игра достраивает сама)
       const o = this.opp(s);
       if (o) o.client.send("p", { a: { id: s.atk.id, move, target, kind: M.kind, side: M.side, sp: M.sp, second: M.second, hi: !!a.hi,
         wind: T.wind, ext: T.ext, rec: T.rec, base: T.base, cost: T.cost, parry, lowSt, feint: T.feint } });
     }
+  }
+
+  /** Рывок: только из стойки, тратит стамину; ход рывка игра присылает в позициях (сервер разрешает этот бросок вперёд). */
+  private onDash(client: Client, m: any) {
+    const s = this.sims.get(client.sessionId); if (!s || this.state.phase !== "fight" || this.ended) return;
+    const fs = s.fs;
+    if (fs.state !== "idle" || fs.exhaustT > 0 || s.dashT > 0 || fs.stamina < DASH.cost) return;
+    this.spend(s, DASH.cost); fs.burst = Math.max(0, fs.burst - DASH.burst); s.burstDelay = Math.max(s.burstDelay, 0.5);
+    s.dashT = DASH.time; s.dashRiskT = DASH.risk; s.dashBuffT = DASH.keep; s.dashSide = m && m.side ? 1 : 0;
   }
 
   private deny(s: Sim, id: unknown) { s.client.send("r", { r: "deny", aid: num(id) | 0 }); }
@@ -193,6 +206,7 @@ export class BoxingRoom extends Room<{ state: BoxingState }> {
     const fs = s.fs; if (fs.state === "ko") return;
     s.regenDelay = Math.max(0, s.regenDelay - dt); s.regenPause = Math.max(0, s.regenPause - dt); s.burstDelay = Math.max(0, s.burstDelay - dt);
     fs.exhaustT = Math.max(0, fs.exhaustT - dt); s.parryT = Math.max(0, s.parryT - dt);
+    s.dashT = Math.max(-1, s.dashT - dt); s.dashRiskT = Math.max(0, s.dashRiskT - dt); s.dashBuffT = Math.max(0, s.dashBuffT - dt);
     s.t += dt;
     switch (fs.state) {
       case "punch": {
@@ -250,11 +264,15 @@ export class BoxingRoom extends Room<{ state: BoxingState }> {
       else if (d.t >= tot - CH_LATE.ms / 1000) counter = isJab ? CH_LATE.jab : CH_LATE.mult;
       else if (d.t < da.wind) counter = d.t / da.wind <= 0.7 ? 1.6 : 1.4;
     }
+    let spinM = 1;
+    if (dfs.state === "punch" && d.atk && SPIN_SP[d.atk.sp || ""] && d.t < d.atk.wind) { spinM = SPIN_SP[d.atk.sp || ""]; counter = 1; }   // попал, пока он крутится
     const z = pickZone(A.target, A.side);
     const hbm = z === "jaw" ? HB.jaw : (z === "liver" || z === "solar") ? HB.organ : 1;
     const jit = Math.floor(Math.random() * 11) - 5;            // ±5 к базе, как в игре
     let dmg = Math.max(1, A.base + jit) * counter * hbm * (A.lowSt ? 0.85 : 1);
     if (d.whiffT && this.time < d.whiffT) dmg *= d.whiffM;
+    dmg *= spinM * A.dashM;
+    if (d.dashRiskT > 0) dmg *= DASH.mult;                   // встречный удар по рывку
     let pm = 1; if (A.parry) { pm = PARRY_MULT; dmg *= pm; }
     const need = A.target === "head" ? "high" : "low";
 
