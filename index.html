@@ -1410,12 +1410,16 @@ const itemLook=(it,base)=>{const o=Object.assign({},base,it.set);if(it.slot&&ite
 const LEAGUES=[{n:'БРОНЗА',min:0,c:'#c47a3a',c2:'#6e3c14'},{n:'СЕРЕБРО',min:300,c:'#cfd6e0',c2:'#6a7484'},{n:'ЗОЛОТО',min:800,c:'#ffcf3a',c2:'#a06a00'},
   {n:'ПЛАТИНА',min:1500,c:'#7fe6d8',c2:'#1f7a74'},{n:'АЛМАЗ',min:2500,c:'#8fc8ff',c2:'#2a5fc8'},{n:'ЧЕМПИОН',min:4000,c:'#ff5a8a',c2:'#8a1a3e'}];
 const leagueOf=tr=>{let i=0;for(let k=0;k<LEAGUES.length;k++)if(tr>=LEAGUES[k].min)i=k;return i;};
-const ROAD=(()=>{   /* ТРОФЕЙНАЯ ЛИГА: спецудар каждые 300 фистов (по сложности), кингбэг каждые 500, алмазы — редко, на остальных шагах — монеты */
-  const R=[],used=new Set(),SP=['backfist','elbow','upEl','downEl','fjOver','spinEl','dblBack'];   // от простого к сложному
-  SP.forEach((id,i)=>{R.push({tr:300*(i+1),type:'spec',id});used.add(300*(i+1));});
-  for(let t=500;t<=3000;t+=500){if(used.has(t)){/* совпало со спецударом — кейс сдвигается на соседний шаг */let u=t+50;while(used.has(u))u+=50;R.push({tr:u,type:'box',id:'sigma'});used.add(u);}else{R.push({tr:t,type:'box',id:'sigma'});used.add(t);}}
-  for(const [t,n] of [[350,5],[800,8],[1250,12],[1750,15],[2250,20],[2750,25]]){let u=t;while(used.has(u))u+=50;R.push({tr:u,type:'dia',n});used.add(u);}
-  for(let t=50;t<=3000;t+=50){if(used.has(t)||t%100)continue;R.push({tr:t,type:'gold',n:Math.round((60+t*.35)/10)*10});used.add(t);}   // монеты каждые 100 фистов, чем дальше — тем больше
+const ROAD=(()=>{   /* ТРОФЕЙНАЯ ЛИГА. 0–300: плавный старт мелкими шагами. Дальше шаг 50: спецудар каждые 300 (по сложности), КИНГБЭГ каждые 500, БИГБЭГ дважды на каждые 500 (…250 и …400), ЛИЛБЭГ на каждой «…50», алмазы редко, на остальных — монеты */
+  const R=[],used=new Set(),add=(tr,o)=>{o.tr=tr;R.push(o);used.add(tr);},SP=['backfist','elbow','upEl','downEl','fjOver','spinEl','dblBack'];   // от простого к сложному
+  for(const [t,o] of [[10,{type:'gold',n:20}],[25,{type:'box',id:'free'}],[40,{type:'gold',n:30}],[60,{type:'gold',n:40}],[80,{type:'box',id:'free'}],[100,{type:'gold',n:50}],[125,{type:'dia',n:2}],[150,{type:'box',id:'free'}],[175,{type:'gold',n:60}],[200,{type:'box',id:'giga'}],[225,{type:'gold',n:70}],[250,{type:'box',id:'free'}],[275,{type:'dia',n:3}]])add(t,o);
+  SP.forEach((id,i)=>add(300*(i+1),{type:'spec',id}));
+  for(let t=500;t<=3000;t+=500){let u=t;while(used.has(u))u+=50;add(u,{type:'box',id:'sigma'});}
+  for(const [t,n] of [[350,5],[800,8],[1300,12],[1800,15],[2300,20],[2800,25]]){let u=t;while(used.has(u))u+=50;add(u,{type:'dia',n});}
+  for(let t=350;t<=3000;t+=50){if(used.has(t))continue;
+    if(t%500===250||t%500===400)add(t,{type:'box',id:'giga'});
+    else if(t%100===50)add(t,{type:'box',id:'free'});
+    else add(t,{type:'gold',n:Math.round((60+t*.35)/10)*10});}   // монеты растут с фистами
   return R;})();
 ROAD.sort((a,b)=>a.tr-b.tr);
 const SKIN_PRICE={nerd:40,glutton:40,santa:80,cop:80,rapper:80,boss:120,skeleton:120};   // от простого образа к самому эффектному   /* скины — в магазине внешнего вида за алмазы */
@@ -3223,7 +3227,7 @@ function startCine(att){
   const d=getDouble();d.reset();d.cine=true;d.group.visible=true;d.shadow.visible=true;d.pos.copy(player.pos);d.opp=enemy;d.stamina=100;d.burst=40;
   cine.gen=null;
   try{if(rr.ko&&rr.ko.A&&rr.s.length>3){rr.ko.side=enemy.koSide;rr.ko.kind=enemy.koKind;const pl=rrBuild(.7);   // катсцена собирается так же, как повтор: подход, быстрый сочный удар, физическое падение
-    if(pl){cine.gen=pl;cine.tau=0;cine.freeze=0;cine.hitDone=false;enemy.reset();enemy.rp=true;enemy.opp=d;player.group.visible=false;for(let k=0;k<20;k++)genApply(0,1/60,pl);return;}}}catch(e){console.error(e);cine.gen=null;}
+    if(pl){cine.gen=pl;cine.tau=Math.max(0,pl.tHit-.09);cine.freeze=0;cine.hitDone=false;enemy.reset();enemy.rp=true;enemy.opp=d;player.group.visible=false;for(let k=0;k<20;k++)genApply(cine.tau,1/60,pl);return;}   /* удар уже виден от первого лица — катсцена врезается в самый конец удара, без второго замаха */}}catch(e){console.error(e);cine.gen=null;}
   player.group.visible=false;player.mvx=player.mvy=0;player.wantBlock=null;
   enemy.holdGuard=0;enemy.wantBlock=null;enemy.buf=null;enemy.queue=[];enemy.mvx=enemy.mvy=0;
   for(const f of[d,enemy])f.group.traverse(o=>{o.frustumCulled=false;});   // в катсцене бойцов не отсекает по пирамиде видимости
@@ -3711,7 +3715,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-15a';   // меняется с каждым обновлением игры
+const BUILD='2026-12-15b';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
