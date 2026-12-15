@@ -536,6 +536,7 @@ body.lefty #blk .bb{left:calc((1 - var(--x,.09))*100%)}
 #menu .pcard{display:flex;align-items:center;gap:8px;padding:5px 12px 5px 6px;border-radius:12px;background:rgba(18,19,22,.55);border:1px solid rgba(205,212,222,.3);box-shadow:0 2px 8px rgba(0,0,0,.55)}
 #menu .lbadge,.rbadge{width:44px;height:48px;padding:0;border:none;background:none;cursor:pointer;flex:none}
 #menu .lbadge svg,.rbadge svg{width:100%;height:100%;filter:drop-shadow(0 2px 3px rgba(0,0,0,.8))}
+.lgimg{display:block;width:100%;height:100%;object-fit:contain;transform:scale(1.25);filter:drop-shadow(0 2px 3px rgba(0,0,0,.8));pointer-events:none}
 #menu .pinfo{display:flex;flex-direction:column;gap:2px}
 #menu .nickbox{position:static;height:auto;padding:0;border:none;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 #menu .nickbox input{font-size:17px;width:clamp(90px,15vw,140px)}
@@ -3725,7 +3726,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-15g';   // меняется с каждым обновлением игры
+const BUILD='2026-12-15h';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
@@ -4643,12 +4644,7 @@ function enterFight(begin){
 /* ---------- ПРОФИЛЬ, ДОРОГА ФИСТОВ, СКИНЫ, РЕЙТИНГОВЫЙ ПОИСК ---------- */
 const TR_SVG='<svg viewBox="0 0 24 24"><rect x="5" y="9" width="13.5" height="11" rx="3.2" fill="currentColor" stroke="rgba(0,0,0,.55)" stroke-width="1.3"/><rect x="5.2" y="5.4" width="3.2" height="6.6" rx="1.6" fill="currentColor" stroke="rgba(0,0,0,.55)" stroke-width="1.2"/><rect x="8.5" y="5.4" width="3.2" height="6.6" rx="1.6" fill="currentColor" stroke="rgba(0,0,0,.55)" stroke-width="1.2"/><rect x="11.8" y="5.4" width="3.2" height="6.6" rx="1.6" fill="currentColor" stroke="rgba(0,0,0,.55)" stroke-width="1.2"/><rect x="15.1" y="5.4" width="3.2" height="6.6" rx="1.6" fill="currentColor" stroke="rgba(0,0,0,.55)" stroke-width="1.2"/><rect x="4" y="12.6" width="9.6" height="3.4" rx="1.7" fill="currentColor" stroke="rgba(0,0,0,.55)" stroke-width="1.2"/><rect x="7.6" y="19.4" width="8.4" height="3" rx="1" fill="currentColor" stroke="rgba(0,0,0,.55)" stroke-width="1.1"/></svg>';   // трофей «фист» — сжатый кулак
 let _lgN=0;
-function leagueBadge(i){const L=LEAGUES[i],gid='lgb'+(++_lgN);   // щит лиги (уникальный id градиента — иначе скрытая копия «перекрывает» цвет)
-  return '<svg viewBox="0 0 44 48"><defs><linearGradient id="'+gid+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+L.c+'"/><stop offset="1" stop-color="'+L.c2+'"/></linearGradient></defs>'+
-  '<path d="M22 2 L40 8 V24 C40 35 31 42 22 46 C13 42 4 35 4 24 V8 Z" fill="url(#'+gid+')" stroke="#111" stroke-width="2.5"/>'+
-  '<path d="M22 7 L35 11.5 V24 C35 32 29 37.5 22 40.5 C15 37.5 9 32 9 24 V11.5 Z" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="1.5"/>'+
-  '<g transform="translate(9.6 10.5) scale(1.03)"><rect x="5" y="9" width="13.5" height="11" rx="3.2" fill="#fff" stroke="#111" stroke-width="1.3"/><rect x="5.2" y="5.4" width="3.2" height="6.6" rx="1.6" fill="#fff" stroke="#111" stroke-width="1.2"/><rect x="8.5" y="5.4" width="3.2" height="6.6" rx="1.6" fill="#fff" stroke="#111" stroke-width="1.2"/><rect x="11.8" y="5.4" width="3.2" height="6.6" rx="1.6" fill="#fff" stroke="#111" stroke-width="1.2"/><rect x="15.1" y="5.4" width="3.2" height="6.6" rx="1.6" fill="#fff" stroke="#111" stroke-width="1.2"/><rect x="4" y="12.6" width="9.6" height="3.4" rx="1.7" fill="#fff" stroke="#111" stroke-width="1.2"/><rect x="7.6" y="19.4" width="8.4" height="3" rx="1" fill="#fff" stroke="#111" stroke-width="1.1"/></g>'+
-  (i>=4?'<path d="M22 2 l3 5 h-6z" fill="#fff"/>':'')+'</svg>';}
+function leagueBadge(i){return '<img class="lgimg" src="assets/league'+clamp(i|0,0,5)+'.png" alt="'+LEAGUES[clamp(i|0,0,5)].n+'" draggable="false">';}   /* значки лиг — картинки assets/league0..5.png */
 function skinIcon(id){const p=SKINS_DEF[id].look,gl='#'+GLOVE_COL[p.glove].c.toString(16).padStart(6,'0'),tr='#'+BOTCOL[p.botCol].c.toString(16).padStart(6,'0'),sk='#'+SKINS[p.skin].c.toString(16).padStart(6,'0'),bd='#'+(BOTCOL[p.botCol].band||0).toString(16).padStart(6,'0');
   return '<svg class="sk" viewBox="0 0 56 58"><circle cx="28" cy="12" r="9" fill="'+sk+'" stroke="#111" stroke-width="2"/><path d="M16 22 h24 l2 16 h-28z" fill="'+sk+'" stroke="#111" stroke-width="2"/>'+
    '<path d="M14 37 h28 l2 11 h-32z" fill="'+tr+'" stroke="#111" stroke-width="2"/><rect x="14" y="36" width="28" height="4" fill="'+bd+'"/>'+
