@@ -1,0 +1,331 @@
+import { Room, Client } from "@colyseus/core";
+import { BoxingState, FighterState } from "./schema/BoxingState";
+import {
+  MD, MOVES, RANGE_BY, Target, TOT_MAX, BURST_MAX, REGEN_MULT, REGEN, LOW_STAMINA, EXHAUST_TIME, HP_MAX,
+  FIGHT_TIME, ARENA_R, MINDIST, MOVE_SPEED, CH_EARLY, CH_LATE, PARRY_WIN, PARRY_COUNTER, PARRY_MULT, HB,
+  BLOCK_CHIP, GUARD_REGEN, GUARD_DELAY, GUARD_BREAK_DELAY, GUARD_BREAK_STUN, GUARD_UNLOCK, WHIFF_WINDOW,
+  NET_RANGE_TOLERANCE, pickZone, punchTiming, rankedReward, RewardOut,
+} from "../game/combat";
+import { applyResult, recordMatch, ProfileSnap } from "../supabase";
+
+const TICK = 1000 / 30;          // серверная симуляция 30 раз в секунду
+const COUNTDOWN = 4;             // обратный отсчёт перед боем, с (игра за это время «входит» на ринг)
+const SPAWN_Z = 1;               // в игре игрок стоит в (0,0,1), соперник — в (0,0,-1)
+
+/** Текущий удар бойца (серверная копия того, что в игре лежит в Fighter.atk). */
+interface Attack {
+  id: number; move: string; target: Target; kind: string; side: number; sp: string | null; second: boolean;
+  wind: number; ext: number; rec: number; base: number; cost: number; parry: boolean; lowSt: boolean; feint: number;
+  resolved: boolean;
+}
+/** Всё, что сервер помнит о бойце помимо синхронизируемого состояния. */
+interface Sim {
+  fs: FighterState; client: Client; userId: string; verified: boolean; profile: ProfileSnap;
+  atk: Attack | null; t: number; hurtDur: number; stunDur: number;
+  regenDelay: number; burstDelay: number; regenPause: number; guardDelay: number;
+  parryT: number; pressT: number; whiffT: number; whiffM: number; lastPosAt: number;
+}
+
+const num = (v: unknown, d = 0) => (typeof v === "number" && isFinite(v) ? v : d);
+const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
+
+export class BoxingRoom extends Room<{ state: BoxingState }> {
+  maxClients = 2;
+  state = new BoxingState();
+  private tickets = new Set<string>();
+  private sims = new Map<string, Sim>();
+  private time = 0;               // часы боя, с
+  private ended = false;
+
+  onCreate(options: any) {
+    for (const t of (options && options.tickets) || []) this.tickets.add(String(t));
+    this.setPrivate(true);
+    this.setPatchRate(50);                                    // состояние уходит игрокам 20 раз в секунду
+    this.setSimulationInterval((dt) => this.update(dt / 1000), TICK);
+    this.state.timeLeft = FIGHT_TIME;
+
+    this.onMessage("s", (c, m) => this.onState(c, m));        // позиция, джойстик, кнопка блока
+    this.onMessage("p", (c, m) => this.onPunch(c, m));        // начало удара
+    this.onMessage("pi", (c, m) => c.send("po", { ts: m && m.ts }));
+    this.onMessage("bye", (c) => c.leave());
+
+    // второй игрок так и не пришёл — бой отменяется
+    this.clock.setTimeout(() => {
+      if (this.state.phase === "waiting") { this.broadcast("cancel", { reason: "noopp" }); this.disconnect(); }
+    }, 25_000);
+  }
+
+  /** В комнату пускаем только по билету, который выдала очередь (чужой не зайдёт по id комнаты). */
+  onAuth(_client: Client, options: any) {
+    const t = options && String(options.ticket);
+    if (!t || !this.tickets.has(t)) throw new Error("Нет билета на этот бой");
+    this.tickets.delete(t);
+    return true;
+  }
+
+  onJoin(client: Client, o: any) {
+    const slot = this.state.players.size;
+    const fs = new FighterState();
+    fs.sessionId = client.sessionId; fs.slot = slot;
+    fs.nickname = String(o.nickname || "Боксёр").slice(0, 16);
+    fs.trophies = Math.max(0, Math.floor(num(o.trophies)));
+    fs.league = String(o.league || "БРОНЗА");
+    fs.skin = String(o.skin || "custom");
+    fs.look = typeof o.look === "string" ? o.look : "{}";
+    fs.x = 0; fs.z = slot === 0 ? SPAWN_Z : -SPAWN_Z;
+    this.state.players.set(client.sessionId, fs);
+    const profile: ProfileSnap = o.profile || { trophies: fs.trophies, best: fs.trophies, streak: 0, leagueSeen: 0, nickname: fs.nickname, skin: fs.skin };
+    this.sims.set(client.sessionId, {
+      fs, client, userId: String(o.userId || ""), verified: !!o.verified, profile,
+      atk: null, t: 0, hurtDur: 0, stunDur: 0, regenDelay: 0, burstDelay: 0, regenPause: 0, guardDelay: 0,
+      parryT: 0, pressT: -9, whiffT: 0, whiffM: 1, lastPosAt: Date.now(),
+    });
+    if (this.state.players.size === 2) this.beginCountdown();
+  }
+
+  async onLeave(client: Client) {
+    const fs = this.state.players.get(client.sessionId);
+    if (fs) fs.connected = false;
+    if (this.ended) return;
+    const ph = this.state.phase;
+    if (ph === "countdown" || ph === "fight") {
+      const other = [...this.sims.values()].find(s => s.fs.sessionId !== client.sessionId);
+      await this.finish(other ? other.fs.sessionId : "", "dc");      // техническая победа оставшемуся
+    } else if (ph === "waiting") {
+      this.broadcast("cancel", { reason: "left" });
+      this.disconnect();
+    }
+  }
+
+  /* ---------- старт ---------- */
+  private beginCountdown() {
+    this.lock();
+    this.state.phase = "countdown";
+    this.state.countdown = COUNTDOWN;
+    for (const s of this.sims.values()) {
+      const opp = this.opp(s)!;
+      s.client.send("start", {
+        slot: s.fs.slot, time: FIGHT_TIME, countdown: COUNTDOWN,
+        opp: { nickname: opp.fs.nickname, trophies: opp.fs.trophies, league: opp.fs.league, skin: opp.fs.skin, look: opp.fs.look },
+      });
+    }
+  }
+
+  private opp(s: Sim): Sim | undefined { for (const o of this.sims.values()) if (o !== s) return o; return undefined; }
+
+  /* ---------- ввод игроков ---------- */
+  /** Координаты приходят в мире игрока; для слота 1 мир повёрнут на 180°. Сервер ограничивает скорость, арену и сближение. */
+  private onState(client: Client, m: any) {
+    const s = this.sims.get(client.sessionId); if (!s || !m || this.ended) return;
+    const fs = s.fs, flip = fs.slot === 1 ? -1 : 1;
+    const wb = m.wb === "high" || m.wb === "low" ? m.wb : "";
+    if (wb !== fs.wantBlock) { if (wb) s.pressT = this.time; fs.wantBlock = wb; }   // момент нажатия блока — для парирования
+    fs.mx = clamp(num(m.mx), -1, 1); fs.my = clamp(num(m.my), -1, 1);
+    if (fs.state === "ko") return;
+    let x = num(m.x, fs.x * flip) * flip, z = num(m.z, fs.z * flip) * flip;
+    const now = Date.now(), el = Math.min(0.5, (now - s.lastPosAt) / 1000); s.lastPosAt = now;
+    const maxStep = MOVE_SPEED * 1.6 * el + 0.25;              // запас на неровную доставку пакетов
+    let dx = x - fs.x, dz = z - fs.z; const d = Math.hypot(dx, dz);
+    if (d > maxStep) { x = fs.x + dx / d * maxStep; z = fs.z + dz / d * maxStep; }
+    const r = Math.hypot(x, z); if (r > ARENA_R) { x *= ARENA_R / r; z *= ARENA_R / r; }
+    const o = this.opp(s);
+    if (o) { const ox = x - o.fs.x, oz = z - o.fs.z, od = Math.hypot(ox, oz) || 1e-3;
+      if (od < MINDIST) { x = o.fs.x + ox / od * MINDIST; z = o.fs.z + oz / od * MINDIST; } }
+    fs.x = x; fs.z = z; fs.vx = clamp(num(m.vx) * flip, -8, 8); fs.vz = clamp(num(m.vz) * flip, -8, 8);
+  }
+
+  /** Начало удара: проверка состояния, стамины и «взрыва» — как Fighter.canPunch()/punch() в игре. */
+  private onPunch(client: Client, m: any) {
+    const s = this.sims.get(client.sessionId); if (!s || this.state.phase !== "fight" || this.ended) return;
+    const a = m && m.a; if (!a) return;
+    const move = String(a.move), target = a.target === "body" ? "body" : a.target === "head" ? "head" : null;
+    if (!target || !MD[target][move] || !MOVES[move]) return this.deny(s, a.id);
+    const fs = s.fs, M = MOVES[move];
+    let chain = false;
+    if (M.second) {   // второй удар двойного бэкфиста — только сразу после первого
+      const A = s.atk;
+      if (!(fs.state === "punch" && A && A.sp === "dblBack" && !A.second && s.t >= A.wind + A.ext)) return this.deny(s, a.id);
+      chain = true;
+    } else {
+      const A = s.atk, inCombo = fs.state === "punch" && A && s.t >= A.wind + A.ext + 0.075;   // окно комбо-отмены
+      if (fs.state !== "idle" && !inCombo) return this.deny(s, a.id);
+      if (!(fs.exhaustT <= 0 && fs.stamina > 0 && fs.burst >= MD[target][move][5])) return this.deny(s, a.id);
+    }
+    const lowSt = fs.stamina < LOW_STAMINA;
+    const parry = s.parryT > 0; if (parry) s.parryT = 0;
+    const T = punchTiming(move, target, lowSt, parry);
+    fs.burst -= T.burst; s.burstDelay = 0.38; this.spend(s, T.cost);
+    if (M.sp) { s.regenDelay = Math.max(s.regenDelay, 1.1); s.burstDelay = 0.7; }
+    s.atk = { id: num(a.id) | 0, move, target, kind: M.kind, side: M.side, sp: M.sp, second: M.second,
+      wind: T.wind, ext: T.ext, rec: T.rec, base: T.base, cost: T.cost, parry, lowSt, feint: T.feint, resolved: false };
+    s.t = 0; fs.state = "punch"; fs.guard = "";
+    if (!chain) {   // соперник видит удар (второй удар двойного бэкфиста его игра достраивает сама)
+      const o = this.opp(s);
+      if (o) o.client.send("p", { a: { id: s.atk.id, move, target, kind: M.kind, side: M.side, sp: M.sp, second: M.second, hi: !!a.hi,
+        wind: T.wind, ext: T.ext, rec: T.rec, base: T.base, cost: T.cost, parry, lowSt, feint: T.feint } });
+    }
+  }
+
+  private deny(s: Sim, id: unknown) { s.client.send("r", { r: "deny", aid: num(id) | 0 }); }
+
+  private spend(s: Sim, n: number) {
+    s.fs.stamina = Math.max(0, s.fs.stamina - n); s.regenDelay = Math.max(s.regenDelay, 0.65);
+    if (s.fs.stamina <= 0 && s.fs.exhaustT <= 0) s.fs.exhaustT = EXHAUST_TIME;
+  }
+
+  /* ---------- симуляция ---------- */
+  private update(dt: number) {
+    if (this.ended) return;
+    const st = this.state;
+    if (st.phase === "countdown") {
+      st.countdown = Math.max(0, st.countdown - dt);
+      if (st.countdown <= 0) { st.phase = "fight"; this.time = 0; this.broadcast("go", { time: FIGHT_TIME }); }
+      return;
+    }
+    if (st.phase !== "fight") return;
+    this.time += dt;
+    st.timeLeft = Math.max(0, st.timeLeft - dt);
+    for (const s of this.sims.values()) this.stepFighter(s, dt);
+    if (!this.ended && st.timeLeft <= 0) this.timeUp();
+  }
+
+  private stepFighter(s: Sim, dt: number) {
+    const fs = s.fs; if (fs.state === "ko") return;
+    s.regenDelay = Math.max(0, s.regenDelay - dt); s.regenPause = Math.max(0, s.regenPause - dt); s.burstDelay = Math.max(0, s.burstDelay - dt);
+    fs.exhaustT = Math.max(0, fs.exhaustT - dt); s.parryT = Math.max(0, s.parryT - dt);
+    s.t += dt;
+    switch (fs.state) {
+      case "punch": {
+        const A = s.atk!;
+        if (!A.resolved && s.t >= A.wind + A.ext * 0.9) { A.resolved = true; this.resolve(s); if (this.ended || fs.state !== "punch") break; }
+        if (s.t >= A.wind + A.ext + A.rec) { fs.state = "idle"; s.t = 0; s.atk = null; }
+        break;
+      }
+      case "hurt": if (s.t >= s.hurtDur) { fs.state = "idle"; s.t = 0; } break;
+      case "stun": if (s.t >= s.stunDur) { fs.state = "idle"; s.t = 0; } break;
+    }
+    // блок ставится мгновенно, но только вне удара
+    if (fs.state === "idle" || fs.state === "hurt") fs.guard = fs.guardLock ? "" : fs.wantBlock;
+    else fs.guard = "";
+    if (fs.guard) { if (fs.guardE <= 0) this.guardBreak(s); }
+    else if (s.guardDelay > 0) s.guardDelay -= dt;
+    else fs.guardE = Math.min(100, fs.guardE + GUARD_REGEN * dt);
+    if (fs.guardLock && fs.guardE >= GUARD_UNLOCK) fs.guardLock = false;
+    // стамина и «взрыв»
+    const moving = fs.mx !== 0 || fs.my !== 0;
+    let rate = REGEN.idle * REGEN_MULT;
+    if (fs.state === "punch") rate = 0;
+    else if (fs.guard || fs.wantBlock) rate = REGEN.guard * REGEN_MULT;
+    else if (moving) rate = REGEN.moving * REGEN_MULT;
+    if (s.regenDelay <= 0 && s.regenPause <= 0) fs.stamina = Math.min(TOT_MAX, fs.stamina + rate * dt);
+    if (s.burstDelay <= 0) fs.burst = Math.min(BURST_MAX, fs.burst + REGEN.burst * REGEN_MULT * dt);
+  }
+
+  private guardBreak(s: Sim) {
+    const fs = s.fs; fs.guardE = 0; fs.guardLock = true; s.guardDelay = GUARD_BREAK_DELAY;
+    fs.state = "stun"; s.t = 0; s.stunDur = GUARD_BREAK_STUN; fs.guard = ""; s.atk = null;
+  }
+
+  private damage(fs: FighterState, target: Target, amount: number): boolean {
+    if (target === "head") fs.headHp = Math.max(0, fs.headHp - amount); else fs.bodyHp = Math.max(0, fs.bodyHp - amount);
+    return fs.headHp <= 0 || fs.bodyHp <= 0;
+  }
+
+  /** Момент касания: дистанция → парирование → блок → попадание. Та же логика и числа, что Fighter.resolve() в игре. */
+  private resolve(att: Sim) {
+    const d = this.opp(att); const A = att.atk; if (!d || !A) return;
+    const dfs = d.fs, afs = att.fs; if (dfs.state === "ko") return;
+    const pre: [number, number] = [dfs.headHp, dfs.bodyHp];
+    const base = { aid: A.id, move: A.move, target: A.target, side: A.side };
+    const dist = Math.hypot(dfs.x - afs.x, dfs.z - afs.z);
+    if (dist > (RANGE_BY[A.move] || 2.5) + NET_RANGE_TOLERANCE) {
+      if (A.sp === "backfist" || A.sp === "spinEl" || A.sp === "dblBack") { att.whiffT = this.time + WHIFF_WINDOW; att.whiffM = A.sp === "dblBack" ? 7 : 6; }
+      return this.report(att, d, { ...base, r: "far" });
+    }
+    // встречный удар: попал в начало или конец чужого удара
+    let counter = 1;
+    if (dfs.state === "punch" && d.atk) {
+      const da = d.atk, tot = da.wind + da.ext + da.rec, isJab = da.move === "jab";
+      if (d.t <= CH_EARLY.ms / 1000) counter = isJab ? CH_EARLY.jab : CH_EARLY.mult;
+      else if (d.t >= tot - CH_LATE.ms / 1000) counter = isJab ? CH_LATE.jab : CH_LATE.mult;
+      else if (d.t < da.wind) counter = d.t / da.wind <= 0.7 ? 1.6 : 1.4;
+    }
+    const z = pickZone(A.target, A.side);
+    const hbm = z === "jaw" ? HB.jaw : (z === "liver" || z === "solar") ? HB.organ : 1;
+    const jit = Math.floor(Math.random() * 11) - 5;            // ±5 к базе, как в игре
+    let dmg = Math.max(1, A.base + jit) * counter * hbm * (A.lowSt ? 0.85 : 1);
+    if (d.whiffT && this.time < d.whiffT) dmg *= d.whiffM;
+    let pm = 1; if (A.parry) { pm = PARRY_MULT; dmg *= pm; }
+    const need = A.target === "head" ? "high" : "low";
+
+    if (dfs.guard === need && dfs.exhaustT <= 0 && (this.time - d.pressT) <= PARRY_WIN) {
+      d.parryT = PARRY_COUNTER;                                // парирование: защитник получает окно контрудара
+      afs.state = "hurt"; att.t = 0; att.hurtDur = 0.75; att.atk = null;
+      return this.report(att, d, { ...base, r: "parry" });
+    }
+    if (dfs.guard === need && dfs.exhaustT <= 0) {
+      const amt = Math.max(0.5, dmg * BLOCK_CHIP);
+      const dead = this.damage(dfs, A.target, amt);
+      this.spend(d, 8 + Math.round(A.base * 0.16)); dfs.guardE -= A.base * 1.1; d.guardDelay = GUARD_DELAY;
+      this.report(att, d, { ...base, r: "block", amt, pre, post: [dfs.headHp, dfs.bodyHp], ko: dead });
+      if (dead) return this.knockout(att, d, A.target);
+      if (dfs.stamina <= 0 || dfs.guardE <= 0) this.guardBreak(d);
+      return;
+    }
+    if (dfs.guard === need && dfs.exhaustT > 0) dmg *= 1.25;   // блок пробит усталостью
+    const dead = this.damage(dfs, A.target, dmg);
+    if (z === "liver") { dfs.burst = Math.max(0, dfs.burst - 15); d.regenPause = Math.max(d.regenPause, 1.5); }
+    afs.hits++;
+    this.report(att, d, { ...base, r: "hit", dmg, c: counter, z, pm, pre, post: [dfs.headHp, dfs.bodyHp], ko: dead });
+    if (dead) return this.knockout(att, d, A.target);
+    dfs.state = "hurt"; d.t = 0; d.hurtDur = 0.3 + Math.min(0.3, dmg * 0.005); d.atk = null;
+  }
+
+  /** Результат удара: атакующему — «r» (как netResult в игре), защитнику — «rin». */
+  private report(att: Sim, def: Sim, m: any) {
+    att.client.send("r", m);
+    def.client.send("rin", m);
+  }
+
+  private knockout(att: Sim, def: Sim, target: Target) {
+    def.fs.state = "ko"; def.atk = null;
+    this.finish(att.fs.sessionId, target === "head" ? "ko" : "tko");
+  }
+
+  /** Время вышло: больше здоровья → победа по очкам; поровну — по точности; иначе ничья. */
+  private timeUp() {
+    const [a, b] = [...this.sims.values()];
+    const pa = (a.fs.headHp + a.fs.bodyHp) / (2 * HP_MAX), pb = (b.fs.headHp + b.fs.bodyHp) / (2 * HP_MAX);
+    let winner = "", how = "draw";
+    if (Math.abs(pa - pb) >= 0.0005) { winner = pa > pb ? a.fs.sessionId : b.fs.sessionId; how = "pts"; }
+    else if (a.fs.hits !== b.fs.hits) { winner = a.fs.hits > b.fs.hits ? a.fs.sessionId : b.fs.sessionId; how = "acc"; }
+    this.broadcast("tu", { hp: { [a.fs.sessionId]: [a.fs.headHp, a.fs.bodyHp], [b.fs.sessionId]: [b.fs.headHp, b.fs.bodyHp] } });
+    this.finish(winner, how);
+  }
+
+  /** Конец боя: награды считаются и записываются в Supabase только здесь, на сервере. */
+  private async finish(winner: string, how: string) {
+    if (this.ended) return;
+    this.ended = true;
+    this.state.phase = "ended"; this.state.winner = winner; this.state.how = how;
+    const ko = how === "ko" || how === "tko" || how === "dc";
+    const res: Record<string, RewardOut> = {};
+    await Promise.all([...this.sims.values()].map(async (s) => {
+      const result = !winner ? "draw" : winner === s.fs.sessionId ? "win" : "loss";
+      const k = result === "win" ? ko : false;
+      try {
+        res[s.fs.sessionId] = s.verified && s.userId ? await applyResult(s.userId, result, k, s.profile) : rankedReward(s.profile, result, k);
+      } catch (e) {
+        console.error("[boxing] запись результата", e);
+        res[s.fs.sessionId] = rankedReward(s.profile, result, k);
+      }
+    }));
+    const all = [...this.sims.values()];
+    const w = all.find(s => s.fs.sessionId === winner), l = all.find(s => s.fs.sessionId !== winner);
+    recordMatch(this.roomId, how, winner && w && w.verified ? w.userId : null, winner && l && l.verified ? l.userId : null,
+      !winner ? all.filter(s => s.verified).map(s => s.userId) : []).catch(() => {});
+    this.broadcast("end", { winner, how, res, saved: all.some(s => s.verified) });
+    console.log(`[boxing] ${this.roomId}: ${how}, победитель ${winner ? this.state.players.get(winner)?.nickname : "—"}`);
+    this.clock.setTimeout(() => this.disconnect(), 6000);
+  }
+}
