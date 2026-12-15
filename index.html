@@ -1571,7 +1571,6 @@ try{const o=JSON.parse(localStorage.getItem('bb_prog')||'null');if(o&&typeof o==
 if(!PROG.specs)PROG.specs=[...new Set([...SPEC_START,...PROG.spec.filter(Boolean)])];   /* особые удары открываются на дороге фистов; уже выбранные раньше — остаются */
 PROG.spec=PROG.spec.map(x=>x&&PROG.specs.includes(x)?x:null);
 for(const r of ROAD)if(r.type==='spec'&&PROG.claimed.includes(r.tr)&&!PROG.specs.includes(r.id))PROG.specs.push(r.id);
-if(!PROG.giftDash){PROG.giftDash=1;if(!PROG.specs.includes('dash'))PROG.specs.push('dash');const e=PROG.spec.indexOf(null);if(e>=0)PROG.spec[e]='dash';try{localStorage.setItem('bb_prog',JSON.stringify(PROG));}catch(_){}}   /* разовый подарок: рывок открыт */   /* дорогу перестроили (добавился рывок) — уже забранные точки дают приём, который там сейчас */
 if(PROG.roadV!==2){PROG.roadV=2;PROG.claimed=[];try{localStorage.setItem('bb_prog',JSON.stringify(PROG));}catch(_){}}   /* новая трофейная лига: награды можно забрать заново */
 if(!PROG.gift1){PROG.gift1=1;   /* разовый подарок +1000 гемов убран для баланса — у кого уже был, тот остаётся */try{localStorage.setItem('bb_prog',JSON.stringify(PROG));}catch(_){}}   /* разовый подарок: +1000 алмазов */
 ITEMS.forEach(it=>{if(!it.price&&!it.caseOnly&&!PROG.items.includes(it.id))PROG.items.push(it.id);});   // стартовые вещи — бесплатно у всех
@@ -1762,7 +1761,7 @@ const EYE_HITS=[2,4,6];   // число попаданий в один глаз 
    После парирования нужно начать СВОЙ удар за 200 мс — тогда он ×2. */
 const CH_EARLY={ms:65,mult:5,jab:3},CH_LATE={ms:80,mult:3,jab:2},PARRY_MULT=2;
 const PARRY_WIN=.3,PARRY_COUNTER=.2;
-const DASH={time:.26,speed:5.2,risk:.36,keep:2.2,mult:2.5,cost:12,burst:8};   /* рывок: длительность, скорость, окно риска, сколько ждёт усиленный удар, множитель */
+const DASH={time:.15,speed:9,risk:.36,keep:2.2,mult:2.5,cost:12,burst:8};   /* рывок: длительность, скорость, окно риска, сколько ждёт усиленный удар, множитель */
 const SPIN_SP={backfist:6,spinEl:6,dblBack:7};   /* крутящиеся удары: пока крутишься (замах) — удар по тебе ×6 (двойной бэкфист ×7) */   // окно парирования (с до удара) и окно контрудара (с)
 const TOT_MAX=100,BURST_MAX=40,FIGHT_TIME=180;
 const ZN={head:'ГОЛОВА',nose:'НОС',forehead:'ЛОБ',jaw:'ЧЕЛЮСТЬ',cheek:'СКУЛА',eye:'ГЛАЗ',brow:'БРОВЬ',edge:'СКОЛЬЗЯЩИЙ',liver:'ПЕЧЕНЬ',solar:'СОЛНЕЧНОЕ',center:'КОРПУС',edgeB:'БОК'};
@@ -3791,7 +3790,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-17b';   // меняется с каждым обновлением игры
+const BUILD='2026-12-17c';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }

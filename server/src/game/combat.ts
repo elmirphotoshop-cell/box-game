@@ -38,7 +38,7 @@ export const BLOCK_CHIP = 0.15, GUARD_REGEN = 16, GUARD_DELAY = 1.2, GUARD_BREAK
 /** Промах бэкфистом / крутящимся локтем: 100 мс открыт, урон по тебе ×6 (двойной бэкфист ×7). */
 export const WHIFF_WINDOW = 0.1;
 /** Рывок (специальный приём): быстрый шаг к сопернику; следующий удар той же рукой ×2,5, встречный удар по рывку тоже ×2,5. */
-export const DASH = { time: 0.26, speed: 5.2, risk: 0.36, keep: 2.2, mult: 2.5, cost: 12, burst: 8 };
+export const DASH = { time: 0.15, speed: 9, risk: 0.36, keep: 2.2, mult: 2.5, cost: 12, burst: 8 };
 /** Крутящиеся удары: пока крутишься (замах) — удар по тебе ×6, двойной бэкфист ×7. */
 export const SPIN_SP: Record<string, number> = { backfist: 6, spinEl: 6, dblBack: 7 };
 /** Запас дистанции на задержку сети (в игре касание проверяется по реальной геометрии перчатки). */
