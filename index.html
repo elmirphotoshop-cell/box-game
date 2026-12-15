@@ -921,7 +921,6 @@ if(document.readyState==='complete')run();else window.addEventListener('load',fu
   <div class="shead"><b>ТРОФЕЙНАЯ ЛИГА</b><button class="ibtn" id="roadX" aria-label="Закрыть">✕</button></div>
   <div class="rtop"><span class="rbadge" id="rBadge"></span><span id="rInfo"></span></div>
   <div class="rtrack" id="rTrack"></div>
-  <p class="rnote">Побеждай в боях — получай фисты и Fist Coin. Ниже 300 фистов поражения фисты не отнимают. КИНГБЭГ — на 1000, 2000 и 3000 фистов или за Fist Gem.</p>
 </div></div>
 <div id="kit" class="scr hide"><div class="rpanel kpanel pn">
   <div class="shead"><b>НАБОР НА БОЙ</b><button class="ibtn" id="kitX" aria-label="Закрыть">✕</button></div>
@@ -1426,7 +1425,9 @@ const ROAD=(()=>{   /* ТРОФЕЙНАЯ ЛИГА. Старт — бэги по
   const R=[[10,b('free')],[25,g(50)],[45,b('free')],[70,g(80)],[100,b('giga')],[150,b('free')],[200,d(20)],[250,g(150)],
     [400,b('free')],[500,b('giga')],[700,g(250)],[800,b('free')],[1000,b('sigma')],
     [1100,b('free')],[1300,d(30)],[1400,g(350)],[1550,b('giga')],[1600,b('free')],[1700,g(450)],[1900,b('free')],[2000,b('sigma')],
-    [2200,b('free')],[2300,d(40)],[2400,g(550)],[2500,b('giga')],[2600,b('free')],[2700,g(650)],[2800,b('free')],[2900,d(50)],[3000,b('sigma')]].map(([tr,o])=>Object.assign(o,{tr}));
+    [2200,b('free')],[2300,d(40)],[2400,g(550)],[2500,b('giga')],[2600,b('free')],[2700,g(650)],[2800,b('free')],[2900,d(50)],[3000,b('sigma')],
+    [3100,b('free')],[3200,g(750)],[3300,b('free')],[3400,d(60)],[3500,b('giga')],[3600,b('free')],[3700,g(850)],[3800,b('free')],[3900,g(950)],[4000,b('sigma')],
+    [4100,b('free')],[4200,g(1050)],[4300,b('free')],[4400,d(70)],[4500,b('giga')],[4600,b('free')],[4700,g(1200)],[4800,b('free')],[4900,d(80)],[5000,b('sigma')]].map(([tr,o])=>Object.assign(o,{tr}));
   SP.forEach((id,i)=>R.push({tr:300*(i+1),type:'spec',id}));   /* 1500 занят спецударом — БИГБЭГ этой пятисотни стоит на 1550 */
   return R;})();
 ROAD.sort((a,b)=>a.tr-b.tr);
@@ -3724,7 +3725,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-15f';   // меняется с каждым обновлением игры
+const BUILD='2026-12-15g';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
