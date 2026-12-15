@@ -7,7 +7,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="screen-orientation" content="landscape">
 <meta name="theme-color" content="#1b1030">
-<title>Бокс-Бам</title>
+<title>Fist Fight Club</title>
+<meta name="apple-mobile-web-app-title" content="Fist Fight Club"><meta name="author" content="Explide Studio">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;700&family=Russo+One&display=swap" rel="stylesheet">
 <style>
@@ -289,6 +290,13 @@ body:not(.inmenu) .gear,body.incust .gear,body.inctl .gear{display:none}
 #menu .ttl{position:relative;margin:0;font-size:clamp(30px,10.5vh,54px);line-height:.92;letter-spacing:1.5px;color:#f4f1ea;font-weight:700;
   text-shadow:0 2px 0 #000,0 0 18px rgba(0,0,0,.8);-webkit-mask-image:var(--wear,none);mask-image:var(--wear,none);-webkit-mask-size:220px 110px;mask-size:220px 110px}
 #menu .ttl small{display:block;font-size:.33em;letter-spacing:5px;color:#ffc84a;font-weight:600;margin-top:.35em;text-shadow:0 1px 0 #000}
+#menu .ttl img{display:block;width:100%;max-height:24vh;object-fit:contain;object-position:left center;filter:drop-shadow(0 3px 6px rgba(0,0,0,.6))}
+#load .lt img{display:block;width:min(60vw,360px);max-height:38vh;margin:0 auto 6px;object-fit:contain}
+#splash{position:fixed;inset:0;z-index:9999;background:#000;display:grid;place-items:center;pointer-events:auto}
+#splash img{width:min(62vw,95vh);max-height:60vh;object-fit:contain;opacity:0;transform:scale(.96)}#splash.go img{animation:splashIn 3s ease-in-out forwards}
+#splash small{position:absolute;bottom:6vh;left:0;right:0;text-align:center;font:600 12px/1 'Roboto Condensed',sans-serif;letter-spacing:5px;color:rgba(255,255,255,.4);opacity:0}#splash.go small{animation:splashIn 3s ease-in-out forwards}
+#splash.out{opacity:0;transition:opacity .35s ease;pointer-events:none}
+@keyframes splashIn{0%{opacity:0;transform:scale(.96)}30%{opacity:1;transform:scale(1)}70%{opacity:1;transform:scale(1.01)}100%{opacity:0;transform:scale(1.02)}}
 #menu #ver{position:relative;margin:6px 0 clamp(10px,3vh,16px);font:500 11px/1 'Roboto Condensed',sans-serif;letter-spacing:.6px;color:rgba(220,220,215,.5)}
 .startb{position:relative;display:block;width:100%;font:inherit;font-weight:700;font-size:clamp(22px,7.6vh,34px);letter-spacing:3px;color:#120d04;cursor:pointer;touch-action:manipulation;
   padding:clamp(8px,2.6vh,13px) 10px;border:2px solid #2a1a05;border-radius:12px;background:linear-gradient(180deg,#ffd85a 0%,#ffb21e 55%,#f08a10 100%);
@@ -744,6 +752,9 @@ body.inmenu #png,body.cine #png,body.phonerep #png{display:none!important}
 </style>
 </head>
 <body class="inmenu">
+<div id="splash"><img src="assets/logo.png" alt="FIST FIGHT CLUB"><small>EXPLIDE STUDIO</small></div>
+<script>(function(){var e=document.getElementById('splash'),go=false;function run(){if(go||!e)return;go=true;requestAnimationFrame(function(){e.classList.add('go');setTimeout(function(){e.classList.add('out');setTimeout(function(){e.remove();},400);},3000);});}   /* заставка: чёрный экран, пока игра грузится, затем логотип 3 с — из темноты и обратно */
+if(document.readyState==='complete')run();else window.addEventListener('load',function(){setTimeout(run,100);});setTimeout(run,8000);})();</script>
 <div id="err" role="alert"><div class="em"><b>Игра не запустилась</b><span id="errT"></span></div><button id="errB" onclick="location.reload()">ПЕРЕЗАГРУЗИТЬ</button></div>
 <script>
 /* страховка запуска: если скрипт игры упал (например, не создался WebGL), показываем понятное сообщение и кнопку перезагрузки */
@@ -783,7 +794,7 @@ body.inmenu #png,body.cine #png,body.phonerep #png{display:none!important}
 <div id="bars"><i></i><i></i></div><div id="flash"></div><div id="wflash"></div><div id="edge"></div>
 <div id="msg"></div>
 <canvas id="trail"></canvas>
-<div id="load"><div class="lbox"><div class="lt">БОКС-БАМ</div><div class="lw">ЗАГРУЗКА<i>.</i><i>.</i><i>.</i></div><div class="lb"><i id="ldBar"></i></div><div class="tip" id="ldTip"></div></div></div>
+<div id="load"><div class="lbox"><div class="lt"><img src="assets/logo.png" alt="FIST FIGHT CLUB"></div><div class="lw">ЗАГРУЗКА<i>.</i><i>.</i><i>.</i></div><div class="lb"><i id="ldBar"></i></div><div class="tip" id="ldTip"></div></div></div>
 <div id="phui"><i class="vg"></i><i class="gr"></i><i class="cn tl"></i><i class="cn tr"></i><i class="cn bl"></i><i class="cn br"></i>
   <div class="rec"><b></b>REC</div><div class="tc" id="phTc">00:00:00</div>
   <div class="meta"><span>4K · 60</span><span class="bat"><i></i></span></div>
@@ -817,7 +828,7 @@ body.inmenu #png,body.cine #png,body.phonerep #png{display:none!important}
     <div class="rmenu"><button class="rbtn" id="mCust" aria-label="Внешний вид"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3.5 4 6l1.8 4 2.2-1V20.5h8V9l2.2 1L20 6l-4-2.5c-.6 1.6-2.1 2.6-4 2.6S8.6 5.1 8 3.5z"/></svg><b>ВНЕШНИЙ ВИД</b></button><button class="rbtn" id="mShop" aria-label="Магазин"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.2 11.2a1.5 1.5 0 0 1-1.5 1.3H7.7a1.5 1.5 0 0 1-1.5-1.3z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/></svg><b>МАГАЗИН</b></button></div>
   </div>
   <div class="lcard pn">
-    <h1 class="ttl">БОКС-БАМ<small>УЛИЧНЫЙ БОЙ</small></h1>
+    <h1 class="ttl"><img src="assets/logo.png" alt="FIST FIGHT CLUB"></h1>
     <div id="ver"></div>
     <button class="startb" id="mStart"><span>НАЧАТЬ</span></button>
     <button class="onlb" id="mOnline">ОНЛАЙН · 1 НА 1</button>
@@ -859,7 +870,7 @@ body.inmenu #png,body.cine #png,body.phonerep #png{display:none!important}
 </div><i class="costar" id="coStar"></i><i class="coring" id="coRing"></i><i class="coring" id="coRing2"></i><i class="coring" id="coRing3"></i><i class="conova" id="coNova"></i><i class="copillar" id="coPillar"></i><b class="coword" id="coWord"></b><div class="covig"></div></div>
 <div id="ov" class="hide">
   <div class="panel">
-    <h1 id="ovT">БОКС-БАМ</h1>
+    <h1 id="ovT">FIST FIGHT CLUB</h1>
     <p id="ovP"></p>
     <div id="ovRw" hidden></div>
     <div class="ovbtns"><button id="ovB">ПРОТИВ БОТА</button><button id="ovM">В МЕНЮ</button></div>
@@ -1441,28 +1452,28 @@ const SPECIALS={overhand:{tg:'head',n:'Оверхенд',d:'Размашисты
 const SPEC_START=['overhand','fjHook'];   /* стартовые особые удары; остальные — только на дороге фистов (трофейная лига) */
 const BUFFS={
   fastStart:{n:'Быстрый старт',d:'Первые 30 секунд боя твои удары наносят на 25% больше урона',ic:'fire'},
-  steelGuard:{n:'Стальной блок',d:'Прочность блока восстанавливается на 25% быстрее весь бой',ic:'shield'},
+  steelGuard:{n:'Стальной блок',d:'Прочность блока восстанавливается на 50% быстрее весь бой',ic:'shield'},
   ironWill:{n:'Железная воля',d:'Когда голова или корпус ниже 30%, ты получаешь на 15% меньше урона',ic:'heart'},
   adrenaline:{n:'Адреналин',d:'Когда голова или корпус ниже 30%, удары на 15% быстрее',ic:'bolt'},
-  secondWind:{n:'Второе дыхание',d:'Когда голова или корпус ниже 30%, стамина восстанавливается на 20% быстрее',ic:'wind'}};
+  secondWind:{n:'Второе дыхание',d:'Когда голова или корпус ниже 30%, стамина восстанавливается на 40% быстрее',ic:'wind'}};
 Object.assign(BUFFS,{   /* ЭПИЧЕСКИЕ (фиолетовые) и ЛЕГЕНДАРНЫЕ (золотые) — выпадают из кейсов */
   cutMaster:{n:'Бритва',d:'Удары рассекают на 25% эффективнее — сечки появляются чаще',ic:'blade',rar:'epic'},
   finisher:{n:'Добивание',d:'Если голова или корпус соперника ниже 40%, твой урон больше на 30%',ic:'skull',rar:'epic'},
   efficient:{n:'Экономный удар',d:'Удар, попавший в цель (не мимо и не в блок), тратит на 40% меньше стамины',ic:'drop',rar:'epic'},
   rage:{n:'Ярость',d:'Пропустив 3 удара подряд, ты на 7 секунд становишься на 50% быстрее',ic:'rage',rar:'epic'},
   blockHeal:{n:'Живой щит',d:'Каждый удар соперника в твой блок восстанавливает 35 HP',ic:'shieldPlus',rar:'epic'},
-  regen:{n:'Регенерация',d:'Голова или корпус без урона 5 секунд — восстанавливают по 100 HP',ic:'cross',rar:'legend'},
+  regen:{n:'Регенерация',d:'Голова или корпус без урона 7 секунд — восстанавливают по 100 HP',ic:'cross',rar:'legend'},
   desperado:{n:'Последний шанс',d:'Когда у головы или корпуса меньше 100 HP, твой урон ×2',ic:'x2',rar:'legend'},
   infStamina:{n:'Бездонный бак',d:'Первые 10 секунд боя — бесконечная стамина',ic:'inf',rar:'legend'},
   ironGuard:{n:'Крепость',d:'Первые 15 секунд боя блок не пробить: без урона и без потери прочности',ic:'lock',rar:'legend'},
   bodySnatch:{n:'Удар по дыханию',d:'Удары в корпус сносят стамину соперника на 75% эффективнее',ic:'lungs',rar:'legend'},
-  momentum:{n:'Разгон',d:'Каждый пропущенный удар делает тебя на 5% быстрее до конца боя',ic:'speed',rar:'legend'},
+  momentum:{n:'Разгон',d:'Каждый пропущенный удар делает тебя на 3% быстрее до конца боя',ic:'speed',rar:'legend'},
   thorns:{n:'Отражение',d:'30% урона от ударов тебе в корпус отражается на корпус соперника',ic:'mirror',rar:'legend'}});
 for(const id in BUFFS)if(!BUFFS[id].rar)BUFFS[id].rar='rare';
 /* УРОВНИ БАФФОВ 1–5: 5-й — прежняя сила; шаги ровные, каждый уровень заметно сильнее предыдущего */
-const BUFF_LV={fastStart:[10,14,18,21,25],steelGuard:[10,14,18,21,25],ironWill:[6,8,11,13,15],adrenaline:[6,8,11,13,15],secondWind:[8,11,14,17,20],
+const BUFF_LV={fastStart:[10,14,18,21,25],steelGuard:[20,28,36,43,50],ironWill:[6,8,11,13,15],adrenaline:[6,8,11,13,15],secondWind:[16,22,28,34,40],
   cutMaster:[10,14,18,21,25],finisher:[12,16,21,25,30],efficient:[16,22,28,34,40],rage:[20,27,35,42,50],blockHeal:[14,19,25,30,35],
-  regen:[40,55,70,85,100],desperado:[1.4,1.55,1.7,1.85,2],infStamina:[4,5.5,7,8.5,10],ironGuard:[6,8,10,12.5,15],bodySnatch:[30,40,52,63,75],momentum:[2,2.75,3.5,4.25,5],thorns:[12,16,21,25,30]};
+  regen:[40,55,70,85,100],desperado:[1.4,1.55,1.7,1.85,2],infStamina:[4,5.5,7,8.5,10],ironGuard:[6,8,10,12.5,15],bodySnatch:[30,40,52,63,75],momentum:[1,1.5,2,2.5,3],thorns:[12,16,21,25,30]};
 const BUFF_TX={fastStart:['Первые 30 секунд боя твои удары наносят на {v}% больше урона','For the first 30 seconds your punches deal {v}% more damage'],
   steelGuard:['Прочность блока восстанавливается на {v}% быстрее весь бой','Block durability recovers {v}% faster all fight'],
   ironWill:['Когда голова или корпус ниже 30%, ты получаешь на {v}% меньше урона','When your head or body is below 30% you take {v}% less damage'],
@@ -1473,7 +1484,7 @@ const BUFF_TX={fastStart:['Первые 30 секунд боя твои удар
   efficient:['Удар, попавший в цель (не мимо и не в блок), тратит на {v}% меньше стамины','A punch that lands (not a miss or block) costs {v}% less stamina'],
   rage:['Пропустив 3 удара подряд, ты на 7 секунд становишься на {v}% быстрее','After taking 3 hits in a row you are {v}% faster for 7 seconds'],
   blockHeal:['Каждый удар соперника в твой блок восстанавливает {v} HP','Each opponent punch into your block restores {v} HP'],
-  regen:['Голова или корпус без урона 5 секунд — восстанавливают по {v} HP','Head or body with no damage for 5 seconds restores {v} HP'],
+  regen:['Голова или корпус без урона 7 секунд — восстанавливают по {v} HP','Head or body with no damage for 7 seconds restores {v} HP'],
   desperado:['Когда у головы или корпуса меньше 100 HP, твой урон ×{v}','When your head or body is below 100 HP, your damage ×{v}'],
   infStamina:['Первые {v} секунд боя — бесконечная стамина','Infinite stamina for the first {v} seconds'],
   ironGuard:['Первые {v} секунд боя блок не пробить: без урона и без потери прочности','For the first {v} seconds your block is unbreakable: no damage, no durability loss'],
@@ -2590,7 +2601,7 @@ dd(d.clone().multiplyScalar(.575).add(V(0,.02,0)),.35+srand()*.45,.042+srand()*.
     if(this.rageT>0)this.rageT-=dt;
     if(this.buffOn('infStamina')){this.stamina=TOT_MAX;this.burst=BURST_MAX;this.exhaustT=0;}   // «Бездонный бак»
     if(mode==='fight'&&this.state!=='ko'&&this.buffs&&this.buffs.has('regen')&&!(net.on&&!this.isP)){this.ndH=(this.ndH||0)+dt;this.ndB=(this.ndB||0)+dt;   // «Регенерация»
-      if(this.ndH>=5){this.ndH=0;if(this.headHp<1000)this.heal('head',this.bv('regen'));}if(this.ndB>=5){this.ndB=0;if(this.bodyHp<1000)this.heal('body',this.bv('regen'));}}
+      if(this.ndH>=7){this.ndH=0;if(this.headHp<1000)this.heal('head',this.bv('regen'));}if(this.ndB>=7){this.ndB=0;if(this.bodyHp<1000)this.heal('body',this.bv('regen'));}}
     if(this.wantBlock!==this._pw){if(this.wantBlock)this.pressT=time;this._pw=this.wantBlock;}   // момент нажатия блока (для парирования)
     // стойка блока с задержками: рука вниз 120 мс, смена верх/низ 160 мс
     if(this.state==='idle'||this.state==='hurt'){   // БЛОК СТАВИТСЯ МОМЕНТАЛЬНО, но только когда свой удар полностью закончен (во время удара — нельзя); держишь кнопку — блок встаёт в первый же кадр после удара
@@ -3713,7 +3724,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-15c';   // меняется с каждым обновлением игры
+const BUILD='2026-12-15e';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
@@ -3731,7 +3742,7 @@ function checkUpdate(){
     updPending=m[1];updTry();
   }).catch(()=>{});
 }
-try{$('ver').textContent='версия '+BUILD;}catch(_){}
+try{$('ver').textContent='версия '+BUILD+' · Explide Studio';}catch(_){}
 checkUpdate();setInterval(checkUpdate,60000);setInterval(updTry,3000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate();});
 const NET_VER=3;                // версия сетевого протокола: если у соперников разная — честно говорим «обновите страницу»
@@ -3771,7 +3782,7 @@ function netHostWaiting(){
   const link=location.origin+location.pathname+'?room='+net.code;net.link=link;
   netStatus('Код комнаты: <b class="code">'+net.code+'</b> — продиктуй его другу или <a href="#" id="nShare">отправь ссылку</a><br><small>Ждём соперника… Не закрывай этот экран</small>');
   const sh=$('nShare');if(sh)sh.addEventListener('click',e=>{e.preventDefault();
-    if(navigator.share)navigator.share({title:'Бокс-Бам',text:'Го на ринг! Код: '+net.code,url:link}).catch(()=>{});
+    if(navigator.share)navigator.share({title:'Fist Fight Club',text:'Го на ринг! Код: '+net.code,url:link}).catch(()=>{});
     else{try{navigator.clipboard.writeText(link);sh.textContent='ссылка скопирована';}catch(_){}}});
 }
 /* ---------- запасной канал: ретрансляция через публичный MQTT-сервер ----------
