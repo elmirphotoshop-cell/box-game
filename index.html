@@ -259,7 +259,7 @@ body:not(.inmenu) .gear,body.incust .gear,body.inctl .gear{display:none}
 .sl input[type=range]{width:100%;height:28px;accent-color:#4aa0ff;touch-action:pan-x}
 .row2{display:flex;gap:8px;flex-wrap:wrap}
 .row2 .mbtn{flex:1;padding:8px 12px;font-size:clamp(13px,4vh,17px)}
-#err{position:fixed;left:0;right:0;top:0;z-index:200;display:none;align-items:center;justify-content:center;gap:16px;padding:12px 16px;background:linear-gradient(#6a0f1a,#3a0810);border-bottom:3px solid #ff4a5a;color:#fff;font-size:clamp(13px,4vh,17px);text-align:center;flex-wrap:wrap}
+#err{position:fixed;left:0;right:0;top:0;z-index:10000;display:none;align-items:center;justify-content:center;gap:16px;padding:12px 16px;background:linear-gradient(#6a0f1a,#3a0810);border-bottom:3px solid #ff4a5a;color:#fff;font-size:clamp(13px,4vh,17px);text-align:center;flex-wrap:wrap}
 #err.on{display:flex}
 #err .em{display:flex;flex-direction:column;gap:4px;max-width:70vw}#err .em b{font-size:1.15em;letter-spacing:1px}
 #err button{font:inherit;font-weight:700;letter-spacing:1px;color:#fff;background:linear-gradient(#4aa0ff,#1c54d8);border:2px solid #cfe4ff;border-radius:12px;padding:8px 18px;cursor:pointer;touch-action:manipulation}
@@ -812,6 +812,7 @@ if(document.readyState==='complete')run();else window.addEventListener('load',fu
     else t=(en?'Something went wrong: ':'Что-то пошло не так: ')+t.slice(0,140);
     if(en){var h=document.querySelector('#err b');if(h)h.textContent='The game failed to start';var bt=document.querySelector('#err button');if(bt)bt.textContent='RELOAD';}
     document.getElementById('errT').textContent=t;document.getElementById('err').className='on';
+    var sp=document.getElementById('splash');if(sp)sp.remove();   // ошибка не прячется за чёрной заставкой
     var m=document.getElementById('menu');if(m)m.style.display='none';
   }
   window.__showErr=show;
@@ -1035,8 +1036,14 @@ let seed=7;const srand=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;
 
 /* ---------- renderer / scene (night school gym) ---------- */
 const canvas=$('c');
+{let ok=false;try{const tc=document.createElement('canvas');ok=!!(tc.getContext('webgl2')||tc.getContext('webgl'));}catch(_){}   /* браузер мог отключить 3D для сайта после сбоев видеокарты */
+  if(!ok){const en=LANG==='en';window.__showErr&&window.__showErr(en?'WebGL is off':'webgl off');
+    const t=document.getElementById('errT');if(t)t.textContent=en?'The browser has turned off 3D graphics for this page. Close the browser completely (swipe it away from recent apps) and open the game again. If that does not help, try another browser.':'Браузер отключил 3D-графику для этой страницы. Полностью закрой браузер (смахни его из недавних приложений) и открой игру снова. Если не поможет — открой игру в другом браузере.';
+    throw new Error('webgl unavailable');}}
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'});
-canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();window.__glLost=true;try{sessionStorage.setItem('ffc_gl_lost',String(Date.now()));}catch(_){}setTimeout(()=>{try{const t=+sessionStorage.getItem('ffc_gl_reload')||0;if(Date.now()-t>20000){sessionStorage.setItem('ffc_gl_reload',String(Date.now()));location.reload();}}catch(_){location.reload();}},600);},false);   /* видеопамять сбросилась (телефон/браузер) — перезапускаем игру, а не показываем чёрный экран */renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;   // тени отбрасывает только лампа в лобби
+canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();window.__glLost=true;let t=0;try{t=+sessionStorage.getItem('ffc_gl_reload')||0;}catch(_){}
+  if(Date.now()-t>120000){try{sessionStorage.setItem('ffc_gl_reload',String(Date.now()));}catch(_){}setTimeout(()=>location.reload(),600);}   // один автоперезапуск
+  else if(window.__showErr){window.__showErr('webgl context lost');}},false);   /* второй сбой подряд — показываем, что делать, а не крутим перезагрузки */   /* видеопамять сбросилась (телефон/браузер) — перезапускаем игру, а не показываем чёрный экран */renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;   // тени отбрасывает только лампа в лобби
 renderer.setClearColor(0x000000,0);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));   // 2× на телефонах перегружает видеопамять и может вызвать потерю контекста
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();window.__ctxLost=true;setTimeout(()=>{if(window.__ctxLost)window.__showErr&&window.__showErr('WebGL context lost');},3500);},false);        // разрешаем браузеру восстановить контекст
@@ -3858,7 +3865,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-17t';   // меняется с каждым обновлением игры
+const BUILD='2026-12-17u';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
@@ -5185,12 +5192,7 @@ function pumpThumb(){thumbQ=thumbQ.filter(j=>j.box.isConnected);if(!thumbQ.lengt
   const url=skinThumb(j.lookObj,j.view);if(url)j.box.innerHTML='<img src="'+url+'" alt="">';
   setTimeout(()=>requestAnimationFrame(pumpThumb),40);}   // одно превью за кадр с паузой — интерфейс не дёргается
 const CUR_IMG={g:'assets/coin_gold.png',d:'assets/coin_dia.png'};
-/* пока игрок в меню и ничего не делает — заранее рисуем превью магазина и скинов (по одному раз в ~0,4 с) */
-{let warm=null,lastAct=Date.now();for(const ev of['pointerdown','keydown'])addEventListener(ev,()=>{lastAct=Date.now();},true);
-  setInterval(()=>{if(appScr!=='main'||lobbyGo||document.getElementById('splash')||Date.now()-lastAct<1500||typeof ITEMS==='undefined')return;
-    if(!warm){const base=customLook();warm=[...ITEMS.filter(it=>it.cat!=='acc'&&!ITEM_RETIRED.has(it.id)).map(it=>[Object.assign({},base,it.set),it.slot||it.cat]),...Object.keys(SKINS_DEF).map(id=>[cleanLook(SKINS_DEF[id].look,true),undefined])];}
-    while(warm.length&&thumbCached(warm[0][0],warm[0][1]))warm.shift();
-    if(warm.length){const [l,v]=warm.shift();skinThumb(l,v);}},400);}
+/* фоновая предотрисовка превью убрана: на слабых телефонах она перегружала видеокарту */
 const XP_SVG='<svg class="xpic" viewBox="0 0 24 24"><defs><linearGradient id="xpg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6b8ff"/><stop offset="1" stop-color="#7a2fd0"/></linearGradient></defs><path d="M12 1.5 21 6.7v10.6L12 22.5 3 17.3V6.7z" fill="url(#xpg)" stroke="#2a0c4a" stroke-width="1.4"/><text x="12" y="15.6" text-anchor="middle" font-family="\'Russo One\',Impact,sans-serif" font-size="8.5" fill="#fff" stroke="#2a0c4a" stroke-width=".6" paint-order="stroke">XP</text></svg>';
 function itemTile(grid,it,base,cls,priceHtml,onTap){const b=document.createElement('button');b.className='sktile'+cls;
   b.innerHTML='<div class="skimg"><span class="skload"></span></div><b>'+it.n+'</b>'+priceHtml;b.addEventListener('click',()=>{initAudio();sfx.tap();vib(8);onTap();});grid.appendChild(b);
