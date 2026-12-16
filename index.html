@@ -9,13 +9,14 @@ window.FFC_PVP_URL='wss://box-game-tekv.onrender.com';</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="screen-orientation" content="landscape">
 <meta name="theme-color" content="#1b1030">
+<meta name="color-scheme" content="dark">   <!-- страница уже тёмная: браузеры не перекрашивают её своим «тёмным режимом» -->
 <title>Fist Fight Club</title>
 <meta name="apple-mobile-web-app-title" content="Fist Fight Club"><meta name="author" content="Explide Studio">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;700&family=Russo+One&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
-html{background:#1b1030}
+html{background:#1b1030;color-scheme:dark}
 html,body{margin:0;height:100%;overflow:hidden;font-family:'Oswald','Roboto Condensed','Arial Narrow',system-ui,sans-serif;letter-spacing:.4px;
   -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block}
@@ -1034,7 +1035,8 @@ let seed=7;const srand=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;
 
 /* ---------- renderer / scene (night school gym) ---------- */
 const canvas=$('c');
-const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'});renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;   // тени отбрасывает только лампа в лобби
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'});
+canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();window.__glLost=true;try{sessionStorage.setItem('ffc_gl_lost',String(Date.now()));}catch(_){}setTimeout(()=>{try{const t=+sessionStorage.getItem('ffc_gl_reload')||0;if(Date.now()-t>20000){sessionStorage.setItem('ffc_gl_reload',String(Date.now()));location.reload();}}catch(_){location.reload();}},600);},false);   /* видеопамять сбросилась (телефон/браузер) — перезапускаем игру, а не показываем чёрный экран */renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;   // тени отбрасывает только лампа в лобби
 renderer.setClearColor(0x000000,0);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));   // 2× на телефонах перегружает видеопамять и может вызвать потерю контекста
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();window.__ctxLost=true;setTimeout(()=>{if(window.__ctxLost)window.__showErr&&window.__showErr('WebGL context lost');},3500);},false);        // разрешаем браузеру восстановить контекст
@@ -1468,7 +1470,7 @@ const ITEMS=[   /* каталог магазина: только особые п
 const CLASSIC={glv:{id:'g_classic',cat:'glv',n:'Боксёрские перчатки',set:{gpat:'plain',acc:'orange',gcuff:'same',glace:'none',wraps:'none'}},shoes:{id:'s_classic',cat:'shoes',n:'Боксёрки',set:{shoe:'boxing',laces:'auto'}}};
 const ITEM_BY={};ITEMS.forEach(it=>ITEM_BY[it.id]=it);
 const ITEM_RETIRED=new Set(['g_flame','g_stripe','g_check','g_star','g_graf','g_ball','s_pig','s_beer','s_car','s_flip','s_sneak','s_high','s_oxford','s_slip','s_books']);   /* сняты с продажи; у кого уже куплены — остаются */
-const FREE_TOP=['track','shirt','hoodie','tee','tank'],FREE_BOT=['shorts','cargo'],FREE_BCOL=BASE_KEYS,FREE_SCOL=BASE_KEYS;
+const FREE_TOP=['chest','tee','track','hoodie'],FREE_BOT=['shorts','cargo'],FREE_BCOL=BASE_KEYS,FREE_SCOL=BASE_KEYS;
 function custSane(L){   /* свой образ: торс и ноги — только бесплатные базовые вещи, перчатки и обувь — обычные или купленные */
   L=cleanLook(L);L.accCol='red';L.mg='no';L.face='none';if(!FREE_TOP.includes(L.top))L.top='hoodie';L.print='none';L.printText='';
   if(!FREE_BOT.includes(L.bottom))L.bottom=L.bottom==='shorts'?'shorts':'cargo';if(!FREE_BCOL.includes(L.botCol))L.botCol='black';if(!BASE_KEYS.includes(L.hoodie))L.hoodie='black';if(!BASE_KEYS.includes(L.glove))L.glove='black';if(!BASE_KEYS.includes(L.accCol))L.accCol='red';
@@ -1924,7 +1926,7 @@ class Fighter{
        const tng=toon(new THREE.BoxGeometry(.14,.06,.22),mat(shoeC));tng.position.set(0,.07,-.06);tng.rotation.x=.35;sh2.add(tng);
        for(let k=0;k<3;k++){const lc=toon(new THREE.BoxGeometry(.15,.016,.022),mat(accC));lc.position.set(0,.075-.025*k,-.02-.06*k);lc.rotation.x=.35;sh2.add(lc);}
        if(SHO==='sneakers'){const swoosh=toon(new THREE.BoxGeometry(.012,.04,.2),mat(accC));swoosh.position.set(s*.19,-.03,-.02);swoosh.rotation.x=-.25;sh2.add(swoosh);}
-       const heel=toon(new THREE.BoxGeometry(.11,.11,.04),mat(accC));heel.position.set(0,.02,.28);sh2.add(heel);
+       if(SHO!=='sneakers'){const heel=toon(new THREE.BoxGeometry(.11,.11,.04),mat(accC));heel.position.set(0,.02,.28);sh2.add(heel);}   // у кроссовок язычка сзади нет
        if(SHO!=='sneakers'&&SHO!=='oxford'){const hgt=SHO==='boxing'?.4:.2,col=toon(new THREE.CylinderGeometry(.19,.2,hgt,16),mat(shoeC));col.position.set(0,.05+hgt/2,.13);sh2.add(col);   // высокое голенище
          for(let k=0;k<(SHO==='boxing'?5:2);k++){const lc=toon(new THREE.BoxGeometry(.14,.016,.03),mat(accC));lc.position.set(0,.1+k*.075,-.05);sh2.add(lc);}
          if(SHO==='hightops'){const dot=toon(new THREE.CylinderGeometry(.05,.05,.01,12),mat(0xf2f2f2));dot.rotation.z=Math.PI/2;dot.position.set(s*.2,.12,.15);sh2.add(dot);}}
@@ -3856,7 +3858,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-17s';   // меняется с каждым обновлением игры
+const BUILD='2026-12-17t';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
@@ -4697,7 +4699,7 @@ const CUST_UI={   /* 9 понятных разделов: по одному на
   hair:[['hair','ПРИЧЁСКА'],['hairCol','ЦВЕТ ВОЛОС']],
   beard:[['beard','БОРОДА И УСЫ']],
   eyes:[['eyes','ЦВЕТ ГЛАЗ'],['eyeShape','ФОРМА ГЛАЗ'],['brows','БРОВИ']],
-  top:[['top','ОДЕЖДА НА ТОРС',FREE_TOP,{track:'Кофта',shirt:'Рубашка',hoodie:'Толстовка',tee:'Футболка оверсайз',tank:'Майка'}],['hoodie','ЦВЕТ',BASE_KEYS],['topDet','ЦВЕТ ДЕТАЛЕЙ',DET_KEYS]],
+  top:[['top','ОДЕЖДА НА ТОРС',FREE_TOP,{chest:'Голый торс',tee:'Футболка',track:'Кофта',hoodie:'Худи'}],['hoodie','ЦВЕТ',BASE_KEYS],['topDet','ЦВЕТ ДЕТАЛЕЙ',DET_KEYS]],
   glv:'items',
   legs:[['bottom','ОДЕЖДА НА НОГИ',FREE_BOT,{cargo:'Штаны',shorts:'Шорты'}],['botCol','ЦВЕТ',FREE_BCOL],['botDet','ЦВЕТ ДЕТАЛЕЙ',DET_KEYS]],
   shoes:[['shoeCol','ЦВЕТ КРОССОВОК',BASE_KEYS],['laces','ЦВЕТ ДЕТАЛЕЙ',LACE_KEYS]],
@@ -5155,7 +5157,7 @@ addEventListener('pagehide',thumbFlush);document.addEventListener('visibilitycha
 const thumbKey=(lookObj,view)=>JSON.stringify(lookObj)+(view||'');
 const thumbCached=(lookObj,view)=>{const k=thumbKey(lookObj,view);return thumbCache[k]||(thumbDisk[k]?(thumbCache[k]=thumbDisk[k]):'');};
 const THUMB_VIEW={full:[2.2,10.2,1.9],top:[2.45,7.4,2.3,-.25],glv:[2.85,6,2.7,-.3],legs:[1.3,6.6,1.05],shoes:[.3,4.3,.1,-.55],head:[3.75,4.9,3.45,-.35,1],nose:[3.5,3.9,3.38,-.3,1],glasses:[3.5,3.9,3.38,-.3,1],chain:[3.1,4.4,2.85,-.2,1],mg:[3.3,3.7,3.15,-.25,1],face:[3.45,3.8,3.32,-.3,1]};   // [высота камеры, дальность, точка взгляда, поворот, спрятать руки]
-function skinThumb(lookObj,view){
+function skinThumb(lookObj,view){if(window.__glLost)return '';
   const vw=THUMB_VIEW[view]||THUMB_VIEW.full,key=thumbKey(lookObj,view);{const c=thumbCached(lookObj,view);if(c)return c;}
   try{
     if(!thumbKit){const sc=new THREE.Scene();sc.add(new THREE.HemisphereLight(0xc8d4ff,0x20242c,.9));
@@ -5233,7 +5235,7 @@ function buildShopTab(host){   /* магазин: бэги-мешки за ал�
       if(!confirm(LANG==='en'?'Buy '+gc+' Fist Coin for '+gm+' Fist Gem?':'Купить '+gc+' Fist Coin за '+gm+' Fist Gem?'))return;
       PROG.d-=gm;PROG.g+=gc;saveProg();refreshProfile();popText('+'+gc+' Fist Coin',null,'#ffd23a',28,true);try{sfx.coin?sfx.coin():sfx.bell();}catch(_){}buildSwatches();});
     mg.appendChild(b);}
-  for(const [cat,t] of[['glv','ПЕРЧАТКИ'],['acc','АКСЕССУАРЫ']]){   // обувь больше не продаётсяconst g=head(t);
+  for(const [cat,t] of[['glv','ПЕРЧАТКИ'],['acc','АКСЕССУАРЫ']]){const g=head(t);   /* обувь больше не продаётся */
     for(const it of ITEMS.filter(x=>x.cat===cat&&!ITEM_RETIRED.has(x.id))){const own=PROG.items.includes(it.id);
       const b=itemTile(g,it,base,(own?' own':'')+(pvItem===it.id?' try':''),own?'<span class="price">✓ У ТЕБЯ</span>':it.caseOnly?'<span class="price">ТОЛЬКО В БЭГАХ</span>':priceTag(it),()=>{pvItem=pvItem===it.id?null:it.id;buildSwatches();buildPreview();});
       b.insertAdjacentHTML('beforeend','<i class="rar" style="color:'+RAR[it.rar].c+'"></i>'+(it.caseOnly&&!own?'<i class="cstag">БЭГ</i>':''));}}
