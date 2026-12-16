@@ -1899,7 +1899,7 @@ class Fighter{
     this.reset();
   }
   get hp(){return this.headHp+this.bodyHp;}
-  get hpMax(){return 2000;}
+  get hpMax(){return 2*(this.hpCap||1000);}
   fm(c){const m=own(c);this.flashMats.push(m);return m;}
   build(){
     const c=this.cfg,r=this.root;
@@ -2542,7 +2542,7 @@ dd(d.clone().multiplyScalar(.575).add(V(0,.02,0)),.35+srand()*.45,.042+srand()*.
   bump(back,lat,sw){this.kv.x+=-this.f.x*back+(sw?sw.x*lat:0);this.kv.z+=-this.f.z*back+(sw?sw.z*lat:0);}
   stun(d=.7){this.state='stun';this.t=0;this.stunDur=d;this.buf=null;this.queue=[];
     popText('ГАРД ПРОБИТ',this.isP?null:this.group.localToWorld(V(0,3.8,0)),'#ff8a5a',30);}
-  heal(part,n){if(part==='head')this.headHp=Math.min(1000,this.headHp+n);else this.bodyHp=Math.min(1000,this.bodyHp+n);
+  heal(part,n){const cap=this.hpCap||1000;if(part==='head')this.headHp=Math.min(cap,this.headHp+n);else this.bodyHp=Math.min(cap,this.bodyHp+n);
     popText('+'+n+' HP',this.isP?null:this.head.getWorldPosition(V(0,0,0)).add(V(0,.7,0)),'#6dff9a',26,true);}
   applyDamage(target,amount,zone){
     if(amount>0){if(target==='head')this.ndH=0;else this.ndB=0;}   // для «Регенерации»: время без урона по каждой части
@@ -2741,7 +2741,7 @@ dd(d.clone().multiplyScalar(.575).add(V(0,.02,0)),.35+srand()*.45,.042+srand()*.
     if(this.rageT>0)this.rageT-=dt;
     if(this.buffOn('infStamina')){this.stamina=TOT_MAX;this.burst=BURST_MAX;this.exhaustT=0;}   // «Бездонный бак»
     if(mode==='fight'&&this.state!=='ko'&&this.buffs&&this.buffs.has('regen')&&!(net.on&&!this.isP)){this.ndH=(this.ndH||0)+dt;this.ndB=(this.ndB||0)+dt;   // «Регенерация»
-      if(this.ndH>=7){this.ndH=0;if(this.headHp<1000)this.heal('head',this.bv('regen'));}if(this.ndB>=7){this.ndB=0;if(this.bodyHp<1000)this.heal('body',this.bv('regen'));}}
+      if(this.ndH>=7){this.ndH=0;if(this.headHp<(this.hpCap||1000))this.heal('head',this.bv('regen'));}if(this.ndB>=7){this.ndB=0;if(this.bodyHp<(this.hpCap||1000))this.heal('body',this.bv('regen'));}}
     if(this.wantBlock!==this._pw){if(this.wantBlock)this.pressT=time;this._pw=this.wantBlock;}   // момент нажатия блока (для парирования)
     // стойка блока с задержками: рука вниз 120 мс, смена верх/низ 160 мс
     if(this.state==='idle'||this.state==='hurt'){   // БЛОК СТАВИТСЯ МОМЕНТАЛЬНО, но только когда свой удар полностью закончен (во время удара — нельзя); держишь кнопку — блок встаёт в первый же кадр после удара
@@ -3788,12 +3788,13 @@ function setupFighters(){
   enemy.react=Math.min(.55,.08+level*.1);enemy.pAtt=Math.min(.82,.5+level*.08);
   player.reset();enemy.reset();recReset();rrReset();
   player.buffs=new Set(net.srv?[]:PROG.kit.filter(Boolean));player.blv=net.srv?{}:Object.assign({},PROG.blv);   /* PvP на сервере — без баффов, всё честно */enemy.buffs=new Set(net.on?(net.rbuffs||[]):[]);enemy.blv=net.on?(net.rblv||{}):{};
-  if(fd){const n=FADE.n;enemy.dmgMul=Math.min(.8,.35+.03*n);enemy.windMul=Math.max(.95,1.3-.025*n);enemy.react=Math.min(.5,.05+.03*n);enemy.pAtt=Math.min(.8,.45+.025*n);}   /* «Стрелка»: урона намного меньше, с каждым соперником чуть злее */
+  if(fd){const n=FADE.n;enemy.dmgMul=Math.min(1,.35+.04*n);enemy.windMul=Math.max(.85,1.3-.035*n);enemy.react=Math.min(.6,.05+.04*n);enemy.pAtt=Math.min(.85,.45+.03*n);}   /* «Стрелка»: сначала урона намного меньше, каждый следующий соперник злее: сильнее бьёт, быстрее замахивается, чаще блокирует и атакует */
   if(!net.on&&!fd){   /* бот: случайные баффы — чем сильнее бот, тем их больше и тем они выше уровнем и редкостью */
     const n=Math.min(3,Math.floor(Math.random()*(1.6+level*.55))),pool=Object.keys(BUFFS),rw={rare:70,epic:25+level*3,legend:5+level*2};
     while(enemy.buffs.size<n){let q=Math.random()*(rw.rare+rw.epic+rw.legend),t='rare';for(const k in rw){if((q-=rw[k])<0){t=k;break;}}
       const c=pool.filter(id=>BUFFS[id].rar===t&&!enemy.buffs.has(id));if(!c.length)break;const id=pick(c);enemy.buffs.add(id);enemy.blv[id]=Math.min(5,1+Math.floor(level/2)+(Math.random()<.4?1:0));}}buffHud();
-  if(fd&&FADE.hp){player.headHp=Math.min(1000,FADE.hp[0]+250);player.bodyHp=Math.min(1000,FADE.hp[1]+250);}FADE.hp=null;   /* следующий соперник: здоровье переносится, немного восстанавливается */
+  enemy.hpCap=fd?500:1000;if(fd){enemy.headHp=enemy.bodyHp=500;}   /* «Стрелка»: у ботов по 500 здоровья головы и корпуса */
+  if(fd&&FADE.hp){player.headHp=FADE.hp[0];player.bodyHp=FADE.hp[1];player.stamina=FADE.hp[2];}FADE.hp=null;   /* следующий соперник: твои показатели НЕ восстанавливаются */
   timeLeft=fd?1e9:FIGHT_TIME;lastResult=null;fxKey='';refreshScreenFx();blood.n={L:0,R:0};
   $('nE').textContent=cfg.name;$('nP').textContent=nick;
 }
@@ -3881,7 +3882,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-17w';   // меняется с каждым обновлением игры
+const BUILD='2026-12-17x';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
@@ -5503,7 +5504,7 @@ function fadeKo(){   /* соперник упал: счёт +1, рекорд с�
   FADE.n++;const F=fadeWeek(),rec=FADE.n>F.best;F.total++;F.best=Math.max(F.best,FADE.n);F.wkBest=Math.max(F.wkBest,FADE.n);saveProg();
   setTimeout(()=>{try{popText((rec?tr('НОВЫЙ РЕКОРД')+'! ':'')+tr('Побеждено')+': '+FADE.n,null,rec?'#ffd23a':'#ffffff',28,true);}catch(_){}},700);
   window.__endT=setTimeout(fadeNext,2600);}
-function fadeNext(){if(fightMode!=='fade'||!player||player.state==='ko'||rep.on)return;FADE.hp=[player.headHp,player.bodyHp];level=Math.min(4,Math.floor(FADE.n/3));startFight(1500);}
+function fadeNext(){if(fightMode!=='fade'||!player||player.state==='ko'||rep.on)return;FADE.hp=[player.headHp,player.bodyHp,player.stamina];level=Math.min(5,Math.floor(FADE.n/2));startFight(1500);}
 function fadeEnd(){
   const F=fadeWeek(),n=FADE.n,rec=n>0&&n>=F.best;QF.ended=true;
   $('ovT').textContent=tr('СТРЕЛКА ОКОНЧЕНА');
@@ -5768,7 +5769,7 @@ function frame(now){
     const setV=(el,v)=>{const n=el.lastV,t=Math.ceil(v);if(n!==t){el.lastV=t;el.querySelector('.val').textContent=t;}};
     const hbar=(f,hd,bd,st)=>{
       setV(hd,f.headHp);setV(bd,f.bodyHp);setV(st,f.stamina);
-      hd.querySelector('i').style.width=(f.headHp/10)+'%';bd.querySelector('i').style.width=(f.bodyHp/10)+'%';hd.querySelector('u').style.width=(f.headHp/10)+'%';bd.querySelector('u').style.width=(f.bodyHp/10)+'%';
+      const hc=(f.hpCap||1000)/100;hd.querySelector('i').style.width=(f.headHp/hc)+'%';bd.querySelector('i').style.width=(f.bodyHp/hc)+'%';hd.querySelector('u').style.width=(f.headHp/hc)+'%';bd.querySelector('u').style.width=(f.bodyHp/hc)+'%';
       st.querySelector('i').style.width=f.stamina+'%';st.querySelector('u').style.width=f.stamina+'%';st.classList.toggle('empty',f.exhaustT>0);st.classList.toggle('low',f.stamina<25&&f.exhaustT<=0);};
     hbar(player,$('hdP'),$('bdP'),stP);hbar(enemy,$('hdE'),$('bdE'),stE);buffTick(rdt);
     for(const f of[player,enemy])if(f.cutsDirty){f.cutsDirty=false;if(f===player)renderScreenCuts(f);}
