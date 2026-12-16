@@ -3790,7 +3790,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-17c';   // меняется с каждым обновлением игры
+const BUILD='2026-12-17d';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
@@ -4185,7 +4185,7 @@ async function pvpSearch(){
       catch(e){console.warn('pvp seat',e);pvpFail('Не удалось подключиться к бою. Попробуй ещё раз.');}});
     q.onLeave(code=>{if(PVP.searching&&PVP.queue===q&&code>1000)pvpFail('Связь с сервером потеряна');});
   }catch(e){console.warn('pvp queue',e);if(!PVP.searching)return;
-    const m=String(e&&e.message||'');pvpFail(/акка|auth|token/i.test(m)?'Войди в аккаунт (кнопка профиля), чтобы играть по сети':'Сервер PvP недоступен. Проверь интернет или попробуй позже.');}
+    const m=String(e&&e.message||'');pvpFail(/акка|auth|token/i.test(m)?'Войди в аккаунт (кнопка профиля), чтобы играть по сети':tr('Сервер PvP недоступен. Проверь интернет или попробуй позже.')+'<br><small>'+pvpUrl().replace(/[<>&"]/g,'')+' · '+m.replace(/[<>&"]/g,'').slice(0,80)+'</small>');}
 }
 /* бой на сервере: транспорт для существующего онлайн-режима */
 function pvpOut(m){const R=PVP.room;if(!R||!m)return;
@@ -4764,7 +4764,7 @@ const accErr=e=>{const m=String(e&&(e.message||e.error_description||e.msg)||e||'
   if(/password should be at least|weak password/i.test(m))return 'Пароль — минимум 6 символов';
   if(/rate limit|too many/i.test(m))return 'Слишком много попыток — подожди минуту';
   if(/invalid.*email|unable to validate email/i.test(m))return 'Неверный формат почты';
-  if(/fetch|network|load failed/i.test(m))return 'Нет связи с сервером, попробуй ещё раз';
+  if(/fetch|network|load failed/i.test(m))return tr('Нет связи с сервером, попробуй ещё раз')+' · '+location.host.slice(0,40)+' · '+m.slice(0,80);   // техническая причина — для диагностики
   return m||'Ошибка сервера, попробуй ещё раз';};
 function accUI(){const on=!!acc.user;$('mAcc').classList.toggle('on',on);
   $('aWait').hidden=acc.ready||acc.sb===false;$('aOff').hidden=acc.sb!==false;$('aIn').hidden=!on;$('aForm').hidden=!acc.ready||on;
