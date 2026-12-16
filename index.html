@@ -367,7 +367,7 @@ body.inmenu #trail,body.cine #trail,body.phonerep #trail{display:none}
 #onlp,#accp,#qp{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:rgba(0,0,0,.5)}#accp.hide,#qp.hide{display:none}
 #stp{position:fixed;inset:0;z-index:31;display:grid;place-items:center;background:rgba(0,0,0,.55)}#stp.hide{display:none}
 #stp .spanel{position:relative;display:flex;flex-direction:column;border-radius:16px;color:#e9e6df;width:min(94vw,560px);max-height:94vh;overflow:auto;padding:0 14px 14px;background:linear-gradient(160deg,rgba(28,27,26,.97),rgba(12,12,13,.98));border:1px solid rgba(255,255,255,.12);box-shadow:0 14px 40px rgba(0,0,0,.7)}
-#stp .sgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}@media (max-width:520px){#stp .sgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+#stp .sgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}@media (max-width:520px){#stp .sgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 #stp .scell{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09)}#stp .scell b{font-size:clamp(18px,6vh,26px);color:#fff;letter-spacing:.5px}#stp .scell span{font:500 11px/1.2 'Roboto Condensed',sans-serif;color:rgba(233,230,223,.6);text-align:center}#stp .scell.hl b{color:#7dffa0}#stp .scell.gd b{color:#ffd23a}
 #dly{position:fixed;inset:0;z-index:32;display:grid;place-items:center;background:rgba(0,0,0,.6)}#dly.hide{display:none}
 #dly .dpanel{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;padding:0 14px 14px;border-radius:16px;color:#e9e6df;width:min(94vw,640px);max-height:94vh;overflow:auto;background:linear-gradient(160deg,rgba(28,27,26,.97),rgba(12,12,13,.98));border:1px solid rgba(255,210,58,.35);box-shadow:0 14px 40px rgba(0,0,0,.7),0 0 40px rgba(255,190,40,.12)}
@@ -3812,7 +3812,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-17j';   // меняется с каждым обновлением игры
+const BUILD='2026-12-17k';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
@@ -4765,8 +4765,8 @@ function buildQuests(){if(qRefresh())saveProg();
 $('mQuest').addEventListener('click',()=>{initAudio();sfx.tap();vib(8);buildQuests();$('qp').classList.remove('hide');});
 /* ---------- СТАТИСТИКА АККАУНТА (хранится в сохранении — уходит на сервер вместе с прогрессом) ---------- */
 function buildStats(){const S=PROG.st,pct=S.f?Math.round(S.w/S.f*100):0,G=$('stGrid'),fmt=n=>n>=10000?(n/1000).toFixed(n>=100000?0:1)+'k':String(n);
-  const C=[['w',S.w,'Побед всего','hl'],['l',S.l,'Поражений'],['dr',S.dr,'Ничьих'],['f',S.f,'Боёв всего'],['pct',pct+'%','Процент побед','hl'],['ko',S.ko,'Побед нокаутом'],
-    ['bs',S.bs,'Лучшая серия побед','gd'],['cs',S.cs,'Текущая серия'],['pw',S.pw+' / '+S.pf,'PvP: побед / боёв'],['h',fmt(S.h),'Попаданий'],['dmg',fmt(S.dmg),'Нанесено урона'],['best',PROG.best|0,'Рекорд фистов','gd']];
+  const C=[['w',S.w,'Побед всего','hl'],['l',S.l,'Поражений'],['f',S.f,'Боёв всего'],['pct',pct+'%','Процент побед','hl'],['ko',S.ko,'Побед нокаутом'],
+    ['bs',S.bs,'Лучшая серия побед','gd'],['cs',S.cs,'Текущая серия'],['h',fmt(S.h),'Попаданий'],['dmg',fmt(S.dmg),'Нанесено урона'],['best',PROG.best|0,'Рекорд фистов','gd']];
   G.innerHTML=C.map(c=>'<div class="scell'+(c[3]?' '+c[3]:'')+'"><b>'+c[1]+'</b><span>'+tr(c[2])+'</span></div>').join('');}
 $('wN').addEventListener('click',e=>{e.stopPropagation();initAudio();sfx.tap();vib(8);buildStats();$('stp').classList.remove('hide');});
 $('stX').addEventListener('click',()=>{sfx.tap();$('stp').classList.add('hide');});
