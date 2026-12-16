@@ -295,7 +295,16 @@ body:not(.inmenu) .gear,body.incust .gear,body.inctl .gear{display:none}
 #menu .ttl img{display:block;width:100%;max-height:24vh;object-fit:contain;object-position:left center;filter:drop-shadow(0 3px 6px rgba(0,0,0,.6))}
 #load .lt img{display:block;width:min(60vw,360px);max-height:38vh;margin:0 auto 6px;object-fit:contain}
 #splash{position:fixed;inset:0;z-index:9999;background:#000;display:grid;place-items:center;pointer-events:auto}
-#splash img{grid-area:1/1;width:min(62vw,95vh);max-height:60vh;object-fit:contain;opacity:0;transform:scale(.96)}#splash .sp1{width:min(64vw,115vh)}#splash.go .sp1{animation:splashIn 3s ease-in-out forwards}#splash.go .sp2{animation:splashIn 3s ease-in-out 3s forwards}   /* сначала студия, потом игра */
+#splash>img,#splash .sp1{grid-area:1/1}#splash .sp2{width:min(62vw,95vh);max-height:60vh;object-fit:contain;opacity:0;transform:scale(.96)}#splash.go .sp2{animation:splashIn 3s ease-in-out 3s forwards}
+#splash .sp1{position:relative;width:min(64vw,115vh);opacity:0}#splash .sp1 img{display:block;width:100%;height:auto}
+#splash .sp1 .shine{position:absolute;inset:0;filter:brightness(1.8) drop-shadow(0 0 10px rgba(255,255,255,.95)) drop-shadow(0 0 26px rgba(170,210,255,.8));clip-path:polygon(-30% 0,-18% 0,-38% 100%,-50% 100%)}
+#splash.go .sp1{animation:studioIn 3s ease-in-out forwards}#splash.go .sp1 .shine{animation:studioShine 1.25s cubic-bezier(.4,.05,.3,1) .55s forwards}
+#splash .beam{position:absolute;inset:-80% -40%;pointer-events:none;opacity:0;transform:translateX(-70%) skewX(-18deg);
+  background:linear-gradient(90deg,transparent 38%,rgba(190,215,255,.035) 44%,rgba(255,255,255,.16) 49%,rgba(255,255,255,.38) 50%,rgba(255,255,255,.16) 51%,rgba(190,215,255,.035) 56%,transparent 62%);filter:blur(8px)}
+#splash.go .beam{animation:studioBeam 1.6s cubic-bezier(.45,.05,.25,1) .3s forwards}
+@keyframes studioIn{0%{opacity:0;transform:scale(.97);filter:brightness(.25)}22%{opacity:1;filter:brightness(.45)}42%{transform:scale(1);filter:brightness(1.25)}55%{filter:brightness(1)}82%{opacity:1;transform:scale(1.01)}100%{opacity:0;transform:scale(1.02)}}
+@keyframes studioShine{0%{clip-path:polygon(-30% 0,-18% 0,-38% 100%,-50% 100%)}100%{clip-path:polygon(130% 0,142% 0,122% 100%,110% 100%)}}
+@keyframes studioBeam{0%{opacity:0;transform:translateX(-70%) skewX(-18deg)}25%{opacity:1}75%{opacity:1}100%{opacity:0;transform:translateX(70%) skewX(-18deg)}}   /* кинематографичный луч света через экран */
 #splash.out{opacity:0;transition:opacity .35s ease;pointer-events:none}
 @keyframes splashIn{0%{opacity:0;transform:scale(.96)}30%{opacity:1;transform:scale(1)}70%{opacity:1;transform:scale(1.01)}100%{opacity:0;transform:scale(1.02)}}
 #menu #ver{position:relative;margin:6px 0 clamp(10px,3vh,16px);font:500 11px/1 'Roboto Condensed',sans-serif;letter-spacing:.6px;color:rgba(220,220,215,.5)}
@@ -773,7 +782,7 @@ body.inmenu #png,body.cine #png,body.phonerep #png{display:none!important}
 </style>
 </head>
 <body class="inmenu">
-<div id="splash"><img class="sp1" src="assets/studio.png" alt="EXPLIDE STUDIO"><img class="sp2" src="assets/logo.png" alt="FIST FIGHT CLUB"></div>
+<div id="splash"><div class="beam"></div><div class="sp1"><img src="assets/studio.png" alt="EXPLIDE STUDIO"><img class="shine" src="assets/studio.png" alt=""></div><img class="sp2" src="assets/logo.png" alt="FIST FIGHT CLUB"></div>
 <script>(function(){var e=document.getElementById('splash'),go=false;function run(){if(go||!e)return;go=true;requestAnimationFrame(function(){e.classList.add('go');setTimeout(function(){e.classList.add('out');setTimeout(function(){e.remove();},400);},6000);});}   /* заставка: чёрный экран, пока игра грузится, затем логотип 3 с — из темноты и обратно */
 if(document.readyState==='complete')run();else window.addEventListener('load',function(){setTimeout(run,100);});setTimeout(run,8000);})();</script>
 <div id="err" role="alert"><div class="em"><b>Игра не запустилась</b><span id="errT"></span></div><button id="errB" onclick="location.reload()">ПЕРЕЗАГРУЗИТЬ</button></div>
@@ -3812,7 +3821,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-17l';   // меняется с каждым обновлением игры
+const BUILD='2026-12-17n';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
