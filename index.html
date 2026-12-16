@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>/* ===== АДРЕС PvP-СЕРВЕРА (Colyseus). После деплоя замени на wss://твой-домен ===== */
-window.FFC_PVP_URL='ws://localhost:2567';</script>
+window.FFC_PVP_URL='wss://box-game-tekv.onrender.com';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3790,7 +3790,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-17d';   // меняется с каждым обновлением игры
+const BUILD='2026-12-17e';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }

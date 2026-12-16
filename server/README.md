@@ -34,7 +34,7 @@ Supabase → **Project Settings → API Keys** → секретный ключ (
 - Команда сборки: `npm install && npm run build`
 - Команда запуска: `npm start`
 - Переменные: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (порт хостинг задаёт сам через `PORT`).
-После деплоя в начале `index.html` замени `window.FFC_PVP_URL='ws://localhost:2567'` на `wss://адрес-твоего-сервера`. Для APK и сайта по https нужен именно `wss://`.
+Адрес сервера задаётся в начале `index.html`: `window.FFC_PVP_URL='wss://box-game-tekv.onrender.com'` (для локальной отладки — `ws://localhost:2567`). Для APK и сайта по https нужен именно `wss://`.
 
 ## Матчмейкинг
 - Первые 10 с — только своя лига и разница до 200 фистов.
