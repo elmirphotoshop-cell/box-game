@@ -3812,7 +3812,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-17k';   // меняется с каждым обновлением игры
+const BUILD='2026-12-17l';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
@@ -3830,7 +3830,7 @@ function checkUpdate(){
     updPending=m[1];updTry();
   }).catch(()=>{});
 }
-try{$('ver').textContent='версия '+BUILD+' · Explide Studio';}catch(_){}
+try{$('ver').textContent='версия '+BUILD;}catch(_){}
 checkUpdate();setInterval(checkUpdate,60000);setInterval(updTry,3000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate();});
 const NET_VER=3;                // версия сетевого протокола: если у соперников разная — честно говорим «обновите страницу»
@@ -5075,9 +5075,17 @@ function equipOutfit(id){
 }
 /* превью скинов: настоящий 3D-рендер модели в стойке во внеэкранный буфер → картинка (кэш по образу) */
 const thumbCache={};let thumbKit=null;
+/* превью вещей и скинов хранятся на устройстве: после перезапуска магазин открывается без перерисовки */
+const THUMB_LS='ffc_thumbs_v1';let thumbDisk={},thumbDiskT=0;try{thumbDisk=JSON.parse(localStorage.getItem(THUMB_LS)||'{}')||{};}catch(_){thumbDisk={};}
+let thumbDirty=false;
+function thumbFlush(){clearTimeout(thumbDiskT);if(!thumbDirty)return;thumbDirty=false;try{const ks=Object.keys(thumbDisk);if(ks.length>120)for(const k of ks.slice(0,ks.length-120))delete thumbDisk[k];localStorage.setItem(THUMB_LS,JSON.stringify(thumbDisk));}catch(_){try{localStorage.removeItem(THUMB_LS);}catch(__){}}}
+function thumbSaveLater(){thumbDirty=true;clearTimeout(thumbDiskT);thumbDiskT=setTimeout(thumbFlush,700);}
+addEventListener('pagehide',thumbFlush);document.addEventListener('visibilitychange',()=>{if(document.hidden)thumbFlush();});
+const thumbKey=(lookObj,view)=>JSON.stringify(lookObj)+(view||'');
+const thumbCached=(lookObj,view)=>{const k=thumbKey(lookObj,view);return thumbCache[k]||(thumbDisk[k]?(thumbCache[k]=thumbDisk[k]):'');};
 const THUMB_VIEW={full:[2.2,10.2,1.9],top:[2.45,7.4,2.3,-.25],glv:[2.85,6,2.7,-.3],legs:[1.3,6.6,1.05],shoes:[.3,4.3,.1,-.55],head:[3.75,4.9,3.45,-.35,1],nose:[3.5,3.9,3.38,-.3,1],glasses:[3.5,3.9,3.38,-.3,1],chain:[3.1,4.4,2.85,-.2,1],mg:[3.3,3.7,3.15,-.25,1],face:[3.45,3.8,3.32,-.3,1]};   // [высота камеры, дальность, точка взгляда, поворот, спрятать руки]
 function skinThumb(lookObj,view){
-  const vw=THUMB_VIEW[view]||THUMB_VIEW.full,key=JSON.stringify(lookObj)+(view||'');if(thumbCache[key])return thumbCache[key];
+  const vw=THUMB_VIEW[view]||THUMB_VIEW.full,key=thumbKey(lookObj,view);{const c=thumbCached(lookObj,view);if(c)return c;}
   try{
     if(!thumbKit){const sc=new THREE.Scene();sc.add(new THREE.HemisphereLight(0xc8d4ff,0x20242c,.9));
       const k=new THREE.DirectionalLight(0xfff0dc,1.6);k.position.set(2.5,5,6);sc.add(k);const r=new THREE.DirectionalLight(0x6a9cff,1.1);r.position.set(-4,3,-3);sc.add(r);
@@ -5091,15 +5099,25 @@ function skinThumb(lookObj,view){
     sc.remove(f.group);f.dispose();
     const cv=document.createElement('canvas');cv.width=205;cv.height=250;const g=cv.getContext('2d'),im=g.createImageData(205,250);
     for(let y=0;y<250;y++)im.data.set(px.subarray((249-y)*205*4,(250-y)*205*4),y*205*4);   // буфер перевёрнут по вертикали
-    g.putImageData(im,0,0);return thumbCache[key]=cv.toDataURL();
+    g.putImageData(im,0,0);const url=cv.toDataURL('image/webp',.85);thumbCache[key]=url;thumbDisk[key]=url;thumbSaveLater();return url;
   }catch(e){console.error(e);try{renderer.setRenderTarget(null);}catch(_){}return '';}
 }
 /* превью вещей рисуются строго по одному за кадр — вкладка открывается сразу, картинки догружаются */
 let thumbQ=[],thumbBusy=false;
-function queueThumb(box,lookObj,view){thumbQ.push({box,lookObj,view});if(!thumbBusy)pumpThumb();}
-function pumpThumb(){const j=thumbQ.shift();if(!j){thumbBusy=false;return;}thumbBusy=true;
-  setTimeout(()=>{if(j.box.isConnected){const url=skinThumb(j.lookObj,j.view);if(url)j.box.innerHTML='<img src="'+url+'" alt="">';}pumpThumb();},16);}
+function queueThumb(box,lookObj,view){const c=thumbCached(lookObj,view);if(c){box.innerHTML='<img src="'+c+'" alt="">';return;}   // уже рисовали — сразу
+  thumbQ.push({box,lookObj,view});if(!thumbBusy){thumbBusy=true;requestAnimationFrame(pumpThumb);}}
+function thumbVisible(el){const r=el.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth&&r.width>0;}
+function pumpThumb(){thumbQ=thumbQ.filter(j=>j.box.isConnected);if(!thumbQ.length){thumbBusy=false;thumbFlush();return;}
+  let i=thumbQ.findIndex(j=>thumbVisible(j.box));if(i<0)i=0;const j=thumbQ.splice(i,1)[0];   // сначала те, что видно на экране
+  const url=skinThumb(j.lookObj,j.view);if(url)j.box.innerHTML='<img src="'+url+'" alt="">';
+  setTimeout(()=>requestAnimationFrame(pumpThumb),40);}   // одно превью за кадр с паузой — интерфейс не дёргается
 const CUR_IMG={g:'assets/coin_gold.png',d:'assets/coin_dia.png'};
+/* пока игрок в меню и ничего не делает — заранее рисуем превью магазина и скинов (по одному раз в ~0,4 с) */
+{let warm=null,lastAct=Date.now();for(const ev of['pointerdown','keydown'])addEventListener(ev,()=>{lastAct=Date.now();},true);
+  setInterval(()=>{if(appScr!=='main'||lobbyGo||document.getElementById('splash')||Date.now()-lastAct<1500||typeof ITEMS==='undefined')return;
+    if(!warm){const base=customLook();warm=[...ITEMS.filter(it=>it.cat!=='acc').map(it=>[Object.assign({},base,it.set),it.slot||it.cat]),...Object.keys(SKINS_DEF).map(id=>[cleanLook(SKINS_DEF[id].look,true),undefined])];}
+    while(warm.length&&thumbCached(warm[0][0],warm[0][1]))warm.shift();
+    if(warm.length){const [l,v]=warm.shift();skinThumb(l,v);}},400);}
 const XP_SVG='<svg class="xpic" viewBox="0 0 24 24"><defs><linearGradient id="xpg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6b8ff"/><stop offset="1" stop-color="#7a2fd0"/></linearGradient></defs><path d="M12 1.5 21 6.7v10.6L12 22.5 3 17.3V6.7z" fill="url(#xpg)" stroke="#2a0c4a" stroke-width="1.4"/><text x="12" y="15.6" text-anchor="middle" font-family="\'Russo One\',Impact,sans-serif" font-size="8.5" fill="#fff" stroke="#2a0c4a" stroke-width=".6" paint-order="stroke">XP</text></svg>';
 function itemTile(grid,it,base,cls,priceHtml,onTap){const b=document.createElement('button');b.className='sktile'+cls;
   b.innerHTML='<div class="skimg"><span class="skload"></span></div><b>'+it.n+'</b>'+priceHtml;b.addEventListener('click',()=>{initAudio();sfx.tap();vib(8);onTap();});grid.appendChild(b);
@@ -5340,7 +5358,7 @@ function buildSkinsTab(host){
     b.addEventListener('click',()=>{sfx.tap();if(locked){   // скин за алмазы: первое нажатие — примерка, второе — покупка
         if(pvTry===id){if(PROG.d<need){popText('Не хватает Fist Gem',null,'#ff7070',24,true);vib(30);return;}PROG.d-=need;PROG.skins.push(id);saveProg();refreshProfile();pvTry=null;try{sfx.coin?sfx.coin():sfx.bell();}catch(_){}popText(tr('Скин «')+tr(SKINS_DEF[id].n)+'» '+tr('куплен!'),null,'#ffd23a',24,true);equipOutfit(id);buildSwatches();buildPreview();return;}
         pvTry=id;buildSwatches();buildPreview();popText(tr('Примерка. Нажми ещё раз, чтобы купить за')+' '+need+' '+'Fist Gem',null,'#bfe2ff',22,true);return;}pvTry=null;if(id===PROG.outfit){buildSwatches();buildPreview();}else equipOutfit(id);});grid.appendChild(b);
-    setTimeout(()=>{const url=skinThumb(lookObj),box=b.querySelector('.skimg');if(box&&url)box.innerHTML='<img src="'+url+'" alt="">';},30);};   // превью рисуются по очереди — интерфейс не замирает
+    queueThumb(b.querySelector('.skimg'),lookObj);};   // превью скинов — в общей очереди, по одному за кадр
   let custom=look;if(PROG.outfit!=='custom'){try{custom=cleanLook(JSON.parse(localStorage.getItem('bb_look_custom')||'null'));}catch(_){custom=cleanLook(null);}}
   mk('custom','Свой образ','Собран во вкладках',custom,false);
   for(const id of Object.keys(SKINS_DEF).sort((a,b)=>(SKIN_PRICE[a]||80)-(SKIN_PRICE[b]||80))){const own=PROG.skins.includes(id);
