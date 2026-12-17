@@ -1320,8 +1320,10 @@ function sndLoad(){if(SND.loading||!ac)return;SND.loading=true;
     const d=b.getChannelData(0);let pk=0;for(let i=0;i<d.length;i++){const v=Math.abs(d[i]);if(v>pk)pk=v;}
     let i0=0;const th=pk*.06;while(i0<d.length&&Math.abs(d[i0])<th)i0++;   // первый слышимый сэмпл
     SND.off[k]=Math.max(0,i0/b.sampleRate-.004);SND.buf[k]=b;}).catch(()=>{});}
-function sndPlay(k,gain,rate,pan){if(window.__sndLog)window.__sndLog.push(k);if(!ac||!SND.buf[k])return false;try{const t=ac.currentTime,src=ac.createBufferSource();src.buffer=SND.buf[k];src.playbackRate.value=rate||1;
-  const g=ac.createGain();g.gain.value=gain==null?1:gain;let n=src;n.connect(g);n=g;
+function sndPlay(k,gain,rate,pan,lp){if(window.__sndLog)window.__sndLog.push(k);if(!ac||!SND.buf[k])return false;try{const t=ac.currentTime,src=ac.createBufferSource();src.buffer=SND.buf[k];src.playbackRate.value=rate||1;
+  const g=ac.createGain();g.gain.value=gain==null?1:gain;let n=src;
+  if(lp){const F=ac.createBiquadFilter();F.type='lowpass';F.frequency.value=lp;F.Q.value=.7;n.connect(F);n=F;}   // глухой звук (удар в блок)
+  n.connect(g);n=g;
   if(pan&&ac.createStereoPanner){const P=ac.createStereoPanner();P.pan.value=Math.max(-1,Math.min(1,pan));n.connect(P);n=P;}
   n.connect(sfxBus);src.start(t,SND.off[k]||0);return true;}catch(_){return false;}}
 window.__snd=SND;
@@ -1339,7 +1341,8 @@ const sfx={
   hit(){const k=sndPunch();if(k&&sndPlay(k,.85,.96+Math.random()*.1))return;duckCrowd(.5,.3);tone('sine',190,45,.22,1);noise(.1,2600,400,.8,'lowpass');tone('square',420,120,.05,.2);},
   punchBig(){const k=sndPunch();if(k&&sndPlay(k,1.15,.86+Math.random()*.06))return;sfx.big();},   // тяжёлый удар: та же запись чуть ниже и громче
   flyby(side){const k=(SND.sw++%2)?'sw2':'sw1';if(sndPlay(k,.75,1.05+Math.random()*.15,side))return;sfx.whoosh();},   // кулак соперника пролетел мимо
-  ring(){if(sndPlay('bell',1))return;sfx.bell();},   // колокол: начало и конец боя
+  ring(){if(sndPlay('bell',1))return;sfx.bell();},
+  blockHit(){const k=sndPunch();if(k&&sndPlay(k,1.05,.68+Math.random()*.06,0,1300))return;tone('sine',95,45,.16,.9);noise(.09,900,250,.5,'lowpass');},   // удар в блок: та же запись, ниже, глуше и твёрже — без «пиксельного» писка   // колокол: начало и конец боя
   big(){duckCrowd(.5,.3);tone('sine',150,30,.42,1.2);noise(.25,2800,150,1,'lowpass');tone('triangle',90,40,.3,.8);noise(.5,700,300,.3);},
   parry(){duckCrowd(.5,.3);tone('triangle',1500,2400,.12,.5);tone('square',700,1400,.08,.25);noise(.1,4000,1500,.4,'highpass');},
   block(){duckCrowd(.5,.3);tone('square',320,160,.08,.25);noise(.08,3000,1200,.4,'highpass');tone('sine',120,60,.1,.4);},
@@ -2773,7 +2776,7 @@ dd(d.clone().multiplyScalar(.575).add(V(0,.02,0)),.35+srand()*.45,.042+srand()*.
       if(!iron){d.spend(8+Math.round(A.base*.16));d.guardE-=A.base*1.1;d.guardDelay=1.2;}d.guardHit=1;d.bump(.1,0,null);d.wob=.1;d.flash=.08;
       if(d.buffOn('blockHeal')){d.heal(A.target,d.bv('blockHeal'));}   // «Живой щит»
       if(d.isP)qEv('block',1);if(this.isP)QF.streak=0;
-      popText('БЛОК',d.isP?null:W.clone().add(V(0,.4,0)),'#ffffff',30);burst(W,7,0xffffff);shockRing(W,0x9fd0ff,.8);sfx.block();if(this.cfg&&this.cfg.gPat==='fire')fireSpark(W,d.pos.clone().sub(this.pos).setY(0).normalize().setY(.3),false);
+      popText('БЛОК',d.isP?null:W.clone().add(V(0,.4,0)),'#ffffff',30);burst(W,7,0xffffff);shockRing(W,0x9fd0ff,.8);sfx.blockHit();if(this.cfg&&this.cfg.gPat==='fire')fireSpark(W,d.pos.clone().sub(this.pos).setY(0).normalize().setY(.3),false);
       shake=Math.max(shake,.1);hitStop=Math.max(hitStop,.05);vib(d.isP?25:12);fovKick=2;
       if(d.isP)camPush=.08;
       if(dead){d.ko(A.target);return;}
@@ -3943,7 +3946,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-18i';   // меняется с каждым обновлением игры
+const BUILD='2026-12-18j';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
@@ -4294,7 +4297,7 @@ function netResult(m){
   if(m.pre){e.headHp=m.pre[0];e.bodyHp=m.pre[1];}
   if(m.r==='block'){
     const dead=e.applyDamage(A.target,m.amt,null);e.guardHit=1;e.bump(.1,0,null);e.wob=.1;e.flash=.08;
-    popText('БЛОК',W.clone().add(V(0,.4,0)),'#ffffff',30);burst(W,7,0xffffff);shockRing(W,0x9fd0ff,.8);sfx.block();
+    popText('БЛОК',W.clone().add(V(0,.4,0)),'#ffffff',30);burst(W,7,0xffffff);shockRing(W,0x9fd0ff,.8);sfx.blockHit();
     shake=Math.max(shake,.1);hitStop=Math.max(hitStop,.05);vib(12);fovKick=2;
     if(dead)netWithAtk(A,W,()=>e.ko(A.target));
     return;}
@@ -4441,7 +4444,7 @@ function pvpIncoming(m){const p=player,e=enemy;if(!p||!e||!m||p.state==='ko')ret
   const withAtk=fn=>{const sv={atk:e.atk,aim:e.aim,t:e.t,st:e.state};e.atk=A;e.aim=W;if(sv.atk!==A)e.t=(A.wind||0)+(A.ext||0)*.9;
     try{fn();}finally{if(sv.atk!==A){e.atk=sv.atk;e.t=sv.t;e.state=sv.st;}e.aim=sv.aim;}};
   if(m.r==='block'){const dead=p.applyDamage(m.target,m.amt||0,null);p.guardHit=1;p.bump(.1,0,null);p.wob=.1;p.flash=.08;qEv('block',1);
-    popText('БЛОК',null,'#ffffff',30);burst(W,7,0xffffff);shockRing(W,0x9fd0ff,.8);sfx.block();shake=Math.max(shake,.1);hitStop=Math.max(hitStop,.05);vib(25);fovKick=2;camPush=.08;
+    popText('БЛОК',null,'#ffffff',30);burst(W,7,0xffffff);shockRing(W,0x9fd0ff,.8);sfx.blockHit();shake=Math.max(shake,.1);hitStop=Math.max(hitStop,.05);vib(25);fovKick=2;camPush=.08;
     if(dead||m.ko)withAtk(()=>p.ko(m.target));return;}
   if(m.r==='hit'){withAtk(()=>{e._pm=m.pm||1;p.takeHit(m.dmg,e,m.c||1,{name:m.z||'head'});});
     if(m.ko&&p.state!=='ko')withAtk(()=>p.ko(m.target));}
