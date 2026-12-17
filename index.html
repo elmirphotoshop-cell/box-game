@@ -1272,7 +1272,7 @@ function initAudio(){
     masterIn=ac.createGain();masterIn.gain.value=SET.master;
     const lim=ac.createDynamicsCompressor();lim.threshold.value=-8;lim.knee.value=6;lim.ratio.value=14;lim.attack.value=.003;lim.release.value=.12;
     sfxBus.connect(masterIn);masterIn.connect(lim);lim.connect(ac.destination);
-    setTimeout(startCrowd,50);
+    setTimeout(startCrowd,50);setTimeout(sndLoad,80);
     noiseBuf=ac.createBuffer(1,ac.sampleRate*.5,ac.sampleRate);
     const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
   }catch(e){ac=null;}
@@ -1312,19 +1312,41 @@ function crowdUpdate(dt,ex){
   crowdAu.pulse*=Math.exp(-dt*1.2);crowdAu.prev=crowdAu.pulse;
   crowdAu.bed.gain.setTargetAtTime(.6+.45*clamp(ex,0,1)+.4*crowdAu.pulse,ac.currentTime,.5);   // плавно: тише в спокойные моменты, громче на ударах
 }
+/* ЗВУКОВОЙ ПАК: записанные удары, свисты кулака мимо и колокол. Тишина в начале файлов обрезается — звук совпадает с моментом удара */
+const SND={buf:{},off:{},loading:false,bag:[],last:'',sw:0,
+  files:{bell:'bell',sw1:'swoosh1',sw2:'swoosh2',p1:'punch1',p2:'punch2',p3:'punch3',p4:'punch4',p5:'punch5',p6:'punch6',p7:'punch7',p8:'punch8'}};
+function sndLoad(){if(SND.loading||!ac)return;SND.loading=true;
+  for(const k in SND.files)fetch('assets/sfx/'+SND.files[k]+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(ab=>new Promise((ok,no)=>{const pr=ac.decodeAudioData(ab,ok,no);if(pr&&pr.catch)pr.catch(no);})).then(b=>{
+    const d=b.getChannelData(0);let pk=0;for(let i=0;i<d.length;i++){const v=Math.abs(d[i]);if(v>pk)pk=v;}
+    let i0=0;const th=pk*.06;while(i0<d.length&&Math.abs(d[i0])<th)i0++;   // первый слышимый сэмпл
+    SND.off[k]=Math.max(0,i0/b.sampleRate-.004);SND.buf[k]=b;}).catch(()=>{});}
+function sndPlay(k,gain,rate,pan){if(window.__sndLog)window.__sndLog.push(k);if(!ac||!SND.buf[k])return false;try{const t=ac.currentTime,src=ac.createBufferSource();src.buffer=SND.buf[k];src.playbackRate.value=rate||1;
+  const g=ac.createGain();g.gain.value=gain==null?1:gain;let n=src;n.connect(g);n=g;
+  if(pan&&ac.createStereoPanner){const P=ac.createStereoPanner();P.pan.value=Math.max(-1,Math.min(1,pan));n.connect(P);n=P;}
+  n.connect(sfxBus);src.start(t,SND.off[k]||0);return true;}catch(_){return false;}}
+window.__snd=SND;
+/* удары: «мешок» из всех 8 записей — каждая звучит по очереди в случайном порядке, без повтора подряд */
+function sndPunch(){const ks=['p1','p2','p3','p4','p5','p6','p7','p8'].filter(k=>SND.buf[k]);if(!ks.length)return null;
+  if(!SND.bag.length){SND.bag=ks.slice();for(let i=SND.bag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[SND.bag[i],SND.bag[j]]=[SND.bag[j],SND.bag[i]];}
+    if(SND.bag[SND.bag.length-1]===SND.last&&SND.bag.length>1)[SND.bag[0],SND.bag[SND.bag.length-1]]=[SND.bag[SND.bag.length-1],SND.bag[0]];}
+  return SND.last=SND.bag.pop();}
 const sfx={
   groan(){tone('sawtooth',150,70,.5,.28);tone('sine',110,55,.6,.35);noise(.4,500,200,.35,'lowpass');},
   tap(){tone('square',1100,600,.045,.1);},
   buzz(){tone('sawtooth',150,80,.14,.22);},
   whoosh(){noise(.16,500,2000,.35);},
   swing(){noise(.2,300,900,.25);},
-  hit(){duckCrowd(.5,.3);tone('sine',190,45,.22,1);noise(.1,2600,400,.8,'lowpass');tone('square',420,120,.05,.2);},
+  hit(){const k=sndPunch();if(k&&sndPlay(k,.85,.96+Math.random()*.1))return;duckCrowd(.5,.3);tone('sine',190,45,.22,1);noise(.1,2600,400,.8,'lowpass');tone('square',420,120,.05,.2);},
+  punchBig(){const k=sndPunch();if(k&&sndPlay(k,1.15,.86+Math.random()*.06))return;sfx.big();},   // тяжёлый удар: та же запись чуть ниже и громче
+  flyby(side){const k=(SND.sw++%2)?'sw2':'sw1';if(sndPlay(k,.75,1.05+Math.random()*.15,side))return;sfx.whoosh();},   // кулак соперника пролетел мимо
+  ring(){if(sndPlay('bell',1))return;sfx.bell();},   // колокол: начало и конец боя
   big(){duckCrowd(.5,.3);tone('sine',150,30,.42,1.2);noise(.25,2800,150,1,'lowpass');tone('triangle',90,40,.3,.8);noise(.5,700,300,.3);},
   parry(){duckCrowd(.5,.3);tone('triangle',1500,2400,.12,.5);tone('square',700,1400,.08,.25);noise(.1,4000,1500,.4,'highpass');},
   block(){duckCrowd(.5,.3);tone('square',320,160,.08,.25);noise(.08,3000,1200,.4,'highpass');tone('sine',120,60,.1,.4);},
   bell(){for(let i=0;i<3;i++){tone('sine',1040,1000,.9,.35,i*.28);tone('sine',1560,1500,.6,.15,i*.28);}},
   gong(){tone('sine',1040,1000,1.1,.4);tone('sine',1560,1500,.8,.18);}
 };
+window.__sfx=sfx;
 
 /* ---------- fx ---------- */
 const tmpV=new THREE.Vector3();
@@ -2668,7 +2690,7 @@ dd(d.clone().multiplyScalar(.575).add(V(0,.02,0)),.35+srand()*.45,.042+srand()*.
     {const lab=SET.labels?(from._pm>1?'ПОСЛЕ ПАРИРОВАНИЯ ×'+from._pm+' · ':'')+(counter>1?'КОНТРА ×'+(+counter.toFixed(2))+' · ':'')+label:'',num=!this.isP&&SET.dmgNums?'  −'+Math.round(dmg):'';
     if(lab||num)popText((lab+num).trim(),
       this.isP?null:W.clone().add(V(0,.4,0)),counter>1?'#ff6a4a':(zn==='jaw'||zn==='liver'?'#ffb050':'#ffffff'),0,true);}
-    (dmg>=45?sfx.big:sfx.hit)();
+    (dmg>=45?sfx.punchBig:sfx.hit)();
     if(heavy||counter>1)whiteFlash(counter>1?.4:.25);
     if(this.isP){
       redFlash();vib(heavy?[0,70,30,40]:35);
@@ -2693,7 +2715,7 @@ dd(d.clone().multiplyScalar(.575).add(V(0,.02,0)),.35+srand()*.45,.042+srand()*.
     mode='over';slowT=1.1;this.opp.wantBlock=null;
     lastResult={winner:this.isP?'enemy':'player',how:target==='head'?'ko':'tko',el:FIGHT_TIME-timeLeft};if(rr.ko&&rr.ko.t===time){rr.ko.side=this.koSide;rr.ko.kind=this.koKind;}
     if(byP&&fightMode!=='fade'){qEv('finish',1);if(target==='body')qEv('bodyko',1);}
-    crowdAu.pulse=1;shake=.75;hitStop=0;charFreeze=.065;quake.a=18;quake.t=0;sfx.bell();whiteFlash(.45);vib([0,120,60,200]);   // нокаут: 65 мс бойцы замирают, камеру резко встряхивает
+    crowdAu.pulse=1;shake=.75;hitStop=0;charFreeze=.065;quake.a=18;quake.t=0;sfx.ring();whiteFlash(.45);vib([0,120,60,200]);   // нокаут: 65 мс бойцы замирают, камеру резко встряхивает
     const m=$('msg');m.textContent=target==='head'?'НОКАУТ!':'ТЕХ. НОКАУТ!';m.className='';void m.offsetWidth;
     if(cine.on){clearTimeout(window.__koMsgT);window.__koMsgT=setTimeout(()=>{if(mode==='over'){m.className='';void m.offsetWidth;m.className='stay low';}},520);}   // в катсцене — внизу кадра и чуть позже: контакт не перекрывается
     else m.className='stay';
@@ -2709,7 +2731,7 @@ dd(d.clone().multiplyScalar(.575).add(V(0,.02,0)),.35+srand()*.45,.042+srand()*.
     const far=!this._touched&&this.dist>(RANGE_BY[A.move]||2.5);
     const offline=!this._touched;   // урон — ТОЛЬКО при реальном касании перчаткой (локтем) головы/корпуса: удар в воздух всегда мимо
     if(far||offline){A._res='miss';if(A.sp==='backfist'||A.sp==='spinEl'||A.sp==='dblBack'){this.whiffT=time+.1;this.whiffM=A.sp==='dblBack'?7:6;}   // промах бэкфистом / крутящимся локтем: 100 мс ты открыт — удар соперника ×6 (двойной бэкфист ×7)
-      if(this.isP)QF.streak=0;if(NR)netReport({r:far?'far':'miss',aid});popText(far?'ДАЛЕКО':'МИМО',this.isP?W.clone().add(V(0,.5,0)):null,'#9fe8ff',28);sfx.whoosh();return;}
+      if(this.isP)QF.streak=0;if(NR)netReport({r:far?'far':'miss',aid});popText(far?'ДАЛЕКО':'МИМО',this.isP?W.clone().add(V(0,.5,0)):null,'#9fe8ff',28);if(this.isP)sfx.whoosh();else if(d.isP)sfx.flyby(A.side?-.45:.45);return;}   // кулак соперника пролетает рядом — свист
     // counterMult: фаза startup удара защищающегося
     let counter=1;
     if(d.state==='punch'){
@@ -3757,7 +3779,7 @@ function stepReplay(rdt){
   if(!rep.hitDone&&prev<rep.hitT&&rep.gt>=rep.hitT){rep.hitDone=true;                  // момент удара: искры, пот, рёв толпы, телефон дёргается
     const vic=rep.loser?cine.double:enemy,att=rep.loser?enemy:cine.double;
     const hd=V(0,0,0);vic.head.getWorldPosition(hd);const dir=V(vic.pos.x-att.pos.x,.15,vic.pos.z-att.pos.z).normalize();
-    hitSpark(hd,dir,34,true);shockRing(hd,0xffffff,1.2);sweatBurst(hd,dir,45);sfx.big();hitReact(vic,rep.plan.K.A,true);
+    hitSpark(hd,dir,34,true);shockRing(hd,0xffffff,1.2);sweatBurst(hd,dir,45);sfx.punchBig();hitReact(vic,rep.plan.K.A,true);
     excite=1;crowdAu.pulse=1;rep.jolt=.9;phFc.classList.add('hit');rep.freeze=.12;whiteFlash(.35);}
   repCam(rdt);
   const s=rep.rec0+(rep.gt-rep.tt[0]);phTc.textContent='00:'+String(Math.floor(s)%60).padStart(2,'0')+':'+String(Math.floor((s%1)*30)).padStart(2,'0');
@@ -3842,10 +3864,10 @@ function startFight(introMs){
   mode='intro';excite=.2;
   $('ov').classList.add('hide');
   msg(net.on?'ОНЛАЙН-БОЙ':fightMode==='fade'?tr('СТРЕЛКА')+' · '+tr('СОПЕРНИК')+' '+(FADE.n+1):'РАУНД '+(level+1));
-  setTimeout(()=>{if(mode!=='intro')return;msg('БОЙ');sfx.gong();mode='fight';enemy.think=1.4;try{buffHud();}catch(_){}},introMs||1300);
+  setTimeout(()=>{if(mode!=='intro')return;msg('БОЙ');sfx.ring();mode='fight';enemy.think=1.4;try{buffHud();}catch(_){}},introMs||1300);
 }
 function timeUp(){
-  mode='over';slowT=.8;sfx.bell();
+  mode='over';slowT=.8;sfx.ring();
   const pp=player.hp/2000,ep=enemy.hp/2000;
   if(Math.abs(pp-ep)>=.0005)lastResult={winner:pp>ep?'player':'enemy',how:'pts',pp,ep};
   else if(player.hits!==enemy.hits)lastResult={winner:player.hits>enemy.hits?'player':'enemy',how:'acc',pp,ep};
@@ -3921,7 +3943,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-18h';   // меняется с каждым обновлением игры
+const BUILD='2026-12-18i';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
@@ -4411,7 +4433,7 @@ function pvpState(st){if(!st||!st.players)return;net.lastRx=performance.now();
 function pvpIncoming(m){const p=player,e=enemy;if(!p||!e||!m||p.state==='ko')return;net.lastRx=performance.now();
   const MV=MOVES[m.move]||{},A=(e.atk&&e.atk.id===m.aid)?e.atk:{id:m.aid,move:m.move,target:m.target,side:m.side|0,kind:MV.kind||'straight',sp:MV.sp,wind:.1,ext:.1,rec:.2,base:0};
   const W=p.faceWorld(m.target==='body'?'body':'head');
-  if(m.r==='far'||m.r==='miss'){sfx.whoosh();return;}
+  if(m.r==='far'||m.r==='miss'){sfx.flyby(m.side?-.45:.45);return;}   // промах соперника по мне — свист рядом
   if(m.r==='parry'){p.parryT=PARRY_COUNTER;p.guardHit=1;p.flash=.1;if(e.state==='punch'){e.state='hurt';e.t=0;e.hurtDur=.75;e.buf=null;e.queue=[];}
     crowdAu.pulse=Math.min(1,crowdAu.pulse+.6);popText('ПАРИРОВАНИЕ',null,'#ffd23f',34);burst(W,12,0xffd23f);shockRing(W,0xffd23f,1.4);
     sfx.parry();whiteFlash(.22);shake=Math.max(shake,.12);hitStop=Math.max(hitStop,.12);vib([0,25,20,25]);fovKick=3;return;}
@@ -4481,7 +4503,7 @@ function trailDraw(){
 function bindBlock(id,type){
   const el=$(id);
   el.addEventListener('pointerdown',e=>{e.preventDefault();try{el.setPointerCapture(e.pointerId);}catch(_){}
-    el.classList.add('on');initAudio();sfx.tap();vib(10);if(player)player.wantBlock=type;});
+    el.classList.add('on');initAudio();vib(10);if(player)player.wantBlock=type;});   /* зажатие блока — без звука */
   for(const ev of['pointerup','pointercancel','lostpointercapture'])el.addEventListener(ev,()=>{
     el.classList.remove('on');if(player&&player.wantBlock===type)player.wantBlock=null;});
 }
@@ -5901,7 +5923,7 @@ function frame(now){
     else{const rel=cine.tau-pl.tHit,sp=rel<0?1:rel<.45?.55:rel<.8?.8:1,step=rdt*sp;cine.tau=Math.min(pl.end,cine.tau+step);genApply(cine.tau,step,pl);}
     if(!cine.hitDone&&cine.tau>=pl.tHit){cine.hitDone=true;cine.freeze=.1;   // контакт: короткий стоп-кадр, вспышка, искры, рёв зала
       const vic=enemy,att=cine.double,hd=vic.head.getWorldPosition(V(0,0,0)),dir=V(vic.pos.x-att.pos.x,.15,vic.pos.z-att.pos.z).normalize();
-      hitReact(vic,pl.K.A,true);hitSpark(hd,dir,40,true);shockRing(hd,0xffffff,1.6);sweatBurst(hd,dir,60);sfx.big();whiteFlash(.45);excite=1;crowdAu.pulse=1;quake.a=16;quake.t=0;fovKick=8;}
+      hitReact(vic,pl.K.A,true);hitSpark(hd,dir,40,true);shockRing(hd,0xffffff,1.6);sweatBurst(hd,dir,60);sfx.punchBig();whiteFlash(.45);excite=1;crowdAu.pulse=1;quake.a=16;quake.t=0;fovKick=8;}
     player.pos.copy(cine.double.pos);player.group.visible=false;cine.double.group.visible=true;cine.double.shadow.visible=true;enemy.group.visible=true;
     if(cine.tau-pl.tHit>=2.3&&!rep.on){let ok=false;try{ok=rrReady()&&startPhoneSeq();}catch(e){console.error('replay start',e);}if(!ok){clearTimeout(window.__endT);endFight();}}   // упал, полежал — дальше повтор с телефона зрителя
   }else if(cine.on){
