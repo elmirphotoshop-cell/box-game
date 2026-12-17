@@ -1324,9 +1324,10 @@ function crowdBoo(){if(!ac||!crowdAu.out||!SND.buf.boo)return;try{const src=ac.c
   src.connect(g);g.connect(crowdAu.out);src.start(t);crowdAu.boo=performance.now();}catch(_){}}
 function crowdUpdate(dt,ex){
   if(revSend)revSend.gain.setTargetAtTime(mode==='fight'||mode==='intro'||mode==='over'?.3:.07,ac.currentTime,.3);   // в зале — эхо, в меню почти сухо
-  /* живая толпа: если долго никто не бьёт — освистывает (не чаще раза в 20 с) */
-  {const now=performance.now();if(!crowdAu.act)crowdAu.act=now;
-    if(mode==='fight'&&fightMode!=='fade'&&now-crowdAu.act>6500&&now-crowdAu.boo>20000&&Math.random()<dt*.35){crowdBoo();crowdAu.act=now;}}
+  /* живая толпа: свист звучит в бою в случайные моменты поверх обычного шума — толпа каждый раз разная */
+  {const now=performance.now();
+    if(mode==='fight'){if(!crowdAu.nextBoo)crowdAu.nextBoo=now+8000+Math.random()*25000;else if(now>=crowdAu.nextBoo){crowdBoo();crowdAu.nextBoo=now+15000+Math.random()*35000;}}
+    else if(mode==='menu')crowdAu.nextBoo=0;}
   if(!crowdAu.ready||!ac)return;
   crowdAu.pulse*=Math.exp(-dt*1.2);crowdAu.prev=crowdAu.pulse;
   crowdAu.bed.gain.setTargetAtTime(.6+.45*clamp(ex,0,1)+.4*crowdAu.pulse,ac.currentTime,.5);   // плавно: тише в спокойные моменты, громче на ударах
@@ -3973,7 +3974,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-18o';   // меняется с каждым обновлением игры
+const BUILD='2026-12-18p';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
