@@ -4044,7 +4044,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-18u';   // меняется с каждым обновлением игры
+const BUILD='2026-12-18v';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
@@ -5754,31 +5754,59 @@ function fadeBtn(){const b=$('mFade');if(b)b.classList.toggle('lock',!fadeUnlock
 $('mFade').addEventListener('click',startFade);
 /* ================= ОБУЧЕНИЕ: подвал, Бунтарь, управление, правила клуба и первый бой ================= */
 const TUT={on:false,ph:'',t:0,cam:null,ghost:false,hideE:false,npc:[],rebel:null,base:null,step:0,cnt:{head:0,body:0},need:4,lines:null};
+const REB={x:0,z:-9.5,y:.5};   /* Бунтарь стоит на невысоком помосте перед толпой */
 function buildBasement(){if(TUT.base)return TUT.base;const G=new THREE.Group();scene.add(G);seed=23;
-  const conc=canvasTex(128,128,(g,w,h)=>{g.fillStyle='#3a3a3c';g.fillRect(0,0,w,h);for(let i=0;i<900;i++){const v=40+Math.floor(srand()*40);g.fillStyle='rgba('+v+','+v+','+(v+2)+','+(.25+srand()*.3)+')';g.fillRect(srand()*w,srand()*h,2,2);}
-    g.strokeStyle='rgba(15,15,16,.5)';g.lineWidth=2;for(let k=0;k<4;k++){g.beginPath();let x=srand()*w,y=srand()*h;g.moveTo(x,y);for(let j=0;j<5;j++){x+=srand()*30-15;y+=srand()*30-15;g.lineTo(x,y);}g.stroke();}},6,6);
+  const conc=canvasTex(128,128,(g,w,h)=>{g.fillStyle='#343436';g.fillRect(0,0,w,h);for(let i=0;i<900;i++){const v=36+Math.floor(srand()*40);g.fillStyle='rgba('+v+','+v+','+(v+2)+','+(.25+srand()*.3)+')';g.fillRect(srand()*w,srand()*h,2,2);}
+    g.strokeStyle='rgba(15,15,16,.5)';g.lineWidth=2;for(let k=0;k<4;k++){g.beginPath();let x=srand()*w,y=srand()*h;g.moveTo(x,y);for(let j=0;j<5;j++){x+=srand()*30-15;y+=srand()*30-15;g.lineTo(x,y);}g.stroke();}},28,28);
   const brick=canvasTex(128,128,(g,w,h)=>{g.fillStyle='#1d1715';g.fillRect(0,0,w,h);const cols=['#4a2e26','#3f2822','#55352b','#3a2620'];
-    for(let r=0;r<8;r++){const off=(r%2)*16;for(let x=-32;x<w+32;x+=32){g.fillStyle=cols[Math.floor(srand()*cols.length)];g.fillRect(x+off+1,r*16+1,30,14);}}},8,2.2);
-  const fl=new THREE.Mesh(new THREE.PlaneGeometry(20,20),new THREE.MeshToonMaterial({map:conc,gradientMap:grad}));fl.rotation.x=-Math.PI/2;G.add(fl);
-  const ring=new THREE.Mesh(new THREE.RingGeometry(3.55,3.68,64),new THREE.MeshBasicMaterial({color:0x8a7a60}));ring.rotation.x=-Math.PI/2;ring.position.y=.012;G.add(ring);   // круг для боя — мелом на бетоне
+    for(let r=0;r<8;r++){const off=(r%2)*16;for(let x=-32;x<w+32;x+=32){g.fillStyle=cols[Math.floor(srand()*cols.length)];g.fillRect(x+off+1,r*16+1,30,14);}}},30,3);
+  const W=90,HC=8.6;   /* огромный подвал: стены уходят в темноту, потолок выше */
+  const fl=new THREE.Mesh(new THREE.PlaneGeometry(W,W),new THREE.MeshToonMaterial({map:conc,gradientMap:grad}));fl.rotation.x=-Math.PI/2;G.add(fl);
+  const ring=new THREE.Mesh(new THREE.RingGeometry(3.55,3.68,64),new THREE.MeshBasicMaterial({color:0x8a7a60}));ring.rotation.x=-Math.PI/2;ring.position.y=.012;G.add(ring);
   const wm=new THREE.MeshToonMaterial({map:brick,gradientMap:grad,side:THREE.DoubleSide});
-  for(const [x,z,ry] of[[0,-9,0],[0,9,Math.PI],[-9,0,Math.PI/2],[9,0,-Math.PI/2]]){const w=new THREE.Mesh(new THREE.PlaneGeometry(18,6.4),wm);w.position.set(x,3.2,z);w.rotation.y=ry;G.add(w);}
-  const ce=new THREE.Mesh(new THREE.PlaneGeometry(18,18),mat(0x121012));ce.rotation.x=Math.PI/2;ce.position.y=6.3;G.add(ce);
-  for(const x of[-5,0,5]){const b=new THREE.Mesh(new THREE.BoxGeometry(.5,.5,18),mat(0x1e1a18));b.position.set(x,6.05,0);G.add(b);}
-  for(const [z,r,c] of[[-2.5,.12,0x4a3c30],[3,.09,0x5a4a3a],[6.5,.15,0x3a3532]]){const pp=new THREE.Mesh(new THREE.CylinderGeometry(r,r,18,10),mat(c));pp.rotation.z=Math.PI/2;pp.position.set(0,5.6,z);G.add(pp);}   // трубы под потолком
-  /* лестница вверх у задней стены, наверху приоткрытая дверь со светом */
+  for(const [x,z,ry] of[[0,-W/2,0],[0,W/2,Math.PI],[-W/2,0,Math.PI/2],[W/2,0,-Math.PI/2]]){const w=new THREE.Mesh(new THREE.PlaneGeometry(W,HC),wm);w.position.set(x,HC/2,z);w.rotation.y=ry;G.add(w);}
+  const ce=new THREE.Mesh(new THREE.PlaneGeometry(W,W),mat(0x0d0b0c));ce.rotation.x=Math.PI/2;ce.position.y=HC;G.add(ce);
+  for(let x=-40;x<=40;x+=8){const b=new THREE.Mesh(new THREE.BoxGeometry(.6,.6,W),mat(0x1a1614));b.position.set(x,HC-.3,0);G.add(b);}
+  for(const [z,r,c] of[[-6,.14,0x4a3c30],[2,.1,0x5a4a3a],[12,.18,0x3a3532],[24,.12,0x45392f]]){const pp=new THREE.Mesh(new THREE.CylinderGeometry(r,r,W,10),mat(c));pp.rotation.z=Math.PI/2;pp.position.set(0,HC-.9,z);G.add(pp);}
+  for(const x of[-14,14,-26,26])for(const z of[-14,0,14,28]){const col=new THREE.Mesh(new THREE.BoxGeometry(.9,HC,.9),new THREE.MeshToonMaterial({map:brick,gradientMap:grad}));col.position.set(x,HC/2,z);G.add(col);}   // колонны уходят в темноту
+  /* помост Бунтаря */
+  const stg=new THREE.Mesh(new THREE.BoxGeometry(5,REB.y,3.2),mat(0x2a2522));stg.position.set(REB.x,REB.y/2,REB.z);G.add(stg);
+  const stgE=new THREE.Mesh(new THREE.BoxGeometry(5.04,.05,.06),mat(0x6a5a40));stgE.position.set(REB.x,REB.y,REB.z+1.6);G.add(stgE);
+  /* лестница вверх сбоку за помостом, наверху приоткрытая дверь со светом */
   const stepM=mat(0x47413c),edge=mat(0x2c2826);
-  for(let i=0;i<12;i++){const st=new THREE.Mesh(new THREE.BoxGeometry(2.2,.42*(i+1),.5),i%2?stepM:edge);st.position.set(5.6,.21*(i+1),-3.2-i*.5);G.add(st);}
-  const rail=new THREE.Mesh(new THREE.BoxGeometry(.08,.08,6.6),mat(0x6a5a40));rail.position.set(4.5,3.4,-5.9);rail.rotation.x=-.7;G.add(rail);
-  const door=new THREE.Mesh(new THREE.PlaneGeometry(1.4,2.4),new THREE.MeshBasicMaterial({color:0xffd9a0}));door.position.set(5.6,6.1,-8.95);G.add(door);
-  const dl=new THREE.PointLight(0xffc880,14,9,2);dl.position.set(5.6,5.6,-8);G.add(dl);
-  /* лампы на проводах: тёплый тусклый свет пятнами, вокруг полумрак */
-  TUT.lamps=[];for(const [x,z,i] of[[0,0,34],[-4.5,3.5,14],[4.5,4,12],[-4,-4.5,13]]){const wire=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,1.2,4),mat(0x111111));wire.position.set(x,5.7,z);G.add(wire);
-    const sh=new THREE.Mesh(new THREE.ConeGeometry(.45,.35,16,1,true),new THREE.MeshToonMaterial({color:0x2a2a26,gradientMap:grad,side:THREE.DoubleSide}));sh.position.set(x,5.05,z);G.add(sh);
-    const bulb=new THREE.Mesh(sph(.11),new THREE.MeshBasicMaterial({color:0xffe2a8}));bulb.position.set(x,4.88,z);G.add(bulb);
-    const L=new THREE.PointLight(0xffb870,i,i>20?13:9,2);L.position.set(x,4.75,z);G.add(L);TUT.lamps.push({L,base:i,bulb});}
-  const cone=new THREE.Mesh(new THREE.ConeGeometry(3.2,4.9,36,1,true),new THREE.MeshBasicMaterial({color:0xffd8a0,transparent:true,opacity:.05,side:THREE.DoubleSide,depthWrite:false}));cone.position.set(0,2.45,0);G.add(cone);
-  G.visible=false;return TUT.base=G;}
+  for(let i=0;i<16;i++){const st=new THREE.Mesh(new THREE.BoxGeometry(2.4,.46*(i+1),.55),i%2?stepM:edge);st.position.set(9,.23*(i+1),-11-i*.55);G.add(st);}
+  const door=new THREE.Mesh(new THREE.PlaneGeometry(1.5,2.5),new THREE.MeshBasicMaterial({color:0xffd9a0}));door.position.set(9,8.6,-19.9);G.add(door);
+  const wl=new THREE.Mesh(new THREE.PlaneGeometry(6,HC),wm);wl.position.set(9,HC/2,-20);G.add(wl);
+  const dl=new THREE.PointLight(0xffc880,16,10,2);dl.position.set(9,7.6,-18.5);G.add(dl);
+  /* лампы: несколько настоящих источников + много висящих лампочек вдаль, тонущих в темноте */
+  TUT.lamps=[];const lamp=(x,z,i,rng)=>{const y=HC-1.6;const wire=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,1.6,4),mat(0x111111));wire.position.set(x,HC-.8,z);G.add(wire);
+    const sh=new THREE.Mesh(new THREE.ConeGeometry(.45,.35,16,1,true),new THREE.MeshToonMaterial({color:0x2a2a26,gradientMap:grad,side:THREE.DoubleSide}));sh.position.set(x,y,z);G.add(sh);
+    const bulb=new THREE.Mesh(sph(.11),new THREE.MeshBasicMaterial({color:0xffe2a8}));bulb.position.set(x,y-.17,z);G.add(bulb);
+    if(i){const L=new THREE.PointLight(0xffb870,i,rng,2);L.position.set(x,y-.3,z);G.add(L);TUT.lamps.push({L,base:i});}};
+  lamp(0,0,40,14);lamp(REB.x,REB.z,46,12);lamp(-9,6,26,14);lamp(9,8,24,14);lamp(-4,16,22,14);lamp(6,22,20,14);
+  for(let k=0;k<26;k++){const x=(srand()-.5)*70,z=-12+srand()*50;if(Math.hypot(x,z)<8)continue;lamp(x,z,0,0);}
+  const cone=new THREE.Mesh(new THREE.ConeGeometry(3.2,HC-1.8,36,1,true),new THREE.MeshBasicMaterial({color:0xffd8a0,transparent:true,opacity:.045,side:THREE.DoubleSide,depthWrite:false}));cone.position.set(0,(HC-1.8)/2,0);G.add(cone);
+  const cone2=cone.clone();cone2.position.set(REB.x,(HC-1.8)/2,REB.z);G.add(cone2);
+  /* ОГРОМНАЯ ТОЛПА: сотни людей в тёмной одежде стоят плотно, как зрители на выступлении — все смотрят на помост */
+  const spots=[];
+  for(let z=-5.6;z<=30;z+=1.05)for(let x=-24;x<=24;x+=1.05){const px=x+(srand()-.5)*.5,pz=z+(srand()-.5)*.5;const d0=Math.hypot(px,pz);
+    if(d0<5.6)continue;if(pz<-3.5&&Math.abs(px)<4)continue;if(Math.abs(px)>12+pz*.9)continue;spots.push([px,pz]);}   // круг для боя в середине толпы, проход к помосту
+  const n=spots.length,LM=()=>new THREE.MeshLambertMaterial({});
+  const torsoG=new THREE.CylinderGeometry(.5,.42,1.7,10);torsoG.scale(1.18,1,.66);torsoG.translate(0,.85,0);
+  const shG=sph(.3,10,8);shG.scale(1.5,.8,.8);shG.translate(0,1.62,0);const headG=sph(.4,12,10);headG.translate(0,2.3,0);
+  const hairG=sph(.43,10,8);hairG.scale(1,.8,1.05);hairG.translate(0,2.46,.06);const legG=new THREE.CylinderGeometry(.42,.36,1,8);legG.scale(1.15,1,.7);legG.translate(0,-.5,0);
+  const armG=new THREE.CylinderGeometry(.12,.1,1.05,6);armG.translate(0,-.52,0);
+  const ms=[torsoG,shG,headG,hairG,legG].map(g=>new THREE.InstancedMesh(g,LM(),n)),al=new THREE.InstancedMesh(armG,LM(),n),ar=new THREE.InstancedMesh(armG,LM(),n);
+  const c=new THREE.Color(),o=new THREE.Object3D(),oa=new THREE.Object3D();
+  spots.forEach(([x,z],i)=>{const sc=.86+srand()*.16,yaw=Math.atan2(REB.x-x,REB.z-z)+(srand()-.5)*.25;   // смотрят на Бунтаря
+    o.position.set(x,1.0*sc,z);o.rotation.set(0,yaw,0);o.scale.set(sc*(.92+srand()*.2),sc,sc);o.updateMatrix();for(const m of ms)m.setMatrixAt(i,o.matrix);
+    for(const [m,sd] of[[al,-1],[ar,1]]){oa.position.set(0,0,0);oa.rotation.set(0,0,0);oa.scale.set(1,1,1);const mm=new THREE.Matrix4().makeTranslation(sd*.66,1.62,0).premultiply(new THREE.Matrix4().makeRotationZ(sd*.06));m.setMatrixAt(i,o.matrix.clone().multiply(mm));}
+    c.setHex(pick([0x0f0f12,0x16161a,0x1d1d22,0x24242a,0x1a1c26,0x2a2420]));ms[0].setColorAt(i,c);ms[1].setColorAt(i,c);al.setColorAt(i,c);ar.setColorAt(i,c);
+    c.setHex(pick([0x101014,0x18181c,0x22222a,0x1c1e28]));ms[4].setColorAt(i,c);
+    c.setHex(pick([0xc8946a,0xa8764e,0x7a5236,0x5a3a26,0xe0b08a,0x8a6040]));ms[2].setColorAt(i,c);
+    c.setHex(pick([0x120d0a,0x2a1a10,0x3b2a18,0x0d0d10,0x4a4038]));ms[3].setColorAt(i,c);});
+  for(const m of[...ms,al,ar]){m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true;G.add(m);}
+  TUT.mass=n;G.visible=false;return TUT.base=G;}
 function tutBotCfg(){const c=randomBotCfg();   /* завсегдатаи подвала: тёмная повседневная одежда */
   const L=Object.assign({},LOOK_DEF,{skin:pick(['light','ivory','fair','tan','olive','brown','dark']),hair:pick(['buzz','curly','wavy','long','dreads','buzz']),hairCol:pick(['black','brown','black','blond']),
     beard:pick(['none','stubble','full','none','goatee']),eyes:pick(['dark','brown','blue','gray']),top:pick(['hoodie','tee','hoodieUp','collar','tee']),hoodie:pick(['black','black','gray','navy','black']),print:'none',
@@ -5795,9 +5823,9 @@ function npcPose(f,kind){f.root.position.y=LEGX;if(f.openM)f.openM.visible=false
 function npcFace(f,x,z){const dx=x-f.pos.x,dz=z-f.pos.z;f.group.rotation.y=Math.atan2(-dx,-dz);}
 function npcPlace(f,x,z){f.pos.set(x,0,z);f.group.position.set(x,0,z);f.shadow.position.set(x,.03,z);}
 function tutSpawnNpc(){for(const f of TUT.npc)try{f.dispose();}catch(_){}TUT.npc=[];
-  const R0=4.7;for(let i=0;i<13;i++){const a=-Math.PI/2+(i+1)/14*Math.PI*2;if(Math.abs(Math.sin(a)-1)<.05)continue;   // проход для камеры — сзади
-    const f=new Fighter(tutBotCfg(),false,V(Math.cos(a)*R0,0,Math.sin(a)*R0),.9+Math.random()*.1);f.opp=null;npcPose(f,'down');npcPlace(f,Math.cos(a)*(R0+(i%2)*.5),Math.sin(a)*(R0+(i%2)*.5));TUT.npc.push(f);}
-  let rb=null;try{const lk=cleanLook(SKINS_DEF.rebel.look,true);rb=new Fighter(Object.assign(playerCfg(lk,true),{name:'Бунтарь',calm:true}),false,V(0,0,-3.3),.98);npcPose(rb,'cross');npcPlace(rb,0,-3.3);npcFace(rb,0,8);}catch(e){console.error(e);}
+  const R0=4.75;for(let i=0;i<14;i++){const a=-Math.PI/2+.75+i/13*(Math.PI*2-1.5);   /* первый ряд вокруг круга — подробные модели; со стороны помоста свободно */
+    const rr=R0+(i%2)*.45,f=new Fighter(tutBotCfg(),false,V(Math.cos(a)*rr,0,Math.sin(a)*rr),.9+Math.random()*.1);f.opp=null;npcPose(f,'down');npcPlace(f,Math.cos(a)*rr,Math.sin(a)*rr);TUT.npc.push(f);}
+  let rb=null;try{const lk=cleanLook(SKINS_DEF.rebel.look,true);rb=new Fighter(Object.assign(playerCfg(lk,true),{name:'Бунтарь',calm:true}),false,V(REB.x,0,REB.z),.98);npcPose(rb,'cross');npcPlace(rb,REB.x,REB.z);rb.group.position.y=REB.y;npcFace(rb,0,8);}catch(e){console.error(e);}
   TUT.rebel=rb;}
 function tutLook(x,z){for(const f of TUT.npc)npcFace(f,x,z);}
 function tutShow(id,on){$(id).classList.toggle('on',!!on);}
@@ -5808,7 +5836,8 @@ function tutFade(on){$('tutFade').classList.toggle('on',!!on);}
 function tutStart(){if(lobbyGo)return;initAudio();sfx.tap();fightMode='tut';level=0;enterFight(()=>{tutBegin();});}
 function tutBegin(){TUT.on=true;setArena(false);buildBasement().visible=true;$('tutUi').classList.remove('hide');tutBox('','');tutSay('');
   setupFighters();TUT.ghost=true;TUT.hideE=true;enemy.group.visible=false;enemy.shadow.visible=false;npcPlace(enemy,0,-3.3);enemy.pos.set(0,0,-3.3);
-  tutSpawnNpc();mode='tut';timeLeft=1e9;document.body.classList.add('tutcine','tutghost');TUT.ph='intro';TUT.t=0;TUT.cam={p:V(0,3.3,8.5),l:V(0,3,-3.3),fov:50};tutLook(0,-3.3);
+  tutSpawnNpc();mode='tut';timeLeft=1e9;document.body.classList.add('tutcine','tutghost');TUT.ph='intro';TUT.t=0;TUT.cam={p:V(0,7,26),l:V(REB.x,3.4,REB.z),fov:50};tutLook(REB.x,REB.z);
+  TUT.fog=scene.fog;scene.fog=new THREE.Fog(0x050404,9,46);
   tutFade(true);setTimeout(()=>tutFade(false),300);}
 function tutGo(ph){TUT.ph=ph;TUT.t=0;TUT.step=0;}
 function tutPunch(target){if(TUT.ph!=='train')return;const want=TUT.step===2?'head':TUT.step===3?'body':null;if(!want)return;
@@ -5816,10 +5845,10 @@ function tutPunch(target){if(TUT.ph!=='train')return;const want=TUT.step===2?'he
 function tutTick(dt){TUT.t+=dt;const t=TUT.t,E=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
   for(const f of TUT.npc){f.root.position.y=LEGX+Math.sin(time*1.6+f.ph)*.012;}if(TUT.rebel)TUT.rebel.root.position.y=LEGX+Math.sin(time*1.3)*.01;
   for(const l of TUT.lamps||[])l.L.intensity=l.base*(1+.07*Math.sin(time*9+l.base)+(Math.random()<.004?-.5:0));
-  if(TUT.ph==='intro'){const u=E(Math.min(1,t/6.2));TUT.cam.p.set(Math.sin(t*.4)*.2*(1-u),3.3-.25*u,8.5-7.6*u);TUT.cam.l.set(0,3.05,-3.3);
+  if(TUT.ph==='intro'){const u=E(Math.min(1,t/6.4));TUT.cam.p.set(Math.sin(t*.4)*.3*(1-u),7-3.5*u,26-28.5*u);TUT.cam.l.set(REB.x,3.4+.2*(1-u),REB.z);   // камера летит над головами толпы к помосту
     if(t>1&&t<6.5)tutSay(tr('Добро пожаловать в FIST FIGHT CLUB...'));
     if(t>6.6&&!TUT.f1){TUT.f1=1;tutSay('');tutFade(true);}
-    if(t>7.3){TUT.f1=0;tutFade(false);TUT.cam=null;if(TUT.rebel){npcPlace(TUT.rebel,0,-4.9);npcFace(TUT.rebel,0,1);}tutLook(0,1);document.body.classList.remove('tutcine');mode='fight';
+    if(t>7.3){TUT.f1=0;tutFade(false);TUT.cam=null;tutLook(0,1);document.body.classList.remove('tutcine');mode='fight';
       tutGo('train');TUT.cnt={head:0,body:0};}}
   else if(TUT.ph==='train'){
     if(TUT.step===0){tutBox(tr('УПРАВЛЕНИЕ'),tr('Экран ударов разделён на 4 блока. Верхние два — удары в голову, нижние два — в корпус.'));tutHL([0,1,2,3]);if(t>4.5){TUT.step=1;TUT.t=0;}}
@@ -5827,19 +5856,19 @@ function tutTick(dt){TUT.t+=dt;const t=TUT.t,E=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2
     else if(TUT.step===2){tutBox(tr('ПОПРОБУЙ'),tr('Нанеси 4 удара в голову — тапы и свайпы в ВЕРХНИХ блоках.'),TUT.cnt.head+' / '+TUT.need);tutHL([0,1]);}
     else if(TUT.step===3){tutBox(tr('ТЕПЕРЬ КОРПУС'),tr('Нанеси 4 удара в корпус — тапы и свайпы в НИЖНИХ блоках.'),TUT.cnt.body+' / '+TUT.need);tutHL([2,3]);}
     else if(TUT.step===4){tutBox(tr('ОТЛИЧНО!'),tr('Руки у тебя есть. Теперь — правила клуба.'));tutHL([]);if(t>2.2&&!TUT.f1){TUT.f1=1;tutFade(true);}
-      if(t>3){TUT.f1=0;tutBox('','');mode='tut';player.mvx=player.mvy=0;document.body.classList.add('tutcine');if(TUT.rebel){npcPlace(TUT.rebel,0,-3.3);npcFace(TUT.rebel,0,4);}tutLook(0,-3.3);
-        TUT.cam={p:V(.7,3.1,.6),l:V(0,3.05,-3.3),fov:44};tutFade(false);tutGo('rules');}}}
+      if(t>3){TUT.f1=0;tutBox('','');mode='tut';player.mvx=player.mvy=0;document.body.classList.add('tutcine');tutLook(REB.x,REB.z);
+        TUT.cam={p:V(.9,3.4,-4.6),l:V(REB.x,3.45,REB.z),fov:44};tutFade(false);tutGo('rules');}}}
   else if(TUT.ph==='rules'){const L=[tr('Первое правило клуба: бьёмся по правилам, как мужчины.'),tr('Второе правило: бьёмся до потери сознания.'),tr('Третье правило: звучит колокол — СТОП. Конец. Боец выдохся.'),tr('Четвёртое правило: кто впервые пришёл в FIST FIGHT CLUB — принимает свой бой.')];
-    const i=Math.floor(t/4.6);TUT.cam.p.set(.7-.5*Math.min(1,t/18),3.1,.6-.9*Math.min(1,t/18));
+    const i=Math.floor(t/4.6);TUT.cam.p.set(.9-.6*Math.min(1,t/18),3.4,-4.6-.8*Math.min(1,t/18));
     if(i<4){tutSay(L[i]);if(i===2&&!TUT.bell){TUT.bell=1;try{sfx.ring();}catch(_){}}}
     else if(!TUT.f1){TUT.f1=1;tutSay('');tutFade(true);}
-    if(t>4*4.6+.9){TUT.f1=0;TUT.bell=0;TUT.cam=null;TUT.ghost=false;TUT.hideE=false;document.body.classList.remove('tutcine','tutghost');if(TUT.rebel){npcPlace(TUT.rebel,0,-4.9);npcFace(TUT.rebel,0,0);}tutLook(0,0);
+    if(t>4*4.6+.9){TUT.f1=0;TUT.bell=0;TUT.cam=null;TUT.ghost=false;TUT.hideE=false;document.body.classList.remove('tutcine','tutghost');tutLook(0,0);
       tutGo('fight');startFight(2300);tutFade(false);}}
   else if(TUT.ph==='fight'){if(t<4)tutBox(tr('ПЕРВЫЙ БОЙ'),tr('Блокируй кнопками слева, бей в ответ после его удара. Отправь его в нокаут!'));else tutBox('','');}}
 function tutEnd(){tutBox('','');tutSay(tr('Ты в клубе. Добро пожаловать.'));PROG.tutQ=2;saveProg();
   setTimeout(()=>{tutFade(true);setTimeout(()=>{showScr('main');tutFade(false);},700);},2600);}
 function tutCleanup(){TUT.on=false;TUT.cam=null;TUT.ghost=false;TUT.hideE=false;TUT.ph='';for(const f of TUT.npc)try{f.dispose();}catch(_){}TUT.npc=[];if(TUT.rebel)try{TUT.rebel.dispose();}catch(_){}TUT.rebel=null;
-  if(TUT.base)TUT.base.visible=false;setArena(true);tutHL([]);tutBox('','');tutSay('');tutFade(false);$('tutUi').classList.add('hide');document.body.classList.remove('tutcine','tutghost');if(fightMode==='tut')fightMode='free';}
+  if(TUT.base)TUT.base.visible=false;setArena(true);if(TUT.fog!==undefined){scene.fog=TUT.fog;TUT.fog=undefined;}tutHL([]);tutBox('','');tutSay('');tutFade(false);$('tutUi').classList.add('hide');document.body.classList.remove('tutcine','tutghost');if(fightMode==='tut')fightMode='free';}
 $('tutSkip').addEventListener('click',()=>{sfx.tap();PROG.tutQ=PROG.tutQ||1;saveProg();showScr('main');});
 $('tutYes').addEventListener('click',()=>{$('tutAsk').classList.add('hide');PROG.tutQ=1;saveProg();tutStart();});
 $('tutNo').addEventListener('click',()=>{sfx.tap();$('tutAsk').classList.add('hide');PROG.tutQ=1;saveProg();});
