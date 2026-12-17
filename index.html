@@ -1858,7 +1858,7 @@ const EYE_HITS=[2,4,6];   // число попаданий в один глаз 
    После парирования нужно начать СВОЙ удар за 200 мс — тогда он ×2. */
 const CH_EARLY={ms:65,mult:5,jab:3},CH_LATE={ms:80,mult:3,jab:2},PARRY_MULT=2;
 const PARRY_WIN=.3,PARRY_COUNTER=.2;
-const DASH={time:.15,speed:9,risk:.36,keep:2.2,mult:2.5,cost:12,burst:8};   /* рывок: длительность, скорость, окно риска, сколько ждёт усиленный удар, множитель */
+const DASH_ANIM=.36;const DASH={time:.15,speed:9,risk:.36,keep:2.2,mult:2.5,cost:12,burst:8};   /* рывок: длительность, скорость, окно риска, сколько ждёт усиленный удар, множитель */
 const SPIN_SP={backfist:6,spinEl:6,dblBack:7};   /* крутящиеся удары: пока крутишься (замах) — удар по тебе ×6 (двойной бэкфист ×7) */   // окно парирования (с до удара) и окно контрудара (с)
 const TOT_MAX=100,BURST_MAX=40,FIGHT_TIME=180;
 const ZN={head:'ГОЛОВА',nose:'НОС',forehead:'ЛОБ',jaw:'ЧЕЛЮСТЬ',cheek:'СКУЛА',eye:'ГЛАЗ',brow:'БРОВЬ',edge:'СКОЛЬЗЯЩИЙ',liver:'ПЕЧЕНЬ',solar:'СОЛНЕЧНОЕ',center:'КОРПУС',edgeB:'БОК'};
@@ -2551,6 +2551,7 @@ dd(d.clone().multiplyScalar(.575).add(V(0,.02,0)),.35+srand()*.45,.042+srand()*.
   dash(side){   /* РЫВОК: резкое сближение; следующий удар этой рукой ×2,5, но встречный удар по тебе во время рывка тоже ×2,5 */
     if(this.state!=='idle'||this.exhaustT>0||(this.dashT||0)>0||this.stamina<DASH.cost){if(this.isP)denyFx();return false;}
     this.spend(DASH.cost);this.burst=Math.max(0,this.burst-DASH.burst);this.burstDelay=Math.max(this.burstDelay,.5);
+    this.dashA=DASH_ANIM;if(this.isP&&!this.cine){camPush=Math.max(camPush,.34);fovKick=Math.max(fovKick,7);}   /* выпад: камера резко подаётся вперёд */
     this.dashT=DASH.time;this.dashRiskT=DASH.risk;this.dashSide=side?1:0;this.dashBuffT=DASH.keep;this.lockT=Math.max(this.lockT,DASH.time*.8);
     sfx.whoosh();if(this.isP){popText(side?'РЫВОК ПРАВОЙ':'РЫВОК ЛЕВОЙ',null,'#ffd23a',26);vib(12);}
     if(this.isP&&net.on)netSend({t:'dash',side:this.dashSide});
@@ -2565,6 +2566,7 @@ dd(d.clone().multiplyScalar(.575).add(V(0,.02,0)),.35+srand()*.45,.042+srand()*.
     this.state='punch';this.t=0;this.hit=false;if(this.isP&&M.side===1)QF.usedRight=true;
     const pr=this.parryT>0;if(pr)this.parryT=0;     // окно 200 мс: удар должен быть НАЧАТ в него
     this.atk={parry:pr,cost:D[4],move,target,kind:M.kind,sp:M.sp,second:!!M.second,hi:M.hi,side:M.side,feint:M.feint?M.feint*k*1000:0,wind:D[0]*k*(this.isP?1:this.windMul)/PUNCH_SPEED.startup*(pr?.5:1),ext:D[1]*k/PUNCH_SPEED.active,rec:D[2]*k/PUNCH_SPEED.recovery,base:D[3]*(this.isP?1:this.dmgMul),lowSt:low};
+    this.lastAtk=this.atk;
     if(!chain&&this.dashBuffT>0&&M.side===this.dashSide){this.atk.dashM=DASH.mult;this.dashBuffT=0;}   // удар той же рукой после рывка — ×2,5
     this.aim=this.opp.faceWorld(target);this.aimPos=this.opp.pos.clone();
     if(this.isP)sfx.swing();
@@ -2681,7 +2683,7 @@ dd(d.clone().multiplyScalar(.575).add(V(0,.02,0)),.35+srand()*.45,.042+srand()*.
   ko(target){
     const byP=!this.isP&&!!this.opp&&!!this.opp.isP;   // запоминаем ДО катсцены: она подменяет соперника двойником
     clearScreenFx();   // нокаут: гематомы, кровь и сечки с экрана пропадают
-    if(mode==='fight'&&!this.cine&&!this.rp){const oa=this.opp&&this.opp.state==='punch'?this.opp.atk:null;rr.ko={t:time,vic:this.isP?'p':'e',target,A:oa};}
+    if(mode==='fight'&&!this.cine&&!this.rp){const oa=this.opp?(this.opp.state==='punch'&&this.opp.atk?this.opp.atk:this.opp.lastAtk||null):null;   /* удар уже закончился — берём последний */rr.ko={t:time,vic:this.isP?'p':'e',target,A:oa};}
     this.state='ko';this.t=0;this.koType=target;this.koOff=undefined;this.koNod=0;this.koLeg=[0,0,0,0];this.koHd=0;const lh=this.hitInfo;this.koSide=lh&&lh.kind==='hook'?(lh.sd||1):(Math.random()<.5?-1:1);this.koKind=lh?lh.kind:'straight';   // падает туда, куда пришёл удар
     if(lh){this.kv.addScaledVector(lh.dir,.32);}this.buf=null;this.queue=[];this.wantBlock=null;
     if(target==='body')sfx.groan();
@@ -2696,7 +2698,7 @@ dd(d.clone().multiplyScalar(.575).add(V(0,.02,0)),.35+srand()*.45,.042+srand()*.
     if(cine.on){clearTimeout(window.__koMsgT);window.__koMsgT=setTimeout(()=>{if(mode==='over'){m.className='';void m.offsetWidth;m.className='stay low';}},520);}   // в катсцене — внизу кадра и чуть позже: контакт не перекрывается
     else m.className='stay';
     clearTimeout(window.__endT);if(fightMode==='fade'&&!this.isP&&!net.on){fadeKo();return;}
-    window.__endT=setTimeout(()=>{if((cine.on||this.isP)&&!rep.on&&rrReady()&&startPhoneSeq())return;if(!rep.on)endFight();},cine.on?(rec.hit>=0?14000:8200):this.isP?3600:3200);   // катсцена идёт в слоумо — даём досмотреть падение
+    window.__endT=setTimeout(()=>{if(fightMode!=='fade'&&!rep.on&&rrReady()&&startPhoneSeq())return;   /* повтор решающего удара — всегда, и победителю, и проигравшему */if(!rep.on)endFight();},cine.on?(rec.hit>=0?14000:8200):this.isP?3600:3200);   // катсцена идёт в слоумо — даём досмотреть падение
   }
   resolve(){
     if(this.cine)return;                       // двойник в катсцене урон не наносит — это делает настоящий игрок
@@ -2818,6 +2820,7 @@ dd(d.clone().multiplyScalar(.575).add(V(0,.02,0)),.35+srand()*.45,.042+srand()*.
       const spd=4.2*.9*sp*lowF*near*this.spdMul(),hasIn=(tx||tz),k=1-Math.exp(-dt*(hasIn?7:10));    // разгон ~0.15 с, торможение ~0.1 с
       this.sx=(this.sx||0)+(tx*spd-(this.sx||0))*k;this.sz=(this.sz||0)+(tz*spd-(this.sz||0))*k;
       this.pos.x+=this.sx*dt;this.pos.z+=this.sz*dt;this.mvSpd=Math.hypot(this.sx,this.sz);
+      if(this.dashA>0)this.dashA=Math.max(0,this.dashA-dt);
       if(this.dashT>0){const st=Math.min(dt,this.dashT);this.dashT-=dt;this.pos.x+=this.f.x*DASH.speed*st;this.pos.z+=this.f.z*DASH.speed*st;this.mvSpd=Math.max(this.mvSpd,DASH.speed);}   // рывок к сопернику
     }
     if(dt>1e-4){const mv_=this.mvx||this.mvy;this.vx=mv_?(this.pos.x-this._px)/dt:0;this.vz=mv_?(this.pos.z-this._pz)/dt:0;}else{this.vx=this.vz=0;}
@@ -3158,6 +3161,7 @@ dd(d.clone().multiplyScalar(.575).add(V(0,.02,0)),.35+srand()*.45,.042+srand()*.
        wx=-sgA*(A.kind==='hook'?.09:A.kind==='upper'?.05:.04)*epB*pw+sgA*.04*wp*pw;   // на замахе вес на стороне бьющей руки, в ударе — перетекает на другую ногу
        py-=.05*imp*pw;rx-=.05*imp*pw;}   // удар в корпус: мини-наклон к бьющей руке и вниз — отличается от удара в голову
     }
+    if(this.dashA>0){const u=1-this.dashA/DASH_ANIM,k=Math.sin(Math.PI*Math.min(1,u*1.15))*(u<.87?1:Math.max(0,(1-u)/.13));rx-=.34*k;py-=.08*k;ry+=(this.dashSide?-1:1)*.14*k;}   /* рывок: резкий выпад вперёд — корпус наклоняется к сопернику, присед, плечо вперёд */
     py-=this.hunch*.18+this.drop;rx-=this.hunch*.85;rx+=this.rock*.5;ry+=this.twist;py+=this.lift;
     rz+=Math.sin(tt*16)*this.wob;ry+=Math.sin(tt*13)*this.wob*.6;
     if(A&&A.sp){const sg=A.side?1:-1;
@@ -3838,7 +3842,7 @@ function startFight(introMs){
   mode='intro';excite=.2;
   $('ov').classList.add('hide');
   msg(net.on?'ОНЛАЙН-БОЙ':fightMode==='fade'?tr('СТРЕЛКА')+' · '+tr('СОПЕРНИК')+' '+(FADE.n+1):'РАУНД '+(level+1));
-  setTimeout(()=>{if(mode!=='intro')return;msg('БОЙ');sfx.gong();mode='fight';enemy.think=1.4;},introMs||1300);
+  setTimeout(()=>{if(mode!=='intro')return;msg('БОЙ');sfx.gong();mode='fight';enemy.think=1.4;try{buffHud();}catch(_){}},introMs||1300);
 }
 function timeUp(){
   mode='over';slowT=.8;sfx.bell();
@@ -3917,7 +3921,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-18d';   // меняется с каждым обновлением игры
+const BUILD='2026-12-18e';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
@@ -4441,13 +4445,15 @@ trail.cx=trail.cv.getContext('2d');
 function trailSize(){const d=Math.min(2,window.devicePixelRatio||1);trail.dpr=d;trail.cv.width=Math.round(innerWidth*d);trail.cv.height=Math.round(innerHeight*d);}
 trailSize();addEventListener('resize',trailSize);
 function trailOn(){return appScr==='game'&&!document.body.classList.contains('cine')&&!document.body.classList.contains('phonerep')&&$('ov').classList.contains('hide');}
-function trailAdd(e){if(!trailOn())return;let a=trail.pts.get(e.pointerId);if(!a){a=[];trail.pts.set(e.pointerId,a);}
+trail.skip=new Set();
+function trailAdd(e){if(!trailOn()||trail.skip.has(e.pointerId))return;if(e.type==='pointerdown'&&e.target&&e.target.closest&&e.target.closest('#joyZone,#joy,#blk,.bb,button,.ibtn')){trail.skip.add(e.pointerId);return;}   /* светящийся след — только у свайпов-ударов, не у джойстика и кнопок */
+  let a=trail.pts.get(e.pointerId);if(!a){a=[];trail.pts.set(e.pointerId,a);}
   a.push({x:e.clientX,y:e.clientY,t:performance.now()});if(a.length>40)a.shift();if(!trail.run){trail.run=true;requestAnimationFrame(trailDraw);}}
 document.addEventListener('pointerdown',trailAdd,{capture:true,passive:true});
 trail.down=new Set();
 document.addEventListener('pointerdown',e=>trail.down.add(e.pointerId),{capture:true,passive:true});
 document.addEventListener('pointermove',e=>{if(trail.down.has(e.pointerId))trailAdd(e);},{capture:true,passive:true});
-for(const ev of['pointerup','pointercancel'])document.addEventListener(ev,e=>trail.down.delete(e.pointerId),{capture:true,passive:true});
+for(const ev of['pointerup','pointercancel'])document.addEventListener(ev,e=>{trail.down.delete(e.pointerId);trail.skip.delete(e.pointerId);},{capture:true,passive:true});
 let TRAIL_LIFE=200;window.__trailLife=v=>{TRAIL_LIFE=v;};   // мс — след живёт совсем недолго
 function trailDraw(){
   const c=trail.cx,d=trail.dpr,now=performance.now();c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,trail.cv.width,trail.cv.height);c.setTransform(d,0,0,d,0,0);
