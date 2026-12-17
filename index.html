@@ -3921,7 +3921,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-18f';   // меняется с каждым обновлением игры
+const BUILD='2026-12-18g';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
@@ -3945,8 +3945,9 @@ try{$('ver').textContent='версия '+BUILD;}catch(_){}
   PROG.specs=Object.keys(SPECIALS);PROG.buffs=Object.keys(BUFFS);
   for(const id of PROG.buffs){if(PROG.kit.includes(id))continue;const e=PROG.kit.indexOf(null);if(e<0)break;PROG.kit[e]=id;}
   for(const id of PROG.specs){if(PROG.spec.includes(id))continue;const e=PROG.spec.indexOf(null);if(e<0)break;PROG.spec[e]=id;}
+  PROG.d=(PROG.d|0)+10000;PROG.g=(PROG.g|0)+10000;PROG.xp=(PROG.xp|0)+10000;   /* + по 10000 гемов, монет и опыта */
   saveProg();try{refreshProfile();}catch(_){}try{sfx.coin?sfx.coin():sfx.bell();}catch(_){}vib([0,40,40,80]);
-  popText(tr('Открыты все удары и баффы'),null,'#7dffa0',26,true);});}
+  popText(tr('Открыты все удары и баффы')+' · +10000 Fist Gem, Fist Coin, '+tr('опыта'),null,'#7dffa0',24,true);});}
 checkUpdate();setInterval(checkUpdate,60000);setInterval(updTry,3000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate();});
 const NET_VER=3;                // версия сетевого протокола: если у соперников разная — честно говорим «обновите страницу»
