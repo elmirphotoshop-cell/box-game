@@ -3825,7 +3825,7 @@ function setupFighters(){
   enemy.dmgMul=net.on?1:1+level*.1;enemy.windMul=net.on?1:Math.max(.85,1.25-level*.12);
   enemy.react=Math.min(.55,.08+level*.1);enemy.pAtt=Math.min(.82,.5+level*.08);
   player.reset();enemy.reset();recReset();rrReset();
-  player.buffs=new Set(net.srv?[]:PROG.kit.filter(Boolean));player.blv=net.srv?{}:Object.assign({},PROG.blv);   /* PvP на сервере — без баффов, всё честно */enemy.buffs=new Set(net.on?(net.rbuffs||[]):[]);enemy.blv=net.on?(net.rblv||{}):{};
+  player.buffs=new Set(net.srv?(net.mybuffs||[]):PROG.kit.filter(Boolean));player.blv=net.srv?Object.assign({},net.myblv||{}):Object.assign({},PROG.blv);   /* PvP на сервере — баффы считает сервер, здесь они для таймингов и значков */enemy.buffs=new Set(net.on?(net.rbuffs||[]):[]);enemy.blv=net.on?(net.rblv||{}):{};
   if(fd){const n=FADE.n,sk=1-Math.exp(-n/10);enemy.sk=sk;enemy.dmgMul=1;enemy.windMul=1.2-.4*sk;enemy.react=.08+.6*sk;enemy.pAtt=.55+.42*sk;}   /* «Стрелка»: полный урон сразу; с КАЖДЫМ соперником растут частота атак, скорость замаха, реакция и парирования */   /* «Стрелка»: сначала урона намного меньше, каждый следующий соперник злее: сильнее бьёт, быстрее замахивается, чаще блокирует и атакует */
   if(!net.on&&!fd){   /* бот: случайные баффы — чем сильнее бот, тем их больше и тем они выше уровнем и редкостью */
     const n=Math.min(3,Math.floor(Math.random()*(1.6+level*.55))),pool=Object.keys(BUFFS),rw={rare:70,epic:25+level*3,legend:5+level*2};
@@ -3921,7 +3921,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-18g';   // меняется с каждым обновлением игры
+const BUILD='2026-12-18h';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
@@ -4314,7 +4314,7 @@ async function pvpSearch(){
   try{
     PVP.client=new Colyseus.Client(pvpUrl());
     const q=await PVP.client.joinOrCreate('queue',{token,userId:acc.user?acc.user.id:'',nickname:String(nick||'Боксёр').slice(0,16),
-      trophies:PROG.tr|0,league:LEAGUES[leagueOf(PROG.tr)].n,equippedSkin:skin,look});
+      trophies:PROG.tr|0,league:LEAGUES[leagueOf(PROG.tr)].n,equippedSkin:skin,look,kit:PROG.kit.filter(Boolean),blv:PROG.blv});   /* баффы набора — сервер проверит и применит */
     if(!PVP.searching){try{q.leave();}catch(_){}return;}
     PVP.queue=q;
     q.onMessage('status',st=>{PVP.st=st;pvpTick();});
@@ -4368,13 +4368,14 @@ function pvpAttach(room){
     if(MM.on)mmStop(true);
     net.on=true;net.srv=true;net.srvEnded=false;net.role='srv';net.ranked=true;net.fast=null;net.pingS=0;net.lastRx=performance.now();
     net.conn={open:true,send:pvpOut,close(){}};
-    net.rnick=String(PVP.opp.nickname||'Соперник').slice(0,16);net.rlook=lk;net.rbuffs=[];net.rblv={};net.rtr=PVP.opp.trophies|0;
+    net.rnick=String(PVP.opp.nickname||'Соперник').slice(0,16);net.rlook=lk;net.rbuffs=(Array.isArray(PVP.opp.buffs)?PVP.opp.buffs:[]).filter(x=>BUFFS[x]);net.rblv=PVP.opp.blv||{};
+    net.mybuffs=(m.me&&Array.isArray(m.me.buffs)?m.me.buffs:[]).filter(x=>BUFFS[x]);net.myblv=(m.me&&m.me.blv)||{};   /* баффы, которые сервер принял для этого боя */net.rtr=PVP.opp.trophies|0;
     document.body.classList.add('online');
     netStartFight();fightMode='pvp';
   });
   room.onMessage('go',()=>{if(mode==='fight')timeLeft=FIGHT_TIME;});
   room.onMessage('p',m=>{net.lastRx=performance.now();netOnData({t:'p',a:m.a});});
-  room.onMessage('r',m=>{if(!m||m.r==='deny')return;netResult(m);if(m.post&&enemy&&enemy.state!=='ko'){enemy.headHp=m.post[0];enemy.bodyHp=m.post[1];}
+  room.onMessage('r',m=>{if(!m||m.r==='deny')return;if(m.rf)PVP.rfT=performance.now();netResult(m);if(m.post&&enemy&&enemy.state!=='ko'){enemy.headHp=m.post[0];enemy.bodyHp=m.post[1];}
     if(m.ko&&enemy&&enemy.state!=='ko')netWithAtk(player.atk||{target:m.target},enemy.faceWorld(m.target),()=>enemy.ko(m.target));});
   room.onMessage('rin',m=>pvpIncoming(m));
   room.onMessage('po',m=>netOnData({t:'po',ts:m.ts}));
@@ -4403,6 +4404,7 @@ function pvpState(st){if(!st||!st.players)return;net.lastRx=performance.now();
   if(me&&p&&p.state!=='ko'&&mode==='fight'){
     p.headHp=me.headHp;p.bodyHp=me.bodyHp;p.stamina=me.stamina;p.burst=me.burst;p.guardE=me.guardE;p.guardLock=me.guardLock;p.exhaustT=me.exhaustT;
     if(me.state==='stun'&&p.state!=='stun')p.stun(.9);   // блок пробит — сервер оглушил
+    if(me.state==='ko'&&p.state!=='ko'&&performance.now()-(PVP.rfT||-1e9)<1500){p.ko('body');}   // «Отражение» соперника добило тебя
   }
 }
 /* удар соперника по мне: результат решил сервер */

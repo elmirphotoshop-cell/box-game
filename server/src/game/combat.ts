@@ -92,3 +92,24 @@ export function rankedReward(p: RewardIn, result: "win" | "draw" | "loss", ko: b
   if (after > leagueSeen) { gems = LEAGUE_PROMO_GEMS * (after - leagueSeen); leagueSeen = after; promo = true; }
   return { dt: trophies - me, coins, gems, streak, streakBonus: sb, trophies, best: Math.max(p.best | 0, trophies), leagueSeen, league: LEAGUES[after].n, promo: promo && after > before };
 }
+
+/* ---------- баффы (как BUFFS / BUFF_LV в игре): сила по уровню 1–5 ---------- */
+export const BUFF_LV: Record<string, number[]> = {fastStart:[10,14,18,21,25],steelGuard:[20,28,36,43,50],ironWill:[6,8,11,13,15],adrenaline:[6,8,11,13,15],secondWind:[16,22,28,34,40],
+  cutMaster:[10,14,18,21,25],finisher:[12,16,21,25,30],efficient:[16,22,28,34,40],rage:[20,27,35,42,50],blockHeal:[14,19,25,30,35],
+  regen:[40,55,70,85,100],desperado:[2,2.15,2.3,2.45,2.6],infStamina:[4,5.5,7,8.5,10],ironGuard:[6,8,10,12.5,15],bodySnatch:[10,15,20,25,30],momentum:[1,1.5,2,2.5,3],thorns:[12,16,21,25,30]};
+export const MAX_KIT = 3;
+/** Набор на бой: до 3 разных известных баффов; если известен список купленных (из сохранения) — только из него. Уровни 1–5. */
+export function sanitizeKit(kit: unknown, blv: unknown, owned?: string[] | null, ownedLv?: Record<string, number> | null): { buffs: string[]; blv: Record<string, number> } {
+  const out: string[] = [], lv: Record<string, number> = {};
+  if (Array.isArray(kit)) for (const id of kit) {
+    if (typeof id !== "string" || !BUFF_LV[id] || out.includes(id)) continue;
+    if (owned && !owned.includes(id)) continue;
+    out.push(id); if (out.length >= MAX_KIT) break;
+  }
+  for (const id of out) {
+    let L = Math.floor(Number(blv && typeof blv === "object" ? (blv as any)[id] : 1) || 1);
+    if (ownedLv) L = Math.min(L, Math.floor(Number(ownedLv[id]) || 1));
+    lv[id] = Math.max(1, Math.min(5, L));
+  }
+  return { buffs: out, blv: lv };
+}

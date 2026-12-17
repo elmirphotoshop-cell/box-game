@@ -25,7 +25,7 @@ export async function verifyUser(token: unknown): Promise<{ id: string; anonymou
   } catch { return null; }
 }
 
-export interface ProfileSnap { trophies: number; best: number; streak: number; leagueSeen: number; nickname: string; skin: string; }
+export interface ProfileSnap { trophies: number; best: number; streak: number; leagueSeen: number; nickname: string; skin: string; buffs?: string[] | null; blv?: Record<string, number> | null; }
 
 /** Профиль из базы: фисты, рекорд, серия побед и последняя увиденная лига (из снимка сохранения). */
 export async function loadProfile(userId: string): Promise<ProfileSnap | null> {
@@ -37,6 +37,8 @@ export async function loadProfile(userId: string): Promise<ProfileSnap | null> {
   return {
     trophies: data.trophies | 0, best: data.best_trophies | 0, nickname: data.nickname, skin: data.outfit,
     streak: prog.streak | 0, leagueSeen: typeof prog.leagueSeen === "number" ? prog.leagueSeen : leagueOf(data.trophies | 0),
+    buffs: Array.isArray(prog.buffs) ? prog.buffs.filter((x: unknown) => typeof x === "string") : null,   // какие баффы у игрока есть (для проверки набора)
+    blv: prog.blv && typeof prog.blv === "object" ? prog.blv : null,
   };
 }
 

@@ -1,6 +1,6 @@
 import { Room, Client, matchMaker } from "@colyseus/core";
 import { randomUUID } from "node:crypto";
-import { LEAGUES, leagueOf, SKIN_IDS } from "../game/combat";
+import { LEAGUES, leagueOf, SKIN_IDS, sanitizeKit } from "../game/combat";
 import { supa, verifyUser, loadProfile, ProfileSnap } from "../supabase";
 
 /**
@@ -13,6 +13,7 @@ import { supa, verifyUser, loadProfile, ProfileSnap } from "../supabase";
 interface Entry {
   client: Client; userId: string; verified: boolean; profile: ProfileSnap;
   nickname: string; trophies: number; li: number; skin: string; look: string; joinedAt: number; matched: boolean;
+  buffs: string[]; blv: Record<string, number>;
 }
 interface QueueAuth { userId: string; verified: boolean; profile: ProfileSnap | null; }
 
@@ -44,10 +45,12 @@ export class QueueRoom extends Room {
     const skin = SKIN_IDS.includes(options && options.equippedSkin) ? options.equippedSkin : "custom";
     let look = "{}";
     try { const l = options && options.look; if (l && typeof l === "object") { const s = JSON.stringify(l); if (s.length < 4000) look = s; } } catch { /* пустой вид */ }
+    const kit = sanitizeKit(options && options.kit, options && options.blv, auth.profile ? auth.profile.buffs : null, auth.profile ? auth.profile.blv : null);   // баффы набора: только купленные, уровни не выше прокачанных
     const e: Entry = {
       client, userId: auth.userId, verified: auth.verified, profile: prof,
       nickname: str(options && options.nickname, 16, prof.nickname || "Боксёр"),
       trophies: prof.trophies, li: leagueOf(prof.trophies), skin, look, joinedAt: Date.now(), matched: false,
+      buffs: kit.buffs, blv: kit.blv,
     };
     this.entries.set(client.sessionId, e);
     client.send("status", { league: LEAGUES[e.li].n, trophies: e.trophies, range: "any", wait: 0 });
@@ -82,7 +85,7 @@ export class QueueRoom extends Room {
       const room = await matchMaker.createRoom("boxing", { tickets });
       const pack = (e: Entry, ticket: string) => ({
         ticket, userId: e.userId, verified: e.verified, profile: e.profile,
-        nickname: e.nickname, trophies: e.trophies, league: LEAGUES[e.li].n, skin: e.skin, look: e.look,
+        nickname: e.nickname, trophies: e.trophies, league: LEAGUES[e.li].n, skin: e.skin, look: e.look, buffs: e.buffs, blv: e.blv,
       });
       const ra = await matchMaker.reserveSeatFor(room, pack(a, tickets[0]));
       const rb = await matchMaker.reserveSeatFor(room, pack(b, tickets[1]));
