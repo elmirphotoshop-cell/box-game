@@ -3909,7 +3909,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-17y';   // меняется с каждым обновлением игры
+const BUILD='2026-12-17z';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
@@ -5522,7 +5522,7 @@ function startRanked(){
 $('mmX').addEventListener('click',()=>{sfx.tap();mmStop();});
 /* ---------- РЕЖИМ «СТРЕЛКА»: соперники идут один за другим, пока не упадёшь. Фисты, монеты и опыт не даются — только рекорд (недельные награды позже) ---------- */
 const FADE={n:0,hp:null,unlock:300};
-const FADE_TIERS=[{n:3,b:{giga:5}},{n:5,b:{sigma:3}},{n:8,b:{sigma:6}},{n:11,b:{sigma:5,giga:5}},{n:15,b:{sigma:10},glove:'g_fire'}];   /* недельная гонка: награда — за самый высокий достигнутый уровень недели */
+const FADE_TIERS=[{n:10,b:{giga:5}},{n:15,b:{sigma:3}},{n:20,b:{sigma:6}},{n:35,b:{sigma:5,giga:5}},{n:50,b:{sigma:10},glove:'g_fire'}];   /* недельная гонка: награда — за самый высокий достигнутый уровень недели */
 const fadeTier=n=>{let t=0;FADE_TIERS.forEach((x,i)=>{if(n>=x.n)t=i+1;});return t;};
 function fadeWeek(){const F=PROG.fade,wk=qPeriod('legend');if(F.wk!==wk){const t=F.wk>=0?fadeTier(F.wkBest|0):0;if(t&&!F.pendT){F.pendT=t;F.pendWk=F.wk;F.pendB=F.wkBest|0;}F.wk=wk;F.wkBest=0;try{saveProg();}catch(_){}}return F;}   /* новая неделя: результат прошлой превращается в подарок */
 function fadeLeft(){const d=qDay(),end=(Math.floor((d+3)/7)+1)*7-3,ms=end*864e5-Date.now();const h=Math.max(0,Math.floor(ms/36e5));return h>=24?Math.floor(h/24)+' '+tr('дн.')+' '+(h%24)+' '+tr('ч.'):h+' '+tr('ч.');}
