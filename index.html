@@ -1490,7 +1490,7 @@ const HAIRCOL={snow:{n:'Снежные',c:0xf2f4f8,excl:'storm|santa'},black:{n:
 const BEARDS={santa:{n:'Борода Санты',excl:'santa'},none:'Нет',stubble:'Щетина',mustache:'Усы',full:'Борода',goatee:'Эспаньолка'};
 const BROWS={normal:'Обычные',thick:'Густые',thin:'Тонкие',uni:'Сросшиеся'};
 const EYES={sky:{n:'Небесные',c:0x3ab4ff,excl:'storm|skeleton'},dark:{n:'Тёмные',c:0x151515},brown:{n:'Карие',c:0x5a3218},blue:{n:'Голубые',c:0x2f78d8},green:{n:'Зелёные',c:0x2f8a42},gray:{n:'Серые',c:0x6a7a88}};
-const FACEX={scuffs:{n:'Ссадины и ухмылка',excl:'rebel'},skull:{n:'Череп',excl:'skeleton'},drunk:{n:'Красный нос и щетина',excl:'santa'},nutella:{n:'Рот в нутелле',excl:'glutton'},buck:{n:'Торчащие зубы',excl:'nerd'},none:'Нет',scar:{n:'Шрам на брови',excl:'_old'},plaster:{n:'Пластырь на носу',excl:'_old'},both:{n:'Шрам и пластырь',excl:'_old'}};
+const FACEX={scuffs:{n:'Ссадины',excl:'rebel'},skull:{n:'Череп',excl:'skeleton'},drunk:{n:'Красный нос и щетина',excl:'santa'},nutella:{n:'Рот в нутелле',excl:'glutton'},buck:{n:'Торчащие зубы',excl:'nerd'},none:'Нет',scar:{n:'Шрам на брови',excl:'_old'},plaster:{n:'Пластырь на носу',excl:'_old'},both:{n:'Шрам и пластырь',excl:'_old'}};
 const TOPS={rebel:{n:'Кожаная куртка и рубашка в цветочек',excl:'rebel'},collar:'Куртка-стойка',gi:{n:'Кимоно',excl:'sensei'},suit:{n:'Костюм',excl:'boss'},police:{n:'Форма полиции',excl:'cop'},nerd:{n:'Рубашка с бабочкой',excl:'nerd'},santa:{n:'Шуба Санты',excl:'santa'},ribs:{n:'Рёбра',excl:'skeleton'},chest:'Голый торс',hoodie:'Худи',hoodieUp:'Худи с капюшоном',track:'Олимпийка',tee:'Футболка',tank:'Майка',shirt:'Рубашка',bare:'Торс с бинтами'};
 const PRINTS={foodmix:{n:'Много еды',excl:'glutton'},vodka:{n:'Бутылка',excl:'santa'},pizza:{n:'Пицца',excl:'glutton'},mic:{n:'Микрофон',excl:'rapper'},none:'Нет',tag:'Граффити',num:'Номер 13',skull:'Череп',bolt:'Молния',text:'Свой текст'};
 const BOTTOMS={slacks:{n:'Брюки',excl:'boss|nerd'},cargo:'Карго',joggers:'Джоггеры',shorts:'Боксёрские шорты'};
@@ -1746,7 +1746,7 @@ function playerCfg(L,all){L=cleanLook(L||look,all);const h=HOODIES[L.hoodie],bc=
     gloveC:GLOVE_COL[L.glove].c,gloveA:GLOVE_ACC[L.acc].c,
     beardStyle:L.beard,browStyle:L.brows,eyeC:EYES[L.eyes].c,faceX:L.face,top:L.top,print:L.print,printText:L.printText,bottom:L.bottom,shoeStyle:L.shoe,
     laceC:LACECOL[L.laces].c,headAcc:L.head,accC:ACCCOL[L.accCol].c,mouthguard:L.mg==='yes',chain:L.chain!=='no',chain67:L.chain==='s67',pantsPat:bc.pat||null,glasses:L.glasses!=='no',glStyle:L.glasses,clownNose:L.nose==='clown',fat:L.build==='fat',eyeShape:L.eyeShape,ragged:L.face==='drunk',xmas:L.head==='antlers',
-    wraps:L.wraps==='none'?-1:{white:0xf2efe6,red:0xc8202c,black:0x1c1c20}[L.wraps],gPat:L.gpat,gCuff:GCUFF[L.gcuff].c,gLace:GLACE[L.glace].c,beltC:DETCOL[L.botDet]&&DETCOL[L.botDet].c>=0?DETCOL[L.botDet].c:bc.band,stripe2C:bc.stripe2,smirk:L.face==='scuffs',stripeC:DETCOL[L.botDet]&&DETCOL[L.botDet].c>=0?DETCOL[L.botDet].c:bc.stripe,noSocks:!!bc.nosocks,
+    wraps:L.wraps==='none'?-1:{white:0xf2efe6,red:0xc8202c,black:0x1c1c20}[L.wraps],gPat:L.gpat,gCuff:GCUFF[L.gcuff].c,gLace:GLACE[L.glace].c,beltC:DETCOL[L.botDet]&&DETCOL[L.botDet].c>=0?DETCOL[L.botDet].c:bc.band,stripe2C:bc.stripe2,stripeC:DETCOL[L.botDet]&&DETCOL[L.botDet].c>=0?DETCOL[L.botDet].c:bc.stripe,noSocks:!!bc.nosocks,
     detC:DETCOL[L.topDet]?DETCOL[L.topDet].c:-1,botDetC:DETCOL[L.botDet]?DETCOL[L.botDet].c:-1};}
 const lookKey=()=>JSON.stringify(look);
 /* текстуры узоров перчаток и принтов (кэш; материалы лежат в matCache, чтобы не удалялись вместе с бойцом) */
@@ -2274,11 +2274,13 @@ class Fighter{
        const fm=(col)=>new THREE.MeshToonMaterial({color:col,gradientMap:grad,flatShading:true}),M1=fm(c.hair),M2=fm(tone(-.16)),M3=fm(tone(.1));
        const up=V(0,1,0),fwd=V(0,0,-1);let k=0;
        const spike=(pos,dir,r,h,m)=>{const g=new THREE.ConeGeometry(r,h,4+(k%2),1);g.translate(0,h/2,0);const ms=new THREE.Mesh(g,m);ms.position.copy(pos);ms.quaternion.setFromUnitVectors(up,dir.clone().normalize());ms.rotateY((k*1.7)%3);head.add(ms);k++;return ms;};
-       fib(120,(d,i)=>{if(!inCap(d,.05))return;const front=-d.z,hgt=d.y;
-         let dir=d.clone().add(up.clone().multiplyScalar(.3+.45*Math.max(0,front)));if(front>.35)dir.add(fwd.clone().multiplyScalar(.25));if(d.z>.15)dir.add(V(0,-.55*(1-hgt),.45));   // чёлка вверх-вперёд, затылок прилегает вниз-назад
-         const r=.1+((i*29)%7)/7*.045,h=.12+((i*53)%9)/9*.1+(hgt>.65?.05:0)+(front>.35&&hgt>.1?.04:0)-(d.z>.3?.03:0);spike(d.clone().multiplyScalar(.52),dir,r,h,[M1,M2,M3][i%3]);});
+       fib(150,(d,i)=>{if(!inCap(d,.05))return;const front=-d.z,hgt=d.y,back=d.z>.12&&hgt<.72;
+         let dir=d.clone().add(up.clone().multiplyScalar(.3+.45*Math.max(0,front)));if(front>.35)dir.add(fwd.clone().multiplyScalar(.25));
+         if(back)dir=d.clone().multiplyScalar(.45).add(V(0,-1,.18));   // затылок: плотные пряди прижаты к голове и смотрят вниз
+         const r=back?.12+((i*29)%7)/7*.03:.1+((i*29)%7)/7*.045,h=back?.09+((i*53)%9)/9*.05:.12+((i*53)%9)/9*.1+(hgt>.65?.05:0)+(front>.35&&hgt>.1?.04:0);
+         spike(d.clone().multiplyScalar(back?.5:.52),dir,r,h,[M1,M2,M3][i%3]);});
        for(const sx of[-1,1])for(const [y,z,h] of[[.0,-.12,.2],[-.02,.06,.16],[.1,.22,.14]]){spike(V(sx*.555,y+.12,z),V(sx*.2,-1,.1),.065,h,sx>0?M2:M1);}   // бачки и пряди над ушами
-       for(let j=0;j<5;j++)spike(V(-.3+j*.15,.02,.5),V(0,-1,.2),.075,.15,[M1,M2][j%2]);   // острые пряди на затылке
+       for(let j=0;j<6;j++)spike(V(-.3+j*.12,.0,.5),V(0,-1,.12),.08,.12,[M1,M2][j%2]);   // острые пряди на затылке
      }
      else if(hs==='buzz'){                                                           // короткая стрижка с фейдом
        shell(dbl(tone(-.28)),.578,CAP+.1,.02,.0);                               // тёмный фейд по краю
@@ -4020,7 +4022,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-18r';   // меняется с каждым обновлением игры
+const BUILD='2026-12-18s';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
