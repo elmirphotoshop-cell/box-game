@@ -30,3 +30,21 @@ revoke all on function public.leaderboard(int) from public, anon;
 revoke all on function public.my_rank() from public, anon;
 grant execute on function public.leaderboard(int) to authenticated;
 grant execute on function public.my_rank() to authenticated;
+
+-- Поиск игрока по нику (для кнопки «Найти» в рейтинге). Отдаёт только ник, фисты, лигу и место.
+create or replace function public.search_players(q text)
+returns table(nickname text, trophies int, league text, rnk int, is_me boolean)
+language sql security definer set search_path = public stable as $$
+  select p.nickname, p.trophies, p.league,
+         (1 + (select count(*) from public.profiles x where x.trophies between 0 and 9000 and x.trophies > p.trophies))::int as rnk,
+         (p.id = auth.uid()) as is_me
+  from public.profiles p
+  where p.trophies between 0 and 9000
+    and length(trim(coalesce(q, ''))) >= 2
+    and p.nickname ilike '%' || replace(replace(replace(trim(q), '\', '\\'), '%', '\%'), '_', '\_') || '%'
+  order by p.trophies desc
+  limit 20;
+$$;
+
+revoke all on function public.search_players(text) from public, anon;
+grant execute on function public.search_players(text) to authenticated;

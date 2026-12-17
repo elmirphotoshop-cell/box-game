@@ -5,10 +5,10 @@ import { supa, verifyUser, loadProfile, ProfileSnap } from "../supabase";
 
 /**
  * Очередь поиска соперника.
- * Сначала — только своя трофейная лига и разница до SAME_LEAGUE_RANGE фистов.
- * Через WIDEN_AFTER_MS без пары — соседние лиги. Через ANYONE_AFTER_MS — любой соперник, чтобы никто не ждал вечно.
+ * Любая лига и любые фисты: пара собирается сразу, как только в очереди есть двое.
+ * Если ждут больше двух — каждому подбирается ближайший по фистам.
+ * (Клиент сам даёт бота, если живого соперника нет 7–12 секунд.)
  */
-const SAME_LEAGUE_RANGE = 200, WIDEN_AFTER_MS = 10_000, ANYONE_AFTER_MS = 45_000;
 
 interface Entry {
   client: Client; userId: string; verified: boolean; profile: ProfileSnap;
@@ -50,7 +50,7 @@ export class QueueRoom extends Room {
       trophies: prof.trophies, li: leagueOf(prof.trophies), skin, look, joinedAt: Date.now(), matched: false,
     };
     this.entries.set(client.sessionId, e);
-    client.send("status", { league: LEAGUES[e.li].n, trophies: e.trophies, range: SAME_LEAGUE_RANGE, wait: 0 });
+    client.send("status", { league: LEAGUES[e.li].n, trophies: e.trophies, range: "any", wait: 0 });
   }
 
   onLeave(client: Client) { this.entries.delete(client.sessionId); }
@@ -64,17 +64,14 @@ export class QueueRoom extends Room {
       for (const b of list) {
         if (b === a || b.matched) continue;
         if (a.userId && a.userId === b.userId) continue;                 // сам с собой (две вкладки) — нет
-        const wait = now - Math.min(a.joinedAt, b.joinedAt), dl = Math.abs(a.li - b.li), dtr = Math.abs(a.trophies - b.trophies);
-        const ok = (dl === 0 && dtr <= SAME_LEAGUE_RANGE) || (wait >= WIDEN_AFTER_MS && dl <= 1) || wait >= ANYONE_AFTER_MS;
-        const score = dl * 10000 + dtr;
-        if (ok && score < bestScore) { best = b; bestScore = score; }
+        const score = Math.abs(a.trophies - b.trophies);                  // любой соперник подходит, ближайший по фистам — лучше
+        if (score < bestScore) { best = b; bestScore = score; }
       }
       if (best) await this.match(a, best);
     }
     for (const e of this.entries.values()) if (!e.matched) {
       const wait = Math.floor((now - e.joinedAt) / 1000);
-      e.client.send("status", { league: LEAGUES[e.li].n, trophies: e.trophies, wait,
-        range: wait * 1000 >= ANYONE_AFTER_MS ? "any" : wait * 1000 >= WIDEN_AFTER_MS ? "near" : SAME_LEAGUE_RANGE });
+      e.client.send("status", { league: LEAGUES[e.li].n, trophies: e.trophies, wait, range: "any" });
     }
   }
 
