@@ -1316,7 +1316,7 @@ function crowdUpdate(dt,ex){
 }
 /* ЗВУКОВОЙ ПАК: записанные удары, свисты кулака мимо и колокол. Тишина в начале файлов обрезается — звук совпадает с моментом удара */
 const SND={buf:{},off:{},loading:false,bag:[],last:'',sw:0,
-  files:{bell:'bell',sw1:'swoosh1',sw2:'swoosh2',p1:'punch1',p2:'punch2',p3:'punch3',p4:'punch4',p5:'punch5',p6:'punch6',p7:'punch7',p8:'punch8'}};
+  files:{bell:'bell',sw1:'swoosh1',sw2:'swoosh2',p1:'punch1',p2:'punch2',p3:'punch3',p4:'punch4',p5:'punch5',p6:'punch6',p7:'punch7',p8:'punch8',steps:'steps'}};
 function sndLoad(){if(SND.loading||!ac)return;SND.loading=true;
   for(const k in SND.files)fetch('assets/sfx/'+SND.files[k]+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(ab=>new Promise((ok,no)=>{const pr=ac.decodeAudioData(ab,ok,no);if(pr&&pr.catch)pr.catch(no);})).then(b=>{
     const d=b.getChannelData(0);let pk=0;for(let i=0;i<d.length;i++){const v=Math.abs(d[i]);if(v>pk)pk=v;}
@@ -1329,6 +1329,12 @@ function sndPlay(k,gain,rate,pan,lp){if(window.__sndLog)window.__sndLog.push(k);
   if(pan&&ac.createStereoPanner){const P=ac.createStereoPanner();P.pan.value=Math.max(-1,Math.min(1,pan));n.connect(P);n=P;}
   n.connect(sfxBus);src.start(t,SND.off[k]||0);return true;}catch(_){return false;}}
 window.__snd=SND;
+/* шаги: 12 отдельных шагов по паркету в одном файле (каждый 0,34 с), берём случайный, но не тот же, что прошлый */
+const STEP_N=12,STEP_LEN=.34,STEP_GAP=.38;let stepLast=-1;
+function sndStep(gain,pan){if(!ac||!SND.buf.steps)return;let i=Math.floor(Math.random()*STEP_N);if(i===stepLast)i=(i+1)%STEP_N;stepLast=i;
+  try{if(window.__sndLog)window.__sndLog.push('step');const src=ac.createBufferSource();src.buffer=SND.buf.steps;src.playbackRate.value=.94+Math.random()*.12;
+    const g=ac.createGain();g.gain.value=gain;let n=src;n.connect(g);n=g;if(pan&&ac.createStereoPanner){const P=ac.createStereoPanner();P.pan.value=pan;n.connect(P);n=P;}
+    n.connect(sfxBus);src.start(ac.currentTime,i*STEP_GAP,STEP_LEN);}catch(_){}}
 /* удары: «мешок» из всех 8 записей — каждая звучит по очереди в случайном порядке, без повтора подряд */
 function sndPunch(){const ks=['p1','p2','p3','p4','p5','p6','p7','p8'].filter(k=>SND.buf[k]);if(!ks.length)return null;
   if(!SND.bag.length){SND.bag=ks.slice();for(let i=SND.bag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[SND.bag[i],SND.bag[j]]=[SND.bag[j],SND.bag[i]];}
@@ -3136,6 +3142,7 @@ dd(d.clone().multiplyScalar(.575).add(V(0,.02,0)),.35+srand()*.45,.042+srand()*.
     const moving=Math.min(1,Math.hypot(this.mvx,this.mvy)),hi=this.blockHi,lo=this.blockLo,bl=Math.max(hi,lo);
     {const target=clamp((this.mvSpd||0)/3.8,0,1);this.stepAmp=(this.stepAmp||0)+(target-(this.stepAmp||0))*(1-Math.exp(-dt*5));
      this.stepPh=(this.stepPh||0)+dt*(this.mvSpd||0)*3.2;
+     {const sN=Math.floor(this.stepPh/Math.PI);if(sN!==this._sN){if(this._sN!==undefined&&this.stepAmp>.3&&(mode==='fight'||mode==='intro')&&!this.cine&&!this.rp&&!rep.on)sndStep(this.isP?.45:.28,this.isP?0:(sN%2?.15:-.15));this._sN=sN;}}   // звук шага: каждая постановка ноги
      const amp=this.stepAmp,ph=this.stepPh,legs=this.legs;
      if(legs){                                                              // правосторонняя стойка + цикл шага с работой коленей
        const T=LEG_T-.03,S=LEG_S,sw=.5*amp,flex=(a,kk)=>T*Math.cos(a)+S*Math.cos(a-kk);
@@ -3948,7 +3955,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-18l';   // меняется с каждым обновлением игры
+const BUILD='2026-12-18m';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
