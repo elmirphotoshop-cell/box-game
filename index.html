@@ -591,7 +591,8 @@ body.lefty #blk .bb{left:calc((1 - var(--x,.09))*100%)}
 #menu .nickbox{position:static;height:auto;padding:0;border:none;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 #menu .nickbox input{font-size:17px;width:clamp(90px,15vw,140px)}
 #menu .tbar .ibtn.lbl{width:40px;padding:0;display:grid;place-items:center;position:relative}#menu .tbar .ibtn.lbl svg{width:22px;height:22px;flex:none}#menu .tbar .ibtn.lbl span{display:none}   /* только значки — меньше места */
-#menu .lcard{zoom:.5;width:clamp(260px,34vw,330px)}#menu .lcard .onrow .onlb{font-size:20px;padding-top:10px;padding-bottom:10px;border-radius:14px}#menu .lcard .onrow{gap:8px}#menu .lcard #ver{font-size:17px}   /* блок «логотип + НАЧАТЬ» вдвое меньше; мелкий текст увеличен, чтобы после уменьшения читался */
+#menu .pcard{zoom:.67}   /* карточка ника и ранга — в полтора раза меньше */
+#menu .lcard{zoom:.65;width:clamp(260px,34vw,330px)}#menu .lcard .onrow .onlb{font-size:20px;padding-top:10px;padding-bottom:10px;border-radius:14px}#menu .lcard .onrow{gap:8px}#menu .lcard #ver{font-size:17px}   /* блок «логотип + НАЧАТЬ» вдвое меньше; мелкий текст увеличен, чтобы после уменьшения читался */
 #menu .rmenu{display:flex;flex-direction:column;gap:8px;margin-top:4px}
 #menu .rbtn{width:clamp(70px,21vh,90px);aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:6px 4px;border-radius:14px;cursor:pointer;color:#e9e6df;font:inherit;
   background:rgba(18,19,22,.6);border:1px solid rgba(205,212,222,.3);box-shadow:0 2px 8px rgba(0,0,0,.55);touch-action:manipulation}
@@ -3947,7 +3948,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-18k';   // меняется с каждым обновлением игры
+const BUILD='2026-12-18l';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
