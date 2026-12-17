@@ -1511,7 +1511,7 @@ for(const [k,c,n1,n2] of BASE_COL){const lt=new THREE.Color(c).getHSL({}).l>.6;
 const DETCOL={auto:{n:'Авто',c:-1}};for(const [k,c,n1] of BASE_COL)DETCOL[k]={n:n1,c};   /* цвет деталей одежды и кроссовок */
 for(const [k,c,n1,n2] of BASE_COL)if(!LACECOL[k])LACECOL[k]={n:n2,c};
 const ONOFF={no:'Нет',yes:'Да'};
-const EYESHAPE={round:'Круглые',almond:'Миндалевидные'};
+const EYESHAPE={round:'Круглые',almond:'Миндалевидные',hunter:{n:'Хищный взгляд',excl:'rebel'}};
 const CHAINS={no:'Нет',yes:{n:'Цепь',excl:'_old'},s67:{n:'Цепь «67»',excl:'rapper',item:'a_67'}};
 const GLASSES={aviator:{n:'Авиаторы',excl:'rebel'},no:'Нет',yes:{n:'Чёрные очки',excl:'boss',item:'a_black'},nerd:{n:'Нерд-очки',excl:'nerd',item:'a_nerd'},future:{n:'Футуристичные очки',item:'a_future'}};
 const NOSES={no:'Нет',clown:{n:'Красный нос клоуна',item:'a_clown'}};const MGS={no:'Нет',yes:{n:'Капа',excl:'_old'}};
@@ -1582,7 +1582,7 @@ const ROAD=(()=>{   /* ДОРОГА ФИСТОВ. Старт — бэги поч
 ROAD.sort((a,b)=>a.tr-b.tr);
 const SKIN_PRICE={rebel:1000,nerd:40,glutton:40,santa:80,cop:80,rapper:80,boss:120,skeleton:120};   // от простого образа к самому эффектному   /* скины — в магазине внешнего вида за алмазы */
 const SKINS_DEF={
-  rebel:{n:'Бунтарь',d:'Бордовая кожаная куртка с белой прострочкой, рубашка в цветочек, авиаторы, бинты вместо перчаток и штаны с лампасами',look:{skin:'light',hair:'spiky',hairCol:'brown',beard:'stubble',brows:'normal',eyes:'blue',face:'scuffs',top:'rebel',hoodie:'oxblood',print:'none',printText:'',bottom:'joggers',botCol:'trackRW',shoe:'sneakers',shoeCol:'retro',laces:'auto',glasses:'aviator',glove:'white',acc:'white',gpat:'tape',gcuff:'same',glace:'none',wraps:'white',head:'none',accCol:'red',mg:'no',chain:'no',nose:'no',build:'normal'}},
+  rebel:{n:'Бунтарь',d:'Бордовая кожаная куртка с белой прострочкой, рубашка в цветочек, авиаторы, бинты вместо перчаток и штаны с лампасами',look:{skin:'light',hair:'spiky',hairCol:'brown',beard:'stubble',brows:'normal',eyes:'blue',eyeShape:'hunter',face:'scuffs',top:'rebel',hoodie:'oxblood',print:'none',printText:'',bottom:'joggers',botCol:'trackRW',shoe:'sneakers',shoeCol:'retro',laces:'auto',glasses:'aviator',glove:'white',acc:'white',gpat:'tape',gcuff:'same',glace:'none',wraps:'white',head:'none',accCol:'red',mg:'no',chain:'no',nose:'no',build:'normal'}},
   glutton:{n:'Обжора',d:'Толстяк с причёской из макарон с пепперони, рот в нутелле, перчатки-бургеры',look:{mg:'no',wraps:'none',gcuff:'same',glace:'none',laces:'auto',accCol:'black',chain:'no',glasses:'no',head:'none',print:'none',face:'none',beard:'none',brows:'normal',build:'normal',skin:'light',hair:'pasta',hairCol:'blond',eyes:'brown',top:'tee',hoodie:'yellow',print:'foodmix',face:'nutella',bottom:'joggers',botCol:'red',shoe:'sneakers',shoeCol:'red',glove:'gold',acc:'red',gpat:'burger',gcuff:'red',build:'fat',beard:'stubble',head:'none',accCol:'red'}},
   rapper:{n:'MC Бит',d:'Рэпер: дреды, цепь «67», перчатки 6 и 7 и штаны с монограммой «67»',look:{mg:'no',wraps:'none',gcuff:'same',glace:'none',laces:'auto',accCol:'black',chain:'no',glasses:'no',head:'none',print:'none',face:'none',beard:'none',brows:'normal',build:'normal',skin:'dark',hair:'dreads',hairCol:'black',eyes:'brown',beard:'goatee',top:'hoodie',hoodie:'black',print:'mic',bottom:'joggers',botCol:'m67',shoe:'hightops',shoeCol:'white',chain:'yes',glasses:'yes',glove:'gold',acc:'black',gpat:'n67',gcuff:'black',chain:'s67'}},
   boss:{n:'Босс',d:'Пиджак, галстук и очки — а снизу розовые шорты с сердечками и тапочки',look:{mg:'no',wraps:'none',gcuff:'same',glace:'none',laces:'auto',accCol:'black',chain:'no',glasses:'no',head:'none',print:'none',face:'none',beard:'none',brows:'normal',build:'normal',skin:'light',hair:'wavy',hairCol:'black',eyes:'dark',top:'suit',hoodie:'black',bottom:'shorts',botCol:'hearts',shoe:'slippers',shoeCol:'pinkF',glasses:'yes',glove:'black',acc:'white',gpat:'plain',gcuff:'black'}},
@@ -2420,9 +2420,9 @@ dd(d.clone().multiplyScalar(.575).add(V(0,.02,0)),.35+srand()*.45,.042+srand()*.
     // face (-z)
     this.brows=[];this.lids=[];this.pupils=[];
     for(const s of[-1,1]){
-      const SKL=c.faceX==='skull',ALM=c.eyeShape==='almond'&&!SKL,e=toon(sph(SKL?.13:.1),mat(SKL?0x0c0a0a:0xffffff));e.scale.set(ALM?1.32:1.25,SKL?1.15:ALM?.74:1,.5);   /* миндалевидные глаза — естественная форма, без утрирования */add(e,s*.21,.07,-.515,head);
+      const SKL=c.faceX==='skull',ALM=c.eyeShape==='almond'&&!SKL,e=toon(sph(SKL?.13:.1),mat(SKL?0x0c0a0a:0xffffff));const HUN=c.eyeShape==='hunter'&&!SKL;e.scale.set(HUN?1.4:ALM?1.32:1.25,SKL?1.15:HUN?.56:ALM?.74:1,.5);if(HUN)e.rotation.z=s*.13;   /* «хищный взгляд»: узкие глаза с приподнятым внешним уголком */   /* миндалевидные глаза — естественная форма, без утрирования */add(e,s*.21,.07,-.515,head);
       const pg=new THREE.Group();pg.position.set(s*.21,.065,-.55);head.add(pg);this.pupils.push(pg);             // радужка + зрачок + блик
-      const pu=SKL?new THREE.Mesh(sph(.035,12,10),new THREE.MeshBasicMaterial({color:0x8ff8ff})):toon(sph(.05,12,10),mat(c.eyeC!==undefined?c.eyeC:0x151515));pu.scale.z=.6;if(ALM)pu.scale.y=.86;pg.add(pu);   /* у черепа — светящиеся точки в глазницах */                                   // зрачок (цвет глаз)
+      const pu=SKL?new THREE.Mesh(sph(.035,12,10),new THREE.MeshBasicMaterial({color:0x8ff8ff})):toon(sph(.05,12,10),mat(c.eyeC!==undefined?c.eyeC:0x151515));pu.scale.z=.6;if(ALM)pu.scale.y=.86;if(c.eyeShape==='hunter'&&!SKL)pu.scale.y=.78;pg.add(pu);   /* у черепа — светящиеся точки в глазницах */                                   // зрачок (цвет глаз)
       const gl=new THREE.BoxGeometry(.34,.26,.07);gl.translate(0,-.13,0);
       const lid=toon(gl,skinM);lid.position.set(s*.21,.2,-.52);lid.scale.y=.4;head.add(lid);this.lids.push(lid);
       const bs=c.browStyle||'normal',br=toon(new THREE.BoxGeometry(bs==='thin'?.27:.3,bs==='thick'?.1:bs==='thin'?.038:.065,.06),mat(c.hair===undefined?0x15110d:new THREE.Color(c.hair).multiplyScalar(.7).getHex()));br.position.set(s*.21,.3,-.53);br.visible=!SKL;head.add(br);this.brows.push(br);
@@ -3318,6 +3318,7 @@ dd(d.clone().multiplyScalar(.575).add(V(0,.02,0)),.35+srand()*.45,.042+srand()*.
     if(tired){tlid=.55;tfrown=.1;topen=.25;ta=.3;}
     if(st==='punch'){topen=.38;ta=.8;tteeth=1;}
     if(this.guard){tlid=.6;ta=.7;tteeth=1;topen=0;}
+    if(this.cfg.eyeShape==='hunter'){tlid=Math.max(tlid,.64);ta=Math.max(ta,.18);tfrown=Math.max(tfrown,.05);}   // тяжёлое веко и низкие брови — серьёзный, хищный взгляд
     if(st==='hurt'){ta=-.45;tby=.05;tlid=.97;topen=1;tfrown=0;tteeth=0;}
     if(st==='stun'){ta=-.25;tlid=.22;topen=.55;tfrown=0;tteeth=0;}
     if(st==='ko'){tlid=1;topen=.6;ta=-.15;tfrown=0;tteeth=0;}
@@ -3325,7 +3326,7 @@ dd(d.clone().multiplyScalar(.575).add(V(0,.02,0)),.35+srand()*.45,.042+srand()*.
     const ek=Math.min(1,dt*(st==='hurt'?30:12));
     ex.a+=(ta-ex.a)*ek;ex.by+=(tby-ex.by)*ek;ex.lid+=(tlid-ex.lid)*ek;ex.open+=(topen-ex.open)*ek;ex.frown+=(tfrown-ex.frown)*ek;ex.teeth+=(tteeth-ex.teeth)*ek;
     for(let i=0;i<2;i++){const s=i?1:-1;
-      this.brows[i].rotation.z=s*ex.a;this.brows[i].position.y=.3+ex.by-ex.lid*.04;
+      this.brows[i].rotation.z=s*ex.a;this.brows[i].position.y=.3+ex.by-ex.lid*.04-(this.cfg.eyeShape==='hunter'?.045:0);
       this.lids[i].scale.y=Math.max(.02,ex.lid);this.lids[i].rotation.z=s*ex.a*.55;
       this.mouthHalves[i].rotation.z=-s*ex.frown*.7+(this.cfg.smirk&&s>0?.42:0);this.mouthHalves[i].position.y=-ex.frown*.015+(this.cfg.smirk&&s>0?.018:0);   // ухмылка: правый уголок вверх
     }
@@ -4022,7 +4023,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-18s';   // меняется с каждым обновлением игры
+const BUILD='2026-12-18t';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
