@@ -1264,7 +1264,7 @@ function updateCrowd(time,excite){
 }
 
 /* ---------- audio ---------- */
-let ac=null,noiseBuf=null,sfxBus=null,masterIn=null;
+let ac=null,noiseBuf=null,sfxBus=null,masterIn=null,revSend=null;
 function initAudio(){
   if(ac){if(ac.state==='suspended')ac.resume();return;}
   try{
@@ -1274,6 +1274,14 @@ function initAudio(){
     masterIn=ac.createGain();masterIn.gain.value=SET.master;
     const lim=ac.createDynamicsCompressor();lim.threshold.value=-8;lim.knee.value=6;lim.ratio.value=14;lim.attack.value=.003;lim.release.value=.12;
     sfxBus.connect(masterIn);masterIn.connect(lim);lim.connect(ac.destination);
+    /* АКУСТИКА СПОРТЗАЛА: короткий реверб — ранние отражения от стен (15–70 мс) и хвост ~1,6 с высокого потолка; высокие частоты в хвосте гаснут быстрее */
+    try{const sr=ac.sampleRate,len=Math.floor(sr*1.7),ir=ac.createBuffer(2,len,sr);
+      for(let c=0;c<2;c++){const d=ir.getChannelData(c);let lp=0;
+        for(let i=0;i<len;i++){const t=i/sr,env=Math.pow(1-t/1.7,2.2)*Math.exp(-t*2.1),k=.25+.6*Math.exp(-t*3);lp+=((Math.random()*2-1)-lp)*k;d[i]=lp*env*.55;}
+        for(const [ms,a] of[[13+c*3,.5],[24+c*4,.38],[37+c*2,.3],[52+c*5,.22],[71+c*3,.16]]){const i0=Math.floor(ms/1000*sr);d[i0]+=a*(c?-1:1);d[i0+1]+=a*.5;}}
+      const conv=ac.createConvolver();conv.buffer=ir;revSend=ac.createGain();revSend.gain.value=.08;
+      const pre=ac.createDelay(.1);pre.delayTime.value=.012;const hp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=180;
+      sfxBus.connect(revSend);revSend.connect(pre);pre.connect(hp);hp.connect(conv);conv.connect(masterIn);}catch(_){revSend=null;}
     setTimeout(startCrowd,50);setTimeout(sndLoad,80);
     noiseBuf=ac.createBuffer(1,ac.sampleRate*.5,ac.sampleRate);
     const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
@@ -1295,7 +1303,7 @@ function tone(type,f0,f1,dur,gain,delay=0){
 /* толпа: десятки наложенных голосов — гласные с тремя формантами, хор из двух слегка расстроенных генераторов,
    дыхательный шум (придыхание), выкрики, хлопки и «волны» реакции на сильные события. Без ровного шумового фона. */
 /* ТОЛПА: настоящая запись (assets/crowd.mp3, зациклена с кроссфейдом). Громкость плавно следует за накалом боя. */
-const crowdAu={pulse:0,prev:0,bed:null,out:null,ready:false,cheers:[]};
+const crowdAu={pulse:0,prev:0,bed:null,out:null,ready:false,cheers:[],act:0,boo:0};
 function startCrowd(){
   if(!ac||crowdAu.out||!window.CROWD_B64)return;
   const out=ac.createGain();out.gain.value=SET.crowd;const mk=ac.createGain();mk.gain.value=1.0;out.connect(mk);mk.connect(masterIn);crowdAu.out=out;
@@ -1304,19 +1312,28 @@ function startCrowd(){
     const dec=ac.decodeAudioData(u8.buffer,buf=>{
       const src=ac.createBufferSource();src.buffer=buf;src.loop=true;const g=ac.createGain();g.gain.value=.0;src.connect(g);g.connect(out);src.start();
       crowdAu.bed=g;crowdAu.ready=true;},()=>{});
+    if(revSend){const cs=ac.createGain();cs.gain.value=.35;out.connect(cs);cs.connect(revSend);}   // толпа тоже слегка звучит в зале
     if(dec&&dec.catch)dec.catch(()=>{});
   }catch(e){}
 }
 function playCheer(){}      // реакции толпы теперь через громкость записи
 function duckCrowd(){}
+window.__crowd=crowdAu;window.__rev=()=>revSend&&revSend.gain.value;
+function crowdBoo(){if(!ac||!crowdAu.out||!SND.buf.boo)return;try{const src=ac.createBufferSource();src.buffer=SND.buf.boo;src.playbackRate.value=.92+Math.random()*.14;
+  const g=ac.createGain(),t=ac.currentTime;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.55+Math.random()*.25,t+.35);   // толпа загудела — нарастает, не включается щелчком
+  src.connect(g);g.connect(crowdAu.out);src.start(t);crowdAu.boo=performance.now();}catch(_){}}
 function crowdUpdate(dt,ex){
+  if(revSend)revSend.gain.setTargetAtTime(mode==='fight'||mode==='intro'||mode==='over'?.3:.07,ac.currentTime,.3);   // в зале — эхо, в меню почти сухо
+  /* живая толпа: если долго никто не бьёт — освистывает (не чаще раза в 20 с) */
+  {const now=performance.now();if(!crowdAu.act)crowdAu.act=now;
+    if(mode==='fight'&&fightMode!=='fade'&&now-crowdAu.act>6500&&now-crowdAu.boo>20000&&Math.random()<dt*.35){crowdBoo();crowdAu.act=now;}}
   if(!crowdAu.ready||!ac)return;
   crowdAu.pulse*=Math.exp(-dt*1.2);crowdAu.prev=crowdAu.pulse;
   crowdAu.bed.gain.setTargetAtTime(.6+.45*clamp(ex,0,1)+.4*crowdAu.pulse,ac.currentTime,.5);   // плавно: тише в спокойные моменты, громче на ударах
 }
 /* ЗВУКОВОЙ ПАК: записанные удары, свисты кулака мимо и колокол. Тишина в начале файлов обрезается — звук совпадает с моментом удара */
 const SND={buf:{},off:{},loading:false,bag:[],last:'',sw:0,
-  files:{bell:'bell',sw1:'swoosh1',sw2:'swoosh2',p1:'punch1',p2:'punch2',p3:'punch3',p4:'punch4',p5:'punch5',p6:'punch6',p7:'punch7',p8:'punch8',steps:'steps'}};
+  files:{bell:'bell',sw1:'swoosh1',sw2:'swoosh2',p1:'punch1',p2:'punch2',p3:'punch3',p4:'punch4',p5:'punch5',p6:'punch6',p7:'punch7',p8:'punch8',steps:'steps',boo:'boo'}};
 function sndLoad(){if(SND.loading||!ac)return;SND.loading=true;
   for(const k in SND.files)fetch('assets/sfx/'+SND.files[k]+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(ab=>new Promise((ok,no)=>{const pr=ac.decodeAudioData(ab,ok,no);if(pr&&pr.catch)pr.catch(no);})).then(b=>{
     const d=b.getChannelData(0);let pk=0;for(let i=0;i<d.length;i++){const v=Math.abs(d[i]);if(v>pk)pk=v;}
@@ -1346,11 +1363,11 @@ const sfx={
   buzz(){tone('sawtooth',150,80,.14,.22);},
   whoosh(){noise(.16,500,2000,.35);},
   swing(){noise(.2,300,900,.25);},
-  hit(){const k=sndPunch();if(k&&sndPlay(k,.85,.96+Math.random()*.1))return;duckCrowd(.5,.3);tone('sine',190,45,.22,1);noise(.1,2600,400,.8,'lowpass');tone('square',420,120,.05,.2);},
-  punchBig(){const k=sndPunch();if(k&&sndPlay(k,1.15,.86+Math.random()*.06))return;sfx.big();},   // тяжёлый удар: та же запись чуть ниже и громче
+  hit(){crowdAu.act=performance.now();const k=sndPunch();if(k&&sndPlay(k,.85,.96+Math.random()*.1))return;duckCrowd(.5,.3);tone('sine',190,45,.22,1);noise(.1,2600,400,.8,'lowpass');tone('square',420,120,.05,.2);},
+  punchBig(){crowdAu.act=performance.now();const k=sndPunch();if(k&&sndPlay(k,1.15,.86+Math.random()*.06))return;sfx.big();},   // тяжёлый удар: та же запись чуть ниже и громче
   flyby(side){const k=(SND.sw++%2)?'sw2':'sw1';if(sndPlay(k,.75,1.05+Math.random()*.15,side))return;sfx.whoosh();},   // кулак соперника пролетел мимо
   ring(){if(sndPlay('bell',1))return;sfx.bell();},
-  blockHit(){const k=sndPunch();if(k&&sndPlay(k,1.05,.68+Math.random()*.06,0,1300))return;tone('sine',95,45,.16,.9);noise(.09,900,250,.5,'lowpass');},   // удар в блок: та же запись, ниже, глуше и твёрже — без «пиксельного» писка   // колокол: начало и конец боя
+  blockHit(){crowdAu.act=performance.now();const k=sndPunch();if(k&&sndPlay(k,1.05,.68+Math.random()*.06,0,1300))return;tone('sine',95,45,.16,.9);noise(.09,900,250,.5,'lowpass');},   // удар в блок: та же запись, ниже, глуше и твёрже — без «пиксельного» писка   // колокол: начало и конец боя
   big(){duckCrowd(.5,.3);tone('sine',150,30,.42,1.2);noise(.25,2800,150,1,'lowpass');tone('triangle',90,40,.3,.8);noise(.5,700,300,.3);},
   parry(){duckCrowd(.5,.3);tone('triangle',1500,2400,.12,.5);tone('square',700,1400,.08,.25);noise(.1,4000,1500,.4,'highpass');},
   block(){duckCrowd(.5,.3);tone('square',320,160,.08,.25);noise(.08,3000,1200,.4,'highpass');tone('sine',120,60,.1,.4);},
@@ -3955,7 +3972,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-18m';   // меняется с каждым обновлением игры
+const BUILD='2026-12-18n';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
