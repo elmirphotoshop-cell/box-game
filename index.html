@@ -1479,7 +1479,7 @@ const LEVELS=[
   {name:'Король Нокаут',hairStyle:'wavy',skin:0xffd9b8,hoodie:0x5a2a7a,pants:0x55505e,hair:0xe3cf86,beard:0xf0e2b0,shoes:0xffd23f}
 ];
 /* внешний вид игрока (настраивается в «Кастомизации», хранится в localStorage) */
-const HOODIES={black:{n:'Чёрный',c:0x1b1c20,str:0xffffff},white:{n:'Белый',c:0xf1f1f4,str:0x8a8a96},gray:{n:'Серый',c:0x6a6c72,str:0xffffff},red:{n:'Красный',c:0xa3212c,str:0xffffff},
+const HOODIES={oxblood:{n:'Бордовая кожа',c:0x5c1418,str:0xf2efe6,excl:'rebel'},black:{n:'Чёрный',c:0x1b1c20,str:0xffffff},white:{n:'Белый',c:0xf1f1f4,str:0x8a8a96},gray:{n:'Серый',c:0x6a6c72,str:0xffffff},red:{n:'Красный',c:0xa3212c,str:0xffffff},
   navy:{n:'Тёмно-синий',c:0x1c2c56,str:0xffffff},green:{n:'Хаки',c:0x4a5a34,str:0xf0e8d0},yellow:{n:'Жёлтый',c:0xe0b020,str:0x222222},purple:{n:'Фиолетовый',c:0x55306e,str:0xffffff}};
 const GLOVE_COL={black:{n:'Чёрные',c:0x1c1c22},red:{n:'Красные',c:0xc9202c},blue:{n:'Синие',c:0x2459d6},white:{n:'Белые',c:0xf0f0f2},gold:{n:'Золотые',c:0xe0a800},green:{n:'Зелёные',c:0x1fa84a}};
 const GLOVE_ACC={orange:{n:'Оранжевая',c:0xff7a1f},white:{n:'Белая',c:0xf2f2f6},red:{n:'Красная',c:0xe0283a},cyan:{n:'Голубая',c:0x2ec4ff},black:{n:'Чёрная',c:0x15151a}};
@@ -1490,13 +1490,13 @@ const HAIRCOL={snow:{n:'Снежные',c:0xf2f4f8,excl:'storm|santa'},black:{n:
 const BEARDS={santa:{n:'Борода Санты',excl:'santa'},none:'Нет',stubble:'Щетина',mustache:'Усы',full:'Борода',goatee:'Эспаньолка'};
 const BROWS={normal:'Обычные',thick:'Густые',thin:'Тонкие',uni:'Сросшиеся'};
 const EYES={sky:{n:'Небесные',c:0x3ab4ff,excl:'storm|skeleton'},dark:{n:'Тёмные',c:0x151515},brown:{n:'Карие',c:0x5a3218},blue:{n:'Голубые',c:0x2f78d8},green:{n:'Зелёные',c:0x2f8a42},gray:{n:'Серые',c:0x6a7a88}};
-const FACEX={skull:{n:'Череп',excl:'skeleton'},drunk:{n:'Красный нос и щетина',excl:'santa'},nutella:{n:'Рот в нутелле',excl:'glutton'},buck:{n:'Торчащие зубы',excl:'nerd'},none:'Нет',scar:{n:'Шрам на брови',excl:'_old'},plaster:{n:'Пластырь на носу',excl:'_old'},both:{n:'Шрам и пластырь',excl:'_old'}};
-const TOPS={collar:'Куртка-стойка',gi:{n:'Кимоно',excl:'sensei'},suit:{n:'Костюм',excl:'boss'},police:{n:'Форма полиции',excl:'cop'},nerd:{n:'Рубашка с бабочкой',excl:'nerd'},santa:{n:'Шуба Санты',excl:'santa'},ribs:{n:'Рёбра',excl:'skeleton'},chest:'Голый торс',hoodie:'Худи',hoodieUp:'Худи с капюшоном',track:'Олимпийка',tee:'Футболка',tank:'Майка',shirt:'Рубашка',bare:'Торс с бинтами'};
+const FACEX={scuffs:{n:'Ссадины и ухмылка',excl:'rebel'},skull:{n:'Череп',excl:'skeleton'},drunk:{n:'Красный нос и щетина',excl:'santa'},nutella:{n:'Рот в нутелле',excl:'glutton'},buck:{n:'Торчащие зубы',excl:'nerd'},none:'Нет',scar:{n:'Шрам на брови',excl:'_old'},plaster:{n:'Пластырь на носу',excl:'_old'},both:{n:'Шрам и пластырь',excl:'_old'}};
+const TOPS={rebel:{n:'Кожаная куртка и рубашка в цветочек',excl:'rebel'},collar:'Куртка-стойка',gi:{n:'Кимоно',excl:'sensei'},suit:{n:'Костюм',excl:'boss'},police:{n:'Форма полиции',excl:'cop'},nerd:{n:'Рубашка с бабочкой',excl:'nerd'},santa:{n:'Шуба Санты',excl:'santa'},ribs:{n:'Рёбра',excl:'skeleton'},chest:'Голый торс',hoodie:'Худи',hoodieUp:'Худи с капюшоном',track:'Олимпийка',tee:'Футболка',tank:'Майка',shirt:'Рубашка',bare:'Торс с бинтами'};
 const PRINTS={foodmix:{n:'Много еды',excl:'glutton'},vodka:{n:'Бутылка',excl:'santa'},pizza:{n:'Пицца',excl:'glutton'},mic:{n:'Микрофон',excl:'rapper'},none:'Нет',tag:'Граффити',num:'Номер 13',skull:'Череп',bolt:'Молния',text:'Свой текст'};
 const BOTTOMS={slacks:{n:'Брюки',excl:'boss|nerd'},cargo:'Карго',joggers:'Джоггеры',shorts:'Боксёрские шорты'};
-const BOTCOL={prison:{n:'Оранжевые арестантские',c:0xe8661a,excl:'cop'},m67:{n:'Монограмма «67»',c:0x1a1a20,pat:'m67',excl:'rapper'},hearts:{n:'Розовые с сердечками',c:0xff8fc0,band:0xff5fa8,stripe:0xff5fa8,nosocks:true,pat:'hearts',excl:'boss'},santaR:{n:'Красные «Санта»',c:0xb81c28,excl:'santa'},champW:{n:'Белые чемпионские',c:0xf4f4f4,band:0x111111,stripe:0x111111},ironB:{n:'Чёрные «Железные»',c:0x121214,band:0x121214,stripe:0x2a2a2e,nosocks:true},black:{n:'Чёрные',c:0x16161a},gray:{n:'Серые',c:0x55575e},navy:{n:'Синие',c:0x1e2a4a},olive:{n:'Хаки',c:0x4a5232},red:{n:'Красные',c:0x8e1d26},white:{n:'Белые',c:0xe8e8ea}};
+const BOTCOL={trackRW:{n:'Чёрные с красно-белыми лампасами',c:0x141416,band:0x141416,stripe:0xc8202c,stripe2:0xf2f2f2,excl:'rebel'},prison:{n:'Оранжевые арестантские',c:0xe8661a,excl:'cop'},m67:{n:'Монограмма «67»',c:0x1a1a20,pat:'m67',excl:'rapper'},hearts:{n:'Розовые с сердечками',c:0xff8fc0,band:0xff5fa8,stripe:0xff5fa8,nosocks:true,pat:'hearts',excl:'boss'},santaR:{n:'Красные «Санта»',c:0xb81c28,excl:'santa'},champW:{n:'Белые чемпионские',c:0xf4f4f4,band:0x111111,stripe:0x111111},ironB:{n:'Чёрные «Железные»',c:0x121214,band:0x121214,stripe:0x2a2a2e,nosocks:true},black:{n:'Чёрные',c:0x16161a},gray:{n:'Серые',c:0x55575e},navy:{n:'Синие',c:0x1e2a4a},olive:{n:'Хаки',c:0x4a5232},red:{n:'Красные',c:0x8e1d26},white:{n:'Белые',c:0xe8e8ea}};
 const SHOES={books:{n:'Книги',excl:'nerd',item:'s_books'},beer:{n:'Пивные бутылки',excl:'santa',item:'s_beer'},pig:{n:'Поросята',item:'s_pig'},car:{n:'Машинки',item:'s_car'},flip:{n:'Ласты',item:'s_flip'},barefoot:{n:'Босиком',excl:'sensei'},oxford:{n:'Туфли',excl:'boss|nerd',item:'s_oxford'},slippers:{n:'Тапочки',excl:'boss',item:'s_slip'},sneakers:{n:'Кроссовки',item:'s_sneak'},hightops:{n:'Кеды',item:'s_high'},boxing:'Боксёрки'};
-const SHOECOL={pinkF:{n:'Розовые пушистые',c:0xff9cc8,excl:'boss'},white:{n:'Белые',c:0xffffff},black:{n:'Чёрные',c:0x222228},red:{n:'Красные',c:0xc22432},blue:{n:'Синие',c:0x2a5ad6},yellow:{n:'Жёлтые',c:0xf0c020}};
+const SHOECOL={retro:{n:'Поношенные ретро',c:0xd9cdb2,excl:'rebel'},pinkF:{n:'Розовые пушистые',c:0xff9cc8,excl:'boss'},white:{n:'Белые',c:0xffffff},black:{n:'Чёрные',c:0x222228},red:{n:'Красные',c:0xc22432},blue:{n:'Синие',c:0x2a5ad6},yellow:{n:'Жёлтые',c:0xf0c020}};
 const LACECOL={auto:{n:'Авто',c:-1},white:{n:'Белые',c:0xf4f4f4},black:{n:'Чёрные',c:0x1a1a1e},red:{n:'Красные',c:0xe0283a},yellow:{n:'Жёлтые',c:0xffd23a}};
 const HEADACC={antlers:{n:'Оленьи рожки',excl:'skeleton'},police:{n:'Фуражка',excl:'cop'},santa:{n:'Шапка Санты',excl:'santa',item:'a_santa'},catears:{n:'Кошачьи ушки',item:'a_cat'},blackhat:{n:'Чёрная шляпа',item:'a_hat'},none:'Нет',band:{n:'Повязка',excl:'_old'},cap:{n:'Кепка назад',excl:'_old'},beanie:{n:'Шапка',excl:'_old'}};
 const ACCCOL={red:{n:'Красный',c:0xc8202c},black:{n:'Чёрный',c:0x1c1c20},white:{n:'Белый',c:0xeeeeee},blue:{n:'Синий',c:0x2459d6},yellow:{n:'Жёлтый',c:0xe8b820},green:{n:'Зелёный',c:0x2f8a42}};
@@ -1513,12 +1513,12 @@ for(const [k,c,n1,n2] of BASE_COL)if(!LACECOL[k])LACECOL[k]={n:n2,c};
 const ONOFF={no:'Нет',yes:'Да'};
 const EYESHAPE={round:'Круглые',almond:'Миндалевидные'};
 const CHAINS={no:'Нет',yes:{n:'Цепь',excl:'_old'},s67:{n:'Цепь «67»',excl:'rapper',item:'a_67'}};
-const GLASSES={no:'Нет',yes:{n:'Чёрные очки',excl:'boss',item:'a_black'},nerd:{n:'Нерд-очки',excl:'nerd',item:'a_nerd'},future:{n:'Футуристичные очки',item:'a_future'}};
+const GLASSES={aviator:{n:'Авиаторы',excl:'rebel'},no:'Нет',yes:{n:'Чёрные очки',excl:'boss',item:'a_black'},nerd:{n:'Нерд-очки',excl:'nerd',item:'a_nerd'},future:{n:'Футуристичные очки',item:'a_future'}};
 const NOSES={no:'Нет',clown:{n:'Красный нос клоуна',item:'a_clown'}};const MGS={no:'Нет',yes:{n:'Капа',excl:'_old'}};
 const BUILDS={normal:'Обычное',fat:{n:'Толстяк',excl:'glutton'}};
 const WRAPS={none:'Нет',white:'Белые',red:'Красные',black:'Чёрные'};
-const GPAT_BASE={fire:0x1a0d08,xmas:0xc8202c,skulls:0x1c1c22,basket:0xe0701e,pig:0xf6a3bb,hearts:0xff8cc0};   // у вещей-узоров свой цвет основы
-const GPAT={n67:{n:'Цифры 6 и 7',excl:'rapper',item:'g_67'},burger:{n:'Бургеры',excl:'glutton',item:'g_burger'},xmas:{n:'Новогодние',item:'g_xmas'},skulls:{n:'Черепа',item:'g_skull'},basket:{n:'Баскетбол',item:'g_ball'},pig:{n:'Поросята',item:'g_pig'},hearts:{n:'Сердечки',item:'g_heart'},donut:{n:'Пончики',excl:'cop',item:'g_donut'},plain:'Однотонные',flames:{n:'Пламя',item:'g_flame'},fire:{n:'Огненные',item:'g_fire'},checker:{n:'Клетка',item:'g_check'},stripes:{n:'Полосы',item:'g_stripe'},stars:{n:'Звёзды',item:'g_star'},graffiti:{n:'Граффити',item:'g_graf'}};
+const GPAT_BASE={tape:0xf1ede2,fire:0x1a0d08,xmas:0xc8202c,skulls:0x1c1c22,basket:0xe0701e,pig:0xf6a3bb,hearts:0xff8cc0};   // у вещей-узоров свой цвет основы
+const GPAT={tape:{n:'Бинты вместо перчаток',excl:'rebel'},n67:{n:'Цифры 6 и 7',excl:'rapper',item:'g_67'},burger:{n:'Бургеры',excl:'glutton',item:'g_burger'},xmas:{n:'Новогодние',item:'g_xmas'},skulls:{n:'Черепа',item:'g_skull'},basket:{n:'Баскетбол',item:'g_ball'},pig:{n:'Поросята',item:'g_pig'},hearts:{n:'Сердечки',item:'g_heart'},donut:{n:'Пончики',excl:'cop',item:'g_donut'},plain:'Однотонные',flames:{n:'Пламя',item:'g_flame'},fire:{n:'Огненные',item:'g_fire'},checker:{n:'Клетка',item:'g_check'},stripes:{n:'Полосы',item:'g_stripe'},stars:{n:'Звёзды',item:'g_star'},graffiti:{n:'Граффити',item:'g_graf'}};
 const GCUFF={same:{n:'Как перчатки',c:-1},black:{n:'Чёрная',c:0x1c1c22},white:{n:'Белая',c:0xf0f0f2},red:{n:'Красная',c:0xc9202c},gold:{n:'Золотая',c:0xe0a800},blue:{n:'Синяя',c:0x2459d6}};
 const GLACE={none:{n:'Без шнуровки',c:-1},white:{n:'Белая',c:0xf4f4f4},black:{n:'Чёрная',c:0x1a1a1e},red:{n:'Красная',c:0xe0283a},yellow:{n:'Жёлтая',c:0xffd23a}};
 const LOOK_DEF={hoodie:'black',glove:'black',acc:'orange',hair:'buzz',skin:'light',hairCol:'black',beard:'none',brows:'normal',eyes:'dark',face:'none',
@@ -1580,8 +1580,9 @@ const ROAD=(()=>{   /* ДОРОГА ФИСТОВ. Старт — бэги поч
   R.push({tr:300,type:'mode',id:'fade'});   /* 300 фистов — открывается режим «Стрелка»; специальные приёмы теперь выпадают из бэгов */   /* специальные приёмы каждые 300 фистов по сложности; 3000 — КИНГБЭГ, поэтому последний приём на 3300. 1500 занят приёмом — БИГБЭГ этой пятисотни стоит на 1550 */
   return R;})();
 ROAD.sort((a,b)=>a.tr-b.tr);
-const SKIN_PRICE={nerd:40,glutton:40,santa:80,cop:80,rapper:80,boss:120,skeleton:120};   // от простого образа к самому эффектному   /* скины — в магазине внешнего вида за алмазы */
+const SKIN_PRICE={rebel:1000,nerd:40,glutton:40,santa:80,cop:80,rapper:80,boss:120,skeleton:120};   // от простого образа к самому эффектному   /* скины — в магазине внешнего вида за алмазы */
 const SKINS_DEF={
+  rebel:{n:'Бунтарь',d:'Бордовая кожаная куртка с белой прострочкой, рубашка в цветочек, авиаторы, бинты вместо перчаток и штаны с лампасами',look:{skin:'light',hair:'buzz',hairCol:'brown',beard:'stubble',brows:'normal',eyes:'blue',face:'scuffs',top:'rebel',hoodie:'oxblood',print:'none',printText:'',bottom:'joggers',botCol:'trackRW',shoe:'sneakers',shoeCol:'retro',laces:'auto',glasses:'aviator',glove:'white',acc:'white',gpat:'tape',gcuff:'same',glace:'none',wraps:'white',head:'none',accCol:'red',mg:'no',chain:'no',nose:'no',build:'normal'}},
   glutton:{n:'Обжора',d:'Толстяк с причёской из макарон с пепперони, рот в нутелле, перчатки-бургеры',look:{mg:'no',wraps:'none',gcuff:'same',glace:'none',laces:'auto',accCol:'black',chain:'no',glasses:'no',head:'none',print:'none',face:'none',beard:'none',brows:'normal',build:'normal',skin:'light',hair:'pasta',hairCol:'blond',eyes:'brown',top:'tee',hoodie:'yellow',print:'foodmix',face:'nutella',bottom:'joggers',botCol:'red',shoe:'sneakers',shoeCol:'red',glove:'gold',acc:'red',gpat:'burger',gcuff:'red',build:'fat',beard:'stubble',head:'none',accCol:'red'}},
   rapper:{n:'MC Бит',d:'Рэпер: дреды, цепь «67», перчатки 6 и 7 и штаны с монограммой «67»',look:{mg:'no',wraps:'none',gcuff:'same',glace:'none',laces:'auto',accCol:'black',chain:'no',glasses:'no',head:'none',print:'none',face:'none',beard:'none',brows:'normal',build:'normal',skin:'dark',hair:'dreads',hairCol:'black',eyes:'brown',beard:'goatee',top:'hoodie',hoodie:'black',print:'mic',bottom:'joggers',botCol:'m67',shoe:'hightops',shoeCol:'white',chain:'yes',glasses:'yes',glove:'gold',acc:'black',gpat:'n67',gcuff:'black',chain:'s67'}},
   boss:{n:'Босс',d:'Пиджак, галстук и очки — а снизу розовые шорты с сердечками и тапочки',look:{mg:'no',wraps:'none',gcuff:'same',glace:'none',laces:'auto',accCol:'black',chain:'no',glasses:'no',head:'none',print:'none',face:'none',beard:'none',brows:'normal',build:'normal',skin:'light',hair:'wavy',hairCol:'black',eyes:'dark',top:'suit',hoodie:'black',bottom:'shorts',botCol:'hearts',shoe:'slippers',shoeCol:'pinkF',glasses:'yes',glove:'black',acc:'white',gpat:'plain',gcuff:'black'}},
@@ -1745,14 +1746,21 @@ function playerCfg(L,all){L=cleanLook(L||look,all);const h=HOODIES[L.hoodie],bc=
     gloveC:GLOVE_COL[L.glove].c,gloveA:GLOVE_ACC[L.acc].c,
     beardStyle:L.beard,browStyle:L.brows,eyeC:EYES[L.eyes].c,faceX:L.face,top:L.top,print:L.print,printText:L.printText,bottom:L.bottom,shoeStyle:L.shoe,
     laceC:LACECOL[L.laces].c,headAcc:L.head,accC:ACCCOL[L.accCol].c,mouthguard:L.mg==='yes',chain:L.chain!=='no',chain67:L.chain==='s67',pantsPat:bc.pat||null,glasses:L.glasses!=='no',glStyle:L.glasses,clownNose:L.nose==='clown',fat:L.build==='fat',eyeShape:L.eyeShape,ragged:L.face==='drunk',xmas:L.head==='antlers',
-    wraps:L.wraps==='none'?-1:{white:0xf2efe6,red:0xc8202c,black:0x1c1c20}[L.wraps],gPat:L.gpat,gCuff:GCUFF[L.gcuff].c,gLace:GLACE[L.glace].c,beltC:DETCOL[L.botDet]&&DETCOL[L.botDet].c>=0?DETCOL[L.botDet].c:bc.band,stripeC:DETCOL[L.botDet]&&DETCOL[L.botDet].c>=0?DETCOL[L.botDet].c:bc.stripe,noSocks:!!bc.nosocks,
+    wraps:L.wraps==='none'?-1:{white:0xf2efe6,red:0xc8202c,black:0x1c1c20}[L.wraps],gPat:L.gpat,gCuff:GCUFF[L.gcuff].c,gLace:GLACE[L.glace].c,beltC:DETCOL[L.botDet]&&DETCOL[L.botDet].c>=0?DETCOL[L.botDet].c:bc.band,stripe2C:bc.stripe2,smirk:L.face==='scuffs',stripeC:DETCOL[L.botDet]&&DETCOL[L.botDet].c>=0?DETCOL[L.botDet].c:bc.stripe,noSocks:!!bc.nosocks,
     detC:DETCOL[L.topDet]?DETCOL[L.topDet].c:-1,botDetC:DETCOL[L.botDet]?DETCOL[L.botDet].c:-1};}
 const lookKey=()=>JSON.stringify(look);
 /* текстуры узоров перчаток и принтов (кэш; материалы лежат в matCache, чтобы не удалялись вместе с бойцом) */
+function floralTex(){if(matCache.__floral)return matCache.__floral;   /* светлая рубашка с мелким ярким цветочным принтом */
+  const t=canvasTex(128,128,(g,w,h)=>{g.fillStyle='#efe6cf';g.fillRect(0,0,w,h);let sd=3;const r=()=>{sd=(sd*9301+49297)%233280;return sd/233280;};
+    for(let i=0;i<46;i++){const x=r()*w,y=r()*h,c=['#e0283a','#ff8a1f','#2f78d8','#f04aa0','#ffd23a','#2fa84a'][i%6],rr=3+r()*3;g.fillStyle=c;
+      for(let k=0;k<5;k++){const a=k*1.2566;g.beginPath();g.arc(x+Math.cos(a)*rr*.7,y+Math.sin(a)*rr*.7,rr*.55,0,6.3);g.fill();}g.fillStyle='#fff3b0';g.beginPath();g.arc(x,y,rr*.35,0,6.3);g.fill();}},2,2);
+  return matCache.__floral=t;}
 function glovePatMat(base,acc,pat){
   const key='gp|'+base+'|'+acc+'|'+pat;if(matCache[key])return matCache[key];
   const t=canvasTex(128,64,(g,w,h)=>{const B='#'+base.toString(16).padStart(6,'0'),A='#'+acc.toString(16).padStart(6,'0');g.fillStyle=B;g.fillRect(0,0,w,h);g.fillStyle=A;g.strokeStyle=A;
-    if(pat==='burger'){const band=(y0,y1,c)=>{g.fillStyle=c;g.fillRect(0,y0*h,w,(y1-y0)*h+1);};   /* бургер слоями: булка с кунжутом, салат, сыр, котлета, низ булки */
+    if(pat==='tape'){g.fillStyle='#f1ede2';g.fillRect(0,0,w,h);g.lineWidth=2;for(let x=-h;x<w+h;x+=11){g.strokeStyle='rgba(150,140,120,.55)';g.beginPath();g.moveTo(x,0);g.lineTo(x+h*.8,h);g.stroke();g.strokeStyle='rgba(255,255,255,.7)';g.beginPath();g.moveTo(x+3,0);g.lineTo(x+3+h*.8,h);g.stroke();}   /* бинт: витки внахлёст */
+      for(let x=-h;x<w+h;x+=23){g.strokeStyle='rgba(120,110,95,.35)';g.beginPath();g.moveTo(x+h*.8,0);g.lineTo(x,h);g.stroke();}g.fillStyle='rgba(190,60,50,.25)';g.fillRect(w*.42,h*.38,10,5);}
+    else if(pat==='burger'){const band=(y0,y1,c)=>{g.fillStyle=c;g.fillRect(0,y0*h,w,(y1-y0)*h+1);};   /* бургер слоями: булка с кунжутом, салат, сыр, котлета, низ булки */
       band(0,.42,'#d98a35');band(0,.08,'#f0b060');band(.55,.72,'#5a2e16');band(.72,1,'#c47a2e');
       g.fillStyle='#ffc928';g.beginPath();g.moveTo(0,.48*h);for(let x=0;x<=w;x+=8)g.lineTo(x,(.52+(x/8%2?.05:0))*h);g.lineTo(w,.56*h);g.lineTo(0,.56*h);g.fill();
       g.fillStyle='#4caf3a';g.beginPath();g.moveTo(0,.42*h);for(let x=0;x<=w;x+=6)g.lineTo(x,(.47+Math.sin(x*.4)*.03)*h);g.lineTo(w,.4*h);g.fill();
@@ -2005,6 +2013,8 @@ class Fighter{
       else{const th=toon(new THREE.CylinderGeometry(.26,.225,.58,14),pantsM);th.position.y=-.28;lg.add(th);                  // бедро
         if(BOT==='cargo'){const pk=toon(new THREE.BoxGeometry(.07,.26,.24),mat(c.botDetC>=0?c.botDetC:new THREE.Color(c.pants).multiplyScalar(.78).getHex()));pk.position.set(s*.245,-.3,-.02);lg.add(pk);   // карго-карман
           const fl=toon(new THREE.BoxGeometry(.08,.05,.25),mat(c.botDetC>=0?new THREE.Color(c.botDetC).multiplyScalar(.8).getHex():new THREE.Color(c.pants).multiplyScalar(.65).getHex()));fl.position.set(s*.25,-.17,-.02);lg.add(fl);}
+        else if(!SLK&&c.stripe2C!==undefined){const a=toon(new THREE.BoxGeometry(.045,.56,.07),mat(c.stripeC));a.position.set(s*.255,-.28,0);lg.add(a);   /* лампасы: красный и белый */
+          const b2=toon(new THREE.BoxGeometry(.02,.56,.075),mat(c.stripe2C));b2.position.set(s*.262,-.28,0);lg.add(b2);}
         else if(!SLK){const st=toon(new THREE.BoxGeometry(.03,.56,.05),mat(c.pantsPat==='m67'?0xd4aa50:c.pantsPat==='prison'?0x16161a:new THREE.Color(c.pants).lerp(new THREE.Color(0xffffff),.5).getHex()));st.position.set(s*.25,-.28,0);lg.add(st);}}   // джоггеры: кант
       if(c.ragged&&!shorts){const dk=mat(0x2a1a14);   /* рваные штаны: дыры с кожей, бахрома снизу */
         const hole=(par,x,y,z,r)=>{const sk=toon(sph(r,10,8),skinM);sk.scale.set(1,.8,.3);sk.position.set(x,y,z);par.add(sk);const rg=toon(new THREE.TorusGeometry(r,.016,5,12),dk);rg.position.set(x,y,z-.012);rg.scale.set(1,.8,1);par.add(rg);};
@@ -2138,6 +2148,17 @@ class Fighter{
       add(toon(new THREE.BoxGeometry(.08,.48,.03),mat(0xc41e2a)),0,1.86,-.425,body).rotation.x=.1;add(toon(new THREE.BoxGeometry(.1,.08,.04),mat(0xa0161f)),0,2.12,-.38,body);
       diag(.13,.62,-.13,1.95,-.43,.42,lp);diag(.13,.62,.13,1.95,-.43,-.42,lp);
       for(const y of[1.58,1.42])add(toon(new THREE.CylinderGeometry(.025,.025,.02,10),mat(0x0a0a0c)),0,y,-.415,body).rotation.x=Math.PI/2;}
+    if(TOP==='rebel'){const dk=mat(new THREE.Color(c.hoodie).multiplyScalar(.78).getHex()),st=mat(0xf2efe6);   /* кожаная куртка: широкие лацканы, белая прострочка, карманы; под ней расстёгнутая рубашка в цветочек */
+      const fl=new THREE.MeshToonMaterial({map:floralTex(),gradientMap:grad});
+      const sh=toon(new THREE.BoxGeometry(.42,.42,.03),fl);sh.rotation.z=Math.PI/4;add(sh,0,1.98,-.405,body);
+      const nk=toon(new THREE.BoxGeometry(.15,.15,.03),skinM);nk.rotation.z=Math.PI/4;add(nk,0,2.2,-.395,body);   // рубашка расстёгнута — видна шея и грудь
+      for(const sx of[-1,1]){const cp=toon(new THREE.BoxGeometry(.17,.11,.03),fl);cp.position.set(sx*.13,2.26,-.33);cp.rotation.set(.3,0,sx*.6);body.add(cp);}   // воротник рубашки поверх куртки
+      diag(.16,.72,-.16,1.93,-.445,.42,dk);diag(.16,.72,.16,1.93,-.445,-.42,dk);
+      diag(.012,.72,-.235,1.93,-.47,.42,st);diag(.012,.72,.235,1.93,-.47,-.42,st);   // прострочка по краю лацканов
+      for(const sx of[-1,1])for(const [y,w2,h2] of[[1.92,.2,.16],[1.47,.22,.18]]){add(toon(new THREE.BoxGeometry(w2,h2,.03),dk),sx*.3,y,-.43,body).rotation.x=.1;   // карманы с белой строчкой
+        for(const [dx,dy,ww,hh] of[[0,h2/2,w2,.012],[0,-h2/2,w2,.012],[-w2/2,0,.012,h2],[w2/2,0,.012,h2]])add(toon(new THREE.BoxGeometry(ww,hh,.01),st),sx*.3+dx,y+dy,-.448,body).rotation.x=.1;}
+      for(const sx of[-1,1])add(toon(new THREE.BoxGeometry(.012,.95,.012),st),sx*.5,1.75,-.25,body);   // боковые швы
+      const hem=toon(new THREE.TorusGeometry(.6,.012,6,36),st);hem.rotation.x=Math.PI/2;hem.scale.set(1,.78,1);add(hem,0,1.27,0,body);}
     if(TOP==='police'){const dk=mat(new THREE.Color(c.hoodie).multiplyScalar(.75).getHex()),gold=mat(0xf0c040);   /* форма: воротник, карманы, погоны, значок, ремень */
       for(const sx of[-1,1]){const cp=toon(new THREE.BoxGeometry(.14,.1,.03),dk);cp.position.set(sx*.09,2.24,-.3);cp.rotation.z=sx*.5;body.add(cp);
         add(toon(new THREE.BoxGeometry(.2,.17,.03),dk),sx*.21,1.95,-.4,body).rotation.x=.12;add(toon(new THREE.BoxGeometry(.21,.05,.04),dk),sx*.21,2.03,-.405,body);
@@ -2419,11 +2440,18 @@ dd(d.clone().multiplyScalar(.575).add(V(0,.02,0)),.35+srand()*.45,.042+srand()*.
     {const hc=c.hair===undefined?0x15110d:new THREE.Color(c.hair).multiplyScalar(.7).getHex();
      if(c.browStyle==='uni')add(toon(new THREE.BoxGeometry(.16,.045,.05),mat(hc)),0,.29,-.54,head);                        // сросшиеся брови
      if(c.faceX==='scar'||c.faceX==='both'){const sc=toon(new THREE.BoxGeometry(.035,.22,.02),mat(new THREE.Color(c.skin).lerp(new THREE.Color(0xffffff),.35).getHex()));sc.position.set(-.24,.26,-.545);sc.rotation.z=.35;head.add(sc);}   // шрам через бровь
+     if(c.faceX==='scuffs'){const sc=mat(0xa8423a),sd=mat(0x7a2a26);   /* ссадины: на скуле, над бровью и на переносице */
+       for(const [x,y,w,h,r,m] of[[.3,-.06,.11,.035,.5,sc],[.33,-.1,.07,.025,.3,sd],[-.22,.4,.1,.03,-.2,sc],[.04,.12,.05,.03,.8,sd]]){const b=toon(new THREE.BoxGeometry(w,h,.02),m);b.position.set(x,y,-.545-(Math.abs(x)<.1?.04:0));b.rotation.z=r;head.add(b);}}
      if(c.faceX==='plaster'||c.faceX==='both'){const pl=mat(0xe8d2a8);for(const r of[.6,-.6]){const b=toon(new THREE.BoxGeometry(.2,.06,.02),pl);b.position.set(0,0,-.65);b.rotation.z=r;head.add(b);}}   // пластырь крестом на носу
      if(c.glasses&&c.glStyle==='nerd'){const gm=mat(0x151515),ln=new THREE.MeshBasicMaterial({color:0xcfe8ff,transparent:true,opacity:.35});   /* круглые очки ботана с толстой оправой */
        for(const s of[-1,1]){const fr=toon(new THREE.TorusGeometry(.14,.025,8,24),gm);fr.position.set(s*.21,.07,-.6);head.add(fr);const le=new THREE.Mesh(new THREE.CircleGeometry(.13,20),ln);le.position.set(s*.21,.07,-.605);le.rotation.y=Math.PI;head.add(le);
          const arm=toon(new THREE.BoxGeometry(.02,.03,.5),gm);arm.position.set(s*.5,.1,-.38);head.add(arm);}
        add(toon(new THREE.BoxGeometry(.12,.03,.03),gm),0,.1,-.61,head);}
+     else if(c.glasses&&c.glStyle==='aviator'){const gm=toon(new THREE.BoxGeometry(1,1,1),mat(0xc9a24a)).material,ln=new THREE.MeshBasicMaterial({color:0xff6a2a,transparent:true,opacity:.55,side:THREE.DoubleSide});   /* авиаторы: тонкая золотая оправа, капли красно-оранжевых полупрозрачных линз */
+       for(const sx of[-1,1]){const lg=new THREE.CircleGeometry(.15,24);lg.scale(1,.8,1);const le=new THREE.Mesh(lg,ln);le.position.set(sx*.21,.05,-.605);le.rotation.set(0,Math.PI,sx*.18);head.add(le);
+         const fr=toon(new THREE.TorusGeometry(.15,.012,6,28),gm);fr.scale.set(1,.8,1);fr.position.set(sx*.21,.05,-.6);fr.rotation.z=sx*.18;head.add(fr);
+         const arm=toon(new THREE.BoxGeometry(.015,.02,.5),gm);arm.position.set(sx*.5,.1,-.38);head.add(arm);}
+       add(toon(new THREE.BoxGeometry(.13,.015,.015),gm),0,.15,-.61,head);add(toon(new THREE.BoxGeometry(.09,.015,.015),gm),0,.1,-.61,head);}
      else if(c.glasses&&c.glStyle==='future'){   /* футуристичные очки: цельный изогнутый визор с неоновой подсветкой */
        const vz=new THREE.Mesh(new THREE.CylinderGeometry(.63,.63,.17,40,1,true,Math.PI-1.05,2.1),new THREE.MeshBasicMaterial({color:0x29e6ff,transparent:true,opacity:.78,side:THREE.DoubleSide}));vz.position.set(0,.08,.02);head.add(vz);
        const tb=new THREE.Mesh(new THREE.CylinderGeometry(.645,.645,.035,40,1,true,Math.PI-1.1,2.2),new THREE.MeshToonMaterial({color:0xd8dde6,gradientMap:grad,side:THREE.DoubleSide}));tb.position.set(0,.17,.02);head.add(tb);
@@ -2490,7 +2518,7 @@ dd(d.clone().multiplyScalar(.575).add(V(0,.02,0)),.35+srand()*.45,.042+srand()*.
     woundAt('browL',-.22,.38,.4,.26,7);woundAt('browR',.22,.38,-.4,.26,11);woundAt('forehead',0,.5,.15,.3,5);
     woundAt('cheekL',-.33,-.08,-.8,.3,13);woundAt('cheekR',.33,-.08,.8,.3,17);
     // ARMS: строгая иерархия ShoulderPivot -> ElbowPivot -> WristPivot (каждый сегмент крепится к концу предыдущего)
-    const sleeve=this.isP||TOP==='tank'||bare?skinM:hoodM,foreM=this.isP||TOP==='tee'||TOP==='nerd'||TOP==='shirt'||TOP==='tank'||bare?skinM:hoodM,longSl=!this.isP&&(hoodie||TOP==='track'||TOP==='collar'||TOP==='santa'||TOP==='gi'||TOP==='suit'||TOP==='police');   // рукава по типу верха
+    const sleeve=this.isP||TOP==='tank'||bare?skinM:hoodM,foreM=this.isP||TOP==='tee'||TOP==='nerd'||TOP==='shirt'||TOP==='tank'||bare?skinM:hoodM,longSl=!this.isP&&(hoodie||TOP==='rebel'||TOP==='track'||TOP==='collar'||TOP==='santa'||TOP==='gi'||TOP==='suit'||TOP==='police');   // рукава по типу верха
     this.shoulder=this.isP?PSH:SH;
     this.shP=[];this.elP=[];this.wrP=[];this.gloves=[];
     const L1=this.L1,L2=this.L2,FIST=.22;
@@ -2513,7 +2541,7 @@ dd(d.clone().multiplyScalar(.575).add(V(0,.02,0)),.35+srand()*.45,.042+srand()*.
       const g=new THREE.Group();                                                                                // перчатка: пивот строго в запястье
       const gcol=GPAT_BASE[c.gPat]!==undefined?GPAT_BASE[c.gPat]:c.gloveC!==undefined?c.gloveC:0x1c1c22,GM=mat(gcol),GL=mat(new THREE.Color(gcol).lerp(new THREE.Color(0xffffff),.16).getHex()),AC=mat(c.gloveA!==undefined?c.gloveA:(this.isP?0xff7a1f:0xe8e8ee)),sg2=i?1:-1;
       const pat=c.gPat&&c.gPat!=='plain'&&c.gPat!=='n67'?c.gPat:null;
-      const body=toon(sph(.26,32,24),pat==='skulls'?mat(0xebe4d0):pat?glovePatMat(gcol,c.gloveA!==undefined?c.gloveA:0xffffff,pat):GM);body.scale.set(1,.94,1.18);body.position.z=.0;g.add(body);   // тело перчатки (с узором)
+      const body=toon(sph(.26,32,24),pat==='skulls'?mat(0xebe4d0):pat?glovePatMat(gcol,c.gloveA!==undefined?c.gloveA:0xffffff,pat):GM);body.scale.set(1,.94,1.18);if(pat==='tape')body.scale.set(.78,.74,.92);body.position.z=.0;g.add(body);   // тело перчатки (с узором); бинты — меньший кулак
       if(!pat){const crown=toon(sph(.2,28,20),GL);crown.scale.set(.92,.5,1.05);crown.position.set(0,.15,.03);g.add(crown);}  // мягкий блик-накладка сверху
       if(c.gPat==='n67'){const d=i?'7':'6',t=canvasTex(128,128,(gg,w,h)=>{gg.font='900 120px Impact,"Arial Black",sans-serif';gg.textAlign='center';gg.textBaseline='middle';gg.lineWidth=14;gg.strokeStyle='#fff';gg.strokeText(d,w/2,h/2+6);gg.fillStyle='#111';gg.fillText(d,w/2,h/2+6);},1,1);   /* цифры: левая 6, правая 7 */
         const nm=new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2});
@@ -3279,7 +3307,7 @@ dd(d.clone().multiplyScalar(.575).add(V(0,.02,0)),.35+srand()*.45,.042+srand()*.
     for(let i=0;i<2;i++){const s=i?1:-1;
       this.brows[i].rotation.z=s*ex.a;this.brows[i].position.y=.3+ex.by-ex.lid*.04;
       this.lids[i].scale.y=Math.max(.02,ex.lid);this.lids[i].rotation.z=s*ex.a*.55;
-      this.mouthHalves[i].rotation.z=-s*ex.frown*.7;this.mouthHalves[i].position.y=-ex.frown*.015;
+      this.mouthHalves[i].rotation.z=-s*ex.frown*.7+(this.cfg.smirk&&s>0?.42:0);this.mouthHalves[i].position.y=-ex.frown*.015+(this.cfg.smirk&&s>0?.018:0);   // ухмылка: правый уголок вверх
     }
     this.openM.scale.set(.08+ex.open*.05,.01+ex.open*.1,.04);this.openM.visible=ex.open>.06;
     this.teethM.visible=this.cfg.mouthguard?ex.open>.05:ex.teeth>.5&&ex.open<.6;
@@ -3974,7 +4002,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-18p';   // меняется с каждым обновлением игры
+const BUILD='2026-12-18q';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }

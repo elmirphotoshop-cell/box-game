@@ -76,7 +76,7 @@ export function leagueOf(tr: number): number { let i = 0; for (let k = 0; k < LE
 export const TR_WIN = [15, 13, 11, 9, 7, 5], TR_LOSS = [5, 7, 8, 9, 9, 9];
 export const NEWBIE_PROTECT = 300;       // ниже 300 фистов поражение фисты не отнимает
 export const LEAGUE_PROMO_GEMS = 10;     // за каждую новую лигу
-export const SKIN_IDS = ["nerd", "glutton", "santa", "cop", "rapper", "boss", "skeleton"];
+export const SKIN_IDS = ["rebel", "nerd", "glutton", "santa", "cop", "rapper", "boss", "skeleton"];
 
 export interface RewardIn { trophies: number; best: number; streak: number; leagueSeen: number; }
 export interface RewardOut { dt: number; coins: number; gems: number; streak: number; streakBonus: number; trophies: number; best: number; leagueSeen: number; league: string; promo: boolean; }
