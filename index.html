@@ -308,7 +308,7 @@ body:not(.inmenu) .gear,body.incust .gear,body.inctl .gear{display:none}
 @keyframes studioBeam{0%{opacity:0;transform:translateX(-70%) skewX(-18deg)}25%{opacity:1}75%{opacity:1}100%{opacity:0;transform:translateX(70%) skewX(-18deg)}}   /* кинематографичный луч света через экран */
 #splash.out{opacity:0;transition:opacity .35s ease;pointer-events:none}
 @keyframes splashIn{0%{opacity:0;transform:scale(.96)}30%{opacity:1;transform:scale(1)}70%{opacity:1;transform:scale(1.01)}100%{opacity:0;transform:scale(1.02)}}
-#menu #ver{position:relative;margin:6px 0 clamp(10px,3vh,16px);font:500 11px/1 'Roboto Condensed',sans-serif;letter-spacing:.6px;color:rgba(220,220,215,.5)}
+#menu #ver{position:relative;margin:0 0 clamp(4px,2vh,10px);padding:6px 0;font:500 11px/1 'Roboto Condensed',sans-serif;letter-spacing:.6px;color:rgba(220,220,215,.5)}
 .startb{position:relative;display:block;width:100%;font:inherit;font-weight:700;font-size:clamp(22px,7.6vh,34px);letter-spacing:3px;color:#120d04;cursor:pointer;touch-action:manipulation;
   padding:clamp(8px,2.6vh,13px) 10px;border:2px solid #2a1a05;border-radius:12px;background:linear-gradient(180deg,#ffd85a 0%,#ffb21e 55%,#f08a10 100%);
   box-shadow:0 5px 0 #6a3a05,0 0 22px rgba(255,170,40,.55),0 0 46px rgba(255,140,20,.25),inset 0 2px 0 rgba(255,255,255,.55);
@@ -3921,7 +3921,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-18e';   // меняется с каждым обновлением игры
+const BUILD='2026-12-18f';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
@@ -3940,6 +3940,13 @@ function checkUpdate(){
   }).catch(()=>{});
 }
 try{$('ver').textContent='версия '+BUILD;}catch(_){}
+/* режим разработчика: 7 быстрых тапов по строке версии в меню — открыть все специальные приёмы и баффы */
+{let n=0,t0=0;$('ver').addEventListener('pointerdown',()=>{const now=performance.now();n=now-t0<900?n+1:1;t0=now;if(n<7)return;n=0;
+  PROG.specs=Object.keys(SPECIALS);PROG.buffs=Object.keys(BUFFS);
+  for(const id of PROG.buffs){if(PROG.kit.includes(id))continue;const e=PROG.kit.indexOf(null);if(e<0)break;PROG.kit[e]=id;}
+  for(const id of PROG.specs){if(PROG.spec.includes(id))continue;const e=PROG.spec.indexOf(null);if(e<0)break;PROG.spec[e]=id;}
+  saveProg();try{refreshProfile();}catch(_){}try{sfx.coin?sfx.coin():sfx.bell();}catch(_){}vib([0,40,40,80]);
+  popText(tr('Открыты все удары и баффы'),null,'#7dffa0',26,true);});}
 checkUpdate();setInterval(checkUpdate,60000);setInterval(updTry,3000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate();});
 const NET_VER=3;                // версия сетевого протокола: если у соперников разная — честно говорим «обновите страницу»
