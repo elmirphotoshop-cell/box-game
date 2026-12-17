@@ -1357,10 +1357,11 @@ function sndPunch(){const ks=['p1','p2','p3','p4','p5','p6','p7','p8'].filter(k=
   if(!SND.bag.length){SND.bag=ks.slice();for(let i=SND.bag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[SND.bag[i],SND.bag[j]]=[SND.bag[j],SND.bag[i]];}
     if(SND.bag[SND.bag.length-1]===SND.last&&SND.bag.length>1)[SND.bag[0],SND.bag[SND.bag.length-1]]=[SND.bag[SND.bag.length-1],SND.bag[0]];}
   return SND.last=SND.bag.pop();}
+function inFightUi(){try{return appScr==='game'&&$('ov').classList.contains('hide')&&(mode==='fight'||mode==='intro'||mode==='over');}catch(_){return false;}}
 const sfx={
   groan(){tone('sawtooth',150,70,.5,.28);tone('sine',110,55,.6,.35);noise(.4,500,200,.35,'lowpass');},
-  tap(){tone('square',1100,600,.045,.1);},
-  buzz(){tone('sawtooth',150,80,.14,.22);},
+  tap(){if(inFightUi())return;tone('square',1100,600,.045,.1);},
+  buzz(){if(inFightUi())return;tone('sawtooth',150,80,.14,.22);},   // в бою — без «пиксельных» звуков управления
   whoosh(){noise(.16,500,2000,.35);},
   swing(){noise(.2,300,900,.25);},
   hit(){crowdAu.act=performance.now();const k=sndPunch();if(k&&sndPlay(k,.85,.96+Math.random()*.1))return;duckCrowd(.5,.3);tone('sine',190,45,.22,1);noise(.1,2600,400,.8,'lowpass');tone('square',420,120,.05,.2);},
@@ -3972,7 +3973,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-18n';   // меняется с каждым обновлением игры
+const BUILD='2026-12-18o';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
