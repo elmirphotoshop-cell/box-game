@@ -1673,11 +1673,17 @@ function randomBotCfg(){   // случайный образ из обычных 
   if(Math.random()<.65)L.head='none';if(Math.random()<.7)L.glasses='no';if(Math.random()<.85)L.nose='no';if(Math.random()<.8)L.chain='no';L.mg='no';if(Math.random()<.6)L.print='none';if(Math.random()<.5)L.face='none';if(L.print==='text')L.print='num';
   const c=playerCfg(L,true);c.calm=Math.random()<.25;{let n=botNick();for(let i=0;i<8&&n.length>16;i++)n=botNick();c.name=n.length>16?pick(BOT_PRE)+' '+pick(BOT_CORE):n;}return c;
 }
-function fadeBotCfg(){   /* «Стрелка»: школьники в форме — рубашка с галстуком и брюки, всё остальное максимально случайно */
-  const c=randomBotCfg(),L={};for(const k in LOOK_DEF){if(k==='printText'){L[k]='';continue;}const opts=Object.keys(LOOK_OPTS[k]).filter(o=>{const v=LOOK_OPTS[k][o];return !(v&&v.excl)&&!(v&&v.item&&!/^[gsa]_/.test(v.item));});L[k]=pick(opts);}
-  L.top='nerd';L.bottom='slacks';L.hoodie=pick(['white','white','white','gray','yellow','navy']);L.botCol=pick(['navy','navy','black','gray','olive']);L.print='none';L.mg='no';L.chain='no';L.nose='no';L.gpat='plain';L.glove=pick(Object.keys(GLOVE_COL));L.gcuff='same';L.glace='none';   /* только обычные перчатки */
-  if(Math.random()<.7)L.head='none';if(Math.random()<.55)L.glasses='no';else if(Math.random()<.35)L.glasses='nerd';if(Math.random()<.7)L.beard='none';if(Math.random()<.4)L.face='none';
-  return Object.assign(playerCfg(L,true),{name:c.name,calm:Math.random()<.3});}
+function fadeBotCfg(){   /* «Стрелка»: случайные школьники (рубашка, галстук, рюкзак) и учителя (костюм или рубашка) — только школьные цвета */
+  const c=randomBotCfg(),T=Math.random()<.25;
+  const L=Object.assign({},LOOK_DEF,{skin:pick(['light','ivory','fair','tan','olive','brown','dark']),
+    hair:T?pick(['buzz','wavy','curly','bald','long']):pick(['buzz','curly','wavy','long','dreads']),hairCol:T?pick(['black','brown','gray','gray','blond']):pick(['black','brown','brown','blond','red']),
+    beard:T?pick(['none','mustache','full','stubble','goatee']):'none',brows:pick(['normal','thick','thin']),eyes:pick(['dark','brown','blue','green','gray']),eyeShape:pick(['round','almond']),
+    face:'none',top:T?pick(['suit','shirt']):'nerd',hoodie:T?pick(['navy','gray','black']):pick(['white','white','white','gray']),print:'none',
+    bottom:'slacks',botCol:T?pick(['black','gray','navy']):pick(['navy','navy','black','gray']),shoe:T?'oxford':'sneakers',shoeCol:T?'black':pick(['black','black','white']),laces:'auto',
+    head:'none',mg:'no',chain:'no',glasses:Math.random()<(T?.55:.25)?'nerd':'no',nose:'no',wraps:'none',
+    gpat:'plain',glove:pick(['black','red','blue','white']),acc:pick(['white','black']),gcuff:'same',glace:'none',build:T&&Math.random()<.3?'fat':'normal'});
+  if(L.top==='shirt')L.hoodie=pick(['white','white','gray']);
+  return Object.assign(playerCfg(L,true),{name:T?pick(['Mr.','Ms.','Coach'])+' '+pick(BOT_CORE):c.name,calm:Math.random()<.3,teacher:T});}
 let look=cleanLook(null);
 try{look=cleanLook(JSON.parse(localStorage.getItem('bb_look')||'null'));}catch(_){}
 if(PROG.outfit==='custom')look=custSane(look);
@@ -3777,7 +3783,7 @@ function think(e,p,dt){
   if(p.state==='punch'&&p.t<.14){
     if(!e.reacted){e.reacted=true;
       if(Math.random()<e.react){
-        if(Math.random()<.65){e.holdGuard=rand(.5,.9);e.aiParry=Math.random()<.1+.06*level;const need=p.atk.target==='head'?'high':'low';e.wantBlock=Math.random()<.85?need:(need==='high'?'low':'high');}
+        if(Math.random()<.65){e.holdGuard=rand(.5,.9);e.aiParry=Math.random()<(fightMode==='fade'?.05+.45*(e.sk||0):.1+.06*level);const need=p.atk.target==='head'?'high':'low';e.wantBlock=Math.random()<.85?need:(need==='high'?'low':'high');}
         else{e.mvx=pick([-1,1]);e.mvy=-1;e.moveT=.5;}
       }
     }
@@ -3794,9 +3800,9 @@ function think(e,p,dt){
       if(opts.length){move=pick(opts)+sd;target='head';}}
     e.request({k:'punch',move,target});
     if(move==='jab'&&Math.random()<.3+.07*level)e.queue.push({move:'straight',target});
-    e.think=rand(1.0,1.7)*Math.max(.55,1-.1*level)*(fd?.6:1);   // в «Стрелке» боты атакуют чаще
+    e.think=rand(1.0,1.7)*Math.max(.55,1-.1*level)*(fd?.75-.4*(e.sk||0):1);   // в «Стрелке» боты атакуют чаще с каждым соперником
   }else if(r<e.pAtt+.2){e.holdGuard=rand(.5,1);e.wantBlock=pick(['high','low']);e.think=rand(.3,.6);}
-  else e.think=fd?rand(.15,.4):rand(.3,.7);
+  else e.think=fd?rand(.15,.4)*(1-.4*(e.sk||0)):rand(.3,.7);
 }
 
 /* ---------- fight flow ---------- */
@@ -3815,13 +3821,14 @@ function setupFighters(){
   enemy.react=Math.min(.55,.08+level*.1);enemy.pAtt=Math.min(.82,.5+level*.08);
   player.reset();enemy.reset();recReset();rrReset();
   player.buffs=new Set(net.srv?[]:PROG.kit.filter(Boolean));player.blv=net.srv?{}:Object.assign({},PROG.blv);   /* PvP на сервере — без баффов, всё честно */enemy.buffs=new Set(net.on?(net.rbuffs||[]):[]);enemy.blv=net.on?(net.rblv||{}):{};
-  if(fd){const n=FADE.n;enemy.dmgMul=Math.min(.85,.35+.04*n);enemy.windMul=Math.max(.85,1.3-.035*n);enemy.react=Math.min(.6,.05+.04*n);enemy.pAtt=Math.min(.93,.66+.025*n);}   /* «Стрелка»: сначала урона намного меньше, каждый следующий соперник злее: сильнее бьёт, быстрее замахивается, чаще блокирует и атакует */
+  if(fd){const n=FADE.n,sk=1-Math.exp(-n/10);enemy.sk=sk;enemy.dmgMul=1;enemy.windMul=1.2-.4*sk;enemy.react=.08+.6*sk;enemy.pAtt=.55+.42*sk;}   /* «Стрелка»: полный урон сразу; с КАЖДЫМ соперником растут частота атак, скорость замаха, реакция и парирования */   /* «Стрелка»: сначала урона намного меньше, каждый следующий соперник злее: сильнее бьёт, быстрее замахивается, чаще блокирует и атакует */
   if(!net.on&&!fd){   /* бот: случайные баффы — чем сильнее бот, тем их больше и тем они выше уровнем и редкостью */
     const n=Math.min(3,Math.floor(Math.random()*(1.6+level*.55))),pool=Object.keys(BUFFS),rw={rare:70,epic:25+level*3,legend:5+level*2};
     while(enemy.buffs.size<n){let q=Math.random()*(rw.rare+rw.epic+rw.legend),t='rare';for(const k in rw){if((q-=rw[k])<0){t=k;break;}}
       const c=pool.filter(id=>BUFFS[id].rar===t&&!enemy.buffs.has(id));if(!c.length)break;const id=pick(c);enemy.buffs.add(id);enemy.blv[id]=Math.min(5,1+Math.floor(level/2)+(Math.random()<.4?1:0));}}buffHud();
-  enemy.hpCap=fd?500:1000;if(fd){enemy.headHp=enemy.bodyHp=500;}   /* «Стрелка»: у ботов по 500 здоровья головы и корпуса */
-  if(fd&&FADE.hp){player.headHp=Math.min(1000,FADE.hp[0]+100);player.bodyHp=Math.min(1000,FADE.hp[1]+100);player.stamina=FADE.hp[2];}FADE.hp=null;   /* следующий соперник: здоровье переносится, +100 к голове и корпусу */
+  enemy.hpCap=1000;
+  if(fd&&FADE.hp){player.headHp=Math.min(1000,FADE.hp[0]+100);player.bodyHp=Math.min(1000,FADE.hp[1]+100);player.stamina=FADE.hp[2];}FADE.hp=null;
+  if(fd&&FADE.fx){const f=FADE.fx;player.zoneDmg=f.zd;player.zoneHits=f.zh;player.cutN=f.cn;player.cutSeed=f.cs;player.cutsDirty=true;}FADE.fx=null;   /* сечки и гематомы копятся от соперника к сопернику */   /* следующий соперник: здоровье переносится, +100 к голове и корпусу */
   timeLeft=fd?1e9:FIGHT_TIME;lastResult=null;fxKey='';refreshScreenFx();blood.n={L:0,R:0};
   $('nE').textContent=cfg.name;$('nP').textContent=nick;
 }
@@ -3909,7 +3916,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-18b';   // меняется с каждым обновлением игры
+const BUILD='2026-12-18c';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
@@ -5522,7 +5529,7 @@ function startRanked(){
 $('mmX').addEventListener('click',()=>{sfx.tap();mmStop();});
 /* ---------- РЕЖИМ «СТРЕЛКА»: соперники идут один за другим, пока не упадёшь. Фисты, монеты и опыт не даются — только рекорд (недельные награды позже) ---------- */
 const FADE={n:0,hp:null,unlock:300};
-const FADE_TIERS=[{n:10,b:{giga:5}},{n:15,b:{sigma:3}},{n:20,b:{sigma:6}},{n:35,b:{sigma:5,giga:5}},{n:50,b:{sigma:10},glove:'g_fire'}];   /* недельная гонка: награда — за самый высокий достигнутый уровень недели */
+const FADE_TIERS=[{n:5,b:{giga:5}},{n:10,b:{sigma:3}},{n:15,b:{sigma:6}},{n:20,b:{sigma:5,giga:5}},{n:25,b:{sigma:10},glove:'g_fire'}];   /* недельная гонка: награда — за самый высокий достигнутый уровень недели */
 const fadeTier=n=>{let t=0;FADE_TIERS.forEach((x,i)=>{if(n>=x.n)t=i+1;});return t;};
 function fadeWeek(){const F=PROG.fade,wk=qPeriod('legend');if(F.wk!==wk){const t=F.wk>=0?fadeTier(F.wkBest|0):0;if(t&&!F.pendT){F.pendT=t;F.pendWk=F.wk;F.pendB=F.wkBest|0;}F.wk=wk;F.wkBest=0;try{saveProg();}catch(_){}}return F;}   /* новая неделя: результат прошлой превращается в подарок */
 function fadeLeft(){const d=qDay(),end=(Math.floor((d+3)/7)+1)*7-3,ms=end*864e5-Date.now();const h=Math.max(0,Math.floor(ms/36e5));return h>=24?Math.floor(h/24)+' '+tr('дн.')+' '+(h%24)+' '+tr('ч.'):h+' '+tr('ч.');}
@@ -5558,7 +5565,7 @@ function fadeKo(){   /* соперник упал: счёт +1, рекорд с�
   FADE.n++;const F=fadeWeek(),rec=FADE.n>F.best;F.total++;F.best=Math.max(F.best,FADE.n);F.wkBest=Math.max(F.wkBest,FADE.n);saveProg();
   setTimeout(()=>{try{popText((rec?tr('НОВЫЙ РЕКОРД')+'! ':'')+tr('Побеждено')+': '+FADE.n,null,rec?'#ffd23a':'#ffffff',28,true);}catch(_){}},700);
   window.__endT=setTimeout(fadeNext,2600);}
-function fadeNext(){if(fightMode!=='fade'||!player||player.state==='ko'||rep.on)return;FADE.hp=[player.headHp,player.bodyHp,player.stamina];level=Math.min(5,Math.floor(FADE.n/2));startFight(1500);}
+function fadeNext(){if(fightMode!=='fade'||!player||player.state==='ko'||rep.on)return;FADE.hp=[player.headHp,player.bodyHp,player.stamina];FADE.fx={zd:Object.assign({},player.zoneDmg),zh:Object.assign({},player.zoneHits),cn:Object.assign({},player.cutN),cs:player.cutSeed};level=Math.min(5,Math.floor(FADE.n/2));startFight(1500);}
 function fadeEnd(){
   const F=fadeWeek(),n=FADE.n,rec=n>0&&n>=F.best;QF.ended=true;
   $('ovT').textContent=tr('СТРЕЛКА ОКОНЧЕНА');
