@@ -4046,7 +4046,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-18y';   // меняется с каждым обновлением игры
+const BUILD='2026-12-18z';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
@@ -5881,8 +5881,10 @@ function tutCrowdAnim(dt){const C=TUT.cr;if(!C||!TUT.base||!TUT.base.visible)ret
 function npcArms(f,sw){for(let i=0;i<2;i++){const s=i?1:-1,k=s*sw;const up=V(s*.12,-1,-.06+k).normalize(),fo=V(s*.05,-1,-.22+k*1.4).normalize();   /* руки свободно висят и покачиваются при ходьбе */
   _tq1.setFromUnitVectors(_Zn,up);f.shP[i].quaternion.copy(_tq1);_tq2.setFromUnitVectors(_Zn,fo);f.elP[i].quaternion.copy(_tq1.clone().invert().multiply(_tq2));}}
 /* съёмка речи: планы сменяются каждые ~3,5 с, камера следит за Бунтарём и плавно покачивается */
-const TUT_SHOTS=[[0,3.3,6,3.15],[4.2,3.6,4.5,3.2],[-3.6,2.6,3,3.3],[1.2,3.2,2.4,3.2],[-5.5,4.6,7.5,2.9],[2.6,2.4,1.8,3.35]];
+const TUT_SHOTS=[[0,3.3,6,3.15],['back',.9],[4.2,3.6,4.5,3.2],[1.2,3.2,2.4,3.2],['back',-1.1],[-2.6,2.7,2.2,3.3],[2.6,2.4,1.8,3.35]];   // 'back' — из-за спины Бунтаря на толпу
 function tutShot(x,z){const sh=TUT_SHOTS[Math.floor(TUT.t/3.5+(TUT.ph==='rules'?1:0))%TUT_SHOTS.length],T=time;
+  if(sh[0]==='back'){const tp=V(x+sh[1]*1.5,4.15+Math.sin(T*.6)*.05,z-3.9+Math.sin(T*.4)*.08);if(!TUT.cam.inited||TUT.cam.shot!==sh){TUT.cam.p.copy(tp);TUT.cam.l.set(x*.4,2.9,z+12);TUT.cam.shot=sh;TUT.cam.inited=1;}else TUT.cam.p.lerp(tp,.05);
+    TUT.cam.l.lerp(V(x*.4+Math.sin(T*.3)*.6,2.9,z+12),.05);TUT.cam.fov=52;return;}   // плечо и затылок Бунтаря на переднем плане, впереди — зал
   const tp=V(x+sh[0],sh[1],z+sh[2]);tp.x+=Math.sin(T*.5)*.12;tp.y+=Math.sin(T*.7)*.06;tp.z+=Math.sin(T*.43)*.1;
   camSafe(tp);
   if(!TUT.cam.inited||TUT.cam.shot!==sh){TUT.cam.p.copy(tp);TUT.cam.shot=sh;TUT.cam.inited=1;}else TUT.cam.p.lerp(tp,.06);
@@ -5920,19 +5922,19 @@ function tutTick(dt){TUT.t+=dt;const t=TUT.t,E=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2
   if(TUT.rebel){const rb=TUT.rebel,talk=TUT.ph==='intro'||TUT.ph==='rules';
     /* лидер расхаживает перед толпой: медленно ходит туда-сюда, разворачивается к залу, качает головой */
     const tt=TUT.wt=(TUT.wt||0)+dt,walkOn=talk;let x=rb.pos.x,z=rb.pos.z;
-    if(walkOn){const tx=REB.x+4.2*Math.sin(tt*.22),tz=REB.z+.9*Math.sin(tt*.31);const vx=tx-x,vz=tz-z,sp=Math.hypot(vx,vz)/Math.max(dt,1e-3);x=tx;z=tz;npcPlace(rb,x,z);
+    if(walkOn){const tx=REB.x+3.6*Math.sin(tt*.17),tz=REB.z+.6*Math.sin(tt*.23);const vx=tx-x,vz=tz-z,sp=Math.hypot(vx,vz)/Math.max(dt,1e-3);x=tx;z=tz;npcPlace(rb,x,z);
       const walk=clamp(sp/1.2,0,1),cy=Math.atan2(-(0-x),-(8-z)),my=sp>.05?Math.atan2(-vx,-vz):cy;let dy=my-cy;while(dy>Math.PI)dy-=Math.PI*2;while(dy<-Math.PI)dy+=Math.PI*2;
-      rb._mt=(rb._mt||0)-dt;if(rb._mt<=0){const r=Math.random();rb._mode=r<.45?0:r<.75?1:2;rb._off=rb._mode===0?0:(Math.random()<.5?-1:1)*(rb._mode===1?.7+Math.random()*.4:1.5+Math.random()*.6);rb._mt=2.5+Math.random()*3;}   // то говорит залу, то отворачивается в сторону
-      const by=cy+dy*.45+(rb._off||0);rb._by=rb._by===undefined?by:rb._by+(by-rb._by)*Math.min(1,dt*1.6);rb.group.rotation.y=rb._by;
+      rb._mt=(rb._mt||0)-dt;if(rb._mt<=0){const r=Math.random();rb._mode=r<.75?0:1;rb._off=rb._mode===0?(Math.random()-.5)*.2:(Math.random()<.5?-1:1)*(.3+Math.random()*.25);rb._mt=4+Math.random()*4;}   // почти всегда лицом к толпе, изредка — вполоборота
+      const by=cy+dy*.25+(rb._off||0);rb._by=rb._by===undefined?by:rb._by+(by-rb._by)*Math.min(1,dt*.7);rb.group.rotation.y=rb._by;   // плавный поворот корпуса
       rb._wp=(rb._wp||0)+dt*sp*3.4;const a=Math.sin(rb._wp)*.42*walk;for(let k=0;k<2;k++){const sg=k?1:-1;if(rb.legs[k])rb.legs[k].rotation.x=sg*a;if(rb.knees[k])rb.knees[k].rotation.x=-Math.max(0,sg*Math.sin(rb._wp))*.55*walk;}
       npcArms(rb,Math.sin(rb._wp)*.22*walk);
-      rb._ht=(rb._ht===undefined?3+Math.random()*4:rb._ht)-dt;if(rb._ht<=0&&!rb._hk){rb._hk=Math.random()<.55?'hair':'gest';rb._hp=0;}
-      if(rb._hk){rb._hp+=dt/(rb._hk==='hair'?1.6:1.4);const w=Math.sin(Math.min(1,rb._hp)*Math.PI),i=rb._hk==='hair'?1:0,s2=i?1:-1;   // поправляет волосы / жестикулирует
+      rb._ht=(rb._ht===undefined?3+Math.random()*4:rb._ht)-dt;if(rb._ht<=0&&!rb._hk){rb._hk=Math.random()<.35?'hair':'gest';rb._hp=0;}
+      if(rb._hk){rb._hp+=dt/(rb._hk==='hair'?2.4:2.2);const u0=Math.min(1,rb._hp),w=u0<.5?2*u0*u0:1-Math.pow(-2*u0+2,2)/2;const w2=Math.sin(u0*Math.PI),i=rb._hk==='hair'?1:0,s2=i?1:-1;   // поправляет волосы / жестикулирует
         const dUp=V(s2*.12,-1,-.06),dFo=V(s2*.05,-1,-.22);
         const hUp=rb._hk==='hair'?V(s2*.45,.55,-.4):V(s2*.25,-.55,-.8),hFo=rb._hk==='hair'?V(-s2*.55,.75,.3):V(s2*.35,.15,-1);
-        armDirs(rb,i,dUp.lerp(hUp,w),dFo.lerp(hFo,w));if(rb._hp>=1){rb._hk=null;rb._ht=4+Math.random()*6;}}rb.root.position.y=LEGX+Math.abs(Math.cos(rb._wp))*.03*walk;}
+        armDirs(rb,i,dUp.lerp(hUp,w2*w2*(3-2*w2)),dFo.lerp(hFo,w2*w2*(3-2*w2)));if(rb._hp>=1){rb._hk=null;rb._ht=6+Math.random()*7;}}   /* плавный жест */rb.root.position.y=LEGX+Math.abs(Math.cos(rb._wp))*.03*walk;}
     else{if(Math.hypot(x-0,z-(-7.6))>.05){npcPlace(rb,0,-7.6);}npcFace(rb,0,0);for(let k=0;k<2;k++){if(rb.legs[k])rb.legs[k].rotation.x=0;if(rb.knees[k])rb.knees[k].rotation.x=0;}npcArms(rb,0);rb.root.position.y=LEGX+Math.sin(time*1.3)*.012;}
-    if(rb.head){const off=rb._off||0;rb.head.rotation.y=(talk&&off?-off*.45:0)+Math.sin(time*.55)*(off?.25:.45)+Math.sin(time*1.7)*.07;rb.head.rotation.x=talk?Math.sin(time*5.5)*.06-.02:Math.sin(time*.9)*.02;rb.head.rotation.z=Math.sin(time*.8)*.05;}
+    if(rb.head){const off=rb._off||0,hy=-off*.8+Math.sin(time*.33)*.28+Math.sin(time*.9)*.03;rb.head.rotation.y+=(hy-rb.head.rotation.y)*Math.min(1,dt*1.5);rb.head.rotation.x=talk?Math.sin(time*3.2)*.035-.03:Math.sin(time*.7)*.015;rb.head.rotation.z=Math.sin(time*.5)*.025;}   // взгляд всегда возвращается к залу, движения медленные и серьёзные
     const talkNow=talk&&$('tutSub').classList.contains('on');if(rb.openM){const o=talkNow?Math.max(0,Math.sin(time*11)*Math.sin(time*3.1)):0;rb.openM.visible=o>.12;rb.openM.scale.set(.08+o*.04,.01+o*.07,.04);}
     if(TUT.cam&&TUT.ph==='rules'||TUT.cam&&TUT.ph==='intro'&&TUT.t>4.2)tutShot(x,z);}
   for(const l of TUT.lamps||[])l.L.intensity=l.base*(1+.07*Math.sin(time*9+l.base)+(Math.random()<.004?-.5:0));
