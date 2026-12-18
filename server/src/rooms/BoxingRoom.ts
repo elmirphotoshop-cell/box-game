@@ -4,7 +4,7 @@ import {
   MD, MOVES, RANGE_BY, Target, TOT_MAX, BURST_MAX, REGEN_MULT, REGEN, LOW_STAMINA, EXHAUST_TIME, HP_MAX,
   FIGHT_TIME, ARENA_R, MINDIST, MOVE_SPEED, CH_EARLY, CH_LATE, PARRY_WIN, PARRY_COUNTER, PARRY_MULT, HB,
   BLOCK_CHIP, GUARD_BASE, PARRY_OPEN, GUARD_REGEN, GUARD_DELAY, GUARD_BREAK_DELAY, GUARD_BREAK_STUN, GUARD_UNLOCK, WHIFF_WINDOW,
-  NET_RANGE_TOLERANCE, DASH, SPIN_SP, pickZone, punchTiming, rankedReward, RewardOut, BUFF_LV, sanitizeKit, cutChance, CUT_MAX, CUT_DMG, RAGE_T, MOM_MAX, SNATCH_FLOOR, REGEN_NEXT, REGEN_T,
+  NET_RANGE_TOLERANCE, DASH, SPIN_SP, pickZone, punchTiming, rankedReward, RewardOut, BUFF_LV, sanitizeKit, cutChance, CUT_MAX, CUT_DMG, RAGE_T, SNATCH_EVERY, SNATCH_FLOOR, REGEN_NEXT, REGEN_T,
 } from "../game/combat";
 import { applyResult, recordMatch, ProfileSnap } from "../supabase";
 
@@ -25,7 +25,7 @@ interface Sim {
   regenDelay: number; burstDelay: number; regenPause: number; guardDelay: number;
   parryT: number; pressT: number; whiffT: number; whiffM: number; lastPosAt: number;
   dashT: number; dashRiskT: number; dashBuffT: number; dashSide: number;
-  buffs: Set<string>; blv: Record<string, number>; rageT: number; momN: number; inRow: number; ndH: number; ndB: number; rgH: number; rgB: number; cutL: number; cutR: number;
+  buffs: Set<string>; blv: Record<string, number>; rageT: number; momN: number; inRow: number; ndH: number; ndB: number; rgH: number; rgB: number; cutL: number; cutR: number; snN: number;
 }
 
 const num = (v: unknown, d = 0) => (typeof v === "number" && isFinite(v) ? v : d);
@@ -84,7 +84,7 @@ export class BoxingRoom extends Room<{ state: BoxingState }> {
       parryT: 0, pressT: -9, whiffT: 0, whiffM: 1, lastPosAt: Date.now(),
       dashT: 0, dashRiskT: 0, dashBuffT: 0, dashSide: 0,
       ...(() => { const k = sanitizeKit(o.buffs, o.blv); return { buffs: new Set(k.buffs), blv: k.blv }; })(),
-      rageT: 0, momN: 0, inRow: 0, ndH: 0, ndB: 0, rgH: 0, rgB: 0, cutL: 0, cutR: 0,
+      rageT: 0, momN: 0, inRow: 0, ndH: 0, ndB: 0, rgH: 0, rgB: 0, cutL: 0, cutR: 0, snN: 0,
     });
     { const sm = this.sims.get(client.sessionId)!; fs.guardE = this.guardMax(sm); }   // полный блок с учётом баффа
     if (this.state.players.size === 2) this.beginCountdown();
@@ -354,13 +354,13 @@ export class BoxingRoom extends Room<{ state: BoxingState }> {
     }
     if (z === "liver") { dfs.burst = Math.max(0, dfs.burst - 15); d.regenPause = Math.max(d.regenPause, 1.5); }
     const body = A.target === "body";
-    if (body && this.bOn(att, "bodySnatch")) {   // «Удар по дыханию»
+    if (body && this.bOn(att, "bodySnatch") && ++att.snN % SNATCH_EVERY === 0) {   // «Удар по дыханию»: каждый 3-й чистый удар в корпус
       const fl = TOT_MAX * SNATCH_FLOOR;   // не ниже 20% и без изнеможения
       if (dfs.stamina > fl) dfs.stamina = Math.max(fl, dfs.stamina - TOT_MAX * this.bv(att, "bodySnatch") / 100); d.regenDelay = Math.max(d.regenDelay, 0.5);
     }
     att.inRow = 0; d.inRow++;                                  // пропущенные подряд
     if (d.buffs.has("rage") && d.inRow >= 3) { d.inRow = 0; d.rageT = RAGE_T; }                                   // «Ярость»
-    if (d.buffs.has("momentum")) d.momN = Math.min(MOM_MAX, d.momN + 1);   // «Разгон»
+    if (d.buffs.has("momentum")) d.momN = d.momN + 1;   // «Разгон»: без предела   // «Разгон»
     let reflect = 0, attDead = false;
     if (body && !dead && d.buffs.has("thorns")) { reflect = dmg * this.bv(d, "thorns") / 100; attDead = this.damage(afs, "body", reflect); }   // «Отражение»: только корпус
     afs.hits++;
