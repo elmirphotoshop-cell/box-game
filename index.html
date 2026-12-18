@@ -4077,7 +4077,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-19m';   // меняется с каждым обновлением игры
+const BUILD='2026-12-19n';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
@@ -6040,7 +6040,7 @@ function tutTick(dt){TUT.t+=dt;const t=TUT.t,E=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2
   if(TUT.ph==='intro'){const u=E(Math.min(1,t/4.2));if(t<=4.2){TUT.cam.p.set(Math.sin(t*.4)*.3*(1-u),7-3.5*u,26-28.5*u);camSafe(TUT.cam.p);TUT.cam.l.set(TUT.rebel?TUT.rebel.pos.x:REB.x,3.2+.2*(1-u),TUT.rebel?TUT.rebel.pos.z:REB.z);}   // камера летит над головами толпы к помосту
     /* ПОЛНАЯ РЕЧЬ: голос с эхом подвала и субтитры по таймингу записи */
     if(t>1&&!TUT.vOn){TUT.vOn=1;TUT.vT0=ac?ac.currentTime:0;TUT.vReal=false;try{if(ac&&SND.buf.tspeech){const src=ac.createBufferSource();src.buffer=SND.buf.tspeech;const g=ac.createGain();g.gain.value=1.15;src.connect(g);g.connect(masterIn);
-      if(revSend){const rs=ac.createGain();rs.gain.value=.5;g.connect(rs);rs.connect(revSend);}src.start(TUT.vT0);TUT.vSrc=src;TUT.vReal=true;}}catch(_){}}
+      if(revSend){const rs=ac.createGain();rs.gain.value=.12;g.connect(rs);rs.connect(revSend);}   /* голос почти сухой — чище и разборчивее */src.start(TUT.vT0);TUT.vSrc=src;TUT.vReal=true;}}catch(_){}}
     const vt=TUT.vOn?(TUT.vReal&&ac?ac.currentTime-TUT.vT0:t-1):-1,SUB=TUT_SPEECH;let line=null;for(const q of SUB)if(vt>=q[0]&&vt<q[1])line=q;if(line){const ru=LANG==='en'?'':(TUT_RU[line[2]]||'');$('tutLine').innerHTML=line[2].replace(/[<>&]/g,'')+(ru?'<small>'+ru.replace(/[<>&]/g,'')+'</small>':'');$('tutWho').textContent=tr('БУНТАРЬ');tutShow('tutSub',true);}else tutSay('');
     if(vt>=17.6&&!TUT.bell){TUT.bell=1;}
     if(vt>25&&!TUT.f1){TUT.f1=1;tutSay('');tutFade(true);}
