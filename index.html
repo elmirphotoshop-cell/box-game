@@ -2606,12 +2606,7 @@ dd(d.clone().multiplyScalar(.575).add(V(0,.02,0)),.35+srand()*.45,.042+srand()*.
       const gcol=GPAT_BASE[c.gPat]!==undefined?GPAT_BASE[c.gPat]:c.gloveC!==undefined?c.gloveC:0x1c1c22,GM=mat(gcol),GL=mat(new THREE.Color(gcol).lerp(new THREE.Color(0xffffff),.16).getHex()),AC=mat(c.gloveA!==undefined?c.gloveA:(this.isP?0xff7a1f:0xe8e8ee)),sg2=i?1:-1;
       const pat=c.gPat&&c.gPat!=='plain'&&c.gPat!=='n67'?c.gPat:null;
       if(pat==='fist'){const SKD=mat(new THREE.Color(c.skin).multiplyScalar(.82).getHex()),SKL=mat(new THREE.Color(c.skin).lerp(new THREE.Color(0xffffff),.12).getHex());   /* ГОЛЫЙ КУЛАК: ладонь, четыре согнутых пальца с костяшками, большой палец поперёк, запястье */
-        const palm=toon(sph(.165,18,14),skinM);palm.scale.set(1.08,.82,1.02);palm.position.z=-.02;g.add(palm);
-        for(let k=0;k<4;k++){const x=-.105+k*.07,fz=.12-Math.abs(k-1.5)*.012;
-          const fg=toon(new THREE.CapsuleGeometry(.038,.07,4,8),skinM);fg.rotation.x=Math.PI/2;fg.position.set(x,.005,fz);g.add(fg);   // согнутый палец
-          const kn=toon(sph(.036,10,8),SKL);kn.position.set(x,.058,fz-.01);g.add(kn);                                               // костяшка
-          const tip=toon(sph(.03,8,6),SKD);tip.position.set(x,-.06,fz-.03);g.add(tip);}                                             // кончик под ладонью
-        const th=toon(new THREE.CapsuleGeometry(.036,.1,4,8),skinM);th.rotation.z=Math.PI/2;th.position.set(-sg2*.02,-.075,.1);g.add(th);   // большой палец прижат поперёк
+        const palm=toon(sph(.185,20,16),skinM);palm.scale.set(1.05,.85,1.15);palm.position.z=.02;g.add(palm);   /* простой гладкий кулак без пальцев */
         const wr=toon(new THREE.CylinderGeometry(.11,.12,.2,14),skinM);wr.rotation.x=Math.PI/2;wr.position.z=-.2;g.add(wr);
         if(c.wraps!==undefined&&c.wraps>=0){const tw=toon(new THREE.CylinderGeometry(.125,.13,.14,14),mat(c.wraps));tw.rotation.x=Math.PI/2;tw.position.z=-.22;g.add(tw);
           for(let k=0;k<2;k++){const ln=toon(new THREE.TorusGeometry(.128,.006,4,16),mat(new THREE.Color(c.wraps).multiplyScalar(.8).getHex()));ln.position.z=-.18-k*.06;g.add(ln);}}}
@@ -4082,7 +4077,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-19l';   // меняется с каждым обновлением игры
+const BUILD='2026-12-19m';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
