@@ -1560,8 +1560,8 @@ const GLASSES={aviator:{n:'Авиаторы',excl:'rebel'},no:'Нет',yes:{n:'�
 const NOSES={no:'Нет',clown:{n:'Красный нос клоуна',item:'a_clown'}};const MGS={no:'Нет',yes:{n:'Капа',excl:'_old'}};
 const BUILDS={normal:'Обычное',fat:{n:'Толстяк',excl:'glutton'}};
 const WRAPS={none:'Нет',white:'Белые',red:'Красные',black:'Чёрные'};
-const GPAT_BASE={tape:0xf1ede2,fire:0x1a0d08,xmas:0xc8202c,skulls:0x1c1c22,basket:0xe0701e,pig:0xf6a3bb,hearts:0xff8cc0};   // у вещей-узоров свой цвет основы
-const GPAT={fist:{n:'Голые кулаки',excl:'rebel'},tape:{n:'Бинты вместо перчаток',excl:'rebel'},n67:{n:'Цифры 6 и 7',excl:'rapper',item:'g_67'},burger:{n:'Бургеры',excl:'glutton',item:'g_burger'},xmas:{n:'Новогодние',item:'g_xmas'},skulls:{n:'Черепа',item:'g_skull'},basket:{n:'Баскетбол',item:'g_ball'},pig:{n:'Поросята',item:'g_pig'},hearts:{n:'Сердечки',item:'g_heart'},donut:{n:'Пончики',excl:'cop',item:'g_donut'},plain:'Однотонные',flames:{n:'Пламя',item:'g_flame'},fire:{n:'Огненные',item:'g_fire'},checker:{n:'Клетка',item:'g_check'},stripes:{n:'Полосы',item:'g_stripe'},stars:{n:'Звёзды',item:'g_star'},graffiti:{n:'Граффити',item:'g_graf'}};
+const GPAT_BASE={tape:0xf1ede2,fire:0x1a0d08,inferno:0x140a07,xmas:0xc8202c,skulls:0x1c1c22,basket:0xe0701e,pig:0xf6a3bb,hearts:0xff8cc0};   // у вещей-узоров свой цвет основы
+const GPAT={fist:{n:'Голые кулаки',excl:'rebel'},tape:{n:'Бинты вместо перчаток',excl:'rebel'},n67:{n:'Цифры 6 и 7',excl:'rapper',item:'g_67'},burger:{n:'Бургеры',excl:'glutton',item:'g_burger'},xmas:{n:'Новогодние',item:'g_xmas'},skulls:{n:'Черепа',item:'g_skull'},basket:{n:'Баскетбол',item:'g_ball'},pig:{n:'Поросята',item:'g_pig'},hearts:{n:'Сердечки',item:'g_heart'},donut:{n:'Пончики',excl:'cop',item:'g_donut'},plain:'Однотонные',flames:{n:'Пламя',item:'g_flame'},fire:{n:'Огненные',item:'g_fire'},inferno:{n:'Адское пламя',item:'g_inferno'},checker:{n:'Клетка',item:'g_check'},stripes:{n:'Полосы',item:'g_stripe'},stars:{n:'Звёзды',item:'g_star'},graffiti:{n:'Граффити',item:'g_graf'}};
 const GCUFF={same:{n:'Как перчатки',c:-1},black:{n:'Чёрная',c:0x1c1c22},white:{n:'Белая',c:0xf0f0f2},red:{n:'Красная',c:0xc9202c},gold:{n:'Золотая',c:0xe0a800},blue:{n:'Синяя',c:0x2459d6}};
 const GLACE={none:{n:'Без шнуровки',c:-1},white:{n:'Белая',c:0xf4f4f4},black:{n:'Чёрная',c:0x1a1a1e},red:{n:'Красная',c:0xe0283a},yellow:{n:'Жёлтая',c:0xffd23a}};
 const LOOK_DEF={hoodie:'black',glove:'black',acc:'orange',hair:'buzz',skin:'light',hairCol:'black',beard:'none',brows:'normal',eyes:'dark',face:'none',
@@ -1590,9 +1590,10 @@ const ITEMS=[   /* каталог магазина: только особые п
   ['s_oxford','shoes','Туфли',450,'g',{shoe:'oxford'}],['s_slip','shoes','Тапочки',400,'g',{shoe:'slippers'}],['s_books','shoes','Книги',500,'g',{shoe:'books'}],
   ['a_santa','acc','Шапка Санты',350,'g',{head:'santa'}],['a_black','acc','Чёрные очки',200,'g',{glasses:'yes'}],['a_nerd','acc','Нерд-очки',300,'g',{glasses:'nerd'}],
   ['a_future','acc','Футуристичные очки',600,'g',{glasses:'future'}],['a_cat','acc','Кошачьи ушки',300,'g',{head:'catears'}],['a_hat','acc','Чёрная шляпа',400,'g',{head:'blackhat'}],
-  ['a_67','acc','Цепь «67»',550,'g',{chain:'s67'}],['a_clown','acc','Красный нос клоуна',150,'g',{nose:'clown'}]
+  ['a_67','acc','Цепь «67»',550,'g',{chain:'s67'}],['a_clown','acc','Красный нос клоуна',150,'g',{nose:'clown'}],
+  ['g_inferno','glv','Адское пламя',250,'d',{gpat:'inferno',acc:'black',gcuff:'black'},'lg']   /* живой огонь на перчатках, огненный шлейф и взрыв пламени при ударе */
 ].map(([id,cat,n,price,cur,set,fl])=>{const f={};for(const k of ITEM_F[cat])f[k]=LOOK_DEF[k];
-  const caseOnly=fl==='cs',rar=caseOnly||price>=400?'epic':price>=300?'rare':'common';
+  const caseOnly=fl==='cs',rar=fl==='lg'?'legend':caseOnly||price>=400?'epic':price>=300?'rare':'common';
   return {id,cat,n,price,cur,set:Object.assign(f,set),slot:cat==='acc'?Object.keys(set)[0]:null,caseOnly,rar};});
 const CLASSIC={glv:{id:'g_classic',cat:'glv',n:'Боксёрские перчатки',set:{gpat:'plain',acc:'orange',gcuff:'same',glace:'none',wraps:'none'}},shoes:{id:'s_classic',cat:'shoes',n:'Боксёрки',set:{shoe:'boxing',laces:'auto'}}};
 const ITEM_BY={};ITEMS.forEach(it=>ITEM_BY[it.id]=it);
@@ -1837,6 +1838,129 @@ function glovePatMat(base,acc,pat){
   const gm=new THREE.MeshToonMaterial({map:t,gradientMap:grad});if(pat==='fire'){gm.emissiveMap=t;gm.emissive=new THREE.Color(0xffffff);gm.emissiveIntensity=.45;}   /* огненные светятся */
   return matCache[key]=gm;
 }
+/* ===== «АДСКОЕ ПЛАМЯ» (перчатки g_inferno): живой огонь на перчатках, огненный шлейф за кулаком, взрыв пламени при ударе ===== */
+const INF_F=new Set(),INF_SYS=new Map(),INF_MATS=new Set();
+const _iv=new THREE.Vector3(),_iv2=new THREE.Vector3(),_iv3=new THREE.Vector3();
+/* язык пламени для спрайтов на перчатке: 4 разные формы, раскалённое ядро, мягкие края */
+const INF_FLAME_TEX=[0,1,2,3].map(k=>canvasTex(64,128,(g,w,h)=>{
+  const tip=h*(.04+k*.05),lean=(k-1.5)*5;
+  const path=(sc)=>{g.beginPath();g.moveTo(w/2,h*.98);g.bezierCurveTo(w/2-w*.48*sc,h*.9,w/2-w*.34*sc,h*.48,w/2+lean*.5,tip+(1-sc)*h*.3);
+    g.bezierCurveTo(w/2+w*.36*sc+lean,h*.5,w/2+w*.46*sc,h*.88,w/2,h*.98);g.closePath();};
+  const L=[[1,'rgba(200,30,6,.55)'],[.8,'rgba(255,90,12,.8)'],[.58,'rgba(255,170,30,.95)'],[.36,'rgba(255,236,150,1)'],[.18,'rgba(255,255,240,1)']];
+  g.filter='blur(2px)';for(const [sc,c] of L){g.fillStyle=c;path(sc);g.fill();}g.filter='none';},1,1));
+const INF_GLOW_TEX=canvasTex(64,64,(g,w,h)=>{const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,220,140,1)');r.addColorStop(.35,'rgba(255,120,20,.55)');r.addColorStop(1,'rgba(255,60,0,0)');g.fillStyle=r;g.fillRect(0,0,w,h);},1,1);
+const INF_TRAIL_TEX=canvasTex(8,64,(g,w,h)=>{const r=g.createLinearGradient(0,0,0,h);r.addColorStop(0,'rgba(255,255,255,0)');r.addColorStop(.3,'rgba(255,255,255,.7)');r.addColorStop(.5,'rgba(255,255,255,1)');r.addColorStop(.7,'rgba(255,255,255,.7)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,w,h);},1,1);
+/* текстура перчатки: обугленная кожа с сеткой раскалённых трещин и пламенем от манжеты; отдельная карта свечения */
+function infernoGloveMat(){const key='inferno|glove';if(matCache[key])return matCache[key];
+  let s=11;const r=()=>{s=(s*9301+49297)%233280;return s/233280;};const cracks=[];
+  for(let i=0;i<16;i++){let x=r()*256,y=r()*110,a=r()*6.3;const pts=[[x,y]];for(let k=0;k<7;k++){a+=(r()-.5)*1.3;x+=Math.cos(a)*11;y+=Math.sin(a)*7;pts.push([x,y]);if(r()<.25)cracks.push([[x,y],[x+Math.cos(a+1.4)*12,y+Math.sin(a+1.4)*8]]);}cracks.push(pts);}
+  const flames=(g,w,h,cols)=>{for(let k=0;k<cols.length;k++){g.fillStyle=cols[k];g.beginPath();g.moveTo(0,h);
+    for(let x=0;x<=w;x+=3){const y=h*(.62+.09*k)-Math.pow(Math.abs(Math.sin(x*.055+k*1.9)),2.6)*h*(.42-.07*k)-Math.abs(Math.sin(x*.19+k))*h*.05;g.lineTo(x,y);}g.lineTo(w,h);g.closePath();g.fill();}};
+  const drawCracks=(g,glow)=>{g.lineCap='round';g.lineJoin='round';
+    for(const [lw,c] of glow?[[7,'rgba(255,80,0,.35)'],[3.6,'rgba(255,150,30,.9)'],[1.4,'rgba(255,245,190,1)']]:[[3.2,'#3a0a02'],[1.6,'#ff6a10'],[.7,'#ffe9a0']]){g.lineWidth=lw;g.strokeStyle=c;
+      for(const p of cracks){g.beginPath();g.moveTo(p[0][0],p[0][1]);for(const q of p)g.lineTo(q[0],q[1]);g.stroke();}}};
+  const map=canvasTex(256,128,(g,w,h)=>{const bg=g.createLinearGradient(0,0,0,h);bg.addColorStop(0,'#1d1310');bg.addColorStop(.6,'#120a08');bg.addColorStop(1,'#2a0c04');g.fillStyle=bg;g.fillRect(0,0,w,h);
+    for(let i=0;i<900;i++){const v=r();g.fillStyle=v<.5?'rgba(0,0,0,.35)':'rgba(90,60,45,.18)';g.fillRect(r()*w,r()*h,1+r()*2,1+r()*2);}   /* зерно обугленной кожи */
+    for(let i=0;i<14;i++){g.fillStyle='rgba(255,255,255,.04)';g.beginPath();g.ellipse(r()*w,r()*h*.6,10+r()*16,3+r()*5,r()*3,0,6.3);g.fill();}   /* потёртые блики */
+    drawCracks(g,false);flames(g,w,h,['#7a0a02','#d8280a','#ff7a10','#ffc23a','#fff0b0']);},1,1);
+  const em=canvasTex(256,128,(g,w,h)=>{g.fillStyle='#000';g.fillRect(0,0,w,h);drawCracks(g,true);flames(g,w,h,['#5a0800','#c02008','#ff7010','#ffc040','#fff4c8']);},1,1);
+  map.wrapS=em.wrapS=THREE.RepeatWrapping;
+  const gm=new THREE.MeshToonMaterial({map,gradientMap:grad,emissiveMap:em,emissive:new THREE.Color(0xffffff),emissiveIntensity:1});gm.userData.inferno=1;INF_MATS.add(gm);
+  return matCache[key]=gm;}
+/* детали на перчатке: раскалённые швы на манжете, свечение внутри, корона из языков пламени */
+function infernoDress(f,g,i){const fp=f.isP;
+  const seamM=new THREE.MeshBasicMaterial({color:0xff7a1a});
+  for(const z of[-.2,-.32]){const t=new THREE.Mesh(new THREE.TorusGeometry(.2,.012,6,32),seamM);t.position.z=z;g.add(t);}
+  for(let k=0;k<4;k++){const st=new THREE.Mesh(new THREE.SphereGeometry(.022,8,6),new THREE.MeshBasicMaterial({color:0xffd070}));const a=-.9+k*.6;st.position.set(Math.sin(a)*.205,Math.cos(a)*.205,-.26);g.add(st);}   /* раскалённые клёпки */
+  const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:INF_GLOW_TEX,color:0xff8a30,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.55}));glow.scale.setScalar(fp?.85:1.05);glow.renderOrder=19;g.add(glow);
+  const fl=[];const n=fp?6:9;
+  for(let k=0;k<n;k++){const m=new THREE.SpriteMaterial({map:INF_FLAME_TEX[k%4],color:0xffffff,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending});
+    const sp=new THREE.Sprite(m);sp.center.set(.5,.08);sp.renderOrder=20;const a=k/n*Math.PI*2;
+    sp.position.set(Math.cos(a)*.17,.1+Math.abs(Math.sin(a))*.08,Math.sin(a)*.2+.02);const b=(fp?.2:.21)*(.75+((k*37)%10)/25);
+    sp.userData={b,ph:k*1.73,sp:7+((k*13)%7)};sp.scale.set(b*.6,b*1.5,1);g.add(sp);fl.push(sp);}
+  (f.infFl||(f.infFl=[])).push(...fl);(f.infGlow||(f.infGlow=[])).push(glow);f.inferno=true;INF_F.add(f);}
+/* система частиц сцены: огонь (сложение света), дым (обычное смешивание), шлейфы, свет */
+const INF_VS=`attribute float aLife;attribute float aSize;attribute float aSeed;uniform float uH;varying float vLife;varying float vSeed;
+void main(){vLife=aLife;vSeed=aSeed;vec4 mv=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mv;gl_PointSize=min(256.,aSize*uH*projectionMatrix[1][1]*.5/max(.05,-mv.z));}`;
+const INF_FS=`uniform float uSmoke;uniform float uTime;varying float vLife;varying float vSeed;
+void main(){vec2 p=gl_PointCoord*2.-1.;p.y=-p.y;float t=vLife;
+  if(uSmoke>.5){float d=length(p+vec2(sin(vSeed*9.+uTime)*.1,0.));float a=smoothstep(1.,.2,d)*.36*sin(3.1416*t);gl_FragColor=vec4(vec3(.08,.06,.05)+vec3(.12,.05,.02)*(1.-t),a);return;}
+  float w=1.-.5*clamp(p.y,0.,1.);float wob=sin(p.y*5.+uTime*16.+vSeed*30.)*.12*(1.-t*.5);vec2 q=vec2((p.x+wob)/w,p.y*.9+.12);
+  float d=length(q);float a=smoothstep(1.,.1,d);
+  vec3 c=mix(vec3(1.,.98,.85),vec3(1.,.66,.16),smoothstep(0.,.28,t));c=mix(c,vec3(.95,.22,.04),smoothstep(.28,.7,t));c=mix(c,vec3(.35,.04,.01),smoothstep(.7,1.,t));
+  c+=vec3(.5,.42,.25)*smoothstep(.5,0.,d)*(1.-t);
+  float al=a*(1.-smoothstep(.6,1.,t))*smoothstep(0.,.06,t+.01);gl_FragColor=vec4(c,al);}`;
+function infPool(sc,N,smoke){const geo=new THREE.BufferGeometry();
+  const pos=new Float32Array(N*3),life=new Float32Array(N),size=new Float32Array(N),seed=new Float32Array(N);
+  geo.setAttribute('position',new THREE.BufferAttribute(pos,3).setUsage(THREE.DynamicDrawUsage));geo.setAttribute('aLife',new THREE.BufferAttribute(life,1).setUsage(THREE.DynamicDrawUsage));
+  geo.setAttribute('aSize',new THREE.BufferAttribute(size,1).setUsage(THREE.DynamicDrawUsage));geo.setAttribute('aSeed',new THREE.BufferAttribute(seed,1).setUsage(THREE.DynamicDrawUsage));geo.setDrawRange(0,0);
+  const mat=new THREE.ShaderMaterial({vertexShader:INF_VS,fragmentShader:INF_FS,uniforms:{uH:{value:800},uSmoke:{value:smoke?1:0},uTime:{value:0}},transparent:true,depthWrite:false,blending:smoke?THREE.NormalBlending:THREE.AdditiveBlending});
+  const pts=new THREE.Points(geo,mat);pts.frustumCulled=false;pts.renderOrder=smoke?18:21;sc.add(pts);
+  const P=[];for(let i=0;i<N;i++)P.push({x:0,y:0,z:0,vx:0,vy:0,vz:0,l:0,m:1,s:.3,g:0,b:0,dr:0,sd:Math.random()});
+  return {pts,geo,mat,P,N,pos,life,size,seed};}
+function infSys(sc){let S=INF_SYS.get(sc);if(S)return S;
+  S={fire:infPool(sc,520,false),smoke:infPool(sc,140,true),trails:[],lights:[],flash:null};
+  if(SET.gfx!=='low'){for(let k=0;k<2;k++){const L=new THREE.PointLight(0xff7a20,0,5.5,2);sc.add(L);S.lights.push(L);}
+    const F=new THREE.PointLight(0xffa040,0,7,2);sc.add(F);S.flash={L:F,t:0};}
+  INF_SYS.set(sc,S);return S;}
+function infEmit(pool,x,y,z,vx,vy,vz,life,size,grow,buoy,drag){for(const p of pool.P){if(p.l>0)continue;p.x=x;p.y=y;p.z=z;p.vx=vx;p.vy=vy;p.vz=vz;p.l=p.m=life;p.s=size;p.g=grow;p.b=buoy;p.dr=drag;p.sd=Math.random();return p;}return null;}
+function infStep(pool,dt){let n=0;const {pos,life,size,seed}=pool;
+  for(const p of pool.P){if(p.l<=0)continue;p.l-=dt;if(p.l<=0)continue;const k=Math.max(0,1-p.dr*dt);p.vx*=k;p.vz*=k;p.vy=p.vy*k+p.b*dt;
+    p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;p.s+=p.g*dt;
+    pos[n*3]=p.x;pos[n*3+1]=p.y;pos[n*3+2]=p.z;life[n]=1-p.l/p.m;size[n]=Math.max(.01,p.s);seed[n]=p.sd;n++;}
+  pool.geo.setDrawRange(0,n);for(const a of['position','aLife','aSize','aSeed'])pool.geo.attributes[a].needsUpdate=true;}
+const rnd2=(a)=>(Math.random()*2-1)*a;
+/* огненный шлейф за кулаком: лента по последним точкам пути, раскалённая у кулака и гаснущая к хвосту */
+function infTrail(sc){const M=26,geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(M*2*3),3).setUsage(THREE.DynamicDrawUsage));
+  geo.setAttribute('color',new THREE.BufferAttribute(new Float32Array(M*2*4),4).setUsage(THREE.DynamicDrawUsage));const uv=new Float32Array(M*2*2);for(let i=0;i<M;i++){uv[i*4]=i/(M-1);uv[i*4+1]=0;uv[i*4+2]=i/(M-1);uv[i*4+3]=1;}
+  geo.setAttribute('uv',new THREE.BufferAttribute(uv,2));const idx=[];for(let i=0;i<M-1;i++){const a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2);}geo.setIndex(idx);geo.setDrawRange(0,0);
+  const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:INF_TRAIL_TEX,vertexColors:true,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide}));m.frustumCulled=false;m.renderOrder=20;sc.add(m);
+  return {m,geo,M,pts:[]};}
+function infTrailBuild(T,cam,now,fp){const P=T.pts;while(P.length&&now-P[0].t>(fp?.14:.2))P.shift();const n=P.length;if(n<2){T.geo.setDrawRange(0,0);return;}
+  const pa=T.geo.attributes.position.array,ca=T.geo.attributes.color.array,W=fp?.16:.26;
+  for(let i=0;i<n;i++){const p=P[i].p,q=P[Math.min(n-1,i+1)].p,o=P[Math.max(0,i-1)].p;_iv.subVectors(q,o);_iv2.subVectors(cam.position,p);_iv3.crossVectors(_iv,_iv2).normalize();
+    const u=i/(n-1),age=Math.min(1,(now-P[i].t)/(fp?.14:.2)),w=W*(.25+.75*u)*(1-age*.5),fl=1+Math.sin(now*40+i*1.7)*.12;
+    pa[i*6]=p.x+_iv3.x*w*fl;pa[i*6+1]=p.y+_iv3.y*w*fl;pa[i*6+2]=p.z+_iv3.z*w*fl;pa[i*6+3]=p.x-_iv3.x*w;pa[i*6+4]=p.y-_iv3.y*w;pa[i*6+5]=p.z-_iv3.z*w;
+    const a=Math.pow(u,1.3)*(1-age),cr=1,cg=.25+.65*Math.pow(u,2),cb=.05+.45*Math.pow(u,4);
+    for(const j of[0,4]){ca[i*8+j]=cr;ca[i*8+j+1]=cg;ca[i*8+j+2]=cb;ca[i*8+j+3]=a*(fp?.7:.95);}}
+  T.geo.setDrawRange(0,(n-1)*6);T.geo.attributes.position.needsUpdate=true;T.geo.attributes.color.needsUpdate=true;}
+function infDrop(f){INF_F.delete(f);for(const T of f.infTr||[])if(T){T.m.parent&&T.m.parent.remove(T.m);T.geo.dispose();T.m.material.dispose();}f.infTr=null;}   /* боец убран со сцены (смена превью) — его шлейфы тоже */
+/* каждый кадр перед отрисовкой сцены: огонь на перчатках, частицы, шлейфы, свет */
+function infernoTick(dt,sc,cam){if(!INF_F.size&&!INF_SYS.has(sc))return;dt=Math.min(dt,.05);const now=performance.now()/1000,low=SET.gfx==='low';
+  for(const m of INF_MATS){m.emissiveIntensity=.7+.2*Math.sin(now*11)+.12*Math.sin(now*23.7);if(m.emissiveMap)m.emissiveMap.offset.x=(now*.012)%1;}   /* раскалённые трещины дышат */
+  let S=INF_SYS.get(sc);const mine=[];for(const f of [...INF_F]){let o=f.group;while(o&&o.parent)o=o.parent;if(!o.isScene){f.dispose===Fighter.prototype.dispose&&infDrop(f);continue;}if(o===sc&&f.group.visible)mine.push(f);}
+  if(!mine.length&&!S)return;if(!S)S=infSys(sc);
+  const bs=new THREE.Vector2();renderer.getDrawingBufferSize(bs);S.fire.mat.uniforms.uH.value=S.smoke.mat.uniforms.uH.value=bs.y;S.fire.mat.uniforms.uTime.value=S.smoke.mat.uniforms.uTime.value=now;
+  let li=0;
+  for(const f of mine){const fp=f.isP&&sc===scene,rate=(low?.5:1)*(fp?.45:1);
+    for(const sp of f.infFl||[]){const u=sp.userData,k=1+.22*Math.sin(now*u.sp+u.ph)+.12*Math.sin(now*u.sp*2.3+u.ph*2);sp.scale.set(u.b*(.55+.12*Math.sin(now*9+u.ph)),u.b*1.5*k,1);sp.material.opacity=.75+.25*Math.sin(now*13+u.ph);sp.material.rotation=Math.sin(now*3+u.ph)*.12;}
+    for(const gl of f.infGlow||[])gl.material.opacity=.45+.15*Math.sin(now*17+f.pos.x);
+    if(!f.infPrev)f.infPrev=[new THREE.Vector3(),new THREE.Vector3()];if(!f.infTr)f.infTr=[null,null];let lx=0,ly=0,lz=0;
+    f.gloves.forEach((g,i)=>{if(!g.visible)return;const p=g.getWorldPosition(_iv),pv=f.infPrev[i],first=pv.lengthSq()===0||pv.distanceToSquared(p)>9;
+      const vx=first?0:(p.x-pv.x)/dt,vy=first?0:(p.y-pv.y)/dt,vz=first?0:(p.z-pv.z)/dt,spd=Math.hypot(vx,vy,vz);lx+=p.x;ly+=p.y;lz+=p.z;
+      const R=fp?.13:.18,base=fp?.15:.19,nIdle=(spd>3?26+Math.min(90,spd*9):16)*rate*dt;let cnt=Math.floor(nIdle)+(Math.random()<nIdle%1?1:0);
+      const seg=first?0:Math.min(1,spd*dt/.06);   /* быстрое движение: частицы по всему отрезку пути — сплошной огненный след */
+      for(let k=0;k<cnt;k++){const u=seg?Math.random():1,x=pv.x+(p.x-pv.x)*u,y=pv.y+(p.y-pv.y)*u,z=pv.z+(p.z-pv.z)*u;
+        infEmit(S.fire,x+rnd2(R),y+rnd2(R*.6)+.06,z+rnd2(R),rnd2(.35)-vx*.04,.9+Math.random()*1.1,rnd2(.35)-vz*.04,.3+Math.random()*.35+(spd>4?.12:0),base*(.7+Math.random()*.6),-.25,1.6,1.8);}
+      if(Math.random()<(4+spd*.6)*rate*dt)infEmit(S.smoke,p.x+rnd2(R),p.y+.25,p.z+rnd2(R),rnd2(.15),.7+Math.random()*.5,rnd2(.15),.9+Math.random()*.7,base*1.3,base*1.4,.4,1);
+      if(Math.random()<(3+spd*.8)*rate*dt)infEmit(S.fire,p.x+rnd2(R),p.y,p.z+rnd2(R),rnd2(1.2)-vx*.1,1.2+Math.random()*2.2,rnd2(1.2)-vz*.1,.6+Math.random()*.6,.035+Math.random()*.03,0,-1.2,.6);   /* угольки */
+      if(!low){if(!f.infTr[i])f.infTr[i]=infTrail(sc);const T=f.infTr[i];if(spd>3.2)T.pts.push({p:p.clone(),t:now});if(T.pts.length>T.M)T.pts.shift();infTrailBuild(T,cam,now,fp);}
+      pv.copy(p);});
+    if(S.lights[li]){const L=S.lights[li++],n=f.gloves.length||1;if(fp){_iv3.set(lx/n,ly/n,lz/n).sub(cam.position);L.position.copy(cam.position).addScaledVector(_iv3,1.8);}else L.position.set(lx/n,ly/n+.15,lz/n);L.intensity=(fp?.9:5.5)*(.8+.2*Math.sin(now*19+f.pos.z)+.1*Math.sin(now*41));}}
+  for(;li<S.lights.length;li++)S.lights[li].intensity=0;
+  if(S.flash){const F=S.flash;if(F.t>0){F.t-=dt;F.L.intensity=26*(F.k||1)*Math.max(0,F.t/.22);}else F.L.intensity=0;}
+  infStep(S.fire,dt);infStep(S.smoke,dt);}
+/* удар огненной перчаткой: огненный шар, кольцо пламени, угли, дым и вспышка света */
+function infernoHit(pos,dir,big,blocked,onMe,byMe){const S=infSys(scene),d=_iv2.copy(dir).normalize(),k=(blocked?.55:1)*(big?1.2:1)*(SET.gfx==='low'?.5:1)*(onMe?.35:byMe?.6:1);   /* свой удар от первого лица — огонь у соперника, но без засветки камеры */   /* удар по тебе (вид от первого лица): огонь скромнее и чуть дальше от камеры — не слепит */
+  if(onMe){pos=pos.clone().addScaledVector(d,-.45);big=false;}
+  const vs=byMe?.4:1,ss=byMe?.6:1;   /* свой удар: огонь не долетает до камеры */
+  for(let i=0;i<Math.round(46*k);i++){const a=Math.random()*6.283,e=Math.random()*1.2-.3,sp=(2+Math.random()*4.5)*(big?1.2:1);
+    infEmit(S.fire,pos.x,pos.y,pos.z,(Math.cos(a)*Math.cos(e)*sp+d.x*2.5)*vs,(Math.sin(e)*sp+.8+d.y)*vs,(Math.sin(a)*Math.cos(e)*sp+d.z*2.5)*vs,.28+Math.random()*.32,(.3+Math.random()*.35*(big?1.4:1))*ss,.9*ss,1.2,4.5);}
+  for(let i=0;i<Math.round(14*k);i++)infEmit(S.fire,pos.x+d.x*.15,pos.y,pos.z+d.z*.15,d.x*6+rnd2(1),d.y*3+rnd2(1)+.5,d.z*6+rnd2(1),.18+Math.random()*.15,(.55+Math.random()*.4)*ss,1.4*ss,0,6);   /* языки пламени по направлению удара */
+  for(let i=0;i<Math.round(22*k);i++)infEmit(S.fire,pos.x,pos.y,pos.z,d.x*5+rnd2(4),rnd2(3)+2,d.z*5+rnd2(4),.5+Math.random()*.6,.04+Math.random()*.03,0,-6,.8);   /* угли */
+  for(let i=0;i<Math.round(10*k);i++)infEmit(S.smoke,pos.x+rnd2(.2),pos.y+rnd2(.2),pos.z+rnd2(.2),rnd2(.8)+d.x,.6+Math.random()*.8,rnd2(.8)+d.z,1+Math.random()*.8,.5,.9,.5,1.4);
+  if(S.flash){S.flash.L.position.copy(pos);S.flash.t=.22*(big?1.3:1);S.flash.k=byMe?.08:onMe?.3:1;}
+  fireSpark(pos,dir,big);shockRing(pos,0xff7a20,byMe||onMe?.9:big?1.5:1.1);}
 function foodTex(base){   /* всё-в-еде: бургеры, пицца, пончики, картошка фри, хот-доги и мороженое по всей футболке */
   const key='food|'+base;if(matCache[key])return matCache[key];
   const t=canvasTex(256,128,(g,w,h)=>{g.fillStyle='#'+base.toString(16).padStart(6,'0');g.fillRect(0,0,w,h);g.lineWidth=2.5;g.strokeStyle='#000';
@@ -2615,7 +2739,7 @@ dd(d.clone().multiplyScalar(.575).add(V(0,.02,0)),.35+srand()*.45,.042+srand()*.
         if(c.wraps!==undefined&&c.wraps>=0){const tw=toon(new THREE.CylinderGeometry(.125,.13,.14,14),mat(c.wraps));tw.rotation.x=Math.PI/2;tw.position.z=-.22;g.add(tw);
           for(let k=0;k<2;k++){const ln=toon(new THREE.TorusGeometry(.128,.006,4,16),mat(new THREE.Color(c.wraps).multiplyScalar(.8).getHex()));ln.position.z=-.18-k*.06;g.add(ln);}}}
       else{
-      const body=toon(sph(.26,32,24),pat==='skulls'?mat(0xebe4d0):pat?glovePatMat(gcol,c.gloveA!==undefined?c.gloveA:0xffffff,pat):GM);body.scale.set(1,.94,1.18);if(pat==='tape')body.scale.set(.78,.74,.92);body.position.z=.0;g.add(body);   // тело перчатки (с узором); бинты — меньший кулак
+      const body=toon(sph(.26,32,24),pat==='inferno'?infernoGloveMat():pat==='skulls'?mat(0xebe4d0):pat?glovePatMat(gcol,c.gloveA!==undefined?c.gloveA:0xffffff,pat):GM);body.scale.set(1,.94,1.18);if(pat==='tape')body.scale.set(.78,.74,.92);body.position.z=.0;g.add(body);   // тело перчатки (с узором); бинты — меньший кулак
       if(!pat){const crown=toon(sph(.2,28,20),GL);crown.scale.set(.92,.5,1.05);crown.position.set(0,.15,.03);g.add(crown);}  // мягкий блик-накладка сверху
       if(c.gPat==='n67'){const d=i?'7':'6',t=canvasTex(128,128,(gg,w,h)=>{gg.font='900 120px Impact,"Arial Black",sans-serif';gg.textAlign='center';gg.textBaseline='middle';gg.lineWidth=14;gg.strokeStyle='#fff';gg.strokeText(d,w/2,h/2+6);gg.fillStyle='#111';gg.fillText(d,w/2,h/2+6);},1,1);   /* цифры: левая 6, правая 7 */
         const nm=new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2});
@@ -2643,6 +2767,7 @@ dd(d.clone().multiplyScalar(.575).add(V(0,.02,0)),.35+srand()*.45,.042+srand()*.
       const cuff=toon(new THREE.CylinderGeometry(.185,.2,.26,28),c.gCuff!==undefined&&c.gCuff>=0?mat(c.gCuff):GM);cuff.rotation.x=Math.PI/2;cuff.position.z=-.27;g.add(cuff);          // манжета
       if(c.gLace!==undefined&&c.gLace>=0)for(let k=0;k<3;k++)for(const r of[.6,-.6]){const lc=toon(new THREE.BoxGeometry(.13,.018,.025),mat(c.gLace));lc.position.set(0,.19,-.35+k*.07);lc.rotation.y=r;g.add(lc);}   // шнуровка
       if(c.gPat&&c.gPat!=='plain'){const strap=toon(new THREE.CylinderGeometry(.208,.208,.07,28),AC);strap.rotation.x=Math.PI/2;strap.position.z=-.24;g.add(strap);}     // акцентная полоса — только у особых перчаток; обычные однотонные
+      if(pat==='inferno')infernoDress(this,g,i);
       }g.rotation.y=Math.PI;g.position.z=-FIST;g.scale.setScalar((this.isP?.95:1)*(pat==='fist'?1.15:1));                                // костяшки смотрят вдоль -Z руки
       wrP.add(g);this.gloves.push(g);
     }
@@ -2818,7 +2943,7 @@ dd(d.clone().multiplyScalar(.575).add(V(0,.02,0)),.35+srand()*.45,.042+srand()*.
     hitStop=Math.max(hitStop,from.atk&&from.atk.sp==='kick'?.035:.06+pw*.07+(counter>1?.04:0));   /* удар ногой: короткий стоп, нога не зависает у лица */
     shake=Math.max(shake,.12+pw*.3+(counter>1?.1:0));
     fovKick=from.isP?(heavy?9:5):(heavy?7:4);camPush=from.isP?.28:-.3;
-    hitSpark(W,this.hitInfo.dir.clone().setY(.12),8+Math.round(dmg/7),heavy);if(from.cfg&&from.cfg.gPat==='fire')fireSpark(W,this.hitInfo.dir.clone().setY(.25),heavy);shockRing(W,counter>1?0xff6a3c:0xffffff,heavy?1.3:.9);
+    hitSpark(W,this.hitInfo.dir.clone().setY(.12),8+Math.round(dmg/7),heavy);if(from.cfg&&from.cfg.gPat==='fire')fireSpark(W,this.hitInfo.dir.clone().setY(.25),heavy);if(from.cfg&&from.cfg.gPat==='inferno')infernoHit(W,this.hitInfo.dir.clone().setY(.2),heavy,false,this.isP,from.isP);shockRing(W,counter>1?0xff6a3c:0xffffff,heavy?1.3:.9);
     const label=ZN[zn.replace(/[LR]$/,'')]||'';
     {const lab=SET.labels?(from._pm>1?'ПОСЛЕ ПАРИРОВАНИЯ ×'+from._pm+' · ':'')+(counter>1?'КОНТРА ×'+(+counter.toFixed(2))+' · ':'')+label:'',num=!this.isP&&SET.dmgNums?'  −'+Math.round(dmg):'';
     if(lab||num)popText((lab+num).trim(),
@@ -2906,7 +3031,7 @@ dd(d.clone().multiplyScalar(.575).add(V(0,.02,0)),.35+srand()*.45,.042+srand()*.
       if(!iron){d.spend(8+Math.round(A.base*.16));d.guardE-=A.base*1.1;d.guardDelay=1.2;}d.guardHit=1;d.bump(.1,0,null);d.wob=.1;d.flash=.08;
       if(d.buffOn('blockHeal')){d.heal(A.target,d.bv('blockHeal'));}   // «Живой щит»
       if(d.isP)qEv('block',1);if(this.isP)QF.streak=0;
-      popText('БЛОК',d.isP?null:W.clone().add(V(0,.4,0)),'#ffffff',30);burst(W,7,0xffffff);shockRing(W,0x9fd0ff,.8);sfx.blockHit();if(this.cfg&&this.cfg.gPat==='fire')fireSpark(W,d.pos.clone().sub(this.pos).setY(0).normalize().setY(.3),false);
+      popText('БЛОК',d.isP?null:W.clone().add(V(0,.4,0)),'#ffffff',30);burst(W,7,0xffffff);shockRing(W,0x9fd0ff,.8);sfx.blockHit();if(this.cfg&&this.cfg.gPat==='fire')fireSpark(W,d.pos.clone().sub(this.pos).setY(0).normalize().setY(.3),false);if(this.cfg&&this.cfg.gPat==='inferno')infernoHit(W,d.pos.clone().sub(this.pos).setY(0).normalize().setY(.3),false,true,d.isP,this.isP);
       shake=Math.max(shake,.1);hitStop=Math.max(hitStop,.05);vib(d.isP?25:12);fovKick=2;
       if(d.isP)camPush=.08;
       if(dead){d.ko(A.target);return;}
@@ -3532,7 +3657,7 @@ dd(d.clone().multiplyScalar(.575).add(V(0,.02,0)),.35+srand()*.45,.042+srand()*.
       if(Math.abs(gw.y-want)>.025){gw.y=want;this.armIK(i,this.root.worldToLocal(gw));}}   // перчатка лежит на полу рядом с телом
     g.updateMatrixWorld(true);
   }
-  dispose(){
+  dispose(){if(this.inferno)infDrop(this);
     scene.remove(this.group);scene.remove(this.shadow);
     const mats=new Set();
     this.group.traverse(o=>{if(o.geometry)o.geometry.dispose();const m=o.material;if(m){(Array.isArray(m)?m:[m]).forEach(x=>{if(!Object.values(matCache).includes(x))mats.add(x);});}});
@@ -4081,7 +4206,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-19v';   // меняется с каждым обновлением игры
+const BUILD='2026-12-19w';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
@@ -6366,13 +6491,13 @@ function frame(now){
   time+=dt;excite=Math.max(0,excite-dt*.15);
   if(appScr!=='game'&&caseSt.stage){return;}   /* открытие бэга: 3D-сцена за оверлеем не рендерится — вся мощность на анимацию бэга */
   if(appScr!=='game'){updPreview(rdt);const ar=window.innerWidth/window.innerHeight;if(custCam.aspect!==ar){custCam.aspect=ar;custCam.updateProjectionMatrix();}
-    renderer.render(custScene,custCam);return;}
+    infernoTick(rdt,custScene,custCam);renderer.render(custScene,custCam);return;}
   if(rep.on&&player&&enemy){
     try{stepReplay(rdt);}catch(e){console.error(e);stopReplay();try{endFight();}catch(_){}}
     if(net.on)netTick(rdt);
     updateSweat(rdt);updateParts(rdt);updateCrowd(time,excite);crowdUpdate(rdt,excite);updateDust(time,rdt);
     if(!isFinite(camera.position.x+camera.position.y+camera.position.z+camera.fov)){camera.position.set(0,2.75,1.3);camera.lookAt(0,2,-1);camera.fov=baseFov;camera.updateProjectionMatrix();}
-    renderer.render(scene,camera);return;}
+    infernoTick(rdt,scene,camera);renderer.render(scene,camera);return;}
   if(player&&enemy){
     if(net.on){netDrive();netTick(rdt);}else if(mode==='fight'&&!TUT.ghost)think(enemy,player,dt);
     else{enemy.mvx=enemy.mvy=0;if(mode!=='over'){player.wantBlock=null;player.mvx=player.mvy=0;}}
@@ -6446,7 +6571,7 @@ function frame(now){
   if(window.__dbgCam){camera.position.set(...window.__dbgCam.p);camera.lookAt(...window.__dbgCam.l);camera.fov=45;camera.updateProjectionMatrix();}
   if(!isFinite(camera.fov)||camera.fov<10||camera.fov>140){camera.fov=baseFov||70;camera.updateProjectionMatrix();}
   if(!(isFinite(camera.position.x)&&isFinite(camera.position.y)&&isFinite(camera.position.z))){camera.position.set(0,2.75,1.3);camera.lookAt(0,2,-1);}   // последняя страховка: камера никогда не остаётся в NaN
-  renderer.render(scene,camera);
+  infernoTick(rdt,scene,camera);renderer.render(scene,camera);
 }
 
 setupFighters();
