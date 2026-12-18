@@ -4078,7 +4078,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-19r';   // меняется с каждым обновлением игры
+const BUILD='2026-12-19s';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
@@ -5699,7 +5699,7 @@ $('caseOv').addEventListener('pointerdown',e=>{if(e.target.closest('button'))ret
   if(caseSt.stage==='bag'&&!e.target.closest('#coBag'))caseHit();
   else if(caseSt.stage==='burst'){clearTimeout(caseSt.bt);caseSt.stage='skip';$('coBag').className='cobag gone';$('caseOv').classList.remove('final');showPrize();}                   // разрыв — сразу к призу
   else if(caseSt.stage==='prize'){const ov=$('caseOv');if(ov.classList.contains('fast')||performance.now()-(caseSt.pt||0)>1300)closeCase(false);else ov.classList.add('fast');}});   // после выпадения: тап в любом месте — забрать                                        // призы — без задержек появления   // бить можно тапом в любом месте экрана
-function showPrize(){const top=caseSt.prize,R=RAR[top.rar],box=$('coPrize'),wrap=$('coItems');caseSt.stage='prize';caseSt.pt=performance.now();wrap.innerHTML='';
+function showPrize(){const top=caseSt.prize,R=RAR[top.rar],box=$('coPrize'),wrap=$('coItems');caseSt.stage='prize';caseSt.wearP=null;caseSt.pt=performance.now();wrap.innerHTML='';
   (top.all||[top]).forEach((p,i)=>{const r=RAR[p.rar],el=document.createElement('div');el.className='coitem r'+p.rar;el.style.setProperty('--rc',r.c);el.style.setProperty('--d',(i*.28)+'s');
     let img,name;
     if(p.kind==='xp'){name=tr('Опыт');img='<div class="cocoin coxp">'+XP_SVG+'<b>+'+p.n+'</b></div>';}
@@ -5710,11 +5710,14 @@ function showPrize(){const top=caseSt.prize,R=RAR[top.rar],box=$('coPrize'),wrap
     else{name=tr(ITEM_BY[p.id].n);img='<span class="skload"></span>';}
     el.innerHTML='<div class="cocard"><div class="coimg">'+img+'</div><i class="cosheen"></i>'+(p.kind==='buff'||p.kind==='skin'||p.kind==='spec'?'<i class="conew">'+tr('НОВОЕ!')+'</i>':'')+'</div><i class="corar">'+tr(p.rar==='legend'?'★ '+r.n+' ★':r.n)+'</i><b></b>';
     el.querySelector(':scope > b').textContent=name;wrap.appendChild(el);
+    if(p.kind==='skin'||p.kind==='item'){const box=el.querySelector('.coimg');setTimeout(()=>{try{const it=ITEM_BY[p.id],u=p.kind==='skin'?skinThumb(cleanLook(SKINS_DEF[p.id].look,true)):skinThumb(Object.assign({},customLook(),it.set),it.slot||it.cat);
+      box.innerHTML=u?'<img src="'+u+'" alt="">':'<div class="cobuff">👕</div>';}catch(e){console.error(e);box.innerHTML='';}},120+i*90);   /* превью выпавшей вещи / скина */
+      if(!caseSt.wearP)caseSt.wearP=p;}
     setTimeout(()=>{try{(p.rar==='legend'||p.rar==='epic'?sfx.coin||sfx.bell:sfx.tap)();}catch(_){}const q=el.getBoundingClientRect();coSpawn(q.left+q.width/2,q.top+q.height*.4,p.rar==='common'?8:16,'glit',r.c,2);},280*i+350);});
   $('coS').textContent=tr('Всё зачислено на счёт');
-  $('coWear').classList.add('hide');box.className='coprize r'+top.rar;$('coRays').classList.add('on');$('caseOv').classList.add('prz');$('coH').textContent='';
+  $('coWear').classList.toggle('hide',!caseSt.wearP);box.className='coprize r'+top.rar;$('coRays').classList.add('on');$('caseOv').classList.add('prz');$('coH').textContent='';
   if(top.rar==='legend'||top.rar==='epic'){let n=0;const rain=setInterval(()=>{if(caseSt.stage!=='prize'||++n>18){clearInterval(rain);return;}for(let i=0;i<6;i++){coSpawn(Math.random()*innerWidth,-10,1,'conf',pick([R.c,'#fff','#ffe680']),.3);}},110);}}
-function closeCase(wear){const p=caseSt.prize;$('caseOv').classList.add('hide');caseSt.stage='';caseSt.guard=performance.now()+650;if(bagQ.total)setTimeout(bagQNext,350);
+function closeCase(wear){const p=caseSt.wearP||caseSt.prize;caseSt.wearP=null;$('caseOv').classList.add('hide');caseSt.stage='';caseSt.guard=performance.now()+650;if(bagQ.total)setTimeout(bagQNext,350);
   if(wear&&p&&!['gold','dia','xp','buff','spec'].includes(p.kind)){if(p.kind==='skin')equipOutfit(p.id);else{if(PROG.outfit!=='custom')equipOutfit('custom');wearItem(ITEM_BY[p.id]);saveProg();}}
   caseSt.prize=null;refreshProfile();buildSwatches();buildPreview();if(!$('qp').classList.contains('hide'))buildQuests();}
 $('coOk').addEventListener('click',()=>{sfx.tap();closeCase(false);});
