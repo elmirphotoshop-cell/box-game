@@ -30,11 +30,13 @@ export const MOVE_SPEED = 4.2 * 0.9;     // м/с в игре (без баффо
 /** Встречный удар: попадание в начало или конец чужого удара. */
 export const CH_EARLY = { ms: 65, mult: 5, jab: 3 }, CH_LATE = { ms: 80, mult: 3, jab: 2 };
 /** Парирование: блок поставлен не раньше чем за 0,3 с до удара; контрудар в течение 0,2 с ×2 урона и замах ×0,5. */
-export const PARRY_WIN = 0.3, PARRY_COUNTER = 0.2, PARRY_MULT = 2;
+export const PARRY_WIN = 0.3, PARRY_COUNTER = 0.2, PARRY_MULT = 2, PARRY_OPEN = 0.6;   // спарированный соперник открыт 0,6 с
+/** Прочность блока: 200 + «Стальной блок» (до +100 на 5-м уровне). */
+export const GUARD_BASE = 200;
 /** Зоны: челюсть ×1,4, печень и солнечное сплетение ×1,3. */
 export const HB = { jaw: 1.4, organ: 1.3 };
 /** Блок: пропускает 15% урона, тратит стамину 8 + 16% базы и прочность блока 110% базы. */
-export const BLOCK_CHIP = 0.15, GUARD_REGEN = 16, GUARD_DELAY = 1.2, GUARD_BREAK_DELAY = 1.6, GUARD_BREAK_STUN = 0.9, GUARD_UNLOCK = 30;
+export const BLOCK_CHIP = 0.15, GUARD_REGEN = 16, GUARD_DELAY = 1.2, GUARD_BREAK_DELAY = 1.6, GUARD_BREAK_STUN = 0.7, GUARD_UNLOCK = 30;
 /** Промах бэкфистом / крутящимся локтем: 100 мс открыт, урон по тебе ×6 (двойной бэкфист ×7). */
 export const WHIFF_WINDOW = 0.1;
 /** Рывок (специальный приём): быстрый шаг к сопернику; следующий удар той же рукой ×2,5, встречный удар по рывку тоже ×2,5. */
@@ -99,11 +101,11 @@ export function rankedReward(p: RewardIn, result: "win" | "draw" | "loss", ko: b
 }
 
 /* ---------- баффы (как BUFFS / BUFF_LV в игре): сила по уровню 1–5 ---------- */
-export const BUFF_LV: Record<string, number[]> = {fastStart:[10,14,18,21,25],steelGuard:[20,28,36,43,50],ironWill:[6,8,11,13,15],adrenaline:[6,8,11,13,15],secondWind:[16,22,28,34,40],
+export const BUFF_LV: Record<string, number[]> = {fastStart:[10,14,18,21,25],steelGuard:[20,40,60,80,100],ironWill:[6,8,11,13,15],adrenaline:[6,8,11,13,15],secondWind:[16,22,28,34,40],
   cutMaster:[10,14,18,21,25],finisher:[12,16,21,25,30],efficient:[16,22,28,34,40],rage:[20,27,35,42,50],blockHeal:[14,19,25,30,35],
-  regen:[40,55,70,85,100],desperado:[2,2.25,2.5,2.75,3],infStamina:[4,5.5,7,8.5,10],ironGuard:[6,8,10,12.5,15],bodySnatch:[4,5,6,7,8],momentum:[1,1.5,2,2.5,3],thorns:[22,26,31,35,40]};
+  regen:[40,55,70,85,100],desperado:[2,2.25,2.5,2.75,3],infStamina:[4,5.5,7,8.5,10],ironGuard:[6,8,10,12.5,15],bodySnatch:[8,11,14,17,20],momentum:[1,1.5,2,2.5,3],thorns:[30,35,40,45,50]};
 /** «Ярость» — секунды; «Разгон» — сколько раз копится; «Удар по дыханию» — ниже этой доли стамину не снимает; «Регенерация» — доля лечения после первого раза. Как в игре. */
-export const RAGE_T = 4, MOM_MAX = 10, SNATCH_FLOOR = 0.2, REGEN_NEXT = 0.4;
+export const RAGE_T = 4, MOM_MAX = 10, SNATCH_FLOOR = 0.2, REGEN_NEXT = 0.4, REGEN_T = 5;   // «Регенерация»: 5 с без чистого удара
 export const MAX_KIT = 3;
 /** Набор на бой: до 3 разных известных баффов; если известен список купленных (из сохранения) — только из него. Уровни 1–5. */
 export function sanitizeKit(kit: unknown, blv: unknown, owned?: string[] | null, ownedLv?: Record<string, number> | null): { buffs: string[]; blv: Record<string, number> } {

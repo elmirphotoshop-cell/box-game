@@ -3,8 +3,8 @@ import { BoxingState, FighterState } from "./schema/BoxingState";
 import {
   MD, MOVES, RANGE_BY, Target, TOT_MAX, BURST_MAX, REGEN_MULT, REGEN, LOW_STAMINA, EXHAUST_TIME, HP_MAX,
   FIGHT_TIME, ARENA_R, MINDIST, MOVE_SPEED, CH_EARLY, CH_LATE, PARRY_WIN, PARRY_COUNTER, PARRY_MULT, HB,
-  BLOCK_CHIP, GUARD_REGEN, GUARD_DELAY, GUARD_BREAK_DELAY, GUARD_BREAK_STUN, GUARD_UNLOCK, WHIFF_WINDOW,
-  NET_RANGE_TOLERANCE, DASH, SPIN_SP, pickZone, punchTiming, rankedReward, RewardOut, BUFF_LV, sanitizeKit, cutChance, CUT_MAX, CUT_DMG, RAGE_T, MOM_MAX, SNATCH_FLOOR, REGEN_NEXT,
+  BLOCK_CHIP, GUARD_BASE, PARRY_OPEN, GUARD_REGEN, GUARD_DELAY, GUARD_BREAK_DELAY, GUARD_BREAK_STUN, GUARD_UNLOCK, WHIFF_WINDOW,
+  NET_RANGE_TOLERANCE, DASH, SPIN_SP, pickZone, punchTiming, rankedReward, RewardOut, BUFF_LV, sanitizeKit, cutChance, CUT_MAX, CUT_DMG, RAGE_T, MOM_MAX, SNATCH_FLOOR, REGEN_NEXT, REGEN_T,
 } from "../game/combat";
 import { applyResult, recordMatch, ProfileSnap } from "../supabase";
 
@@ -86,6 +86,7 @@ export class BoxingRoom extends Room<{ state: BoxingState }> {
       ...(() => { const k = sanitizeKit(o.buffs, o.blv); return { buffs: new Set(k.buffs), blv: k.blv }; })(),
       rageT: 0, momN: 0, inRow: 0, ndH: 0, ndB: 0, rgH: 0, rgB: 0, cutL: 0, cutR: 0,
     });
+    { const sm = this.sims.get(client.sessionId)!; fs.guardE = this.guardMax(sm); }   // полный блок с учётом баффа
     if (this.state.players.size === 2) this.beginCountdown();
   }
 
@@ -120,6 +121,7 @@ export class BoxingRoom extends Room<{ state: BoxingState }> {
   private opp(s: Sim): Sim | undefined { for (const o of this.sims.values()) if (o !== s) return o; return undefined; }
 
   /* ---------- баффы: те же условия и сила, что Fighter.buffOn()/bv() в игре ---------- */
+  private guardMax(s: Sim) { return GUARD_BASE + (s.buffs.has("steelGuard") ? this.bv(s, "steelGuard") : 0); }   // «Стальной блок»: +20…+100
   private bv(s: Sim, id: string) { const L = s.blv[id] || 1; return BUFF_LV[id][Math.min(5, Math.max(1, L)) - 1]; }
   private lowHp(s: Sim) { return s.fs.headHp < 300 || s.fs.bodyHp < 300; }
   private bOn(s: Sim, id: string): boolean {
@@ -242,8 +244,8 @@ export class BoxingRoom extends Room<{ state: BoxingState }> {
     if (this.bOn(s, "infStamina")) { fs.stamina = TOT_MAX; fs.burst = BURST_MAX; fs.exhaustT = 0; }   // «Бездонный бак»
     if (s.buffs.has("regen")) {   // «Регенерация»: 7 с без урона по части — лечение
       s.ndH += dt; s.ndB += dt;
-      if (s.ndH >= 7) { s.ndH = 0; if (fs.headHp < HP_MAX) { fs.headHp = Math.min(HP_MAX, fs.headHp + this.bv(s, "regen") * (s.rgH ? REGEN_NEXT : 1)); s.rgH = 1; } }   // первый раз — полностью, дальше — 40%
-      if (s.ndB >= 7) { s.ndB = 0; if (fs.bodyHp < HP_MAX) { fs.bodyHp = Math.min(HP_MAX, fs.bodyHp + this.bv(s, "regen") * (s.rgB ? REGEN_NEXT : 1)); s.rgB = 1; } }
+      if (s.ndH >= REGEN_T) { s.ndH = 0; if (fs.headHp < HP_MAX) { fs.headHp = Math.min(HP_MAX, fs.headHp + this.bv(s, "regen") * (s.rgH ? REGEN_NEXT : 1)); s.rgH = 1; } }   // первый раз — полностью, дальше — 40%
+      if (s.ndB >= REGEN_T) { s.ndB = 0; if (fs.bodyHp < HP_MAX) { fs.bodyHp = Math.min(HP_MAX, fs.bodyHp + this.bv(s, "regen") * (s.rgB ? REGEN_NEXT : 1)); s.rgB = 1; } }
     }
     s.t += dt;
     switch (fs.state) {
@@ -261,7 +263,7 @@ export class BoxingRoom extends Room<{ state: BoxingState }> {
     else fs.guard = "";
     if (fs.guard) { if (fs.guardE <= 0 && !this.bOn(s, "ironGuard")) this.guardBreak(s); }
     else if (s.guardDelay > 0) s.guardDelay -= dt;
-    else fs.guardE = Math.min(100, fs.guardE + GUARD_REGEN * dt * (this.bOn(s, "steelGuard") ? 1 + this.bv(s, "steelGuard") / 100 : 1));   // «Стальной блок»
+    else fs.guardE = Math.min(this.guardMax(s), fs.guardE + GUARD_REGEN * dt);
     if (fs.guardLock && fs.guardE >= GUARD_UNLOCK) fs.guardLock = false;
     // стамина и «взрыв»
     const moving = fs.mx !== 0 || fs.my !== 0;
@@ -280,7 +282,6 @@ export class BoxingRoom extends Room<{ state: BoxingState }> {
   }
 
   private damage(fs: FighterState, target: Target, amount: number): boolean {
-    const sim = this.sims.get(fs.sessionId); if (sim && amount > 0) { if (target === "head") sim.ndH = 0; else sim.ndB = 0; }   // для «Регенерации»
     if (target === "head") fs.headHp = Math.max(0, fs.headHp - amount); else fs.bodyHp = Math.max(0, fs.bodyHp - amount);
     return fs.headHp <= 0 || fs.bodyHp <= 0;
   }
@@ -324,7 +325,7 @@ export class BoxingRoom extends Room<{ state: BoxingState }> {
 
     if (dfs.guard === need && dfs.exhaustT <= 0 && (this.time - d.pressT) <= PARRY_WIN) {
       d.parryT = PARRY_COUNTER;                                // парирование: защитник получает окно контрудара
-      afs.state = "hurt"; att.t = 0; att.hurtDur = 0.75; att.atk = null;
+      afs.state = "hurt"; att.t = 0; att.hurtDur = PARRY_OPEN; att.atk = null;
       return this.report(att, d, { ...base, r: "parry" });
     }
     const iron = this.bOn(d, "ironGuard");
@@ -344,6 +345,7 @@ export class BoxingRoom extends Room<{ state: BoxingState }> {
     if (dfs.guard === need && dfs.exhaustT > 0) dmg *= 1.25;   // блок пробит усталостью
     if (this.bOn(att, "efficient") && A.cost) afs.stamina = Math.min(TOT_MAX, afs.stamina + A.cost * this.bv(att, "efficient") / 100);   // «Экономный удар»
     const dead = this.damage(dfs, A.target, dmg);
+    if (A.target === "head") d.ndH = 0; else d.ndB = 0;   // «Регенерация»: отсчёт заново только после чистого удара (блок не сбивает)
     let cut: "L" | "R" | undefined;   // сечка: шанс по виду удара (+«Бритва»), не больше 2 на бровь
     if (A.target === "head" && !dead) {
       const p = cutChance(A.move) * (this.bOn(att, "cutMaster") ? 1 + this.bv(att, "cutMaster") / 100 : 1);
@@ -360,7 +362,7 @@ export class BoxingRoom extends Room<{ state: BoxingState }> {
     if (d.buffs.has("rage") && d.inRow >= 3) { d.inRow = 0; d.rageT = RAGE_T; }                                   // «Ярость»
     if (d.buffs.has("momentum")) d.momN = Math.min(MOM_MAX, d.momN + 1);   // «Разгон»
     let reflect = 0, attDead = false;
-    if (!dead && d.buffs.has("thorns")) { reflect = dmg * this.bv(d, "thorns") / 100; attDead = this.damage(afs, A.target, reflect); }   // «Отражение»: в ту же часть
+    if (body && !dead && d.buffs.has("thorns")) { reflect = dmg * this.bv(d, "thorns") / 100; attDead = this.damage(afs, "body", reflect); }   // «Отражение»: только корпус
     afs.hits++;
     this.report(att, d, { ...base, r: "hit", dmg, c: counter, z, pm, pre, post: [dfs.headHp, dfs.bodyHp], ko: dead, rf: reflect || undefined, cut });
     if (dead) return this.knockout(att, d, A.target);
