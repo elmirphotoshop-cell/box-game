@@ -1538,7 +1538,7 @@ const NOSES={no:'Нет',clown:{n:'Красный нос клоуна',item:'a_c
 const BUILDS={normal:'Обычное',fat:{n:'Толстяк',excl:'glutton'}};
 const WRAPS={none:'Нет',white:'Белые',red:'Красные',black:'Чёрные'};
 const GPAT_BASE={tape:0xf1ede2,fire:0x1a0d08,xmas:0xc8202c,skulls:0x1c1c22,basket:0xe0701e,pig:0xf6a3bb,hearts:0xff8cc0};   // у вещей-узоров свой цвет основы
-const GPAT={tape:{n:'Бинты вместо перчаток',excl:'rebel'},n67:{n:'Цифры 6 и 7',excl:'rapper',item:'g_67'},burger:{n:'Бургеры',excl:'glutton',item:'g_burger'},xmas:{n:'Новогодние',item:'g_xmas'},skulls:{n:'Черепа',item:'g_skull'},basket:{n:'Баскетбол',item:'g_ball'},pig:{n:'Поросята',item:'g_pig'},hearts:{n:'Сердечки',item:'g_heart'},donut:{n:'Пончики',excl:'cop',item:'g_donut'},plain:'Однотонные',flames:{n:'Пламя',item:'g_flame'},fire:{n:'Огненные',item:'g_fire'},checker:{n:'Клетка',item:'g_check'},stripes:{n:'Полосы',item:'g_stripe'},stars:{n:'Звёзды',item:'g_star'},graffiti:{n:'Граффити',item:'g_graf'}};
+const GPAT={fist:{n:'Голые кулаки',excl:'rebel'},tape:{n:'Бинты вместо перчаток',excl:'rebel'},n67:{n:'Цифры 6 и 7',excl:'rapper',item:'g_67'},burger:{n:'Бургеры',excl:'glutton',item:'g_burger'},xmas:{n:'Новогодние',item:'g_xmas'},skulls:{n:'Черепа',item:'g_skull'},basket:{n:'Баскетбол',item:'g_ball'},pig:{n:'Поросята',item:'g_pig'},hearts:{n:'Сердечки',item:'g_heart'},donut:{n:'Пончики',excl:'cop',item:'g_donut'},plain:'Однотонные',flames:{n:'Пламя',item:'g_flame'},fire:{n:'Огненные',item:'g_fire'},checker:{n:'Клетка',item:'g_check'},stripes:{n:'Полосы',item:'g_stripe'},stars:{n:'Звёзды',item:'g_star'},graffiti:{n:'Граффити',item:'g_graf'}};
 const GCUFF={same:{n:'Как перчатки',c:-1},black:{n:'Чёрная',c:0x1c1c22},white:{n:'Белая',c:0xf0f0f2},red:{n:'Красная',c:0xc9202c},gold:{n:'Золотая',c:0xe0a800},blue:{n:'Синяя',c:0x2459d6}};
 const GLACE={none:{n:'Без шнуровки',c:-1},white:{n:'Белая',c:0xf4f4f4},black:{n:'Чёрная',c:0x1a1a1e},red:{n:'Красная',c:0xe0283a},yellow:{n:'Жёлтая',c:0xffd23a}};
 const LOOK_DEF={hoodie:'black',glove:'black',acc:'orange',hair:'buzz',skin:'light',hairCol:'black',beard:'none',brows:'normal',eyes:'dark',face:'none',
@@ -1602,7 +1602,7 @@ const ROAD=(()=>{   /* ДОРОГА ФИСТОВ. Старт — бэги поч
 ROAD.sort((a,b)=>a.tr-b.tr);
 const SKIN_PRICE={rebel:1000,nerd:40,glutton:40,santa:80,cop:80,rapper:80,boss:120,skeleton:120};   // от простого образа к самому эффектному   /* скины — в магазине внешнего вида за алмазы */
 const SKINS_DEF={
-  rebel:{n:'Бунтарь',d:'Бордовая кожаная куртка с белой прострочкой, рубашка в цветочек, авиаторы, бинты вместо перчаток и штаны с лампасами',look:{skin:'light',hair:'spiky',hairCol:'brown',beard:'stubble',brows:'normal',eyes:'blue',eyeShape:'hunter',face:'scuffs',top:'rebel',hoodie:'oxblood',print:'none',printText:'',bottom:'joggers',botCol:'trackRW',shoe:'sneakers',shoeCol:'retro',laces:'auto',glasses:'aviator',glove:'white',acc:'white',gpat:'tape',gcuff:'same',glace:'none',wraps:'white',head:'none',accCol:'red',mg:'no',chain:'no',nose:'no',build:'normal'}},
+  rebel:{n:'Бунтарь',d:'Бордовая кожаная куртка с белой прострочкой, рубашка в цветочек, авиаторы, бинты вместо перчаток и штаны с лампасами',look:{skin:'light',hair:'spiky',hairCol:'brown',beard:'stubble',brows:'normal',eyes:'blue',eyeShape:'hunter',face:'scuffs',top:'rebel',hoodie:'oxblood',print:'none',printText:'',bottom:'joggers',botCol:'trackRW',shoe:'sneakers',shoeCol:'retro',laces:'auto',glasses:'aviator',glove:'white',acc:'white',gpat:'fist',gcuff:'same',glace:'none',wraps:'white',head:'none',accCol:'red',mg:'no',chain:'no',nose:'no',build:'normal'}},
   glutton:{n:'Обжора',d:'Толстяк с причёской из макарон с пепперони, рот в нутелле, перчатки-бургеры',look:{mg:'no',wraps:'none',gcuff:'same',glace:'none',laces:'auto',accCol:'black',chain:'no',glasses:'no',head:'none',print:'none',face:'none',beard:'none',brows:'normal',build:'normal',skin:'light',hair:'pasta',hairCol:'blond',eyes:'brown',top:'tee',hoodie:'yellow',print:'foodmix',face:'nutella',bottom:'joggers',botCol:'red',shoe:'sneakers',shoeCol:'red',glove:'gold',acc:'red',gpat:'burger',gcuff:'red',build:'fat',beard:'stubble',head:'none',accCol:'red'}},
   rapper:{n:'MC Бит',d:'Рэпер: дреды, цепь «67», перчатки 6 и 7 и штаны с монограммой «67»',look:{mg:'no',wraps:'none',gcuff:'same',glace:'none',laces:'auto',accCol:'black',chain:'no',glasses:'no',head:'none',print:'none',face:'none',beard:'none',brows:'normal',build:'normal',skin:'dark',hair:'dreads',hairCol:'black',eyes:'brown',beard:'goatee',top:'hoodie',hoodie:'black',print:'mic',bottom:'joggers',botCol:'m67',shoe:'hightops',shoeCol:'white',chain:'yes',glasses:'yes',glove:'gold',acc:'black',gpat:'n67',gcuff:'black',chain:'s67'}},
   boss:{n:'Босс',d:'Пиджак, галстук и очки — а снизу розовые шорты с сердечками и тапочки',look:{mg:'no',wraps:'none',gcuff:'same',glace:'none',laces:'auto',accCol:'black',chain:'no',glasses:'no',head:'none',print:'none',face:'none',beard:'none',brows:'normal',build:'normal',skin:'light',hair:'wavy',hairCol:'black',eyes:'dark',top:'suit',hoodie:'black',bottom:'shorts',botCol:'hearts',shoe:'slippers',shoeCol:'pinkF',glasses:'yes',glove:'black',acc:'white',gpat:'plain',gcuff:'black'}},
@@ -1766,7 +1766,7 @@ function playerCfg(L,all){L=cleanLook(L||look,all);const h=HOODIES[L.hoodie],bc=
     gloveC:GLOVE_COL[L.glove].c,gloveA:GLOVE_ACC[L.acc].c,
     beardStyle:L.beard,browStyle:L.brows,eyeC:EYES[L.eyes].c,faceX:L.face,top:L.top,print:L.print,printText:L.printText,bottom:L.bottom,shoeStyle:L.shoe,
     laceC:LACECOL[L.laces].c,headAcc:L.head,accC:ACCCOL[L.accCol].c,mouthguard:L.mg==='yes',chain:L.chain!=='no',chain67:L.chain==='s67',pantsPat:bc.pat||null,glasses:L.glasses!=='no',glStyle:L.glasses,clownNose:L.nose==='clown',fat:L.build==='fat',eyeShape:L.eyeShape,ragged:L.face==='drunk',xmas:L.head==='antlers',
-    wraps:L.wraps==='none'?-1:{white:0xf2efe6,red:0xc8202c,black:0x1c1c20}[L.wraps],gPat:L.gpat,gCuff:GCUFF[L.gcuff].c,gLace:GLACE[L.glace].c,beltC:DETCOL[L.botDet]&&DETCOL[L.botDet].c>=0?DETCOL[L.botDet].c:bc.band,stripe2C:bc.stripe2,stripeC:DETCOL[L.botDet]&&DETCOL[L.botDet].c>=0?DETCOL[L.botDet].c:bc.stripe,noSocks:!!bc.nosocks,
+    wraps:L.wraps==='none'?-1:{white:0xf2efe6,red:0xc8202c,black:0x1c1c20}[L.wraps],gPat:L.gpat,gCuff:GCUFF[L.gcuff].c,gLace:GLACE[L.glace].c,beltC:DETCOL[L.botDet]&&DETCOL[L.botDet].c>=0?DETCOL[L.botDet].c:bc.band,stripe2C:bc.stripe2,armW:L.gpat==='fist'?1.2:1,stripeC:DETCOL[L.botDet]&&DETCOL[L.botDet].c>=0?DETCOL[L.botDet].c:bc.stripe,noSocks:!!bc.nosocks,
     detC:DETCOL[L.topDet]?DETCOL[L.topDet].c:-1,botDetC:DETCOL[L.botDet]?DETCOL[L.botDet].c:-1};}
 const lookKey=()=>JSON.stringify(look);
 /* текстуры узоров перчаток и принтов (кэш; материалы лежат в matCache, чтобы не удалялись вместе с бойцом) */
@@ -2558,7 +2558,7 @@ dd(d.clone().multiplyScalar(.575).add(V(0,.02,0)),.35+srand()*.45,.042+srand()*.
     woundAt('browL',-.22,.38,.4,.26,7);woundAt('browR',.22,.38,-.4,.26,11);woundAt('forehead',0,.5,.15,.3,5);
     woundAt('cheekL',-.33,-.08,-.8,.3,13);woundAt('cheekR',.33,-.08,.8,.3,17);
     // ARMS: строгая иерархия ShoulderPivot -> ElbowPivot -> WristPivot (каждый сегмент крепится к концу предыдущего)
-    const sleeve=this.isP||TOP==='tank'||bare?skinM:hoodM,foreM=this.isP||TOP==='tee'||TOP==='nerd'||TOP==='shirt'||TOP==='tank'||bare?skinM:hoodM,longSl=!this.isP&&(hoodie||TOP==='rebel'||TOP==='track'||TOP==='collar'||TOP==='santa'||TOP==='gi'||TOP==='suit'||TOP==='police');   // рукава по типу верха
+    const RJ=TOP==='rebel',AW=c.armW||1,sleeve=RJ?hoodM:this.isP||TOP==='tank'||bare?skinM:hoodM,foreM=RJ?hoodM:this.isP||TOP==='tee'||TOP==='nerd'||TOP==='shirt'||TOP==='tank'||bare?skinM:hoodM,longSl=!this.isP&&(hoodie||TOP==='rebel'||TOP==='track'||TOP==='collar'||TOP==='santa'||TOP==='gi'||TOP==='suit'||TOP==='police');   // рукава по типу верха
     this.shoulder=this.isP?PSH:SH;
     this.shP=[];this.elP=[];this.wrP=[];this.gloves=[];
     const L1=this.L1,L2=this.L2,FIST=.22;
@@ -2566,13 +2566,16 @@ dd(d.clone().multiplyScalar(.575).add(V(0,.02,0)),.35+srand()*.45,.042+srand()*.
     for(let i=0;i<2;i++){
       const sg=i?1:-1;
       const shP=new THREE.Group();shP.position.copy(this.shoulder[i]);r.add(shP);this.shP.push(shP);          // 1. ShoulderPivot
-      shP.add(toon(sph(this.isP?.27:.19),sleeve));
-      shP.add(limb(this.isP?.18:.13,this.isP?.24:.16,L1,1,1,sleeve));                                            //    плечевая кость/бицепс: вперёд от плеча
+      shP.add(toon(sph((this.isP?.27:.19)*AW),sleeve));
+      shP.add(limb(this.isP?.18:.13,this.isP?.24:.16,L1,AW,AW,sleeve));                                            //    плечевая кость/бицепс: вперёд от плеча
       if(this.isP){const back=toon(new THREE.CylinderGeometry(.27,.27,.22,12),sleeve);back.geometry.rotateX(Math.PI/2);back.geometry.translate(0,0,.11);shP.add(back);} // продолжение плеча за камеру
       const elP=new THREE.Group();elP.position.set(0,0,-L1);shP.add(elP);this.elP.push(elP);                   // 2. ElbowPivot (на конце плеча)
-      elP.add(toon(sph(this.isP?.21:.14),foreM));
-      const fa=limb(this.isP?.13:.11,this.isP?.19:.14,L2,1.3,.85,foreM);elP.add(fa);                        //    предплечье: от локтя вперёд к запястью
+      elP.add(toon(sph((this.isP?.21:.14)*AW),foreM));
+      const fa=limb(this.isP?.13:.11,this.isP?.19:.14,L2,1.3*AW,.85*AW,foreM);elP.add(fa);                        //    предплечье: от локтя вперёд к запястью
       if(TOP==='track'&&!this.isP){const ts=toon(new THREE.BoxGeometry(.03,.03,L1*.9),mat(0xf2f2f2));ts.position.set(0,.15,-L1*.5);shP.add(ts);const ts2=toon(new THREE.BoxGeometry(.03,.03,L2*.8),mat(0xf2f2f2));ts2.position.set(0,.135,-L2*.45);elP.add(ts2);}   // полосы олимпийки
+      if(RJ){const cf=limb((this.isP?.15:.125)*AW,(this.isP?.205:.15)*AW,.16,1.32,.9,mat(new THREE.Color(c.hoodie).multiplyScalar(.75).getHex()));cf.position.z=-L2*.5;elP.add(cf);   /* рукав куртки: манжета и белая строчка — видно и от первого лица */
+        const stc=limb((this.isP?.152:.127)*AW,(this.isP?.207:.152)*AW,.012,1.33,.91,mat(0xf2efe6));stc.position.z=-L2*.5-.01;elP.add(stc);
+        const sl=toon(new THREE.BoxGeometry(.012,.012,L2*.45),mat(0xf2efe6));sl.position.set(0,(this.isP?.17:.125)*AW*.85,-L2*.25);elP.add(sl);}
       if(c.wraps!==undefined&&c.wraps>=0){const wr=limb(this.isP?.14:.12,this.isP?.15:.13,L2*.34,1.32,.9,mat(c.wraps));wr.position.z=-L2*.6;elP.add(wr);   // бинты на руках
         for(let k=0;k<3;k++){const ln=limb(this.isP?.145:.125,this.isP?.145:.125,.012,1.33,.91,mat(new THREE.Color(c.wraps).multiplyScalar(.82).getHex()));ln.position.z=-L2*.62-k*.08;elP.add(ln);}}
       if(longSl){const cf=TOP==='santa'?limb(.2,.2,.16,1.25,.95,mat(0xf7f5ee)):TOP==='suit'?limb(.15,.155,.1,1.25,.9,mat(0xf4f4f4)):limb(.155,.16,.12,1.25,.9,mat(hoodD));cf.position.z=-L2+.2;elP.add(cf);                       // манжета рукава худи
@@ -2581,6 +2584,17 @@ dd(d.clone().multiplyScalar(.575).add(V(0,.02,0)),.35+srand()*.45,.042+srand()*.
       const g=new THREE.Group();                                                                                // перчатка: пивот строго в запястье
       const gcol=GPAT_BASE[c.gPat]!==undefined?GPAT_BASE[c.gPat]:c.gloveC!==undefined?c.gloveC:0x1c1c22,GM=mat(gcol),GL=mat(new THREE.Color(gcol).lerp(new THREE.Color(0xffffff),.16).getHex()),AC=mat(c.gloveA!==undefined?c.gloveA:(this.isP?0xff7a1f:0xe8e8ee)),sg2=i?1:-1;
       const pat=c.gPat&&c.gPat!=='plain'&&c.gPat!=='n67'?c.gPat:null;
+      if(pat==='fist'){const SKD=mat(new THREE.Color(c.skin).multiplyScalar(.82).getHex()),SKL=mat(new THREE.Color(c.skin).lerp(new THREE.Color(0xffffff),.12).getHex());   /* ГОЛЫЙ КУЛАК: ладонь, четыре согнутых пальца с костяшками, большой палец поперёк, запястье */
+        const palm=toon(sph(.165,18,14),skinM);palm.scale.set(1.08,.82,1.02);palm.position.z=-.02;g.add(palm);
+        for(let k=0;k<4;k++){const x=-.105+k*.07,fz=.12-Math.abs(k-1.5)*.012;
+          const fg=toon(new THREE.CapsuleGeometry(.038,.07,4,8),skinM);fg.rotation.x=Math.PI/2;fg.position.set(x,.005,fz);g.add(fg);   // согнутый палец
+          const kn=toon(sph(.036,10,8),SKL);kn.position.set(x,.058,fz-.01);g.add(kn);                                               // костяшка
+          const tip=toon(sph(.03,8,6),SKD);tip.position.set(x,-.06,fz-.03);g.add(tip);}                                             // кончик под ладонью
+        const th=toon(new THREE.CapsuleGeometry(.036,.1,4,8),skinM);th.rotation.z=Math.PI/2;th.position.set(-sg2*.02,-.075,.1);g.add(th);   // большой палец прижат поперёк
+        const wr=toon(new THREE.CylinderGeometry(.11,.12,.2,14),skinM);wr.rotation.x=Math.PI/2;wr.position.z=-.2;g.add(wr);
+        if(c.wraps!==undefined&&c.wraps>=0){const tw=toon(new THREE.CylinderGeometry(.125,.13,.14,14),mat(c.wraps));tw.rotation.x=Math.PI/2;tw.position.z=-.22;g.add(tw);
+          for(let k=0;k<2;k++){const ln=toon(new THREE.TorusGeometry(.128,.006,4,16),mat(new THREE.Color(c.wraps).multiplyScalar(.8).getHex()));ln.position.z=-.18-k*.06;g.add(ln);}}}
+      else{
       const body=toon(sph(.26,32,24),pat==='skulls'?mat(0xebe4d0):pat?glovePatMat(gcol,c.gloveA!==undefined?c.gloveA:0xffffff,pat):GM);body.scale.set(1,.94,1.18);if(pat==='tape')body.scale.set(.78,.74,.92);body.position.z=.0;g.add(body);   // тело перчатки (с узором); бинты — меньший кулак
       if(!pat){const crown=toon(sph(.2,28,20),GL);crown.scale.set(.92,.5,1.05);crown.position.set(0,.15,.03);g.add(crown);}  // мягкий блик-накладка сверху
       if(c.gPat==='n67'){const d=i?'7':'6',t=canvasTex(128,128,(gg,w,h)=>{gg.font='900 120px Impact,"Arial Black",sans-serif';gg.textAlign='center';gg.textBaseline='middle';gg.lineWidth=14;gg.strokeStyle='#fff';gg.strokeText(d,w/2,h/2+6);gg.fillStyle='#111';gg.fillText(d,w/2,h/2+6);},1,1);   /* цифры: левая 6, правая 7 */
@@ -2609,7 +2623,7 @@ dd(d.clone().multiplyScalar(.575).add(V(0,.02,0)),.35+srand()*.45,.042+srand()*.
       const cuff=toon(new THREE.CylinderGeometry(.185,.2,.26,28),c.gCuff!==undefined&&c.gCuff>=0?mat(c.gCuff):GM);cuff.rotation.x=Math.PI/2;cuff.position.z=-.27;g.add(cuff);          // манжета
       if(c.gLace!==undefined&&c.gLace>=0)for(let k=0;k<3;k++)for(const r of[.6,-.6]){const lc=toon(new THREE.BoxGeometry(.13,.018,.025),mat(c.gLace));lc.position.set(0,.19,-.35+k*.07);lc.rotation.y=r;g.add(lc);}   // шнуровка
       if(c.gPat&&c.gPat!=='plain'){const strap=toon(new THREE.CylinderGeometry(.208,.208,.07,28),AC);strap.rotation.x=Math.PI/2;strap.position.z=-.24;g.add(strap);}     // акцентная полоса — только у особых перчаток; обычные однотонные
-      g.rotation.y=Math.PI;g.position.z=-FIST;g.scale.setScalar(this.isP?.95:1);                                // костяшки смотрят вдоль -Z руки
+      }g.rotation.y=Math.PI;g.position.z=-FIST;g.scale.setScalar((this.isP?.95:1)*(pat==='fist'?1.15:1));                                // костяшки смотрят вдоль -Z руки
       wrP.add(g);this.gloves.push(g);
     }
     if(this.isP){   // нога от первого лица — та же модель ноги (штанина, колено, кроссовок), появляется только при ударе ногой
@@ -4046,7 +4060,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-19e';   // меняется с каждым обновлением игры
+const BUILD='2026-12-19f';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
@@ -5244,7 +5258,7 @@ function eyeBlink(){
 const LOAD_TIPS=['Нажми блок за 0,3 с до удара — это парирование, и следующий удар ×2','Попадание в начале чужого удара — контра ×5','Удар в печень сбивает сопернику дыхание','Шагни навстречу удару — и получишь сечку. Лучше уйди в сторону','Стамина на нуле — удары медленнее и слабее. Дыши','Свайп вниз по зоне удара — твоё комбо (настраивается в настройках)'];
 let lobbyGo=false;
 function enterFight(begin){
-  if(lobbyGo)return;lobbyGo=true;
+  if(lobbyGo)return;lobbyGo=true;try{$('tutAsk').classList.add('hide');}catch(_){}
   initAudio();try{goFullscreen();}catch(_){}
   $('onlp').classList.add('hide');
   setTimeout(()=>{try{sfx.whoosh();}catch(_){}},350);
