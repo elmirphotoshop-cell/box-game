@@ -562,7 +562,7 @@ body.lefty #blk .bb{left:calc((1 - var(--x,.09))*100%)}
 #caseOv .coitem{display:flex;flex-direction:column;align-items:center;gap:3px;width:min(28vh,128px)}#caseOv .coitem .cocard{animation-delay:var(--d)!important}
 #caseOv .coitem .coimg{width:100%}#caseOv .coitem .corar{font-size:10px;letter-spacing:1px;white-space:nowrap;animation:przUp .4s both;animation-delay:calc(var(--d) + .35s)}#caseOv .coitem b{font-size:12px;line-height:1.1;text-align:center;color:#fff;text-shadow:0 2px 0 #000;animation:przUp .4s both;animation-delay:calc(var(--d) + .45s)}
 #caseOv .coitem .cocoin b{font-size:20px}#caseOv .coprize.rlegend .coitem .corar,#caseOv .coitem.rlegend .corar{font-size:9.5px!important;letter-spacing:.5px}#caseOv .coitem.rlegend .cocard{animation:przFlip .7s cubic-bezier(.2,1.3,.4,1) both,cardSpin 1.6s linear infinite,legGlow 1.2s .7s ease-in-out infinite}
-#caseOv .coprize{position:absolute;top:0;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:3px}#caseOv .coprize.hide{display:none}
+#caseOv .coprize{position:fixed;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;pointer-events:none}#caseOv .coprize .cobtns,#caseOv .coprize button{pointer-events:auto}#caseOv .coprize.hide{display:none}
 #caseOv .coprize .corar{animation:przUp .4s .35s both}#caseOv .coprize b{animation:przUp .4s .45s both}#caseOv .coprize small{animation:przUp .4s .55s both}#caseOv .coprize .cobtns{animation:przUp .4s .7s both}
 @keyframes przFlip{0%{transform:perspective(600px) rotateY(90deg) scale(.4);opacity:0}60%{transform:perspective(600px) rotateY(-12deg) scale(1.08);opacity:1}100%{transform:perspective(600px) rotateY(0) scale(1)}}
 @keyframes przUp{0%{transform:translateY(14px);opacity:0}100%{transform:none;opacity:1}}
@@ -1685,7 +1685,7 @@ const BUFF_TX={fastStart:['Первые 30 секунд боя твои удар
   momentum:['Каждый пропущенный удар делает тебя на {v}% быстрее до конца боя','Each hit you take makes you {v}% faster for the rest of the fight'],
   thorns:['{v}% урона от ударов тебе в корпус отражается на корпус соперника','{v}% of body damage you take is reflected onto the opponent\'s body']};
 const BUFF_UP={rare:[60,120,240,400],epic:[90,180,360,600],legend:[120,240,480,800]};
-const BUFF_UPG={rare:[150,300,600,1000],epic:[250,500,1000,1600],legend:[400,800,1500,2500]};   // монеты за то же улучшение — списываются вместе с опытом   // опыт за 1→2, 2→3, 3→4, 4→5
+const BUFF_UPG={rare:[400,800,1600,2600],epic:[650,1300,2500,4000],legend:[1000,2000,3800,6000]};   // монеты за то же улучшение — списываются вместе с опытом   // опыт за 1→2, 2→3, 3→4, 4→5
 const buffDesc=(id,lv)=>{const t=BUFF_TX[id];return t?t[LANG==='en'?1:0].replace('{v}',String(BUFF_LV[id][lv-1]).replace('.',LANG==='en'?'.':',')):BUFFS[id].d;};   /* редкость: rare (голубые) · epic (фиолетовые) · legend (золотые) */
 const BUFF_IC={fire:'<path d="M12 2c1 4 5 5.5 5 10.5A5 5 0 0 1 7 12.5c0-2 1-3.5 2-4.5 0 2 1 3 2 3-1-3 0-6 1-9z"/>',
   shield:'<path d="M12 2 4 5v6c0 5 3.5 9 8 11 4.5-2 8-6 8-11V5z"/><path d="M9 12l2 2 4-4"/>',
@@ -4078,7 +4078,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-19p';   // меняется с каждым обновлением игры
+const BUILD='2026-12-19q';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
@@ -5536,9 +5536,9 @@ function buildShopTab(host){   /* магазин: бэги-мешки за ал�
 /* ---------- БЭГИ: боксёрские мешки двух редкостей ---------- */
 const RAR={common:{n:'ОБЫЧНАЯ',c:'#9fb4c8',dup:60},rare:{n:'РЕДКАЯ',c:'#5cc8ff',dup:120},epic:{n:'ЭПИЧЕСКАЯ',c:'#c26bff',dup:220},legend:{n:'ЛЕГЕНДАРНАЯ',c:'#ffb020',dup:450}};
 const CASES={   /* seq — удары, которыми открывается бокс: st прямой, jb джеб, hk хук, up апперкот, ov оверхенд */
-  free:{n:'ЛИЛБЭГ',w1:['ЛИЛ','LIL'],src:'Обычные квесты · дорога фистов',price:10,seq:['st','st','st','st'],w:{gold:87.6,dia:1,xp:6,rare:4,epic:.5,legend:.1,spec:.8},gold:[25,80],dia:{n:[1,3],b:[5,10],bp:.03,jp:.002},xpA:[20,55],odds:'Монеты 93% · Fist Gem 1% · опыт 3,5% · баффы 2,3%'},
-  giga:{n:'БИГБЭГ',w1:['БИГ','BIG'],src:'Эпические квесты · дорога фистов',price:25,seq:['hk','hk','jb'],w:{gold:75,dia:1.5,xp:12,rare:7,epic:2,legend:.5,spec:2},gold:[80,220],dia:{n:[2,6],b:[10,20],bp:.04,jp:.004},xpA:[55,145],odds:'Монеты 84% · Fist Gem 1,5% · опыт 8,5% · баффы 5,7%'},
-  sigma:{n:'КИНГБЭГ',w1:['КИНГ','KING'],src:'Легендарные квесты · дорога фистов',price:60,seq:['jb','st','hk','hk','up','ov'],w:{gold:58.5,dia:2,xp:20,rare:9,epic:4.5,legend:2,spec:4},gold:[250,600],dia:{n:[4,10],b:[15,30],bp:.05,jp:.007},xpA:[145,360],odds:'Монеты 71% · Fist Gem 2% · опыт 16% · баффы 10,7%'}};
+  free:{n:'ЛИЛБЭГ',w1:['ЛИЛ','LIL'],src:'Обычные квесты · дорога фистов',price:10,seq:['st','st','st','st'],w:{gold:87,dia:1,xp:6,rare:4,epic:.5,legend:.1,spec:.8,cos:.6},gold:[25,80],dia:{n:[1,3],b:[5,10],bp:.03,jp:.002},xpA:[20,55],odds:'Монеты 93% · Fist Gem 1% · опыт 3,5% · баффы 2,3%'},
+  giga:{n:'БИГБЭГ',w1:['БИГ','BIG'],src:'Эпические квесты · дорога фистов',price:25,seq:['hk','hk','jb'],w:{gold:73.4,dia:1.5,xp:12,rare:7,epic:2,legend:.5,spec:2,cos:1.6},gold:[80,220],dia:{n:[2,6],b:[10,20],bp:.04,jp:.004},xpA:[55,145],odds:'Монеты 84% · Fist Gem 1,5% · опыт 8,5% · баффы 5,7%'},
+  sigma:{n:'КИНГБЭГ',w1:['КИНГ','KING'],src:'Легендарные квесты · дорога фистов',price:60,seq:['jb','st','hk','hk','up','ov'],w:{gold:55,dia:2,xp:20,rare:9,epic:4.5,legend:2,spec:4,cos:3.5},gold:[250,600],dia:{n:[4,10],b:[15,30],bp:.05,jp:.007},xpA:[145,360],odds:'Монеты 71% · Fist Gem 2% · опыт 16% · баффы 10,7%'}};
 for(const k in CASES)CASES[k].hits=CASES[k].seq.length;
 function bagCracks(y1){const C=[['M48 '+(y1+28)+'l5 7-4 5 6 8-3 6','M53 '+(y1+35)+'l7-2'],['M78 '+(y1+104)+'l-6 6 3 6-7 7 2 8','M75 '+(y1+116)+'l6 3'],['M32 '+(y1+70)+'l8 4-2 7 9 3','M38 '+(y1+81)+'l-4 8'],
     ['M86 '+(y1+40)+'l-7 9 4 6-8 9 3 10-5 6','M79 '+(y1+64)+'l-9-2'],['M44 '+(y1+120)+'l7-8 6 4 5-9 8 3 4-8','M57 '+(y1+116)+'l-2 9']];
@@ -5602,6 +5602,11 @@ function rollCase(k,noBuff){   /* шансы на 100% бэга: монеты, �
   if(cat==='dia'){const D=C.dia,q=Math.random(),ri=a=>a[0]+Math.floor(Math.random()*(a[1]-a[0]+1));   /* алмазов обычно немного; иногда — пачка, совсем редко — джекпот до 100 */
     if(q<D.jp)return {kind:'dia',n:ri([50,100]),rar:'legend'};if(q<D.jp+D.bp)return {kind:'dia',n:ri(D.b),rar:'epic'};return {kind:'dia',n:ri(D.n),rar:'rare'};}
   if(cat==='xp')return {kind:'xp',n:Math.round((C.xpA[0]+Math.random()*(C.xpA[1]-C.xpA[0]))/5)*5,rar:'common'};   // опыт — обычная награда: без свечения и пометки «эпик»
+  if(cat==='cos'){const pool=[];   /* скины, перчатки и аксессуары: только те, которых ещё нет; чем дороже вещь — тем реже */
+    for(const id in SKINS_DEF){if(PROG.skins.includes(id))continue;const g=SKIN_PRICE[id]||80;pool.push({kind:'skin',id,eq:g*25,rar:g>=120?'legend':g>=80?'epic':'rare'});}
+    for(const it of ITEMS){if(!it.price||it.caseOnly||ITEM_RETIRED.has(it.id)||PROG.items.includes(it.id)||(it.cat!=='glv'&&it.cat!=='acc'))continue;pool.push({kind:'item',id:it.id,eq:it.price*(it.cur==='d'?25:1),rar:it.price>=450?'epic':'rare'});}
+    if(pool.length){const w=x=>Math.pow(x.eq,-1.25);let q=Math.random()*pool.reduce((a,x)=>a+w(x),0);for(const x of pool)if((q-=w(x))<0)return {kind:x.kind,id:x.id,rar:x.rar};}
+    return {kind:'gold',n:amt(C.gold),rar:'common'};}
   if(cat==='spec'){const fresh=Object.keys(SPECIALS).filter(id=>!PROG.specs.includes(id));   /* специальный приём: только новый; простые — чаще, легендарные — реже */
     if(fresh.length){const w=id=>({rare:6,epic:3,legend:1})[SPEC_RAR[id]||'rare'];let q=Math.random()*fresh.reduce((a,id)=>a+w(id),0),id=fresh[0];for(const f of fresh){if((q-=w(f))<0){id=f;break;}}return {kind:'spec',id,rar:SPEC_RAR[id]||'rare'};}
     return {kind:'gold',n:amt(C.gold),rar:'common'};}
@@ -5645,8 +5650,8 @@ function buyCase(k,buy){const C=CASES[k];   /* свой бокс из запас
   if(!buy&&(PROG.boxes[k]||0)>0)PROG.boxes[k]--;else if(C.price){if(PROG.d<C.price){popText('Не хватает Fist Gem',null,'#ff7070',26,true);vib(30);return;}PROG.d-=C.price;}
   else{popText(C.src==='За квесты'?'Лилбэги дают за выполненные квесты':'Этот бокс выдаётся на дороге фистов',null,'#ffd23a',22,true);return;}
   const ps=[],RO=['common','rare','epic','legend'];   // 3 предмета из бэга: каждый разыгрывается отдельно с теми же шансами (монеты или алмазы могут выпасть 2–3 раза)
-  for(let n=0;n<3;n++){const p=rollCase(k,ps.some(x=>x.kind==='buff'||x.kind==='spec'));ps.push(p);   // не больше одного баффа на бэг
-    if(p.kind==='gold')PROG.g+=p.n;else if(p.kind==='dia')PROG.d+=p.n;else if(p.kind==='xp')PROG.xp=(PROG.xp||0)+p.n;else if(p.kind==='skin')PROG.skins.push(p.id);
+  for(let n=0;n<3;n++){const p=rollCase(k,ps.some(x=>x.kind!=='gold'&&x.kind!=='dia'&&x.kind!=='xp'));ps.push(p);   // не больше одной «редкой» вещи на бэг (бафф, приём, скин или вещь)
+    if(p.kind==='gold')PROG.g+=p.n;else if(p.kind==='dia')PROG.d+=p.n;else if(p.kind==='xp')PROG.xp=(PROG.xp||0)+p.n;else if(p.kind==='skin'){if(!PROG.skins.includes(p.id))PROG.skins.push(p.id);}
     else if(p.kind==='buff'){PROG.buffs.push(p.id);const e=PROG.kit.indexOf(null);if(e>=0&&!PROG.kit.includes(p.id))PROG.kit[e]=p.id;}
     else if(p.kind==='spec'){if(!PROG.specs.includes(p.id))PROG.specs.push(p.id);const e=PROG.spec.indexOf(null);if(e>=0&&!PROG.spec.includes(p.id))PROG.spec[e]=p.id;}else PROG.items.push(p.id);}   // призы начисляются сразу — даже если окно закроют
   const p=ps.reduce((a,b)=>RO.indexOf(b.rar)>RO.indexOf(a.rar)?b:a);p.all=ps;   // свечение и вспышка — по самому редкому из трёх
@@ -5693,8 +5698,8 @@ $('caseOv').addEventListener('pointerdown',e=>{if(e.target.closest('button'))ret
   if(caseSt.stage==='drop'){caseSt.stage='bag';$('coBag').classList.remove('drop');coFx.w=1.4;return;}   /* тап в любом месте экрана: пропустить падение мешка */
   if(caseSt.stage==='bag'&&!e.target.closest('#coBag'))caseHit();
   else if(caseSt.stage==='burst'){clearTimeout(caseSt.bt);caseSt.stage='skip';$('coBag').className='cobag gone';$('caseOv').classList.remove('final');showPrize();}                   // разрыв — сразу к призу
-  else if(caseSt.stage==='prize')$('caseOv').classList.add('fast');});                                        // призы — без задержек появления   // бить можно тапом в любом месте экрана
-function showPrize(){const top=caseSt.prize,R=RAR[top.rar],box=$('coPrize'),wrap=$('coItems');caseSt.stage='prize';wrap.innerHTML='';
+  else if(caseSt.stage==='prize'){const ov=$('caseOv');if(ov.classList.contains('fast')||performance.now()-(caseSt.pt||0)>1300)closeCase(false);else ov.classList.add('fast');}});   // после выпадения: тап в любом месте — забрать                                        // призы — без задержек появления   // бить можно тапом в любом месте экрана
+function showPrize(){const top=caseSt.prize,R=RAR[top.rar],box=$('coPrize'),wrap=$('coItems');caseSt.stage='prize';caseSt.pt=performance.now();wrap.innerHTML='';
   (top.all||[top]).forEach((p,i)=>{const r=RAR[p.rar],el=document.createElement('div');el.className='coitem r'+p.rar;el.style.setProperty('--rc',r.c);el.style.setProperty('--d',(i*.28)+'s');
     let img,name;
     if(p.kind==='xp'){name=tr('Опыт');img='<div class="cocoin coxp">'+XP_SVG+'<b>+'+p.n+'</b></div>';}
