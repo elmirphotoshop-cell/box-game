@@ -559,7 +559,7 @@ body.lefty #blk .bb{left:calc((1 - var(--x,.09))*100%)}
 #caseOv .codots{display:flex;gap:6px;min-height:10px}#caseOv .codots i{width:10px;height:10px;border-radius:50%;border:2px solid #ffd23a;transition:.15s}#caseOv .codots i.on{background:#ffd23a;box-shadow:0 0 8px #ffd23a;transform:scale(1.15)}
 #caseOv .cohint{font-family:'Roboto Condensed',sans-serif;color:#e8e4da;font-size:14px;letter-spacing:.5px;min-height:18px;animation:hintPulse 1s ease-in-out infinite}@keyframes hintPulse{50%{opacity:.55}}
 #caseOv.prz .cotitle,#caseOv.prz .codots{opacity:0}#caseOv .coitems{display:flex;gap:12px;justify-content:center;align-items:flex-start}
-#caseOv .coitem{display:flex;flex-direction:column;align-items:center;gap:3px;width:min(28vh,128px)}#caseOv .coitem .cocard{animation-delay:var(--d)!important}
+#caseOv .coitem{display:flex;flex-direction:column;align-items:center;gap:3px;width:min(28vh,128px)}#caseOv .coitem .cocard{width:100%;animation-delay:var(--d)!important}
 #caseOv .coitem .coimg{width:100%}#caseOv .coitem .corar{font-size:10px;letter-spacing:1px;white-space:nowrap;animation:przUp .4s both;animation-delay:calc(var(--d) + .35s)}#caseOv .coitem b{font-size:12px;line-height:1.1;text-align:center;color:#fff;text-shadow:0 2px 0 #000;animation:przUp .4s both;animation-delay:calc(var(--d) + .45s)}
 #caseOv .coitem .cocoin b{font-size:20px}#caseOv .coprize.rlegend .coitem .corar,#caseOv .coitem.rlegend .corar{font-size:9.5px!important;letter-spacing:.5px}#caseOv .coitem.rlegend .cocard{animation:przFlip .7s cubic-bezier(.2,1.3,.4,1) both,cardSpin 1.6s linear infinite,legGlow 1.2s .7s ease-in-out infinite}
 #caseOv .coprize{position:fixed;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;pointer-events:none}#caseOv .coprize .cobtns,#caseOv .coprize button{pointer-events:auto}#caseOv .coprize.hide{display:none}
@@ -4078,7 +4078,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-19s';   // меняется с каждым обновлением игры
+const BUILD='2026-12-19t';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
@@ -5699,6 +5699,13 @@ $('caseOv').addEventListener('pointerdown',e=>{if(e.target.closest('button'))ret
   if(caseSt.stage==='bag'&&!e.target.closest('#coBag'))caseHit();
   else if(caseSt.stage==='burst'){clearTimeout(caseSt.bt);caseSt.stage='skip';$('coBag').className='cobag gone';$('caseOv').classList.remove('final');showPrize();}                   // разрыв — сразу к призу
   else if(caseSt.stage==='prize'){const ov=$('caseOv');if(ov.classList.contains('fast')||performance.now()-(caseSt.pt||0)>1300)closeCase(false);else ov.classList.add('fast');}});   // после выпадения: тап в любом месте — забрать                                        // призы — без задержек появления   // бить можно тапом в любом месте экрана
+/* превью выпавшей вещи: несколько попыток, затем запасная иконка — спиннер не висит никогда */
+function prizeIcon(p){const it=ITEM_BY[p.id];return '<div style="width:100%;aspect-ratio:205/250;display:grid;place-items:center;font-size:64px">'+(p.kind==='skin'?'👕':it&&it.cat==='glv'?'🥊':it&&(it.slot==='head'||/hat|cap|santa/.test(p.id))?'🎩':'🕶️')+'</div>';}
+function prizeThumb(box,p,n,d){setTimeout(()=>{if(!box.isConnected)return;let u='';
+  try{const it=ITEM_BY[p.id];u=p.kind==='skin'?skinThumb(cleanLook(SKINS_DEF[p.id].look,true)):skinThumb(Object.assign({},customLook(),it.set),it.slot||it.cat);}catch(e){console.error(e);}
+  if(u){const im=new Image();im.alt='';im.onload=()=>{box.innerHTML='';box.appendChild(im);};im.onerror=()=>{box.innerHTML=prizeIcon(p);};im.src=u;}
+  else if(n<2&&!window.__glLost)prizeThumb(box,p,n+1,450);else box.innerHTML=prizeIcon(p);},d);
+  if(!n)setTimeout(()=>{if(box.isConnected&&box.querySelector('.skload'))box.innerHTML=prizeIcon(p);},4000);}
 function showPrize(){const top=caseSt.prize,R=RAR[top.rar],box=$('coPrize'),wrap=$('coItems');caseSt.stage='prize';caseSt.wearP=null;caseSt.pt=performance.now();wrap.innerHTML='';
   (top.all||[top]).forEach((p,i)=>{const r=RAR[p.rar],el=document.createElement('div');el.className='coitem r'+p.rar;el.style.setProperty('--rc',r.c);el.style.setProperty('--d',(i*.28)+'s');
     let img,name;
@@ -5710,8 +5717,7 @@ function showPrize(){const top=caseSt.prize,R=RAR[top.rar],box=$('coPrize'),wrap
     else{name=tr(ITEM_BY[p.id].n);img='<span class="skload"></span>';}
     el.innerHTML='<div class="cocard"><div class="coimg">'+img+'</div><i class="cosheen"></i>'+(p.kind==='buff'||p.kind==='skin'||p.kind==='spec'?'<i class="conew">'+tr('НОВОЕ!')+'</i>':'')+'</div><i class="corar">'+tr(p.rar==='legend'?'★ '+r.n+' ★':r.n)+'</i><b></b>';
     el.querySelector(':scope > b').textContent=name;wrap.appendChild(el);
-    if(p.kind==='skin'||p.kind==='item'){const box=el.querySelector('.coimg');setTimeout(()=>{try{const it=ITEM_BY[p.id],u=p.kind==='skin'?skinThumb(cleanLook(SKINS_DEF[p.id].look,true)):skinThumb(Object.assign({},customLook(),it.set),it.slot||it.cat);
-      box.innerHTML=u?'<img src="'+u+'" alt="">':'<div class="cobuff">👕</div>';}catch(e){console.error(e);box.innerHTML='';}},120+i*90);   /* превью выпавшей вещи / скина */
+    if(p.kind==='skin'||p.kind==='item'){const box=el.querySelector('.coimg');prizeThumb(box,p,0,120+i*90);   /* превью выпавшей вещи / скина */
       if(!caseSt.wearP)caseSt.wearP=p;}
     setTimeout(()=>{try{(p.rar==='legend'||p.rar==='epic'?sfx.coin||sfx.bell:sfx.tap)();}catch(_){}const q=el.getBoundingClientRect();coSpawn(q.left+q.width/2,q.top+q.height*.4,p.rar==='common'?8:16,'glit',r.c,2);},280*i+350);});
   $('coS').textContent=tr('Всё зачислено на счёт');
