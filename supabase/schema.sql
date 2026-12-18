@@ -22,7 +22,7 @@ create table if not exists public.profiles (
   gems          integer     not null default 0 check (gems >= 0),
   xp            integer     not null default 0 check (xp >= 0),
   outfit        text        not null default 'custom'
-                check (outfit in ('custom','nerd','glutton','santa','cop','rapper','boss','skeleton')),
+                check (outfit in ('custom','nerd','glutton','santa','cop','rapper','boss','skeleton','rebel')),
   save          jsonb       not null default '{}'::jsonb,   -- полный снимок сохранения: квесты, бэги, баффы, трофейная дорога, внешний вид
   created_at    timestamptz not null default now(),
   updated_at    timestamptz not null default now()
@@ -40,7 +40,7 @@ create table if not exists public.inventory (
   acquired_at timestamptz not null default now(),
   primary key (user_id, item_type, item_id),
   constraint inventory_skin_ids check (
-    item_type <> 'skin' or item_id in ('nerd','glutton','santa','cop','rapper','boss','skeleton'))
+    item_type <> 'skin' or item_id in ('nerd','glutton','santa','cop','rapper','boss','skeleton','rebel'))
 );
 
 create index if not exists profiles_trophies_idx on public.profiles (trophies desc);
