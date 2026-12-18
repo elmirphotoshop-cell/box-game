@@ -4046,7 +4046,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-19a';   // меняется с каждым обновлением игры
+const BUILD='2026-12-19b';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
@@ -5830,15 +5830,22 @@ function buildBasement(){if(TUT.base)return TUT.base;const G=new THREE.Group();s
   for(let z=-5;z<=26;z+=1.05)for(let x=-21;x<=21;x+=1.05){const px=x+(srand()-.5)*.6,pz=z+(srand()-.5)*.6;const d0=Math.hypot(px,pz);
     if(d0<5.6)continue;if(pz<-3&&Math.abs(px)<7)continue;if(Math.abs(px)>11+pz*.8)continue;
     const dens=.92-Math.max(0,d0-10)*.025+.15*Math.sin(px*.6)*Math.cos(pz*.5);if(srand()>dens)continue;spots.push([px,pz]);}   // разрозненные группы людей, а не ровный зал; круг для боя посередине, площадка лидера впереди
-  const n=spots.length,LM=()=>new THREE.MeshLambertMaterial({});
+  TUT.cr=makeCrowdSet(spots,()=>[REB.x,REB.z],G);const n=TUT.cr.n;
+  /* во время боя за Бунтарём тоже стоят люди — он ходит перед ними и обсуждает бой */
+  const sp2=[];for(let z=-15;z<=-4;z+=1.05)for(let x=-10;x<=10;x+=1.05){const px=x+(srand()-.5)*.6,pz=z+(srand()-.5)*.6;
+    const back=pz<-10.2&&px<6.4&&px>-8.5,side=Math.abs(px)>6.8&&pz>-10&&Math.hypot(px,pz)>5.6;if(!(back||side))continue;if(srand()>.85)continue;sp2.push([px,pz]);}
+  const G2=new THREE.Group();G.add(G2);TUT.cr2=makeCrowdSet(sp2,()=>[0,0],G2);TUT.cr2grp=G2;G2.visible=false;
+  TUT.mass=n;G.visible=false;return TUT.base=G;}
+function makeCrowdSet(spots,face,par){
+  const n=spots.length;if(!n)return null;const LM=()=>new THREE.MeshLambertMaterial({});
   const torsoG=new THREE.CylinderGeometry(.5,.42,1.7,10);torsoG.scale(1.18,1,.66);torsoG.translate(0,.85,0);
   const shG=sph(.3,10,8);shG.scale(1.5,.8,.8);shG.translate(0,1.62,0);const headG=sph(.4,12,10);headG.translate(0,2.3,0);
   const hairG=sph(.43,10,8);hairG.scale(1,.8,1.05);hairG.translate(0,2.46,.06);const legG=new THREE.CylinderGeometry(.42,.36,1,8);legG.scale(1.15,1,.7);legG.translate(0,-.5,0);
   const armG=new THREE.CylinderGeometry(.12,.1,1.05,6);armG.translate(0,-.52,0);
   const ms=[torsoG,shG,headG,hairG,legG].map(g=>new THREE.InstancedMesh(g,LM(),n)),al=new THREE.InstancedMesh(armG,LM(),n),ar=new THREE.InstancedMesh(armG,LM(),n);
   const c=new THREE.Color(),o=new THREE.Object3D(),oa=new THREE.Object3D();
-  const CR=TUT.cr={n,B:[],al,ar,act:new Uint8Array(n),at:new Float32Array(n),ax:new Float32Array(n*2),az:new Float32Array(n*2),head:ms[2],hair:ms[3],torso:ms[0],sh:ms[1],yawC:new Float32Array(n),hy:new Float32Array(n),tgt:new Float32Array(n),tm:new Float32Array(n),ph:new Float32Array(n),fr:0};
-  spots.forEach(([x,z],i)=>{const sc=.86+srand()*.16,yaw=Math.atan2(REB.x-x,REB.z-z)+(srand()-.5)*.25;   // смотрят на Бунтаря
+  const CR={n,B:[],al,ar,act:new Uint8Array(n),at:new Float32Array(n),ax:new Float32Array(n*2),az:new Float32Array(n*2),head:ms[2],hair:ms[3],torso:ms[0],sh:ms[1],yawC:new Float32Array(n),hy:new Float32Array(n),tgt:new Float32Array(n),tm:new Float32Array(n),ph:new Float32Array(n),fr:0};
+  spots.forEach(([x,z],i)=>{const sc=.86+srand()*.16,ft=face(x,z),yaw=Math.atan2(ft[0]-x,ft[1]-z)+(srand()-.5)*.25;   // смотрят на Бунтаря (или на бой)
     o.position.set(x,1.0*sc,z);o.rotation.set(0,yaw,0);o.scale.set(sc*(.92+srand()*.2),sc,sc);o.updateMatrix();for(const m of ms)m.setMatrixAt(i,o.matrix);
     CR.B.push(o.matrix.clone());let yc=Math.atan2(-x,-z)-yaw;while(yc>Math.PI)yc-=Math.PI*2;while(yc<-Math.PI)yc+=Math.PI*2;CR.yawC[i]=Math.max(-1.2,Math.min(1.2,yc));CR.ph[i]=srand()*6.28;CR.tm[i]=srand()*3;
     for(const [m,sd] of[[al,-1],[ar,1]]){oa.position.set(0,0,0);oa.rotation.set(0,0,0);oa.scale.set(1,1,1);const mm=new THREE.Matrix4().makeTranslation(sd*.66,1.62,0).premultiply(new THREE.Matrix4().makeRotationZ(sd*.06));m.setMatrixAt(i,o.matrix.clone().multiply(mm));}
@@ -5846,8 +5853,9 @@ function buildBasement(){if(TUT.base)return TUT.base;const G=new THREE.Group();s
     c.setHex(pick([0x101014,0x18181c,0x22222a,0x1c1e28]));ms[4].setColorAt(i,c);
     c.setHex(pick([0xc8946a,0xa8764e,0x7a5236,0x5a3a26,0xe0b08a,0x8a6040]));ms[2].setColorAt(i,c);
     c.setHex(pick([0x120d0a,0x2a1a10,0x3b2a18,0x0d0d10,0x4a4038]));ms[3].setColorAt(i,c);});
-  for(const m of[...ms,al,ar]){m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true;G.add(m);}
-  TUT.mass=n;G.visible=false;return TUT.base=G;}
+  for(const m of[...ms,al,ar]){m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true;par.add(m);}
+  return CR;
+}
 function tutBotCfg(){const c=randomBotCfg();   /* завсегдатаи подвала: тёмная повседневная одежда */
   const L=Object.assign({},LOOK_DEF,{skin:pick(['light','ivory','fair','tan','olive','brown','dark']),hair:pick(['buzz','curly','wavy','long','dreads','buzz']),hairCol:pick(['black','brown','black','blond']),
     beard:pick(['none','stubble','full','none','goatee']),eyes:pick(['dark','brown','blue','gray']),top:pick(['hoodie','tee','hoodieUp','collar','tee']),hoodie:pick(['black','black','gray','navy','black']),print:'none',
@@ -5869,20 +5877,21 @@ function tutSpawnNpc(){for(const f of TUT.npc)try{f.dispose();}catch(_){}TUT.npc
   let rb=null;try{const lk=cleanLook(SKINS_DEF.rebel.look,true);rb=new Fighter(Object.assign(playerCfg(lk,true),{name:'Бунтарь',calm:true}),false,V(REB.x,0,REB.z),.98);npcPose(rb,'down');npcPlace(rb,REB.x,REB.z);npcFace(rb,0,8);}catch(e){console.error(e);}
   TUT.rebel=rb;}
 const _cM=new THREE.Matrix4(),_cM2=new THREE.Matrix4(),_cT1=new THREE.Matrix4().makeTranslation(0,2.05,0),_cT2=new THREE.Matrix4().makeTranslation(0,-2.05,0),_cE=new THREE.Euler(),_cR=new THREE.Matrix4();
-function tutCrowdAnim(dt){const C=TUT.cr;if(!C||!TUT.base||!TUT.base.visible)return;C.fr^=1;const lf=TUT.ph==='train'||TUT.ph==='fight',D=dt*2;   /* живая толпа: дыхание, головы поворачиваются к бою, переглядываются, кивают */
+function tutCrowdAnim(dt){if(!TUT.base||!TUT.base.visible)return;if(TUT.cr2grp)TUT.cr2grp.visible=TUT.ph==='fight';for(const C of[TUT.cr,TUT.ph==='fight'?TUT.cr2:null])if(C)crowdSetAnim(C,dt);}
+function crowdSetAnim(C,dt){C.fr^=1;const lf=TUT.ph==='train'||TUT.ph==='fight',D=dt*2;   /* живая толпа: дыхание, головы поворачиваются к бою, переглядываются, кивают */
   for(let i=C.fr;i<C.n;i+=2){C.tm[i]-=D;if(C.tm[i]<=0){const r=Math.random();C.tgt[i]=r<.28?(Math.random()<.5?-1:1)*(.5+Math.random()*.7):r<.36?(Math.random()-.5)*.4:0;C.tm[i]=1.2+Math.random()*3.5;}
     const want=(lf?C.yawC[i]:0)+C.tgt[i];C.hy[i]+=(want-C.hy[i])*Math.min(1,D*2.5);
-    const ph=C.ph[i],nod=(C.act[i]===2||C.act[i]===1?Math.sin(time*7+ph)*.12:0)+Math.sin(time*(1.4+(i%5)*.15)+ph)*.04+(C.tgt[i]===0?Math.max(0,Math.sin(time*.7+ph))*.09:0),br=Math.sin(time*1.7+ph)*.02;
+    const ph=C.ph[i],nod=(C.act[i]===2||C.act[i]===1?Math.sin(time*(lf?11:7)+ph)*.13:0)+Math.sin(time*(1.4+(i%5)*.15)+ph)*.04+(C.tgt[i]===0?Math.max(0,Math.sin(time*.7+ph))*.09:0),br=Math.sin(time*1.7+ph)*.02;
     _cE.set(nod,C.hy[i],Math.sin(time*.9+ph)*.03);_cR.makeRotationFromEuler(_cE);
     _cM.copy(C.B[i]).multiply(_cT1).multiply(_cR).multiply(_cT2);C.head.setMatrixAt(i,_cM);C.hair.setMatrixAt(i,_cM);
     _cM2.makeScale(1,1+br,1+br*.6);_cM.copy(C.B[i]).multiply(_cM2);C.torso.setMatrixAt(i,_cM);
     _cM2.makeTranslation(0,br*1.6,0);_cM.copy(C.B[i]).multiply(_cM2);C.sh.setMatrixAt(i,_cM);
     /* руки: кто-то вскидывает кулак, кто-то улюлюкает «бууу» сложив ладони у рта, хлопает, тычет пальцем, стоит скрестив руки */
-    C.at[i]-=D;if(C.at[i]<=0){const pAct=lf?.5:.24;if(Math.random()<pAct){const r=Math.random();C.act[i]=r<.32?1:r<.52?2:r<.72?3:r<.84?4:5;}else C.act[i]=0;C.at[i]=1.5+Math.random()*3.5;}
-    const a=C.act[i],w6=Math.sin(time*6+ph),w9=Math.max(0,Math.sin(time*9+ph));
+    C.at[i]-=D;if(C.at[i]<=0){const pAct=lf?1:.35;if(Math.random()<pAct){const r=Math.random();C.act[i]=r<.36?1:r<.58?2:r<.8?3:r<.92?4:5;}else C.act[i]=0;C.at[i]=lf?.6+Math.random()*1.2:1.5+Math.random()*3;}   // в бою заведены ВСЕ, действия короткие и резкие
+    const a=C.act[i],w6=Math.sin(time*(lf?10:6)+ph),w9=Math.max(0,Math.sin(time*(lf?14:9)+ph));
     for(let k=0;k<2;k++){const sd=k?1:-1;let tx=0,tz=sd*.06;
       if(a===1&&k===1){tx=-2.75+.38*w6;tz=sd*.12;}else if(a===2){tx=-2.2;tz=-sd*.6;}else if(a===3){tx=-1.2;tz=-sd*(.2+.25*w9);}else if(a===4&&k===1){tx=-1.55;tz=sd*.04;}else if(a===5){tx=-.85;tz=-sd*.95;}
-      const j=i*2+k;C.ax[j]+=(tx-C.ax[j])*Math.min(1,D*5);C.az[j]+=(tz-C.az[j])*Math.min(1,D*5);
+      const j=i*2+k,ks=Math.min(1,D*(lf?11:5));C.ax[j]+=(tx-C.ax[j])*ks;C.az[j]+=(tz-C.az[j])*ks;
       _cE.set(C.ax[j],0,C.az[j]);_cR.makeRotationFromEuler(_cE);_cM2.makeTranslation(sd*.66,1.62+br*1.6,0);_cM.copy(C.B[i]).multiply(_cM2).multiply(_cR);(k?C.ar:C.al).setMatrixAt(i,_cM);}}
   C.head.instanceMatrix.needsUpdate=C.hair.instanceMatrix.needsUpdate=C.torso.instanceMatrix.needsUpdate=C.sh.instanceMatrix.needsUpdate=C.al.instanceMatrix.needsUpdate=C.ar.instanceMatrix.needsUpdate=true;}
 function npcArms(f,sw){for(let i=0;i<2;i++){const s=i?1:-1,k=s*sw;const up=V(s*.12,-1,-.06+k).normalize(),fo=V(s*.05,-1,-.22+k*1.4).normalize();   /* руки свободно висят и покачиваются при ходьбе */
@@ -5923,8 +5932,8 @@ function tutTick(dt){TUT.t+=dt;const t=TUT.t,E=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2
   tutCrowdAnim(dt);
   for(const f of TUT.npc){f.root.position.y=LEGX+Math.sin(time*1.6+f.ph)*.012;f._gt=(f._gt||0)-dt;if(f._gt<=0){f._gt=1+Math.random()*3;f._gy=Math.random()<.3?(Math.random()-.5)*1.4:0;}   // дыхание и взгляды по сторонам
     if(f.head){f.head.rotation.y+=((f._gy||0)-f.head.rotation.y)*Math.min(1,dt*3);f.head.rotation.x=Math.sin(time*1.3+f.ph)*.05+(f._act===1||f._act===2?Math.sin(time*7+f.ph)*.08:0);}
-    f._at=(f._at||Math.random()*2)-dt;if(f._at<=0){const lf=TUT.ph==='train'||TUT.ph==='fight';f._act=Math.random()<(lf?.6:.3)?1+Math.floor(Math.random()*4):0;f._at=1.6+Math.random()*3;f._aw=0;}   // кулак вверх / «бууу» / хлопки / злой крик
-    f._aw=Math.min(1,(f._aw||0)+dt*3);const A=f._act||0,w=f._aw,s6=Math.sin(time*6+f.ph),s9=Math.max(0,Math.sin(time*9+f.ph));
+    f._at=(f._at||Math.random()*2)-dt;if(f._at<=0){const lf=TUT.ph==='train'||TUT.ph==='fight';f._act=Math.random()<(lf?1:.35)?1+Math.floor(Math.random()*4):0;f._at=lf?.7+Math.random()*1.3:1.6+Math.random()*3;f._aw=0;}   // кулак вверх / «бууу» / хлопки / злой крик
+    const lf2=TUT.ph==='train'||TUT.ph==='fight';f._aw=Math.min(1,(f._aw||0)+dt*(lf2?8:3));const A=f._act||0,w=f._aw,s6=Math.sin(time*(lf2?10:6)+f.ph),s9=Math.max(0,Math.sin(time*(lf2?14:9)+f.ph));
     npcArms(f,0);
     if(A===1)armDirs(f,1,V(.15,-1,-.1).lerp(V(.2,.95,-.35+.25*s6),w),V(.05,-1,-.2).lerp(V(.15,1,-.1+.2*s6),w));
     else if(A===2)for(let k=0;k<2;k++){const sd=k?1:-1;armDirs(f,k,V(sd*.12,-1,-.06).lerp(V(sd*.35,-.1,-.95),w),V(sd*.05,-1,-.22).lerp(V(-sd*.45,.85,-.25),w));}
@@ -5936,9 +5945,9 @@ function tutTick(dt){TUT.t+=dt;const t=TUT.t,E=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2
   if(TUT.fire){const f=1+.25*Math.sin(time*13)+.15*Math.sin(time*7.3);TUT.fire.fire.scale.set(1,f,1);TUT.fire.fl.intensity=16*f;}
   if(TUT.rebel){const rb=TUT.rebel,talk=TUT.ph==='intro'||TUT.ph==='rules';
     /* лидер расхаживает перед толпой: медленно ходит туда-сюда, разворачивается к залу, качает головой */
-    const tt=TUT.wt=(TUT.wt||0)+dt,walkOn=talk;let x=rb.pos.x,z=rb.pos.z;
+    const tt=TUT.wt=(TUT.wt||0)+dt,walkOn=true;let x=rb.pos.x,z=rb.pos.z;   // ходит туда-сюда всегда: и в речи, и пока игрок пробует удары, и во время боя
     if(walkOn){const tx=REB.x+3.6*Math.sin(tt*.17),tz=REB.z+.6*Math.sin(tt*.23);const vx=tx-x,vz=tz-z,sp=Math.hypot(vx,vz)/Math.max(dt,1e-3);x=tx;z=tz;npcPlace(rb,x,z);
-      const walk=clamp(sp/1.2,0,1),cy=Math.atan2(-(0-x),-(8-z)),my=sp>.05?Math.atan2(-vx,-vz):cy;let dy=my-cy;while(dy>Math.PI)dy-=Math.PI*2;while(dy<-Math.PI)dy+=Math.PI*2;
+      const walk=clamp(sp/1.2,0,1),cy=talk?Math.atan2(-(0-x),-(8-z)):Math.atan2(-(0-x),-(0-z)),my=sp>.05?Math.atan2(-vx,-vz):cy;let dy=my-cy;while(dy>Math.PI)dy-=Math.PI*2;while(dy<-Math.PI)dy+=Math.PI*2;
       rb._mt=(rb._mt||0)-dt;if(rb._mt<=0){const r=Math.random();rb._mode=r<.75?0:1;rb._off=rb._mode===0?(Math.random()-.5)*.2:(Math.random()<.5?-1:1)*(.3+Math.random()*.25);rb._mt=4+Math.random()*4;}   // почти всегда лицом к толпе, изредка — вполоборота
       const by=cy+dy*.12+(rb._off||0);rb._by=rb._by===undefined?by:rb._by+(by-rb._by)*Math.min(1,dt*.3);rb.group.rotation.y=rb._by;   // плавный поворот корпуса
       rb._wp=(rb._wp||0)+dt*sp*3.4;const a=Math.sin(rb._wp)*.42*walk;for(let k=0;k<2;k++){const sg=k?1:-1;if(rb.legs[k])rb.legs[k].rotation.x=sg*a;if(rb.knees[k])rb.knees[k].rotation.x=-Math.max(0,sg*Math.sin(rb._wp))*.55*walk;}
@@ -5950,7 +5959,7 @@ function tutTick(dt){TUT.t+=dt;const t=TUT.t,E=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2
         armDirs(rb,i,dUp.lerp(hUp,w2*w2*(3-2*w2)),dFo.lerp(hFo,w2*w2*(3-2*w2)));if(rb._hp>=1){rb._hk=null;rb._ht=6+Math.random()*7;}}   /* плавный жест */rb.root.position.y=LEGX+Math.abs(Math.cos(rb._wp))*.03*walk;}
     else{if(Math.hypot(x-0,z-(-7.6))>.05){npcPlace(rb,0,-7.6);}npcFace(rb,0,0);for(let k=0;k<2;k++){if(rb.legs[k])rb.legs[k].rotation.x=0;if(rb.knees[k])rb.knees[k].rotation.x=0;}npcArms(rb,0);rb.root.position.y=LEGX+Math.sin(time*1.3)*.012;}
     if(rb.head){const off=rb._off||0,hy=-off*.8+Math.sin(time*.22)*.26+Math.sin(time*.6)*.02;rb.head.rotation.y+=(hy-rb.head.rotation.y)*Math.min(1,dt*.7);rb.head.rotation.x=talk?Math.sin(time*3.2)*.035-.03:Math.sin(time*.7)*.015;rb.head.rotation.z=Math.sin(time*.5)*.025;}   // взгляд всегда возвращается к залу, движения медленные и серьёзные
-    const talkNow=talk&&$('tutSub').classList.contains('on');if(rb.openM){const o=talkNow?Math.max(0,Math.sin(time*11)*Math.sin(time*3.1)):0;rb.openM.visible=o>.12;rb.openM.scale.set(.08+o*.04,.01+o*.07,.04);}
+    const talkNow=talk&&$('tutSub').classList.contains('on')||(TUT.ph==='fight'||TUT.ph==='train')&&Math.sin(time*.6)>.2;   /* в бою обсуждает происходящее */if(rb.openM){const o=talkNow?Math.max(0,Math.sin(time*11)*Math.sin(time*3.1)):0;rb.openM.visible=o>.12;rb.openM.scale.set(.08+o*.04,.01+o*.07,.04);}
     if(TUT.cam&&TUT.ph==='rules'||TUT.cam&&TUT.ph==='intro'&&TUT.t>4.2)tutShot(x,z);}
   for(const l of TUT.lamps||[])l.L.intensity=l.base*(1+.07*Math.sin(time*9+l.base)+(Math.random()<.004?-.5:0));
   if(TUT.ph==='intro'){const u=E(Math.min(1,t/4.2));if(t<=4.2){TUT.cam.p.set(Math.sin(t*.4)*.3*(1-u),7-3.5*u,26-28.5*u);camSafe(TUT.cam.p);TUT.cam.l.set(TUT.rebel?TUT.rebel.pos.x:REB.x,3.2+.2*(1-u),TUT.rebel?TUT.rebel.pos.z:REB.z);}   // камера летит над головами толпы к помосту
@@ -5965,13 +5974,13 @@ function tutTick(dt){TUT.t+=dt;const t=TUT.t,E=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2
     else if(TUT.step===3){tutBox(tr('ТЕПЕРЬ КОРПУС'),tr('Нанеси 4 удара в корпус — тапы и свайпы в НИЖНИХ блоках.'),TUT.cnt.body+' / '+TUT.need);tutHL([2,3]);}
     else if(TUT.step===4){tutBox(tr('ОТЛИЧНО!'),tr('Руки у тебя есть. Теперь — правила клуба.'));tutHL([]);if(t>2.2&&!TUT.f1){TUT.f1=1;tutFade(true);}
       if(t>3){TUT.f1=0;tutBox('','');mode='tut';player.mvx=player.mvy=0;document.body.classList.add('tutcine');tutLook(REB.x,REB.z);
-        TUT.cam={p:V(0,3.3,-2),l:V(REB.x,3.2,REB.z),fov:46};tutFade(false);tutGo('rules');}}}
+        TUT.cam={p:V(0,3.3,-2),l:V(REB.x,3.2,REB.z),fov:46};tutFade(false);tutHL([]);tutGo('rules');}}}
   else if(TUT.ph==='rules'){const L=[tr('Первое правило клуба: бьёмся по правилам, как мужчины.'),tr('Второе правило: бьёмся до потери сознания.'),tr('Третье правило: звучит колокол — СТОП. Конец. Боец выдохся.'),tr('Четвёртое правило: кто впервые пришёл в FIST FIGHT CLUB — принимает свой бой.')];
     const i=Math.floor(t/4.6);
     if(i<4){tutSay(L[i]);if(i===2&&!TUT.bell){TUT.bell=1;try{sfx.ring();}catch(_){}}}
     else if(!TUT.f1){TUT.f1=1;tutSay('');tutFade(true);tutAmb(false);tutClimax();}
     if(t>4*4.6+.9){TUT.f1=0;TUT.bell=0;TUT.cam=null;TUT.ghost=false;TUT.hideE=false;document.body.classList.remove('tutcine','tutghost');tutLook(0,0);
-      tutGo('fight');startFight(2300);tutFade(false);}}
+      tutGo('fight');tutHL([]);tutBox('','');startFight(2300);tutFade(false);}}
   else if(TUT.ph==='fight'){if(t<4)tutBox(tr('ПЕРВЫЙ БОЙ'),tr('Блокируй кнопками слева, бей в ответ после его удара. Отправь его в нокаут!'));else tutBox('','');}}
 function tutEnd(){tutBox('','');tutSay(tr('Ты в клубе. Добро пожаловать.'));PROG.tutQ=2;saveProg();
   setTimeout(()=>{tutFade(true);setTimeout(()=>{showScr('main');tutFade(false);},700);},2600);}
