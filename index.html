@@ -4078,7 +4078,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-19q';   // меняется с каждым обновлением игры
+const BUILD='2026-12-19r';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
@@ -5646,7 +5646,7 @@ function coLoop(now){const ov=$('caseOv');if(ov.classList.contains('hide')){coFx
   if(coFx.flash>0){coFx.flash=Math.max(0,coFx.flash-dt*2.4);c.fillStyle='rgba(255,255,255,'+coFx.flash+')';c.fillRect(0,0,innerWidth,innerHeight);}
   if(coFx.tint>0){coFx.tint=Math.max(0,coFx.tint-dt*1.1);c.globalAlpha=coFx.tint*.45;c.fillStyle=coFx.tintC||'#fff';c.fillRect(0,0,innerWidth,innerHeight);c.globalAlpha=1;}}
 const COIN_PACKS=[[10,250],[30,800],[80,2400]];   /* монеты за гемы: чем больше пачка, тем выгоднее */
-function buyCase(k,buy){const C=CASES[k];   /* свой бокс из запаса — открываем; SIGMA можно купить за алмазы */
+function buyCase(k,buy){const C=CASES[k];if(!bagQ.total&&performance.now()<(caseSt.guard||0))return;   /* тап, закрывший прошлый бэг, не открывает следующий */   /* свой бокс из запаса — открываем; SIGMA можно купить за алмазы */
   if(!buy&&(PROG.boxes[k]||0)>0)PROG.boxes[k]--;else if(C.price){if(PROG.d<C.price){popText('Не хватает Fist Gem',null,'#ff7070',26,true);vib(30);return;}PROG.d-=C.price;}
   else{popText(C.src==='За квесты'?'Лилбэги дают за выполненные квесты':'Этот бокс выдаётся на дороге фистов',null,'#ffd23a',22,true);return;}
   const ps=[],RO=['common','rare','epic','legend'];   // 3 предмета из бэга: каждый разыгрывается отдельно с теми же шансами (монеты или алмазы могут выпасть 2–3 раза)
@@ -5714,7 +5714,7 @@ function showPrize(){const top=caseSt.prize,R=RAR[top.rar],box=$('coPrize'),wrap
   $('coS').textContent=tr('Всё зачислено на счёт');
   $('coWear').classList.add('hide');box.className='coprize r'+top.rar;$('coRays').classList.add('on');$('caseOv').classList.add('prz');$('coH').textContent='';
   if(top.rar==='legend'||top.rar==='epic'){let n=0;const rain=setInterval(()=>{if(caseSt.stage!=='prize'||++n>18){clearInterval(rain);return;}for(let i=0;i<6;i++){coSpawn(Math.random()*innerWidth,-10,1,'conf',pick([R.c,'#fff','#ffe680']),.3);}},110);}}
-function closeCase(wear){const p=caseSt.prize;$('caseOv').classList.add('hide');caseSt.stage='';if(bagQ.total)setTimeout(bagQNext,350);
+function closeCase(wear){const p=caseSt.prize;$('caseOv').classList.add('hide');caseSt.stage='';caseSt.guard=performance.now()+650;if(bagQ.total)setTimeout(bagQNext,350);
   if(wear&&p&&!['gold','dia','xp','buff','spec'].includes(p.kind)){if(p.kind==='skin')equipOutfit(p.id);else{if(PROG.outfit!=='custom')equipOutfit('custom');wearItem(ITEM_BY[p.id]);saveProg();}}
   caseSt.prize=null;refreshProfile();buildSwatches();buildPreview();if(!$('qp').classList.contains('hide'))buildQuests();}
 $('coOk').addEventListener('click',()=>{sfx.tap();closeCase(false);});
