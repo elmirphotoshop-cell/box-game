@@ -528,13 +528,13 @@ body.lefty #blk .bb{left:calc((1 - var(--x,.09))*100%)}
 #caseOv .cobox{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:4px;width:min(92vw,440px)}
 #caseOv .cotitle{font-size:clamp(18px,6vh,30px);font-weight:700;letter-spacing:4px;color:#ffd23a;text-shadow:0 2px 0 #000,0 0 18px rgba(255,190,50,.5)}
 #caseOv .costage{position:relative;height:min(58vh,310px);aspect-ratio:3/5}
-#caseOv .cobag{position:absolute;inset:0;cursor:pointer;transform-origin:50% 2%;filter:drop-shadow(0 12px 18px rgba(0,0,0,.7))}#caseOv .cobag svg{width:100%;height:100%;overflow:visible}
+#caseOv .cobag{position:absolute;inset:0;cursor:pointer;transform-origin:50% 2%;will-change:transform}#caseOv .cobag svg{width:100%;height:100%;overflow:visible}
 #caseOv .cobag.drop{animation:bagDrop .62s cubic-bezier(.3,1.5,.5,1) both}
 @keyframes bagDrop{0%{transform:translateY(-120vh) rotate(-8deg)}70%{transform:translateY(4%) rotate(3deg) scaleY(1.06)}100%{transform:translateY(0) rotate(0)}}
 #caseOv .cobag.shake svg{animation:bagShake .38s linear}@keyframes bagShake{0%,100%{transform:none}20%{transform:translate(-3px,1px) scale(1.03)}40%{transform:translate(3px,-1px) scale(1.06)}60%{transform:translate(-4px,0) scale(1.09)}80%{transform:translate(4px,1px) scale(1.12)}}
 #caseOv .cobag.gone{animation:bagGone .25s ease-out forwards;pointer-events:none}@keyframes bagGone{to{transform:scale(1.35);opacity:0;filter:brightness(3)}}
-#caseOv .crk{opacity:0;transition:opacity .15s}#caseOv .crk.on{opacity:1;filter:drop-shadow(0 0 3px var(--cc)) drop-shadow(0 0 7px var(--cc))}
-#caseOv .coglove{position:absolute;top:38%;width:44%;opacity:0;pointer-events:none;z-index:4;filter:drop-shadow(0 6px 8px rgba(0,0,0,.6))}#caseOv .coglove svg{width:100%;display:block}
+#caseOv .crk{opacity:0;transition:opacity .15s}#caseOv .crk.on{opacity:1}
+#caseOv .coglove{position:absolute;top:38%;width:44%;opacity:0;pointer-events:none;z-index:4;will-change:transform}#caseOv .coglove svg{width:100%;display:block}
 #caseOv .coglove.fromL{left:0}#caseOv .coglove.fromR{right:0}#caseOv .coglove.fromR svg{transform:scaleX(-1)}
 #caseOv .coglove.fromL.go{animation:punchL .4s cubic-bezier(.2,.9,.3,1)}#caseOv .coglove.fromR.go{animation:punchR .4s cubic-bezier(.2,.9,.3,1)}
 #caseOv .coglove.big{width:52%;top:34%}
@@ -580,14 +580,15 @@ body.lefty #blk .bb{left:calc((1 - var(--x,.09))*100%)}
 #caseOv .cobtns{display:flex;gap:8px;margin-top:4px}#caseOv .cobtns button{font:inherit;font-weight:700;font-size:15px;padding:8px 18px;border-radius:10px;cursor:pointer;color:#120d04;background:linear-gradient(180deg,#ffd85a,#f0a020);border:2px solid #2a1a05}
 #caseOv .cobtns button#coWear{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.3)}#caseOv .cobtns button.hide{display:none}
 #caseOv .covig{position:absolute;inset:0;pointer-events:none;z-index:4;background:radial-gradient(ellipse at 50% 45%,transparent 45%,rgba(0,0,0,.75) 100%)}
-#caseOv .coaura{position:absolute;left:-30%;right:-30%;top:5%;bottom:-5%;border-radius:50%;pointer-events:none;background:radial-gradient(ellipse at 50% 55%,var(--cc) 0%,transparent 62%);opacity:var(--aura,0);filter:blur(10px);transition:opacity .25s;mix-blend-mode:screen}
+#caseOv .coaura{position:absolute;left:-30%;right:-30%;top:5%;bottom:-5%;border-radius:50%;pointer-events:none;background:radial-gradient(ellipse at 50% 55%,var(--cc) 0%,transparent 62%);opacity:var(--aura,0);transition:opacity .25s}
+#caseOv.fast .coitem,#caseOv.fast .coitem *{animation-delay:0s!important}
 #caseOv .coshadow{position:absolute;left:18%;right:18%;bottom:-3%;height:7%;border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.75),transparent 70%);pointer-events:none}
 #caseOv.final .costage{animation:stageZoom .55s ease-in forwards}#caseOv.final .cobag svg{animation:bagCharge .55s ease-in forwards}
 @keyframes bagCharge{0%{filter:none;transform:none}60%{filter:brightness(1.6) drop-shadow(0 0 14px var(--rc))}100%{filter:brightness(3) drop-shadow(0 0 40px var(--rc));transform:scale(1.12,1.06)}}
 #caseOv .conova{position:fixed;left:50%;top:50%;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;pointer-events:none;z-index:6;opacity:0;
   background:radial-gradient(circle,#fff 0 18%,var(--rc) 38%,transparent 70%)}#caseOv .conova.on{animation:nova .8s cubic-bezier(.1,.8,.3,1) forwards}
 @keyframes nova{0%{opacity:1;transform:scale(.2)}35%{opacity:1}100%{opacity:0;transform:scale(48)}}
-#caseOv .copillar{position:fixed;left:50%;top:-10%;width:30px;height:120%;margin-left:-15px;pointer-events:none;z-index:5;opacity:0;background:linear-gradient(90deg,transparent,var(--rc),#fff,var(--rc),transparent);filter:blur(4px);mix-blend-mode:screen}
+#caseOv .copillar{position:fixed;left:50%;top:-10%;width:30px;height:120%;margin-left:-15px;pointer-events:none;z-index:5;opacity:0;background:linear-gradient(90deg,transparent,var(--rc),#fff,var(--rc),transparent)}
 #caseOv .copillar.on{animation:pillar 1.1s ease-out forwards}@keyframes pillar{0%{opacity:0;transform:scaleX(.1)}15%{opacity:1;transform:scaleX(1.6)}100%{opacity:0;transform:scaleX(.3)}}@keyframes stageZoom{to{transform:scale(1.14)}}
 #caseOv .coring{position:fixed;z-index:5;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;border:4px solid #fff;opacity:0;pointer-events:none;box-shadow:0 0 12px #fff}
 #caseOv .coring.on{animation:ringOut .45s ease-out}#caseOv .coring.big{border-color:var(--rc);box-shadow:0 0 30px var(--rc)}#caseOv .coring.big.on{animation:ringBig .7s ease-out}
@@ -4077,7 +4078,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-19o';   // меняется с каждым обновлением игры
+const BUILD='2026-12-19p';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
@@ -5610,9 +5611,9 @@ const caseSt={k:null,hits:0,prize:null,stage:'',side:1};
 /* физика и частицы окна открытия: мешок — маятник на цепи, удары перчаткой, трещины, разрыв на куски кожи, песок и конфетти */
 const coFx={cv:$('coFx'),cx:null,P:[],th:0,w:0,shake:0,last:0,run:false,flash:0};
 coFx.cx=coFx.cv.getContext('2d');
-function coSize(){const d=Math.min(2,window.devicePixelRatio||1);coFx.d=d;coFx.cv.width=innerWidth*d;coFx.cv.height=innerHeight*d;}
+function coSize(){const d=Math.min(1.25,window.devicePixelRatio||1);coFx.d=d;coFx.cv.width=innerWidth*d;coFx.cv.height=innerHeight*d;}
 addEventListener('resize',()=>{if(!$('caseOv').classList.contains('hide'))coSize();});
-function coSpawn(x,y,n,kind,col,sp){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=(sp||1)*(kind==='conf'?260+Math.random()*420:kind==='chunk'?180+Math.random()*380:kind==='glit'?20+Math.random()*50:120+Math.random()*320);
+function coSpawn(x,y,n,kind,col,sp){n=Math.ceil(n*.45);if(coFx.P.length+n>220)n=Math.max(0,220-coFx.P.length);for(let i=0;i<n;i++){   /* меньше частиц — плавнее на телефоне */const a=Math.random()*Math.PI*2,v=(sp||1)*(kind==='conf'?260+Math.random()*420:kind==='chunk'?180+Math.random()*380:kind==='glit'?20+Math.random()*50:120+Math.random()*320);
   coFx.P.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-(kind==='glit'?30:kind==='conf'?220:kind==='mote'||kind==='orb'?0:120),life:kind==='mote'?2.5+Math.random()*2:kind==='orb'?1.6+Math.random()*1.2:kind==='glit'?.9+Math.random()*.6:kind==='sand'?.7+Math.random()*.6:1.4+Math.random()*1.2,t:0,kind,
     col:col||(kind==='sand'?pick(['#d8c49a','#c8b27c','#e8d8b0']):'#fff'),s:kind==='chunk'?6+Math.random()*10:kind==='conf'?4+Math.random()*5:kind==='glit'?1.5+Math.random()*2.5:kind==='mote'?.8+Math.random()*1.4:kind==='orb'?2.5+Math.random()*3:1.5+Math.random()*2.5,r:Math.random()*6,vr:(Math.random()-.5)*14});}}
 function coLoop(now){const ov=$('caseOv');if(ov.classList.contains('hide')){coFx.run=false;return;}requestAnimationFrame(coLoop);
@@ -5673,7 +5674,7 @@ function caseHit(){const C=CASES[caseSt.k];if(!C||caseSt.stage!=='bag'||caseSt.h
     $('coH').textContent=last?'':n>=C.hits-1?'Последний удар!':'Ещё ×'+(C.hits-n);
     if(last){caseSt.stage='burst';bag.classList.add('shake');$('caseOv').classList.add('final');const R=RAR[caseSt.prize.rar],bx=r.left+r.width/2,by=r.top+r.height*.55;   // мешок накачивается светом и втягивает искры
       for(let i=0;i<46;i++){const a=Math.random()*Math.PI*2,d=140+Math.random()*220;coFx.P.push({x:bx+Math.cos(a)*d,y:by+Math.sin(a)*d,vx:0,vy:0,tx:bx,ty:by,life:.9,t:0,kind:'suck',col:Math.random()<.5?'#fff':R.c,s:1.5+Math.random()*2,r:0,vr:0});}
-      try{tone('sawtooth',90,420,.55,.12);}catch(_){}setTimeout(caseBurst,560);}},150);}
+      try{tone('sawtooth',90,420,.55,.12);}catch(_){}caseSt.bt=setTimeout(caseBurst,560);}},150);}
 function caseBurst(){const bag=$('coBag'),r=bag.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height*.55,k=caseSt.k,R=RAR[caseSt.prize.rar];
   bag.className='cobag gone';coFx.flash=1;coFx.shake=34;coFx.tint=1;coFx.tintC=R.c;$('caseOv').classList.remove('final');
   for(const [id,d] of[['coNova',0],['coPillar',40]])setTimeout(()=>{const el=$(id);el.className=el.className.replace(/ on/g,'');void el.offsetWidth;el.classList.add('on');},d);
@@ -5686,9 +5687,13 @@ function caseBurst(){const bag=$('coBag'),r=bag.getBoundingClientRect(),cx=r.lef
   const pc={free:['#6f7c88','#c9c7bd'],giga:['#b81f28','#1c1c20'],sigma:['#1d1a20','#f2c94c']}[k]||['#888','#ccc'];coSpawn(cx,cy,k==='sigma'?44:34,'chunk',pc[0],1.5);coSpawn(cx,cy,18,'chunk',pc[1],1.4);coSpawn(cx,cy,150,'sand',null,1.6);
   coSpawn(cx,cy,caseSt.prize.rar==='legend'?160:caseSt.prize.rar==='epic'?110:70,'conf',null,1);
   for(const p of coFx.P)if(p.kind==='conf'&&p.t===0)p.col=pick([R.c,R.c,'#fff',caseSt.prize.rar==='legend'?'#ffe680':R.c]);
-  try{sfx.big();}catch(_){}vib([60,30,120]);setTimeout(showPrize,650);}
+  try{sfx.big();}catch(_){}vib([60,30,120]);caseSt.bt=setTimeout(()=>{if(caseSt.stage==='burst')showPrize();},650);}
 $('coBag').addEventListener('pointerdown',e=>{e.preventDefault();caseHit();});
-$('caseOv').addEventListener('pointerdown',e=>{if(caseSt.stage==='bag'&&!e.target.closest('button')&&!e.target.closest('#coBag'))caseHit();});   // бить можно тапом в любом месте экрана
+$('caseOv').addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;
+  if(caseSt.stage==='drop'){caseSt.stage='bag';$('coBag').classList.remove('drop');coFx.w=1.4;return;}   /* тап в любом месте экрана: пропустить падение мешка */
+  if(caseSt.stage==='bag'&&!e.target.closest('#coBag'))caseHit();
+  else if(caseSt.stage==='burst'){clearTimeout(caseSt.bt);caseSt.stage='skip';$('coBag').className='cobag gone';$('caseOv').classList.remove('final');showPrize();}                   // разрыв — сразу к призу
+  else if(caseSt.stage==='prize')$('caseOv').classList.add('fast');});                                        // призы — без задержек появления   // бить можно тапом в любом месте экрана
 function showPrize(){const top=caseSt.prize,R=RAR[top.rar],box=$('coPrize'),wrap=$('coItems');caseSt.stage='prize';wrap.innerHTML='';
   (top.all||[top]).forEach((p,i)=>{const r=RAR[p.rar],el=document.createElement('div');el.className='coitem r'+p.rar;el.style.setProperty('--rc',r.c);el.style.setProperty('--d',(i*.28)+'s');
     let img,name;
@@ -6312,6 +6317,7 @@ function frame(now){
   }
   if(cine.on&&!cine.gen)dt*=cineScale();
   time+=dt;excite=Math.max(0,excite-dt*.15);
+  if(appScr!=='game'&&caseSt.stage){return;}   /* открытие бэга: 3D-сцена за оверлеем не рендерится — вся мощность на анимацию бэга */
   if(appScr!=='game'){updPreview(rdt);const ar=window.innerWidth/window.innerHeight;if(custCam.aspect!==ar){custCam.aspect=ar;custCam.updateProjectionMatrix();}
     renderer.render(custScene,custCam);return;}
   if(rep.on&&player&&enemy){
