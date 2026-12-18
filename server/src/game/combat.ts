@@ -96,7 +96,9 @@ export function rankedReward(p: RewardIn, result: "win" | "draw" | "loss", ko: b
 /* ---------- баффы (как BUFFS / BUFF_LV в игре): сила по уровню 1–5 ---------- */
 export const BUFF_LV: Record<string, number[]> = {fastStart:[10,14,18,21,25],steelGuard:[20,28,36,43,50],ironWill:[6,8,11,13,15],adrenaline:[6,8,11,13,15],secondWind:[16,22,28,34,40],
   cutMaster:[10,14,18,21,25],finisher:[12,16,21,25,30],efficient:[16,22,28,34,40],rage:[20,27,35,42,50],blockHeal:[14,19,25,30,35],
-  regen:[40,55,70,85,100],desperado:[2,2.15,2.3,2.45,2.6],infStamina:[4,5.5,7,8.5,10],ironGuard:[6,8,10,12.5,15],bodySnatch:[10,15,20,25,30],momentum:[1,1.5,2,2.5,3],thorns:[12,16,21,25,30]};
+  regen:[40,55,70,85,100],desperado:[2,2.25,2.5,2.75,3],infStamina:[4,5.5,7,8.5,10],ironGuard:[6,8,10,12.5,15],bodySnatch:[4,5,6,7,8],momentum:[1,1.5,2,2.5,3],thorns:[22,26,31,35,40]};
+/** «Ярость» — секунды; «Разгон» — сколько раз копится; «Удар по дыханию» — ниже этой доли стамину не снимает; «Регенерация» — доля лечения после первого раза. Как в игре. */
+export const RAGE_T = 4, MOM_MAX = 10, SNATCH_FLOOR = 0.2, REGEN_NEXT = 0.4;
 export const MAX_KIT = 3;
 /** Набор на бой: до 3 разных известных баффов; если известен список купленных (из сохранения) — только из него. Уровни 1–5. */
 export function sanitizeKit(kit: unknown, blv: unknown, owned?: string[] | null, ownedLv?: Record<string, number> | null): { buffs: string[]; blv: Record<string, number> } {
