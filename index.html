@@ -2881,9 +2881,9 @@ dd(d.clone().multiplyScalar(.575).add(V(0,.02,0)),.35+srand()*.45,.042+srand()*.
     // СЕЧКА: удар в голову (голова/глаз/челюсть), защищающийся двигается джойстиком НАВСТРЕЧУ траектории удара → шанс 20%
     if(target==='head'){
       const cutP=cutChance(A)*(from.buffOn('cutMaster')?1+from.bv('cutMaster')/100:1);   /* шанс сечки зависит только от вида удара */
-      if(!net.srv&&!(net.on&&!this.isP)&&cutP>0&&Math.random()<cutP){   // онлайн: сечки соперника приходят по сети
-
-        const side=A.side?'L':'R';
+      const srvCut=net.srv?net.cutSrv:null;   /* PvP на сервере: сечку решает сервер и присылает сторону */
+      if(srvCut||!net.srv&&!(net.on&&!this.isP)&&cutP>0&&Math.random()<cutP){   // онлайн: сечки соперника приходят по сети
+        const side=srvCut||(A.side?'L':'R');
         if(this.cutN[side]<2){this.cutN[side]++;   /* не больше 2 сечек на сторону, всего 4 */this.cutsDirty=true;if(from.isP)qEv('cut',1);
           popText('СЕЧКА',this.isP?null:from.aim.clone().add(V(0,.8,0)),'#ff4a3c',34);
           if(this.isP)vib([0,40,30,40]);}
@@ -4207,7 +4207,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-19y';   // меняется с каждым обновлением игры
+const BUILD='2026-12-19z';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
@@ -4661,9 +4661,9 @@ function pvpAttach(room){
   });
   room.onMessage('go',()=>{if(mode==='fight')timeLeft=FIGHT_TIME;});
   room.onMessage('p',m=>{net.lastRx=performance.now();netOnData({t:'p',a:m.a});});
-  room.onMessage('r',m=>{if(!m||m.r==='deny')return;if(m.rf)PVP.rfT=performance.now();netResult(m);if(m.post&&enemy&&enemy.state!=='ko'){enemy.headHp=m.post[0];enemy.bodyHp=m.post[1];}
+  room.onMessage('r',m=>{if(!m||m.r==='deny')return;if(m.rf)PVP.rfT=performance.now();net.cutSrv=m.cut==='L'||m.cut==='R'?m.cut:null;try{netResult(m);}finally{net.cutSrv=null;}if(m.post&&enemy&&enemy.state!=='ko'){enemy.headHp=m.post[0];enemy.bodyHp=m.post[1];}
     if(m.ko&&enemy&&enemy.state!=='ko')netWithAtk(player.atk||{target:m.target},enemy.faceWorld(m.target),()=>enemy.ko(m.target));});
-  room.onMessage('rin',m=>pvpIncoming(m));
+  room.onMessage('rin',m=>{net.cutSrv=m&&(m.cut==='L'||m.cut==='R')?m.cut:null;try{pvpIncoming(m);}finally{net.cutSrv=null;}});
   room.onMessage('po',m=>netOnData({t:'po',ts:m.ts}));
   room.onMessage('tu',m=>{const me=m.hp&&m.hp[PVP.sid];let op=null;for(const k in(m.hp||{}))if(k!==PVP.sid)op=m.hp[k];
     if(player&&me){player.headHp=me[0];player.bodyHp=me[1];}if(enemy&&op){enemy.headHp=op[0];enemy.bodyHp=op[1];}
@@ -4685,7 +4685,7 @@ function pvpState(st){if(!st||!st.players)return;net.lastRx=performance.now();
   if(st.phase==='fight'&&mode==='fight')timeLeft=st.timeLeft;
   const fl=PVP.slot===0?-1:1;   // обработчик «s» сам разворачивает мир соперника на 180°
   if(op)netOnData({t:'s',x:op.x*fl,z:op.z*fl,vx:op.vx*fl,vz:op.vz*fl,mx:op.mx,my:op.my,wb:op.wantBlock||null,
-    hh:op.headHp,bh:op.bodyHp,st:op.stamina,ge:op.guardE,gl:op.guardLock,ex:op.exhaustT,cu:[0,0],ko:op.state==='ko'});
+    hh:op.headHp,bh:op.bodyHp,st:op.stamina,ge:op.guardE,gl:op.guardLock,ex:op.exhaustT,ko:op.state==='ko'});   /* сечки соперника приходят с результатом удара (cut), не затираем их */
   const p=player;
   if(me&&p&&p.state!=='ko'&&mode==='fight'){
     p.headHp=me.headHp;p.bodyHp=me.bodyHp;p.stamina=me.stamina;p.burst=me.burst;p.guardE=me.guardE;p.guardLock=me.guardLock;p.exhaustT=me.exhaustT;

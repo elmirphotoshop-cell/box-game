@@ -43,6 +43,11 @@ export const DASH = { time: 0.15, speed: 9, risk: 0.36, keep: 2.2, mult: 2.5, co
 export const SPIN_SP: Record<string, number> = { backfist: 6, spinEl: 6, dblBack: 7 };
 /** Запас дистанции на задержку сети (в игре касание проверяется по реальной геометрии перчатки). */
 export const NET_RANGE_TOLERANCE = 0.25;
+/** Сечки (только попадание в голову), как cutChance() в игре: хуки 10%, все локти 40%, бэкфисты и оверхенды 5%, прямые и апперкоты — никогда.
+ *  Не больше 2 сечек на бровь; удар по рассечённой стороне ×1,5 за каждую сечку. */
+export const CUT_SP: Record<string, number> = { elbow: 0.4, spinEl: 0.4, upEl: 0.4, downEl: 0.4, backfist: 0.05, dblBack: 0.05, overhand: 0.05, fjOver: 0.05, fjHook: 0.1 };
+export const CUT_MAX = 2, CUT_DMG = 1.5;
+export function cutChance(move: string): number { const M = MOVES[move]; if (!M) return 0; return M.sp ? (CUT_SP[M.sp] || 0) : M.kind === "hook" ? 0.1 : 0; }
 
 export function pickZone(target: Target, side: number): string {
   const S = side ? "L" : "R";

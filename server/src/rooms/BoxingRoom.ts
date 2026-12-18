@@ -4,7 +4,7 @@ import {
   MD, MOVES, RANGE_BY, Target, TOT_MAX, BURST_MAX, REGEN_MULT, REGEN, LOW_STAMINA, EXHAUST_TIME, HP_MAX,
   FIGHT_TIME, ARENA_R, MINDIST, MOVE_SPEED, CH_EARLY, CH_LATE, PARRY_WIN, PARRY_COUNTER, PARRY_MULT, HB,
   BLOCK_CHIP, GUARD_REGEN, GUARD_DELAY, GUARD_BREAK_DELAY, GUARD_BREAK_STUN, GUARD_UNLOCK, WHIFF_WINDOW,
-  NET_RANGE_TOLERANCE, DASH, SPIN_SP, pickZone, punchTiming, rankedReward, RewardOut, BUFF_LV, sanitizeKit, RAGE_T, MOM_MAX, SNATCH_FLOOR, REGEN_NEXT,
+  NET_RANGE_TOLERANCE, DASH, SPIN_SP, pickZone, punchTiming, rankedReward, RewardOut, BUFF_LV, sanitizeKit, cutChance, CUT_MAX, CUT_DMG, RAGE_T, MOM_MAX, SNATCH_FLOOR, REGEN_NEXT,
 } from "../game/combat";
 import { applyResult, recordMatch, ProfileSnap } from "../supabase";
 
@@ -25,7 +25,7 @@ interface Sim {
   regenDelay: number; burstDelay: number; regenPause: number; guardDelay: number;
   parryT: number; pressT: number; whiffT: number; whiffM: number; lastPosAt: number;
   dashT: number; dashRiskT: number; dashBuffT: number; dashSide: number;
-  buffs: Set<string>; blv: Record<string, number>; rageT: number; momN: number; inRow: number; ndH: number; ndB: number; rgH: number; rgB: number;
+  buffs: Set<string>; blv: Record<string, number>; rageT: number; momN: number; inRow: number; ndH: number; ndB: number; rgH: number; rgB: number; cutL: number; cutR: number;
 }
 
 const num = (v: unknown, d = 0) => (typeof v === "number" && isFinite(v) ? v : d);
@@ -84,7 +84,7 @@ export class BoxingRoom extends Room<{ state: BoxingState }> {
       parryT: 0, pressT: -9, whiffT: 0, whiffM: 1, lastPosAt: Date.now(),
       dashT: 0, dashRiskT: 0, dashBuffT: 0, dashSide: 0,
       ...(() => { const k = sanitizeKit(o.buffs, o.blv); return { buffs: new Set(k.buffs), blv: k.blv }; })(),
-      rageT: 0, momN: 0, inRow: 0, ndH: 0, ndB: 0, rgH: 0, rgB: 0,
+      rageT: 0, momN: 0, inRow: 0, ndH: 0, ndB: 0, rgH: 0, rgB: 0, cutL: 0, cutR: 0,
     });
     if (this.state.players.size === 2) this.beginCountdown();
   }
@@ -313,6 +313,8 @@ export class BoxingRoom extends Room<{ state: BoxingState }> {
     if (d.whiffT && this.time < d.whiffT) dmg *= d.whiffM;
     dmg *= spinM * A.dashM;
     if (d.dashRiskT > 0) dmg *= DASH.mult;                   // встречный удар по рывку
+    const cutSide: "L" | "R" = A.side ? "L" : "R";
+    if (A.target === "head") { const nc = cutSide === "L" ? d.cutL : d.cutR; if (nc) dmg *= Math.pow(CUT_DMG, nc); }   // по рассечённой брови ×1,5 за каждую сечку
     if (this.bOn(att, "fastStart")) dmg *= 1 + this.bv(att, "fastStart") / 100;   // баффы урона — как в игре
     if (this.bOn(d, "ironWill")) dmg *= 1 - this.bv(d, "ironWill") / 100;
     if (this.bOn(att, "finisher")) dmg *= 1 + this.bv(att, "finisher") / 100;
@@ -342,6 +344,12 @@ export class BoxingRoom extends Room<{ state: BoxingState }> {
     if (dfs.guard === need && dfs.exhaustT > 0) dmg *= 1.25;   // блок пробит усталостью
     if (this.bOn(att, "efficient") && A.cost) afs.stamina = Math.min(TOT_MAX, afs.stamina + A.cost * this.bv(att, "efficient") / 100);   // «Экономный удар»
     const dead = this.damage(dfs, A.target, dmg);
+    let cut: "L" | "R" | undefined;   // сечка: шанс по виду удара (+«Бритва»), не больше 2 на бровь
+    if (A.target === "head" && !dead) {
+      const p = cutChance(A.move) * (this.bOn(att, "cutMaster") ? 1 + this.bv(att, "cutMaster") / 100 : 1);
+      const nc = cutSide === "L" ? d.cutL : d.cutR;
+      if (p > 0 && nc < CUT_MAX && Math.random() < p) { if (cutSide === "L") d.cutL++; else d.cutR++; cut = cutSide; }
+    }
     if (z === "liver") { dfs.burst = Math.max(0, dfs.burst - 15); d.regenPause = Math.max(d.regenPause, 1.5); }
     const body = A.target === "body";
     if (body && this.bOn(att, "bodySnatch")) {   // «Удар по дыханию»
@@ -354,7 +362,7 @@ export class BoxingRoom extends Room<{ state: BoxingState }> {
     let reflect = 0, attDead = false;
     if (!dead && d.buffs.has("thorns")) { reflect = dmg * this.bv(d, "thorns") / 100; attDead = this.damage(afs, A.target, reflect); }   // «Отражение»: в ту же часть
     afs.hits++;
-    this.report(att, d, { ...base, r: "hit", dmg, c: counter, z, pm, pre, post: [dfs.headHp, dfs.bodyHp], ko: dead, rf: reflect || undefined });
+    this.report(att, d, { ...base, r: "hit", dmg, c: counter, z, pm, pre, post: [dfs.headHp, dfs.bodyHp], ko: dead, rf: reflect || undefined, cut });
     if (dead) return this.knockout(att, d, A.target);
     if (attDead) { afs.state = "ko"; att.atk = null; this.finish(d.fs.sessionId, "tko"); return; }
     dfs.state = "hurt"; d.t = 0; d.hurtDur = 0.3 + Math.min(0.3, dmg * 0.005); d.atk = null;
