@@ -4046,7 +4046,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-19d';   // меняется с каждым обновлением игры
+const BUILD='2026-12-19e';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
@@ -5811,7 +5811,7 @@ function buildBasement(){if(TUT.base)return TUT.base;const G=new THREE.Group();s
     for(let k=0;k<4;k++){const bar=new THREE.Mesh(new THREE.BoxGeometry(.008,.22,.008),cage);const a=k*Math.PI/2;bar.position.set(Math.cos(a)*.14,-.27,Math.sin(a)*.14);g.add(bar);}
     const bulb=new THREE.Mesh(sph(.1),new THREE.MeshBasicMaterial({color:broken?0x2a2620:0xffe2a8}));bulb.position.y=-.22;g.add(bulb);
     if(i&&!broken){const L=new THREE.PointLight(0xffb870,i,rng,2);L.position.set(x,y-.4,z);G.add(L);TUT.lamps.push({L,base:i,bulb,flick:srand()<.35});}};
-  lamp(0,0,40,14);lamp(REB.x,REB.z,40,13);lamp(-9,6,24,14);lamp(9,8,22,14);lamp(-4,16,20,14);lamp(6,22,18,14);lamp(-7,-11,0,0,true);lamp(14,-2,0,0,true);
+  lamp(0,0,36,11);lamp(REB.x,REB.z,26,9);lamp(-9,6,16,10);lamp(9,8,14,10);lamp(-4,16,13,10);lamp(6,22,12,10);lamp(-7,-11,0,0,true);lamp(14,-2,0,0,true);
   for(let k=0;k<24;k++){const x=(srand()-.5)*70,z=-12+srand()*50;if(Math.hypot(x,z)<8)continue;lamp(x,z,0,0,srand()<.15);}
   const cone=new THREE.Mesh(new THREE.ConeGeometry(3.2,HC-1.8,36,1,true),new THREE.MeshBasicMaterial({color:0xffd8a0,transparent:true,opacity:.045,side:THREE.DoubleSide,depthWrite:false}));cone.position.set(0,(HC-1.8)/2,0);G.add(cone);
   /* свет сверху, как в главном меню: прожекторы с видимыми лучами над несколькими точками + лучи без источника вдали; пыль в лучах */
@@ -5921,8 +5921,8 @@ function tutClimax(){try{if(!ac||!SND.buf.tclimax)return;const src=ac.createBuff
 function camSafe(p){const inFree=(p.z<-3.2&&Math.abs(p.x)<6.6)||Math.hypot(p.x,p.z)<4.2;if(!inFree)p.y=Math.max(p.y,4.7);return p;}
 function armDirs(f,i,up,fo){_tq1.setFromUnitVectors(_Zn,up.normalize());f.shP[i].quaternion.copy(_tq1);_tq2.setFromUnitVectors(_Zn,fo.normalize());f.elP[i].quaternion.copy(_tq1.clone().invert().multiply(_tq2));}
 const TUT_WP=[[-4.4,-7.2],[4.2,-7],[-1.8,-6.5],[2,-6.6],[0,-8.2],[-3,-8.6],[3.4,-8.4]];   // точки, куда Бунтарь отходит во время тренировки
-const TUT_SPEECH=[[.2,7.5,'Gentlemen... welcome to Fist Fight Club.'],[7.9,11.1,'The first rule of Fist Fight Club is: fight like the man you are.'],
-  [11.2,18.4,'The second rule is: if you hear the bell ring, someone yells "stop," or gets knocked out — the fight is over.'],[18.7,24.6,'And the final rule: if this is your first night at Fist Fight Club... you have to fight.']];   // тайминги по паузам записи
+const TUT_SPEECH=[[.2,3.45,'Gentlemen... welcome to Fist Fight Club.'],[3.6,7.7,'The first rule of Fist Fight Club is: fight like the man you are.'],
+  [7.95,15.6,'The second rule is: if you hear the bell ring, someone yells "stop," or gets knocked out — the fight is over.'],[16.6,24.4,'And the final rule: if this is your first night at Fist Fight Club... you have to fight.']];   // тайминги по паузам записи
 const TUT_RU={"Gentlemen... welcome to Fist Fight Club.": "Джентльмены... добро пожаловать в Fist Fight Club.", "The first rule of Fist Fight Club is: fight like the man you are.": "Первое правило Fist Fight Club: дерись как мужчина, которым ты являешься.", "The second rule is: if you hear the bell ring, someone yells \"stop,\" or gets knocked out — the fight is over.": "Второе правило: если звенит колокол, кто-то кричит «стоп» или падает в нокаут — бой окончен.", "And the final rule: if this is your first night at Fist Fight Club... you have to fight.": "И последнее правило: если это твоя первая ночь в Fist Fight Club... ты обязан драться."};
 function tutLook(x,z){for(const f of TUT.npc)npcFace(f,x,z);}
 function tutShow(id,on){$(id).classList.toggle('on',!!on);}
@@ -5934,7 +5934,8 @@ function tutStart(){if(lobbyGo)return;initAudio();sfx.tap();fightMode='tut';leve
 function tutBegin(){TUT.on=true;setArena(false);buildBasement().visible=true;$('tutUi').classList.remove('hide');tutBox('','');tutSay('');
   setupFighters();TUT.ghost=true;TUT.hideE=true;enemy.group.visible=false;enemy.shadow.visible=false;npcPlace(enemy,0,-3.3);enemy.pos.set(0,0,-3.3);
   tutSpawnNpc();mode='tut';timeLeft=1e9;document.body.classList.add('tutcine','tutghost');TUT.ph='intro';TUT.t=0;TUT.cam={p:V(0,7,26),l:V(REB.x,3.4,REB.z),fov:50};tutLook(REB.x,REB.z);
-  TUT.fog=scene.fog;scene.fog=new THREE.Fog(0x060404,8,42);setTimeout(()=>tutAmb(true),200);
+  TUT.fog=scene.fog;scene.fog=new THREE.Fog(0x010101,6,34);   /* глубокий чёрный подвала: тьма между пятнами света */
+  TUT.glob=[];for(const o of scene.children)if(o.isLight&&!ARENA_OBJS.includes(o)){TUT.glob.push([o,o.intensity]);o.intensity*=.12;}setTimeout(()=>tutAmb(true),200);
   tutFade(true);setTimeout(()=>tutFade(false),300);}
 function tutGo(ph){TUT.ph=ph;TUT.t=0;TUT.step=0;}
 function tutPunch(target){if(TUT.ph!=='train')return;const want=TUT.step===2?'head':TUT.step===3?'body':null;if(!want)return;
@@ -6008,7 +6009,7 @@ function tutTick(dt){TUT.t+=dt;const t=TUT.t,E=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2
 function tutEnd(){tutBox('','');tutSay(tr('Ты в клубе. Добро пожаловать.'));PROG.tutQ=2;saveProg();
   setTimeout(()=>{tutFade(true);setTimeout(()=>{showScr('main');tutFade(false);},700);},2600);}
 function tutCleanup(){TUT.on=false;TUT.cam=null;TUT.ghost=false;TUT.hideE=false;TUT.ph='';for(const f of TUT.npc)try{f.dispose();}catch(_){}TUT.npc=[];if(TUT.rebel)try{TUT.rebel.dispose();}catch(_){}TUT.rebel=null;
-  tutAmb(false);try{if(TUT.vSrc)TUT.vSrc.stop();}catch(_){}TUT.vSrc=null;TUT.vOn=0;TUT.bell=0;if(TUT.base)TUT.base.visible=false;setArena(true);if(TUT.fog!==undefined){scene.fog=TUT.fog;TUT.fog=undefined;}tutHL([]);tutBox('','');tutSay('');tutFade(false);$('tutUi').classList.add('hide');document.body.classList.remove('tutcine','tutghost');if(fightMode==='tut')fightMode='free';}
+  for(const [o,i] of TUT.glob||[])o.intensity=i;TUT.glob=null;tutAmb(false);try{if(TUT.vSrc)TUT.vSrc.stop();}catch(_){}TUT.vSrc=null;TUT.vOn=0;TUT.bell=0;if(TUT.base)TUT.base.visible=false;setArena(true);if(TUT.fog!==undefined){scene.fog=TUT.fog;TUT.fog=undefined;}tutHL([]);tutBox('','');tutSay('');tutFade(false);$('tutUi').classList.add('hide');document.body.classList.remove('tutcine','tutghost');if(fightMode==='tut')fightMode='free';}
 $('tutSkip').addEventListener('click',()=>{sfx.tap();PROG.tutQ=PROG.tutQ||1;saveProg();showScr('main');});
 $('tutYes').addEventListener('click',()=>{$('tutAsk').classList.add('hide');PROG.tutQ=1;saveProg();tutStart();});
 $('tutNo').addEventListener('click',()=>{sfx.tap();$('tutAsk').classList.add('hide');PROG.tutQ=1;saveProg();});
