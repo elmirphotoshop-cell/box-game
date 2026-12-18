@@ -2001,7 +2001,7 @@ function denyFx(){const e=$('stP');e.classList.remove('empty');void e.offsetWidt
 
 class Fighter{
   constructor(cfg,isP,pos,scale){
-    this.cfg=cfg;this.isP=isP;this.L1=(isP?ARM_P:ARM_E).L1;this.L2=(isP?ARM_P:ARM_E).L2;this.start=pos.clone();this.pos=pos.clone();this.S=scale;this.ph=Math.random()*6;
+    this.cfg=cfg;this.isP=isP;this.L1=(isP?ARM_P:ARM_E).L1;this.L2=(isP?ARM_P:ARM_E).L2;if(!isP&&cfg&&cfg.armW>1){this.L1*=.85;this.L2*=.85;}   /* Бунтарь со стороны: руки толще, но на 15% короче */this.start=pos.clone();this.pos=pos.clone();this.S=scale;this.ph=Math.random()*6;
     this.f=V(0,0,isP?-1:1);this.dist=2;this.flashMats=[];this.buffs=new Set();
     this.group=new THREE.Group();this.group.scale.setScalar(scale);
     this.root=new THREE.Group();this.group.add(this.root);
@@ -3954,7 +3954,7 @@ function setupFighters(){
   clearTimeout(window.__endT);
   resetViewState();cine.cool=0;
   if(enemy)enemy.dispose();
-  const fd=fightMode==='fade'&&!net.on,cfg=net.on?Object.assign(playerCfg(net.rlook||{},true),{name:net.rnick}):fd?fadeBotCfg():fightMode==='tut'?tutBotCfg():fightMode==='ranked'?(PVP.botCfg||realBotCfg()):randomBotCfg();   // бот: новая случайная внешность и имя на каждый бой   // онлайн: соперник в своей кастомизации
+  const fd=fightMode==='fade'&&!net.on,cfg=net.on?Object.assign(playerCfg(net.rlook||{},true),{name:net.rnick}):window.__enemyLook?playerCfg(cleanLook(window.__enemyLook,true),true):fd?fadeBotCfg():fightMode==='tut'?tutBotCfg():fightMode==='ranked'?(PVP.botCfg||realBotCfg()):randomBotCfg();   // бот: новая случайная внешность и имя на каждый бой   // онлайн: соперник в своей кастомизации
   if(player&&player.lookKey!==lookKey()){player.dispose();player=null;}
   if(!player){player=new Fighter(playerCfg(),true,V(0,0,1),.95);player.lookKey=lookKey();}
   enemy=new Fighter(cfg,false,V(0,0,-1),net.on?.95:.97+Math.min(level,3)*.02);
@@ -4060,7 +4060,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-19f';   // меняется с каждым обновлением игры
+const BUILD='2026-12-19g';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
