@@ -1766,7 +1766,7 @@ function playerCfg(L,all){L=cleanLook(L||look,all);const h=HOODIES[L.hoodie],bc=
     gloveC:GLOVE_COL[L.glove].c,gloveA:GLOVE_ACC[L.acc].c,
     beardStyle:L.beard,browStyle:L.brows,eyeC:EYES[L.eyes].c,faceX:L.face,top:L.top,print:L.print,printText:L.printText,bottom:L.bottom,shoeStyle:L.shoe,
     laceC:LACECOL[L.laces].c,headAcc:L.head,accC:ACCCOL[L.accCol].c,mouthguard:L.mg==='yes',chain:L.chain!=='no',chain67:L.chain==='s67',pantsPat:bc.pat||null,glasses:L.glasses!=='no',glStyle:L.glasses,clownNose:L.nose==='clown',fat:L.build==='fat',eyeShape:L.eyeShape,ragged:L.face==='drunk',xmas:L.head==='antlers',
-    wraps:L.wraps==='none'?-1:{white:0xf2efe6,red:0xc8202c,black:0x1c1c20}[L.wraps],gPat:L.gpat,gCuff:GCUFF[L.gcuff].c,gLace:GLACE[L.glace].c,beltC:DETCOL[L.botDet]&&DETCOL[L.botDet].c>=0?DETCOL[L.botDet].c:bc.band,stripe2C:bc.stripe2,armW:L.gpat==='fist'?1.2:1,stripeC:DETCOL[L.botDet]&&DETCOL[L.botDet].c>=0?DETCOL[L.botDet].c:bc.stripe,noSocks:!!bc.nosocks,
+    wraps:L.wraps==='none'?-1:{white:0xf2efe6,red:0xc8202c,black:0x1c1c20}[L.wraps],gPat:L.gpat,gCuff:GCUFF[L.gcuff].c,gLace:GLACE[L.glace].c,beltC:DETCOL[L.botDet]&&DETCOL[L.botDet].c>=0?DETCOL[L.botDet].c:bc.band,stripe2C:bc.stripe2,armW:1.2,stripeC:DETCOL[L.botDet]&&DETCOL[L.botDet].c>=0?DETCOL[L.botDet].c:bc.stripe,noSocks:!!bc.nosocks,
     detC:DETCOL[L.topDet]?DETCOL[L.topDet].c:-1,botDetC:DETCOL[L.botDet]?DETCOL[L.botDet].c:-1};}
 const lookKey=()=>JSON.stringify(look);
 /* текстуры узоров перчаток и принтов (кэш; материалы лежат в matCache, чтобы не удалялись вместе с бойцом) */
@@ -2001,7 +2001,7 @@ function denyFx(){const e=$('stP');e.classList.remove('empty');void e.offsetWidt
 
 class Fighter{
   constructor(cfg,isP,pos,scale){
-    this.cfg=cfg;this.isP=isP;this.L1=(isP?ARM_P:ARM_E).L1;this.L2=(isP?ARM_P:ARM_E).L2;if(!isP&&cfg&&cfg.armW>1){this.L1*=.85;this.L2*=.85;}   /* Бунтарь со стороны: руки толще, но на 15% короче */this.start=pos.clone();this.pos=pos.clone();this.S=scale;this.ph=Math.random()*6;
+    this.cfg=cfg;this.isP=isP;this.L1=(isP?ARM_P:ARM_E).L1;this.L2=(isP?ARM_P:ARM_E).L2;if(!isP){this.L1*=.85;this.L2*=.85;}   /* все бойцы со стороны: руки на 20% толще и на 15% короче */this.start=pos.clone();this.pos=pos.clone();this.S=scale;this.ph=Math.random()*6;
     this.f=V(0,0,isP?-1:1);this.dist=2;this.flashMats=[];this.buffs=new Set();
     this.group=new THREE.Group();this.group.scale.setScalar(scale);
     this.root=new THREE.Group();this.group.add(this.root);
@@ -2559,7 +2559,7 @@ dd(d.clone().multiplyScalar(.575).add(V(0,.02,0)),.35+srand()*.45,.042+srand()*.
     woundAt('browL',-.22,.38,.4,.26,7);woundAt('browR',.22,.38,-.4,.26,11);woundAt('forehead',0,.5,.15,.3,5);
     woundAt('cheekL',-.33,-.08,-.8,.3,13);woundAt('cheekR',.33,-.08,.8,.3,17);
     // ARMS: строгая иерархия ShoulderPivot -> ElbowPivot -> WristPivot (каждый сегмент крепится к концу предыдущего)
-    const RJ=TOP==='rebel',AW=c.armW||1,sleeve=RJ?hoodM:this.isP||TOP==='tank'||bare?skinM:hoodM,foreM=RJ?hoodM:this.isP||TOP==='tee'||TOP==='nerd'||TOP==='shirt'||TOP==='tank'||bare?skinM:hoodM,longSl=!this.isP&&(hoodie||TOP==='rebel'||TOP==='track'||TOP==='collar'||TOP==='santa'||TOP==='gi'||TOP==='suit'||TOP==='police');   // рукава по типу верха
+    const RJ=TOP==='rebel',AW=c.armW||1.2,sleeve=RJ?hoodM:this.isP||TOP==='tank'||bare?skinM:hoodM,foreM=RJ?hoodM:this.isP||TOP==='tee'||TOP==='nerd'||TOP==='shirt'||TOP==='tank'||bare?skinM:hoodM,longSl=!this.isP&&(hoodie||TOP==='rebel'||TOP==='track'||TOP==='collar'||TOP==='santa'||TOP==='gi'||TOP==='suit'||TOP==='police');   // рукава по типу верха
     this.shoulder=this.isP?PSH:SH;
     this.shP=[];this.elP=[];this.wrP=[];this.gloves=[];
     const L1=this.L1,L2=this.L2,FIST=.22;
@@ -4062,7 +4062,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-19i';   // меняется с каждым обновлением игры
+const BUILD='2026-12-19j';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
