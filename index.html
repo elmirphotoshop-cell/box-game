@@ -419,7 +419,7 @@ body.inmenu #trail,body.cine #trail,body.phonerep #trail{display:none}
 #tutBox.on{opacity:1}#tutBox b{font:700 12px 'Oswald',sans-serif;letter-spacing:2px;color:#ffd23a}#tutBox span{font:500 13px/1.3 'Roboto Condensed',sans-serif}#tutBox i{font:700 18px 'Oswald',sans-serif;color:#7dffa0;font-style:normal}
 #tutSkip{position:absolute;right:max(12px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));pointer-events:auto;font:700 12px 'Oswald',sans-serif;letter-spacing:1.5px;color:#e9e6df;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.3);border-radius:9px;padding:6px 10px;cursor:pointer}
 body.tutcine .hud,body.tutcine #blk,body.tutcine #zone,body.tutcine #joyZone,body.tutcine #joy,body.tutcine #timer,body.tutcine #xh{display:none!important}
-body.tutghost #hudR,body.tutghost #timer{display:none!important}
+body.tutghost #hudR,body.tutghost #timer{display:none!important}body.phonerep #tutBox,body.phonerep #tutSub{display:none!important}
 .q.tuthl{background:rgba(255,210,58,.16)!important;box-shadow:inset 0 0 0 2px rgba(255,210,58,.85);animation:tuthl 1s ease-in-out infinite alternate}@keyframes tuthl{from{background:rgba(255,210,58,.06)}to{background:rgba(255,210,58,.24)}}
 #dly{position:fixed;inset:0;z-index:32;display:grid;place-items:center;background:rgba(0,0,0,.6)}#dly.hide{display:none}
 #dly .dpanel{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;padding:0 14px 14px;border-radius:16px;color:#e9e6df;width:min(94vw,640px);max-height:94vh;overflow:auto;background:linear-gradient(160deg,rgba(28,27,26,.97),rgba(12,12,13,.98));border:1px solid rgba(255,210,58,.35);box-shadow:0 14px 40px rgba(0,0,0,.7),0 0 40px rgba(255,190,40,.12)}
@@ -3732,6 +3732,7 @@ function startPhoneSeq(){
   rep.spot=pickC?pickC.i:0;crowd.hide=rep.spot;
   const sp=crowd.spots[rep.spot],toM=V(rep.M.x-sp[0],0,rep.M.z-sp[2]).normalize();
   rep.C.set(sp[0]+toM.x*.55,sp[1]+2.42,sp[2]+toM.z*.55);
+  if(TUT.on){const dv=V(sp[0]-rep.M.x,0,sp[2]-rep.M.z);if(dv.lengthSq()<1e-6)dv.set(1,0,0);dv.normalize();rep.C.set(rep.M.x+dv.x*3.3,2.9,rep.M.z+dv.z*3.3);const rr=Math.hypot(rep.C.x,rep.C.z);if(rr>4.15){rep.C.x*=4.15/rr;rep.C.z*=4.15/rr;}}   /* обучение: снимает зритель из первого ряда внутри круга — не из толпы, камера не попадает в модели */
   rep.rec0=7+Math.floor(Math.random()*50);
   const d=getDouble();d.reset();d.cine=true;d.dbgT=undefined;d.group.visible=true;d.shadow.visible=true;
   enemy.reset();enemy.rp=true;enemy.dbgT=undefined;enemy.group.visible=true;enemy.shadow.visible=true;d.opp=enemy;enemy.opp=d;
@@ -4060,7 +4061,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-19g';   // меняется с каждым обновлением игры
+const BUILD='2026-12-19h';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
