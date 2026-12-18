@@ -4046,7 +4046,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-19b';   // меняется с каждым обновлением игры
+const BUILD='2026-12-19c';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
@@ -5913,6 +5913,7 @@ function tutClimax(){try{if(!ac||!SND.buf.tclimax)return;const src=ac.createBuff
 /* камера никогда не залезает в головы: в толпе — только выше голов */
 function camSafe(p){const inFree=(p.z<-3.2&&Math.abs(p.x)<6.6)||Math.hypot(p.x,p.z)<4.2;if(!inFree)p.y=Math.max(p.y,4.7);return p;}
 function armDirs(f,i,up,fo){_tq1.setFromUnitVectors(_Zn,up.normalize());f.shP[i].quaternion.copy(_tq1);_tq2.setFromUnitVectors(_Zn,fo.normalize());f.elP[i].quaternion.copy(_tq1.clone().invert().multiply(_tq2));}
+const TUT_WP=[[-4.4,-7.2],[4.2,-7],[-1.8,-6.5],[2,-6.6],[0,-8.2],[-3,-8.6],[3.4,-8.4]];   // точки, куда Бунтарь отходит во время тренировки
 function tutLook(x,z){for(const f of TUT.npc)npcFace(f,x,z);}
 function tutShow(id,on){$(id).classList.toggle('on',!!on);}
 function tutSay(t,who){$('tutLine').textContent=t||'';$('tutWho').textContent=who===undefined?tr('БУНТАРЬ'):who;tutShow('tutSub',!!t);}
@@ -5946,10 +5947,17 @@ function tutTick(dt){TUT.t+=dt;const t=TUT.t,E=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2
   if(TUT.rebel){const rb=TUT.rebel,talk=TUT.ph==='intro'||TUT.ph==='rules';
     /* лидер расхаживает перед толпой: медленно ходит туда-сюда, разворачивается к залу, качает головой */
     const tt=TUT.wt=(TUT.wt||0)+dt,walkOn=true;let x=rb.pos.x,z=rb.pos.z;   // ходит туда-сюда всегда: и в речи, и пока игрок пробует удары, и во время боя
-    if(walkOn){const tx=REB.x+3.6*Math.sin(tt*.17),tz=REB.z+.6*Math.sin(tt*.23);const vx=tx-x,vz=tz-z,sp=Math.hypot(vx,vz)/Math.max(dt,1e-3);x=tx;z=tz;npcPlace(rb,x,z);
-      const walk=clamp(sp/1.2,0,1),cy=talk?Math.atan2(-(0-x),-(8-z)):Math.atan2(-(0-x),-(0-z)),my=sp>.05?Math.atan2(-vx,-vz):cy;let dy=my-cy;while(dy>Math.PI)dy-=Math.PI*2;while(dy<-Math.PI)dy+=Math.PI*2;
+    if(walkOn){let sp,walk;
+      if(TUT.ph==='train'){   /* пока игрок учит удары: отходит в сторону, останавливается, смотрит на игрока, потом идёт в другую сторону */
+        const st=rb._ws||(rb._ws={i:0,mode:'walk',t:0});let ty;if(rb._by===undefined)rb._by=rb.group.rotation.y;
+        if(st.mode==='walk'){const tg=TUT_WP[st.i],dx=tg[0]-x,dz=tg[1]-z,d=Math.hypot(dx,dz),v=Math.min(d,1.0*dt);
+          if(d<.06){st.mode='watch';st.t=2.2+Math.random()*2;sp=0;ty=Math.atan2(x,z-1);}else{x+=dx/d*v;z+=dz/d*v;sp=v/Math.max(dt,1e-3);ty=Math.atan2(-dx,-dz);}}
+        else{st.t-=dt;sp=0;ty=Math.atan2(x,z-1);if(st.t<=0){let n=st.i;while(n===st.i||Math.sign(TUT_WP[n][0])===Math.sign(x)&&Math.random()<.7)n=Math.floor(Math.random()*TUT_WP.length);st.i=n;st.mode='walk';}}
+        npcPlace(rb,x,z);let dyw=ty-rb._by;while(dyw>Math.PI)dyw-=Math.PI*2;while(dyw<-Math.PI)dyw+=Math.PI*2;rb._by+=dyw*Math.min(1,dt*(st.mode==='walk'?2.4:1.6));rb.group.rotation.y=rb._by;rb._off=0;walk=clamp(sp/1.1,0,1);}
+      else{const tx=REB.x+3.6*Math.sin(tt*.17),tz=REB.z+.6*Math.sin(tt*.23);const vx=tx-x,vz=tz-z;sp=Math.hypot(vx,vz)/Math.max(dt,1e-3);x=tx;z=tz;npcPlace(rb,x,z);
+      walk=clamp(sp/1.2,0,1);const cy=talk?Math.atan2(-(0-x),-(8-z)):Math.atan2(-(0-x),-(0-z)),my=sp>.05?Math.atan2(-vx,-vz):cy;let dy=my-cy;while(dy>Math.PI)dy-=Math.PI*2;while(dy<-Math.PI)dy+=Math.PI*2;
       rb._mt=(rb._mt||0)-dt;if(rb._mt<=0){const r=Math.random();rb._mode=r<.75?0:1;rb._off=rb._mode===0?(Math.random()-.5)*.2:(Math.random()<.5?-1:1)*(.3+Math.random()*.25);rb._mt=4+Math.random()*4;}   // почти всегда лицом к толпе, изредка — вполоборота
-      const by=cy+dy*.12+(rb._off||0);rb._by=rb._by===undefined?by:rb._by+(by-rb._by)*Math.min(1,dt*.3);rb.group.rotation.y=rb._by;   // плавный поворот корпуса
+      const by=cy+dy*.12+(rb._off||0);rb._by=rb._by===undefined?by:rb._by+(by-rb._by)*Math.min(1,dt*.3);rb.group.rotation.y=rb._by;}   /* плавный поворот корпуса */
       rb._wp=(rb._wp||0)+dt*sp*3.4;const a=Math.sin(rb._wp)*.42*walk;for(let k=0;k<2;k++){const sg=k?1:-1;if(rb.legs[k])rb.legs[k].rotation.x=sg*a;if(rb.knees[k])rb.knees[k].rotation.x=-Math.max(0,sg*Math.sin(rb._wp))*.55*walk;}
       npcArms(rb,Math.sin(rb._wp)*.22*walk);
       rb._ht=(rb._ht===undefined?3+Math.random()*4:rb._ht)-dt;if(rb._ht<=0&&!rb._hk){rb._hk=Math.random()<.35?'hair':'gest';rb._hp=0;}
