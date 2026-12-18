@@ -2980,7 +2980,7 @@ dd(d.clone().multiplyScalar(.575).add(V(0,.02,0)),.35+srand()*.45,.042+srand()*.
   }
   ko(target){
     const byP=!this.isP&&!!this.opp&&!!this.opp.isP;   // запоминаем ДО катсцены: она подменяет соперника двойником
-    clearScreenFx();   // нокаут: гематомы, кровь и сечки с экрана пропадают
+    if(!(fightMode==='fade'&&!this.isP))clearScreenFx();   // нокаут: гематомы, кровь и сечки с экрана пропадают; в «Стрелке» твои раны остаются на весь заход, даже когда ты нокаутировал соперника
     if(mode==='fight'&&!this.cine&&!this.rp){const oa=this.opp?(this.opp.state==='punch'&&this.opp.atk?this.opp.atk:this.opp.lastAtk||null):null;   /* удар уже закончился — берём последний */rr.ko={t:time,vic:this.isP?'p':'e',target,A:oa};}
     this.state='ko';this.t=0;this.koType=target;this.koOff=undefined;this.koNod=0;this.koLeg=[0,0,0,0];this.koHd=0;const lh=this.hitInfo;this.koSide=lh&&lh.kind==='hook'?(lh.sd||1):(Math.random()<.5?-1:1);this.koKind=lh?lh.kind:'straight';   // падает туда, куда пришёл удар
     if(lh){this.kv.addScaledVector(lh.dir,.32);}this.buf=null;this.queue=[];this.wantBlock=null;
@@ -4129,7 +4129,7 @@ function setupFighters(){
   player.reset();enemy.reset();recReset();rrReset();
   player.buffs=new Set(net.srv?(net.mybuffs||[]):PROG.kit.filter(Boolean));player.blv=net.srv?Object.assign({},net.myblv||{}):Object.assign({},PROG.blv);   /* PvP на сервере — баффы считает сервер, здесь они для таймингов и значков */enemy.buffs=new Set(net.on?(net.rbuffs||[]):[]);enemy.blv=net.on?(net.rblv||{}):{};
   if(fd){const n=FADE.n,sk=Math.min(1,.3+.7*(1-Math.exp(-n/7)));enemy.sk=sk;enemy.dmgMul=1;enemy.windMul=1.12-.37*sk;enemy.react=.18+.62*sk;enemy.pAtt=.62+.35*sk;   /* «Стрелка»: заметно сильнее с самого начала и быстрее растёт */
-    const nb=n>=12?3:n>=6?2:n>=3?1:0,pool=Object.keys(BUFFS);while(enemy.buffs.size<nb){const c=pool.filter(id=>!enemy.buffs.has(id)&&(n>=9||BUFFS[id].rar!=='legend'));if(!c.length)break;const id=pick(c);enemy.buffs.add(id);enemy.blv[id]=Math.min(5,1+Math.floor(n/4));}buffHud();}   /* «Стрелка»: полный урон сразу; с КАЖДЫМ соперником растут частота атак, скорость замаха, реакция и парирования */   /* «Стрелка»: сначала урона намного меньше, каждый следующий соперник злее: сильнее бьёт, быстрее замахивается, чаще блокирует и атакует */
+    enemy.buffs=new Set();enemy.blv={};buffHud();}   /* в «Стрелке» у ботов баффов нет */   /* «Стрелка»: полный урон сразу; с КАЖДЫМ соперником растут частота атак, скорость замаха, реакция и парирования */   /* «Стрелка»: сначала урона намного меньше, каждый следующий соперник злее: сильнее бьёт, быстрее замахивается, чаще блокирует и атакует */
   if(rb){const rs=rankedSkill();enemy.sk=rs;enemy.rk=true;enemy.dmgMul=1;enemy.windMul=1;enemy.react=.1+.6*rs;enemy.pAtt=.5+.38*rs;}   /* как настоящий игрок: тот же урон и скорость, сильнее только «голова» — реакция, блоки, парирования, темп, приёмы */
   if(fightMode==='tut'&&!net.on){enemy.dmgMul=.3;enemy.windMul=1.35;enemy.react=.04;enemy.pAtt=.35;}   /* обучение: слабый соперник */
   if(!net.on&&!fd&&fightMode!=='tut'){   /* бот: случайные баффы — чем сильнее бот, тем их больше и тем они выше уровнем и редкостью */
@@ -4227,7 +4227,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-20d';   // меняется с каждым обновлением игры
+const BUILD='2026-12-20e';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
