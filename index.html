@@ -4238,7 +4238,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-20f';   // меняется с каждым обновлением игры
+const BUILD='2026-12-20g';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
@@ -5763,11 +5763,6 @@ function bagInfoShow(){const en=LANG==='en',ks=['free','giga','sigma'],O={};ks.f
   let h='<table class="bgt"><tr><th></th>'+ks.map(k=>'<th><span class="bgic">'+bagSvg(k)+'</span>'+CASES[k].n+'</th>').join('')+'</tr>';
   for(const [n,c,col] of rows)h+='<tr><td style="color:'+col+'">'+n+'</td>'+ks.map(k=>'<td>'+pct(O[k][c])+'</td>').join('')+'</tr>';
   h+='<tr class="bgsum"><td>'+(en?'Any special item':'Любая особая вещь')+'</td>'+ks.map(k=>'<td>'+pct(Object.values(O[k]).reduce((a,v)=>a+v,0))+'</td>').join('')+'</tr></table>';
-  h+='<ul class="bgnotes"><li>'+(en?'Chances are per whole bag. A BIGBAG equals 3 LILBAGs, a KINGBAG equals 10.':'Шансы — на весь бэг. БИГБЭГ = 3 лилбэга, КИНГБЭГ = 10 лилбэгов.')+'</li>'+
-    '<li>'+(en?'Each bag has 3 rewards: at most one special item, the rest are coins (mostly), XP or Fist Gem.':'В бэге 3 награды: не больше одной особой вещи, остальное — монеты (чаще всего), опыт или Fist Gem.')+'</li>'+
-    '<li>'+(en?'Only NEW items drop. If you already have everything of that kind — coins instead.':'Выпадает только НОВОЕ. Если всё такого вида уже есть — вместо этого монеты.')+'</li>'+
-    '<li>'+(en?'Dash, Overhand and Backfist are on the Fist Road; all other special moves drop only from bags.':'Рывок, оверхенд и бэкфист — на дороге фистов; остальные спецприёмы — только из бэгов.')+'</li>'+
-    '<li><b>'+(en?'Luck meter':'Счётчик удачи')+':</b> '+(en?'no epic or legendary buff for '+LUCK_E+' LILBAGs — the next bag guarantees an epic one; no legendary for '+LUCK_L+' — the next bag guarantees a legendary one.':'нет эпического или легендарного баффа '+LUCK_E+' лилбэгов подряд — следующий бэг гарантирует эпический; нет легендарного '+LUCK_L+' — следующий гарантирует легендарный.')+'</li></ul>'+luckHtml();
   $('bgiBody').innerHTML=h;$('bgi').classList.remove('hide');}
 function buildShopTab(host){   /* магазин: бэги-мешки за алмазы + каталог вещей (тап — примерка, кнопка снизу — покупка) */
   thumbQ=[];const base=customLook();
