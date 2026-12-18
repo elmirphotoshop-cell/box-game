@@ -2489,7 +2489,8 @@ dd(d.clone().multiplyScalar(.575).add(V(0,.02,0)),.35+srand()*.45,.042+srand()*.
        for(const sx of[-1,1]){const W=.235,H=.175,RD=.05;
          const le=new THREE.Mesh(new THREE.ShapeGeometry(rr(W,H,RD),10),ln);le.position.set(sx*.2,.07,-.603);head.add(le);
          const fr=rr(W+.028,H+.028,RD+.014);fr.holes.push(new THREE.Path(rr(W,H,RD).getPoints(10)));const fm=new THREE.Mesh(new THREE.ExtrudeGeometry(fr,{depth:.02,bevelEnabled:false,curveSegments:10}),gm);fm.position.set(sx*.2,.07,-.62);head.add(fm);
-         const arm=toon(new THREE.BoxGeometry(.018,.022,.5),gm);arm.position.set(sx*.5,.12,-.38);head.add(arm);}
+         const bar=(A,B,t)=>{const m=toon(new THREE.BoxGeometry(t,t*1.2,A.distanceTo(B)+t),gm);m.position.copy(A).add(B).multiplyScalar(.5);m.quaternion.setFromUnitVectors(V(0,0,1),B.clone().sub(A).normalize());head.add(m);return m;};   /* дужка: от угла оправы к уху, без разрыва */
+         const P0=V(sx*.33,.12,-.615),P1=V(sx*.5,.125,-.47),P2=V(sx*.585,.11,-.02);bar(P0,P1,.02);bar(P1,P2,.02);}
        add(toon(new THREE.BoxGeometry(.13,.024,.024),gm),0,.13,-.615,head);   // центральная перемычка
        add(toon(new THREE.BoxGeometry(.06,.018,.02),gm),0,.06,-.612,head);}
      else if(c.glasses&&c.glStyle==='future'){   /* футуристичные очки: цельный изогнутый визор с неоновой подсветкой */
@@ -4061,7 +4062,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-19h';   // меняется с каждым обновлением игры
+const BUILD='2026-12-19i';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
