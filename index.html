@@ -4251,7 +4251,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-20j';   // меняется с каждым обновлением игры
+const BUILD='2026-12-20k';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
@@ -4672,14 +4672,14 @@ function realBotCfg(){const name=realNick(),calm=Math.random()<.3;
   if(Math.random()<.12){const id=pick(Object.keys(SKINS_DEF));let L=cleanLook(SKINS_DEF[id].look,true);   /* часть игроков в купленных скинах */
     if(Math.random()<.2){const it=glv();if(it){L=Object.assign({},L);for(const k of ITEM_F.glv)L[k]=it.set[k];}}   /* …иногда с купленными перчатками поверх */
     return Object.assign(playerCfg(L,true),{name,calm});}
-  const L=Object.assign({},LOOK_DEF,{skin:fr('skin'),hair:fr('hair',['buzz','curly','wavy','long','dreads','buzz']),hairCol:Math.random()<.08?fr('hairCol',['pink','blue']):fr('hairCol',['black','brown','blond','red','black','brown']),
-    beard:fr('beard',['none','none','none','stubble','mustache','goatee','full']),brows:fr('brows'),eyes:fr('eyes'),eyeShape:fr('eyeShape',['round','almond']),face:'none',
-    top:fr('top',FREE_TOP),hoodie:fr('hoodie'),print:fr('print',['none','none','none','tag','num','skull','bolt']),bottom:fr('bottom',FREE_BOT),botCol:fr('botCol',BASE_KEYS),
-    shoe:'sneakers',shoeCol:fr('shoeCol'),laces:'auto',glove:fr('glove',BASE_KEYS),acc:fr('acc'),gpat:'plain',gcuff:'same',glace:'none',
-    wraps:fr('wraps',['none','none','white','red','black']),head:'none',mg:'no',chain:'no',glasses:'no',nose:'no',build:'normal'});
+  /* «свой образ» — ровно те разделы и варианты, что есть у игрока во «Внешнем виде»; принтов, особых цветов и вещей скинов — нет */
+  const L=Object.assign({},LOOK_DEF,CLASSIC.glv.set,CLASSIC.shoes.set);
+  const pref={hair:['buzz','curly','wavy','long','dreads','buzz'],hairCol:Math.random()<.08?['pink','blue']:['black','brown','blond','red','black','brown'],beard:['none','none','none','stubble','mustache','goatee','full']};
+  for(const sec of['skin','hair','beard','eyes','top','legs','shoes'])for(const [k,,only] of CUST_UI[sec]){const ok=(only||Object.keys(LOOK_OPTS[k])).filter(o=>free(k).includes(o));const c=(pref[k]||ok).filter(x=>ok.includes(x));L[k]=pick(c.length?c:ok);}
+  L.glove=fr('glove',BASE_KEYS);   /* обычные перчатки — любой цвет из палитры */
   if(Math.random()<.35){const it=glv();if(it)Object.assign(L,it.set);}   // перчатки из магазина
   if(Math.random()<.3){const it=pick(shop('acc'));if(it)Object.assign(L,it.set);}    // аксессуар из магазина
-  return Object.assign(playerCfg(cleanLook(L,true),true),{name,calm});}
+  window.__rbL=L;return Object.assign(playerCfg(cleanLook(L,true),true),{name,calm});}
 function pvpBot(){if(!PVP.searching||PVP.found)return;PVP.found=true;const cfg=realBotCfg(),tr0=Math.max(0,(PROG.tr|0)+Math.round((Math.random()-.5)*160)),li=leagueOf(tr0);
   PVP.botCfg=cfg;try{sfx.bell();}catch(_){}vib([0,40,40,60]);
   pvpInfo('Соперник найден!<br><b>'+cfg.name.replace(/[<>&"]/g,'')+'</b> · <span style="color:'+LEAGUES[li].c+'">'+LEAGUES[li].n+'</span> · '+tr0+' '+tr('фистов'));
@@ -6381,7 +6381,7 @@ $('tutNo').addEventListener('click',()=>{sfx.tap();$('tutAsk').classList.add('hi
 setInterval(()=>{try{if(TUT.on||PROG.tutQ||(PROG.st.f|0)>0||appScr!=='main'||lobbyGo||document.getElementById('splash'))return;
   if(acc.gate||acc.syncP||(acc.ready&&!acc.user&&localStorage.getItem('ffc_offline')!=='1'))return;
   for(const id of['accp','dly','caseOv','stp','fdp','fgift','qp'])if($(id)&&!$(id).classList.contains('hide'))return;$('tutAsk').classList.remove('hide');}catch(_){}},1000);
-window.__tut=TUT;window.__mus=MUS;
+window.__tut=TUT;window.__mus=MUS;window.__rbot=()=>{window.__rbL=null;realBotCfg();return window.__rbL;};window.__custOpts=()=>{const o={};for(const sec of['skin','hair','beard','eyes','top','legs','shoes'])for(const [k,,only] of CUST_UI[sec])o[k]=(only||Object.keys(LOOK_OPTS[k])).filter(x=>{const v=LOOK_OPTS[k][x];return !(v&&typeof v==='object'&&(v.excl||v.item));});o.glove=BASE_KEYS;return o;};
 const rankedSkill=()=>1-Math.exp(-Math.max(0,PROG.tr|0)/1600);   /* 0 фистов → 0, 1000 → 0,46, 2500 → 0,79, 4000 → 0,92 */
 function rankedBot(){fightMode='ranked';level=Math.min(5,Math.round(rankedSkill()*5));enterFight(()=>{startFight(2300);});}
 /* награды после рейтингового боя */
