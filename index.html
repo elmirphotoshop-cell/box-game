@@ -4295,7 +4295,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-20v';   // меняется с каждым обновлением игры
+const BUILD='2026-12-20w';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
@@ -5265,9 +5265,9 @@ document.querySelectorAll('#set .stabs button').forEach(b=>b.addEventListener('c
 for(let i=0;i<4;i++)$('cb'+i).addEventListener('change',saveCfg);
 $('setX').addEventListener('click',()=>{sfx.tap();showScr('main');});
 $('sBlk').addEventListener('click',()=>{sfx.tap();showScr('ctl');});
-/* НИК: первый ввод — бесплатно; потом 1 смена бесплатно; дальше 40 Fist Gem и каждый раз на 40 дороже */
+/* НИК: первый ввод — бесплатно; потом 1 смена бесплатно; дальше каждая — 40 Fist Gem */
 const NICK_DEF='Боксёр',NICK_STEP=40;
-const nickPrice=()=>{const n=PROG.nickCh|0;return n<1?0:n*NICK_STEP;};
+const nickPrice=()=>(PROG.nickCh|0)<1?0:NICK_STEP;   /* 1 смена бесплатно, дальше всегда 40 */
 function nickPanel(){const pr=nickPrice(),first=nick===NICK_DEF&&!(PROG.nickCh|0)&&!PROG.nickSet;$('nkIn').value=first?'':nick;$('nkMsg').textContent='';$('nkMsg').className='';
   $('nkGo').innerHTML=first||!pr?tr('СМЕНИТЬ БЕСПЛАТНО'):tr('СМЕНИТЬ')+' · <img src="'+CUR_IMG.d+'" alt="">'+pr;$('nkGo').classList.toggle('no',!first&&pr>PROG.d);
   $('nkp').classList.remove('hide');setTimeout(()=>{try{$('nkIn').focus();$('nkIn').select();}catch(_){}},60);}
