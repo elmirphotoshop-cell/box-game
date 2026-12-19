@@ -2007,6 +2007,9 @@ const INF_VS=`attribute float aLife;attribute float aSize;attribute float aSeed;
 void main(){vLife=aLife;vSeed=aSeed;vec4 mv=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mv;gl_PointSize=min(256.,aSize*uH*projectionMatrix[1][1]*.5/max(.05,-mv.z));}`;
 const INF_FS=`uniform float uSmoke;uniform float uTime;uniform float uIce;varying float vLife;varying float vSeed;
 void main(){vec2 p=gl_PointCoord*2.-1.;p.y=-p.y;float t=vLife;
+  if(uIce>1.5){float w=1.-.5*clamp(p.y,0.,1.);float wob=sin(p.y*4.+uTime*9.+vSeed*30.)*.12*(1.-t*.5);vec2 q=vec2((p.x+wob)/w,p.y*.9+.12);float d=length(q);float a=smoothstep(1.,.1,d);   /* холодное пламя */
+    vec3 c=mix(vec3(.94,.99,1.),vec3(.55,.86,1.),smoothstep(0.,.28,t));c=mix(c,vec3(.16,.5,1.),smoothstep(.28,.7,t));c=mix(c,vec3(.04,.12,.4),smoothstep(.7,1.,t));c+=vec3(.3,.4,.5)*smoothstep(.5,0.,d)*(1.-t);
+    float al=a*(1.-smoothstep(.6,1.,t))*smoothstep(0.,.06,t+.01);gl_FragColor=vec4(c,al);return;}
   if(uIce>.5){if(uSmoke>.5){float d=length(p+vec2(sin(vSeed*7.+uTime*.7)*.15,cos(vSeed*5.+uTime*.5)*.1));float a=smoothstep(1.,.05,d)*.24*sin(3.1416*t);gl_FragColor=vec4(mix(vec3(.93,.98,1.),vec3(.66,.84,.98),t),a);return;}
     float d=length(p);float a=smoothstep(1.,0.,d);a*=a;float x=max(0.,1.-abs(p.x)*7.)*max(0.,1.-abs(p.y))+max(0.,1.-abs(p.y)*7.)*max(0.,1.-abs(p.x));   /* искра инея: ядро + крестик-блик */
     vec3 c=mix(vec3(1.),vec3(.6,.9,1.),smoothstep(0.,.35,t));c=mix(c,vec3(.15,.45,.95),smoothstep(.35,1.,t));
@@ -2021,7 +2024,7 @@ function infPool(sc,N,smoke,ice){const geo=new THREE.BufferGeometry();
   const pos=new Float32Array(N*3),life=new Float32Array(N),size=new Float32Array(N),seed=new Float32Array(N);
   geo.setAttribute('position',new THREE.BufferAttribute(pos,3).setUsage(THREE.DynamicDrawUsage));geo.setAttribute('aLife',new THREE.BufferAttribute(life,1).setUsage(THREE.DynamicDrawUsage));
   geo.setAttribute('aSize',new THREE.BufferAttribute(size,1).setUsage(THREE.DynamicDrawUsage));geo.setAttribute('aSeed',new THREE.BufferAttribute(seed,1).setUsage(THREE.DynamicDrawUsage));geo.setDrawRange(0,0);
-  const mat=new THREE.ShaderMaterial({vertexShader:INF_VS,fragmentShader:INF_FS,uniforms:{uH:{value:800},uSmoke:{value:smoke?1:0},uTime:{value:0},uIce:{value:ice?1:0}},transparent:true,depthWrite:false,blending:smoke?THREE.NormalBlending:THREE.AdditiveBlending});
+  const mat=new THREE.ShaderMaterial({vertexShader:INF_VS,fragmentShader:INF_FS,uniforms:{uH:{value:800},uSmoke:{value:smoke?1:0},uTime:{value:0},uIce:{value:ice?+ice:0}},transparent:true,depthWrite:false,blending:smoke?THREE.NormalBlending:THREE.AdditiveBlending});
   const pts=new THREE.Points(geo,mat);pts.frustumCulled=false;pts.renderOrder=smoke?18:21;sc.add(pts);
   const P=[];for(let i=0;i<N;i++)P.push({x:0,y:0,z:0,vx:0,vy:0,vz:0,l:0,m:1,s:.3,g:0,b:0,dr:0,sd:Math.random()});
   return {pts,geo,mat,P,N,pos,life,size,seed};}
@@ -2030,7 +2033,7 @@ function infSys(sc){let S=INF_SYS.get(sc);if(S)return S;
   if(SET.gfx!=='low'){for(let k=0;k<2;k++){const L=new THREE.PointLight(0xff7a20,0,5.5,2);sc.add(L);S.lights.push(L);}
     const F=new THREE.PointLight(0xffa040,0,7,2);sc.add(F);S.flash={L:F,t:0};}
   INF_SYS.set(sc,S);return S;}
-function infIce(S,sc){if(!S.ice){S.ice=infPool(sc,420,false,true);S.mist=infPool(sc,280,true,true);}return S;}   /* пулы льда — только когда на сцене есть ледяные перчатки */
+function infIce(S,sc){if(!S.ice){S.ice=infPool(sc,420,false,1);S.mist=infPool(sc,280,true,1);S.icef=infPool(sc,520,false,2);}return S;}   /* пулы льда — только когда на сцене есть ледяные перчатки */
 function infEmit(pool,x,y,z,vx,vy,vz,life,size,grow,buoy,drag){for(const p of pool.P){if(p.l>0)continue;p.x=x;p.y=y;p.z=z;p.vx=vx;p.vy=vy;p.vz=vz;p.l=p.m=life;p.s=size;p.g=grow;p.b=buoy;p.dr=drag;p.sd=Math.random();return p;}return null;}
 function infStep(pool,dt){let n=0;const {pos,life,size,seed}=pool;
   for(const p of pool.P){if(p.l<=0)continue;p.l-=dt;if(p.l<=0)continue;const k=Math.max(0,1-p.dr*dt);p.vx*=k;p.vz*=k;p.vy=p.vy*k+p.b*dt;
@@ -2062,8 +2065,8 @@ function infernoTick(dt,sc,cam){if(!INF_F.size&&!INF_SYS.has(sc))return;dt=Math.
   let li=0;
   for(const f of mine){const fp=f.isP&&sc===scene,rate=(low?.5:1)*(fp?.45:1);
     for(const sp of f.infFl||[]){const u=sp.userData,k=1+.22*Math.sin(now*u.sp+u.ph)+.12*Math.sin(now*u.sp*2.3+u.ph*2);sp.scale.set(u.b*(.55+.12*Math.sin(now*9+u.ph)),u.b*1.5*k,1);sp.material.opacity=(u.o||1)*(.75+.25*Math.sin(now*(u.o?3:13)+u.ph));sp.material.rotation=Math.sin(now*(u.o?1.2:3)+u.ph)*.12;}
-    for(const gl of f.infGlow||[])gl.material.opacity=f.frost?.32+.08*Math.sin(now*2.5+f.pos.x):.45+.15*Math.sin(now*17+f.pos.x);
-    if(f.frost){infIce(S,sc);frostTick(f,S,sc,cam,now,dt,fp,rate,low);if(S.lights[li]){const L=S.lights[li++];L.color.setHex(0x7fd4ff);let lx=0,ly=0,lz=0;for(const g of f.gloves){g.getWorldPosition(_iv);lx+=_iv.x;ly+=_iv.y;lz+=_iv.z;}const n=f.gloves.length||1;if(fp){_iv3.set(lx/n,ly/n,lz/n).sub(cam.position);L.position.copy(cam.position).addScaledVector(_iv3,1.8);}else L.position.set(lx/n,ly/n+.1,lz/n);L.intensity=(fp?.7:4)*(.9+.1*Math.sin(now*3+f.pos.z));}continue;}
+    for(const gl of f.infGlow||[])gl.material.opacity=f.frost?.42+.12*Math.sin(now*9+f.pos.x):.45+.15*Math.sin(now*17+f.pos.x);
+    if(f.frost){infIce(S,sc);frostTick(f,S,sc,cam,now,dt,fp,rate,low);if(S.lights[li]){const L=S.lights[li++];L.color.setHex(0x7fd4ff);let lx=0,ly=0,lz=0;for(const g of f.gloves){g.getWorldPosition(_iv);lx+=_iv.x;ly+=_iv.y;lz+=_iv.z;}const n=f.gloves.length||1;if(fp){_iv3.set(lx/n,ly/n,lz/n).sub(cam.position);L.position.copy(cam.position).addScaledVector(_iv3,1.8);}else L.position.set(lx/n,ly/n+.1,lz/n);L.intensity=(fp?.9:5.5)*(.8+.2*Math.sin(now*9+f.pos.z)+.1*Math.sin(now*23));}continue;}
     if(!f.infPrev)f.infPrev=[new THREE.Vector3(),new THREE.Vector3()];if(!f.infTr)f.infTr=[null,null];let lx=0,ly=0,lz=0;
     f.gloves.forEach((g,i)=>{if(!g.visible)return;const p=g.getWorldPosition(_iv),pv=f.infPrev[i],first=pv.lengthSq()===0||pv.distanceToSquared(p)>9;
       const vx=first?0:(p.x-pv.x)/dt,vy=first?0:(p.y-pv.y)/dt,vz=first?0:(p.z-pv.z)/dt,spd=Math.hypot(vx,vy,vz);lx+=p.x;ly+=p.y;lz+=p.z;
@@ -2078,7 +2081,7 @@ function infernoTick(dt,sc,cam){if(!INF_F.size&&!INF_SYS.has(sc))return;dt=Math.
     if(S.lights[li]){const L=S.lights[li++],n=f.gloves.length||1;L.color.setHex(0xff7a20);if(fp){_iv3.set(lx/n,ly/n,lz/n).sub(cam.position);L.position.copy(cam.position).addScaledVector(_iv3,1.8);}else L.position.set(lx/n,ly/n+.15,lz/n);L.intensity=(fp?.9:5.5)*(.8+.2*Math.sin(now*19+f.pos.z)+.1*Math.sin(now*41));}}
   for(;li<S.lights.length;li++)S.lights[li].intensity=0;
   if(S.flash){const F=S.flash;if(F.t>0){F.t-=dt;F.L.intensity=26*(F.k||1)*Math.max(0,F.t/.22);}else F.L.intensity=0;}
-  infStep(S.fire,dt);infStep(S.smoke,dt);if(S.ice){infStep(S.ice,dt);infStep(S.mist,dt);}}
+  infStep(S.fire,dt);infStep(S.smoke,dt);if(S.ice){infStep(S.ice,dt);infStep(S.mist,dt);infStep(S.icef,dt);}}
 /* удар огненной перчаткой: огненный шар, кольцо пламени, угли, дым и вспышка света */
 function infernoHit(pos,dir,big,blocked,onMe,byMe){const S=infSys(scene),d=_iv2.copy(dir).normalize(),k=(blocked?.55:1)*(big?1.2:1)*(SET.gfx==='low'?.5:1)*(onMe?.35:byMe?.6:1);   /* свой удар от первого лица — огонь у соперника, но без засветки камеры */   /* удар по тебе (вид от первого лица): огонь скромнее и чуть дальше от камеры — не слепит */
   if(onMe){pos=pos.clone().addScaledVector(d,-.45);big=false;}
@@ -2094,6 +2097,12 @@ function infernoHit(pos,dir,big,blocked,onMe,byMe){const S=infSys(scene),d=_iv2.
 const FRO_MIST_TEX=[0,1,2].map(k=>canvasTex(64,128,(g,w,h)=>{g.filter='blur(5px)';
   for(let i=0;i<7;i++){const y=h*(.12+i*.11),x=w/2+Math.sin(i*1.3+k*2)*w*.12*(i/6),r=w*(.3-i*.025);const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,`rgba(235,248,255,${.75-i*.09})`);gr.addColorStop(1,'rgba(200,235,255,0)');g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,6.3);g.fill();}
   g.filter='none';},1,1));
+const FRO_FLAME_TEX=[0,1,2,3].map(k=>canvasTex(64,128,(g,w,h)=>{   /* язык холодного пламени */
+  const tip=h*(.04+k*.05),lean=(k-1.5)*5;
+  const path=(sc)=>{g.beginPath();g.moveTo(w/2,h*.98);g.bezierCurveTo(w/2-w*.48*sc,h*.9,w/2-w*.34*sc,h*.48,w/2+lean*.5,tip+(1-sc)*h*.3);
+    g.bezierCurveTo(w/2+w*.36*sc+lean,h*.5,w/2+w*.46*sc,h*.88,w/2,h*.98);g.closePath();};
+  const L=[[1,'rgba(20,70,200,.5)'],[.8,'rgba(40,140,255,.8)'],[.58,'rgba(110,205,255,.95)'],[.36,'rgba(205,242,255,1)'],[.18,'rgba(255,255,255,1)']];
+  g.filter='blur(2px)';for(const [sc,c] of L){g.fillStyle=c;path(sc);g.fill();}g.filter='none';},1,1));
 function frostGloveMat(){const key='frost|glove';if(matCache[key])return matCache[key];
   let s=29;const r=()=>{s=(s*9301+49297)%233280;return s/233280;};const veins=[];
   for(let i=0;i<14;i++){let x=r()*256,y=r()*100,a=r()*6.3;const pts=[[x,y]];for(let k=0;k<6;k++){a+=(r()-.5)*1.1;x+=Math.cos(a)*12;y+=Math.sin(a)*7;pts.push([x,y]);if(r()<.35)veins.push([[x,y],[x+Math.cos(a+1.2)*10,y+Math.sin(a+1.2)*7]]);}veins.push(pts);}
@@ -2119,7 +2128,12 @@ function frostDress(f,g,i){const fp=f.isP;
     const c=new THREE.Mesh(new THREE.OctahedronGeometry(.05,0),cm);const L=.9+((k*37)%10)/12;c.scale.set(.55,L*1.6,.55);
     c.position.copy(n).multiplyScalar(.215).setZ(n.z*.215*1.18+.02);c.quaternion.setFromUnitVectors(up,n);c.rotateY(k*.9);g.add(c);}
   const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:INF_GLOW_TEX,color:0x6fc8ff,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.35}));glow.scale.setScalar(fp?.8:1);glow.renderOrder=19;g.add(glow);
-  const fl=[];const n=fp?4:6;   /* холодный пар свисает с перчатки */
+  const fl=[];const nf=fp?6:9;   /* корона из языков холодного пламени, как у «Адского пламени» */
+  for(let k=0;k<nf;k++){const m=new THREE.SpriteMaterial({map:FRO_FLAME_TEX[k%4],color:0xffffff,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending});
+    const sp=new THREE.Sprite(m);sp.center.set(.5,.08);sp.renderOrder=20;const a=k/nf*Math.PI*2;
+    sp.position.set(Math.cos(a)*.17,.1+Math.abs(Math.sin(a))*.08,Math.sin(a)*.2+.02);const b=(fp?.2:.21)*(.75+((k*37)%10)/25);
+    sp.userData={b,ph:k*1.73,sp:4+((k*13)%5)};sp.scale.set(b*.6,b*1.5,1);g.add(sp);fl.push(sp);}
+  const n=fp?3:4;   /* и холодный пар свисает снизу */
   for(let k=0;k<n;k++){const m=new THREE.SpriteMaterial({map:FRO_MIST_TEX[k%3],color:0xd8f2ff,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending});
     const sp=new THREE.Sprite(m);sp.center.set(.5,.95);sp.renderOrder=20;const a=k/n*Math.PI*2;
     sp.position.set(Math.cos(a)*.14,-.08,Math.sin(a)*.16+.02);const b=(fp?.22:.26)*(.8+((k*37)%10)/25);
@@ -2130,9 +2144,13 @@ function frostTick(f,S,sc,cam,now,dt,fp,rate,low){
   f.gloves.forEach((g,i)=>{if(!g.visible)return;const p=g.getWorldPosition(_iv),pv=f.infPrev[i],first=pv.lengthSq()===0||pv.distanceToSquared(p)>9;
     const vx=first?0:(p.x-pv.x)/dt,vy=first?0:(p.y-pv.y)/dt,vz=first?0:(p.z-pv.z)/dt,spd=Math.hypot(vx,vy,vz);
     const R=fp?.12:.17,base=fp?.12:.22,seg=first?0:Math.min(1,spd*dt/.06);
-    const nm=(spd>3?14+Math.min(50,spd*5):9)*rate*dt;let cnt=Math.floor(nm)+(Math.random()<nm%1?1:0);   /* холодный пар: тяжёлый, стекает вниз и расползается */
+    const nm=(spd>3?10+Math.min(40,spd*4):6)*rate*dt;let cnt=Math.floor(nm)+(Math.random()<nm%1?1:0);   /* холодный пар: тяжёлый, стекает вниз и расползается */
     for(let k=0;k<cnt;k++){const u=seg?Math.random():1,x=pv.x+(p.x-pv.x)*u,y=pv.y+(p.y-pv.y)*u,z=pv.z+(p.z-pv.z)*u;
       infEmit(S.mist,x+rnd2(R),y-.05+rnd2(R*.5),z+rnd2(R),rnd2(.2)-vx*.03,-.15-Math.random()*.2,rnd2(.2)-vz*.03,1.1+Math.random()*.9,base*(.8+Math.random()*.5),base*1.1,-.35,1.6);}
+    const nf=(spd>3?26+Math.min(90,spd*9):16)*rate*dt,fb=fp?.15:.19;cnt=Math.floor(nf)+(Math.random()<nf%1?1:0);   /* холодное пламя: столько же, сколько огня у «Адского пламени» */
+    for(let k=0;k<cnt;k++){const u=seg?Math.random():1,x=pv.x+(p.x-pv.x)*u,y=pv.y+(p.y-pv.y)*u,z=pv.z+(p.z-pv.z)*u;
+      infEmit(S.icef,x+rnd2(R),y+rnd2(R*.6)+.06,z+rnd2(R),rnd2(.35)-vx*.04,.7+Math.random()*.9,rnd2(.35)-vz*.04,.3+Math.random()*.35+(spd>4?.12:0),fb*(.7+Math.random()*.6),-.25,1.2,1.8);}
+    if(Math.random()<(3+spd*.8)*rate*dt)infEmit(S.ice,p.x+rnd2(R),p.y,p.z+rnd2(R),rnd2(1.2)-vx*.1,1+Math.random()*2,rnd2(1.2)-vz*.1,.6+Math.random()*.6,.04+Math.random()*.03,0,-1.2,.6);   /* снежные искры вместо угольков */
     const ns=(5+spd*.9)*rate*dt;cnt=Math.floor(ns)+(Math.random()<ns%1?1:0);   /* искры инея */
     for(let k=0;k<cnt;k++)infEmit(S.ice,p.x+rnd2(R*1.2),p.y+rnd2(R),p.z+rnd2(R*1.2),rnd2(.4)-vx*.05,rnd2(.3)+.1,rnd2(.4)-vz*.05,.5+Math.random()*.5,.04+Math.random()*.035,-.02,-.5,1.2);
     if(!low){if(!f.infTr[i])f.infTr[i]=infTrail(sc);const T=f.infTr[i];if(spd>3.2)T.pts.push({p:p.clone(),t:now});if(T.pts.length>T.M)T.pts.shift();infTrailBuild(T,cam,now,fp,true);}
@@ -2143,9 +2161,11 @@ function frostHit(pos,dir,big,blocked,onMe,byMe){const S=infIce(infSys(scene),sc
   const vs=byMe?.4:1,ss=byMe?.6:1;
   for(let i=0;i<Math.round(30*k);i++){const a=Math.random()*6.283,e=Math.random()*1.3-.3,sp=(2.5+Math.random()*5)*(big?1.2:1);   /* осколки */
     infEmit(S.ice,pos.x,pos.y,pos.z,(Math.cos(a)*Math.cos(e)*sp+d.x*2.5)*vs,(Math.sin(e)*sp+1+d.y)*vs,(Math.sin(a)*Math.cos(e)*sp+d.z*2.5)*vs,.45+Math.random()*.45,(.05+Math.random()*.06)*ss,0,-7,1.2);}
-  for(let i=0;i<Math.round(12*k);i++)infEmit(S.ice,pos.x+rnd2(.1),pos.y+rnd2(.1),pos.z+rnd2(.1),rnd2(1.5)+d.x*2,rnd2(1.5)+.3,rnd2(1.5)+d.z*2,.18+Math.random()*.14,(.35+Math.random()*.3)*ss,1.1*ss,0,5);   /* вспышка холода */
+  for(let i=0;i<Math.round(46*k);i++){const a=Math.random()*6.283,e=Math.random()*1.2-.3,sp=(2+Math.random()*4.5)*(big?1.2:1);   /* шар холодного пламени */
+    infEmit(S.icef,pos.x,pos.y,pos.z,(Math.cos(a)*Math.cos(e)*sp+d.x*2.5)*vs,(Math.sin(e)*sp+.6+d.y)*vs,(Math.sin(a)*Math.cos(e)*sp+d.z*2.5)*vs,.28+Math.random()*.32,(.3+Math.random()*.35*(big?1.4:1))*ss,.9*ss,.8,4.5);}
+  for(let i=0;i<Math.round(14*k);i++)infEmit(S.icef,pos.x+d.x*.15,pos.y,pos.z+d.z*.15,d.x*6+rnd2(1),d.y*3+rnd2(1)+.4,d.z*6+rnd2(1),.18+Math.random()*.15,(.55+Math.random()*.4)*ss,1.4*ss,0,6);   /* языки холода по направлению удара */
   for(let i=0;i<Math.round(18*k);i++)infEmit(S.mist,pos.x+rnd2(.2),pos.y+rnd2(.2),pos.z+rnd2(.2),(rnd2(1.4)+d.x*1.5)*vs,rnd2(.5)-.1,(rnd2(1.4)+d.z*1.5)*vs,1.1+Math.random()*.9,.4*ss,1*ss,-.3,2.2);   /* облако морозного пара */
-  if(S.flash){S.flash.L.color.setHex(0x8fdcff);S.flash.L.position.copy(pos);S.flash.t=.22*(big?1.3:1);S.flash.k=byMe?.08:onMe?.3:.8;}
+  if(S.flash){S.flash.L.color.setHex(0x8fdcff);S.flash.L.position.copy(pos);S.flash.t=.22*(big?1.3:1);S.flash.k=byMe?.08:onMe?.3:1;}
   burst(pos,Math.round(8*k)+2,0xdff6ff);shockRing(pos,0x8fdcff,byMe||onMe?.9:big?1.5:1.1);}
 function foodTex(base){   /* всё-в-еде: бургеры, пицца, пончики, картошка фри, хот-доги и мороженое по всей футболке */
   const key='food|'+base;if(matCache[key])return matCache[key];
@@ -4400,7 +4420,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-21g';   // меняется с каждым обновлением игры
+const BUILD='2026-12-21h';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
