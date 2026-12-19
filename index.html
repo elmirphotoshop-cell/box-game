@@ -711,15 +711,16 @@ body.lefty #blk .bb{left:calc((1 - var(--x,.09))*100%)}
 #road .rnote{margin:0 16px 10px;font:500 12px/1.35 'Roboto Condensed',sans-serif;color:rgba(230,225,215,.55)}
 /* поиск соперника */
 #mm{position:fixed;inset:0;z-index:31;display:grid;place-items:center;background:rgba(0,0,0,.45)}
-#smm{position:fixed;inset:0;z-index:31;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 42%,#221c15 0%,#0c0b0b 58%,#050505 100%)}#smm.hide{display:none}
-#smm::before{content:'';position:absolute;inset:0;background:var(--grunge,none);background-size:180px 180px;opacity:.3;pointer-events:none}
-#smm::after{content:'';position:absolute;left:50%;top:42%;width:min(70vh,520px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(255,190,60,.16),rgba(255,190,60,0) 62%);animation:smmPulse 2.4s ease-in-out infinite}
+#smm{position:fixed;inset:0;z-index:31;display:grid;place-items:center;background:rgba(0,0,0,.45)}#smm.hide{display:none}
+#smm.full{background:radial-gradient(ellipse at 50% 42%,#221c15 0%,#0c0b0b 58%,#050505 100%)}
+#smm.full::before{content:'';position:absolute;inset:0;background:var(--grunge,none);background-size:180px 180px;opacity:.3;pointer-events:none}
+#smm.full::after{content:'';position:absolute;left:50%;top:42%;width:min(70vh,520px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(255,190,60,.16),rgba(255,190,60,0) 62%);animation:smmPulse 2.4s ease-in-out infinite}
 @keyframes smmPulse{0%,100%{opacity:.55;transform:translate(-50%,-50%) scale(.92)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.06)}}
-#smm .mmbox{position:relative;z-index:1;background:none!important;border:none!important;box-shadow:none!important;gap:14px!important}
-#smm b{font-size:clamp(24px,8vh,40px)!important;letter-spacing:4px!important;color:#f4f1ea;text-shadow:0 2px 0 #000,0 0 24px rgba(255,190,60,.25)}
-#smm #smmInfo{font-size:clamp(13px,3.8vh,17px)!important}#smm #smmT{font-size:clamp(24px,7vh,34px)!important}
-#smm .mmspin{width:clamp(56px,16vh,84px)!important;height:clamp(56px,16vh,84px)!important;border-width:4px!important}
-#smm button{font-size:15px!important;padding:9px 26px!important;margin-top:4px}
+#smm.full .mmbox{position:relative;z-index:1;background:none!important;border:none!important;box-shadow:none!important;gap:14px!important}
+#smm.full b{font-size:clamp(24px,8vh,40px)!important;letter-spacing:4px!important;color:#f4f1ea;text-shadow:0 2px 0 #000,0 0 24px rgba(255,190,60,.25)}
+#smm.full #smmInfo{font-size:clamp(13px,3.8vh,17px)!important}#smm.full #smmT{font-size:clamp(24px,7vh,34px)!important}
+#smm.full .mmspin{width:clamp(56px,16vh,84px)!important;height:clamp(56px,16vh,84px)!important;border-width:4px!important}
+#smm.full button{font-size:15px!important;padding:9px 26px!important;margin-top:4px}
 #smm .mmbox{display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 26px;border-radius:16px;color:#e9e6df;background:linear-gradient(160deg,rgba(28,27,26,.95),rgba(12,12,13,.97));border:1px solid rgba(255,255,255,.12);box-shadow:0 14px 40px rgba(0,0,0,.7);min-width:240px;max-width:min(92vw,420px);text-align:center}
 #smm b{font-size:clamp(17px,5vh,22px);letter-spacing:2px}#smm #smmInfo{font-size:13px;color:#ffd23a;letter-spacing:.5px;line-height:1.35}#smm #smmInfo.err{color:#ff8a7a}#smm #smmT{font:600 22px/1 ui-monospace,Menlo,monospace;color:#fff}
 #smm button{font:inherit;font-weight:700;letter-spacing:1px;font-size:14px;color:#e9e6df;padding:7px 18px;border-radius:10px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);cursor:pointer}
@@ -4286,7 +4287,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-20t';   // меняется с каждым обновлением игры
+const BUILD='2026-12-20u';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
@@ -4670,7 +4671,7 @@ async function pvpSearch(){
   if(PVP.searching||PVP.room||lobbyGo)return;
   initAudio();sfx.tap();vib(12);try{goFullscreen();}catch(_){}
   if(MM.on)mmStop();
-  $('smm').classList.remove('hide','err');$('smmX').textContent=tr('ОТМЕНА');pvpInfo('');
+  $('smm').classList.remove('hide','err');$('smm').classList.toggle('full',appScr==='game');   /* после боя («Ещё бой») — на весь экран, из лобби — маленькое окно */$('smmX').textContent=tr('ОТМЕНА');pvpInfo('');
   PVP.found=false;PVP.botCfg=null;clearTimeout(PVP.botT);PVP.botT=setTimeout(pvpBot,7000+Math.random()*5000);   /* живого соперника нет 7–12 с — даём бота */
   PVP.searching=true;PVP.t0=performance.now();PVP.st=null;PVP.result=null;PVP.applied=false;PVP.waitEnd=false;clearInterval(PVP.ti);PVP.ti=setInterval(pvpTick,250);pvpTick();
   if(!window.Colyseus||!window.Colyseus.Client){pvpSoonBot();return;}
