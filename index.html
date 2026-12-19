@@ -438,6 +438,12 @@ body.inmenu #trail,body.cine #trail,body.phonerep #trail{display:none}
 #stp .scard.gd b{color:#ffc84a!important}
 #stp .scard.fd{border-color:rgba(230,72,60,.3)!important}#stp .scard.fd::before{background:linear-gradient(90deg,transparent,rgba(230,72,60,.7),transparent)}#stp .scard.fd b{color:#ff8a7a!important}
 #stp .shd{color:#ff6a5a!important;letter-spacing:3px;text-shadow:0 0 12px rgba(230,72,60,.35)}
+#stp .sfig{position:relative;flex:0 0 auto;width:min(22vw,56vh,210px);align-self:center;aspect-ratio:205/250;display:grid;place-items:center}#stp .sfig img{position:relative;width:100%;height:100%;object-fit:contain;filter:brightness(1.35) saturate(1.1) drop-shadow(0 8px 10px rgba(0,0,0,.6))}
+#stp .schart{width:min(29vw,250px)!important}#stp .sdon{width:min(25vw,44vh,200px)!important}#stp .scards{grid-template-columns:repeat(auto-fill,minmax(128px,1fr))!important}
+#stp .sleg{flex-wrap:wrap;justify-content:center;gap:4px 10px!important;font-size:12px!important}
+#stp .sfig .sfped{position:absolute;left:8%;right:8%;bottom:2%;height:14%;border-radius:50%;background:radial-gradient(ellipse,rgba(255,190,60,.35),rgba(255,140,30,.08) 55%,transparent 72%)}
+#stp .sfig::before{content:'';position:absolute;inset:-6% -10%;background:radial-gradient(ellipse at 50% 55%,rgba(255,170,60,.14),transparent 65%);pointer-events:none}
+@media (max-width:560px){#stp .sfig{display:none}}
 @media (max-width:560px){#stp .sbody{flex-direction:column}#stp .schart{width:100%}}
 #bgi{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:rgba(0,0,0,.6)}#bgi.hide{display:none}
 .bgpanel{position:relative;display:flex;flex-direction:column;gap:6px;padding:0 14px 12px;border-radius:16px;color:#e9e6df;width:min(94vw,620px);max-height:94vh;overflow:auto;background:linear-gradient(160deg,rgba(28,27,26,.97),rgba(12,12,13,.98));border:1px solid rgba(255,210,58,.4)}
@@ -1022,7 +1028,7 @@ if(document.readyState==='complete')run();else window.addEventListener('load',fu
 </div>
 <div id="lbp" class="hide"><div class="opanel lbpanel"><div class="shead"><b>РЕЙТИНГ · ТОП 50</b><button class="ibtn" id="lbX" aria-label="Закрыть">✕</button></div><div class="lbsub" id="lbSub">По фистам</div><form class="lbsrch" id="lbF"><input id="lbQ" maxlength="16" placeholder="Найти игрока по нику" autocomplete="off" spellcheck="false"><button id="lbGo">НАЙТИ</button><button type="button" id="lbClr" class="hide">✕</button></form><div class="lblist" id="lbList"></div><div class="lbme" id="lbMe"></div></div></div>
 <div id="stp" class="hide"><div class="spage"><div class="shead"><button class="ibtn" id="stX" aria-label="Назад">‹</button><b>СТАТИСТИКА</b><span class="snick"><span id="stNick"></span><small id="stSrc"></small></span></div>
-  <div class="sbody"><div class="schart"><div class="sdon"><svg id="stDonut" viewBox="0 0 200 200" role="img" aria-label="Победы и поражения"></svg><div class="dcen"><b id="stPct">0%</b><span>ПОБЕД</span><small id="stTot"></small></div><div class="stip" id="stTip"></div></div>
+  <div class="sbody"><div class="sfig" id="stFig"><span class="sfped"></span><span class="skload"></span></div><div class="schart"><div class="sdon"><svg id="stDonut" viewBox="0 0 200 200" role="img" aria-label="Победы и поражения"></svg><div class="dcen"><b id="stPct">0%</b><span>ПОБЕД</span><small id="stTot"></small></div><div class="stip" id="stTip"></div></div>
     <div class="sleg" id="stLeg"></div><div class="ssplit"><span class="sstt" id="stHow">КАК ТЫ ПОБЕЖДАЕШЬ</span><div class="sbar" id="stKo"><i></i><em></em></div><div class="sbl" id="stKoL"></div></div></div>
     <div class="scards" id="stGrid"></div></div></div></div>
 <div id="bgi" class="hide"><div class="opanel bgpanel"><div class="shead"><b>ШАНСЫ БЭГОВ</b><button class="ibtn" id="bgiX" aria-label="Закрыть">✕</button></div><div id="bgiBody"></div></div></div>
@@ -4280,7 +4286,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-20s';   // меняется с каждым обновлением игры
+const BUILD='2026-12-20t';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
@@ -4700,7 +4706,7 @@ function realBotCfg(){const name=realNick(),calm=Math.random()<.3;
   const glv=()=>{const all=shop('glv'),it=pick(all.filter(x=>x.cur!=='d'||Math.random()<.15));return it||null;};   /* дорогие за гемы — реже */
   if(Math.random()<.12){const id=pick(Object.keys(SKINS_DEF));let L=cleanLook(SKINS_DEF[id].look,true);   /* часть игроков в купленных скинах */
     if(Math.random()<.2){const it=glv();if(it){L=Object.assign({},L);for(const k of ITEM_F.glv)L[k]=it.set[k];}}   /* …иногда с купленными перчатками поверх */
-    return Object.assign(playerCfg(L,true),{name,calm});}
+    window.__rbL=L;return Object.assign(playerCfg(L,true),{name,calm});}
   /* «свой образ» — ровно те разделы и варианты, что есть у игрока во «Внешнем виде»; принтов, особых цветов и вещей скинов — нет */
   const L=Object.assign({},LOOK_DEF,CLASSIC.glv.set,CLASSIC.shoes.set);
   const pref={hair:['buzz','curly','wavy','long','dreads','buzz'],hairCol:Math.random()<.08?['pink','blue']:['black','brown','blond','red','black','brown'],beard:['none','none','none','stubble','mustache','goatee','full']};
@@ -5348,11 +5354,15 @@ $('lbF').addEventListener('submit',e=>{e.preventDefault();sfx.tap();try{$('lbQ')
 $('lbClr').addEventListener('click',()=>{sfx.tap();$('lbQ').value='';$('lbClr').classList.add('hide');buildTop();});
 /* ---------- СТАТИСТИКА АККАУНТА (хранится в сохранении — уходит на сервер вместе с прогрессом) ---------- */
 /* данные для страницы статистики: с устройства (запасной вариант) или с сервера (player_stats) */
-function statsLocal(){const F=PROG.fade||{};return {nick:String(nick||''),st:PROG.st||{},streak:PROG.streak|0,best:PROG.best|0,tr:PROG.tr|0,rank:0,fadeBest:F.best|0,fadeTotal:F.total|0,fadeWkBest:(typeof fadeWeek==='function'?fadeWeek().wkBest:F.wkBest)|0,me:true,src:'local'};}
+function statsLocal(){const F=PROG.fade||{};return {look:Object.assign({},look),nick:String(nick||''),st:PROG.st||{},streak:PROG.streak|0,best:PROG.best|0,tr:PROG.tr|0,rank:0,fadeBest:F.best|0,fadeTotal:F.total|0,fadeWkBest:(typeof fadeWeek==='function'?fadeWeek().wkBest:F.wkBest)|0,me:true,src:'local'};}
 function statsServer(j){const S=j.st||{},n=k=>Math.max(0,+S[k]||0);let wk=-1;try{wk=qPeriod('legend');}catch(_){}
+  let lk=null;try{const o=typeof j.look==='string'?JSON.parse(j.look):j.look;if(o&&typeof o==='object')lk=cleanLook(o,true);}catch(_){}if(!lk&&SKINS_DEF[j.outfit])lk=cleanLook(SKINS_DEF[j.outfit].look,true);
   return {nick:String(j.nickname||''),st:{f:n('f'),w:n('w'),l:n('l'),dr:n('dr'),ko:n('ko'),h:n('h'),dmg:n('dmg'),bs:n('bs'),pf:n('pf'),pw:n('pw')},streak:n('streak'),best:Math.max(0,j.best|0),tr:Math.max(0,j.trophies|0),rank:(j.rank|0)?(j.rank|0)+LB_BOTS.filter(b=>b.trophies>(j.trophies|0)).length:0,   /* место — как во вкладке рейтинга, вместе с ботами */
-    fadeBest:n('fadeBest'),fadeTotal:n('fadeTotal'),fadeWkBest:(S.fadeWk|0)===wk?n('fadeWkBest'):0,me:!!j.is_me,src:'server',at:j.updated_at||''};}
-function buildStats(D){D=D||statsLocal();const S=D.st,W=S.w|0,L=S.l|0,Dr=S.dr|0,tot=W+L+Dr,pct=tot?Math.round(W/tot*100):0,fmt=n=>n>=10000?(n/1000).toFixed(n>=100000?0:1)+'k':String(n);
+    fadeBest:n('fadeBest'),fadeTotal:n('fadeTotal'),fadeWkBest:(S.fadeWk|0)===wk?n('fadeWkBest'):0,me:!!j.is_me,src:'server',at:j.updated_at||'',look:lk};}
+/* образ бота из рейтинга: всегда один и тот же — собирается тем же генератором, что у соперников онлайн, на постоянном зерне */
+function lbBotLook(B){if(B._look)return B._look;let x=0;for(const ch of B.nickname)x=(x*31+ch.charCodeAt(0))>>>0;const R=Math.random;Math.random=()=>{x=(x*1664525+1013904223)>>>0;return x/4294967296;};
+  try{window.__rbL=null;realBotCfg();B._look=window.__rbL?cleanLook(window.__rbL,true):null;}catch(_){B._look=null;}finally{Math.random=R;}return B._look;}
+function buildStats(D){D=D||statsLocal();statsFig(D.look);const S=D.st,W=S.w|0,L=S.l|0,Dr=S.dr|0,tot=W+L+Dr,pct=tot?Math.round(W/tot*100):0,fmt=n=>n>=10000?(n/1000).toFixed(n>=100000?0:1)+'k':String(n);
   const CW='#cf8f26',CL='#c93a2c',CD='#7c818a';   /* цвета игры: победы — золото, поражения — красный (проверено на дальтонизм) */   /* победы — синий, поражения — оранжево-красный: различимы и при дальтонизме */
   $('stHow').textContent=D.me?tr('КАК ТЫ ПОБЕЖДАЕШЬ'):(LANG==='en'?'HOW THEY WIN':'КАК ПОБЕЖДАЕТ');$('stNick').textContent=D.nick+(D.me?(LANG==='en'?' · YOU':' · ТЫ'):'');
   {let t='';if(D.src==='server'){let hm='';try{const d=new Date(D.at);if(!isNaN(d))hm=' · '+d.toLocaleString(LANG==='en'?'en-GB':'ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});}catch(_){}t='';}else t=tr(D.src==='off'?'Нет связи':'Войди в аккаунт, чтобы сохранить прогресс');
@@ -5383,14 +5393,16 @@ function buildStats(D){D=D||statsLocal();const S=D.st,W=S.w|0,L=S.l|0,Dr=S.dr|0,
   const cnt=()=>{const u=Math.min(1,(performance.now()-t1)/900),e=1-Math.pow(1-u,3);for(const b of nums)b.textContent=fmt(Math.round(+b.dataset.v*e));if(u<1)requestAnimationFrame(cnt);};requestAnimationFrame(cnt);
   setTimeout(()=>{for(const i of $('stGrid').querySelectorAll('.mb i'))i.style.width=i.dataset.w+'%';},200);}
 let statsTok=0;
+function statsFig(L){const box=$('stFig');if(!box)return;const ped='<span class="sfped"></span>';box.innerHTML=ped+'<span class="skload"></span>';
+  setTimeout(()=>{let u='';try{u=skinThumb(cleanLook(L||{},true));}catch(_){}box.innerHTML=ped+(u?'<img src="'+u+'" alt="">':'');},30);}   /* боец, чья статистика открыта */
 async function accFlush(){if(!acc.ready||!acc.user)return;let d=false;try{d=!!localStorage.getItem('ffc_dirty');}catch(_){}if(!d&&!acc.timer)return;clearTimeout(acc.timer);acc.timer=0;
   for(let i=0;i<20&&acc.busy;i++)await new Promise(r=>setTimeout(r,100));try{await accPush();}catch(_){}}   /* несохранённый прогресс — на сервер прямо сейчас, чтобы цифры совпадали */
 async function openStats(pid,nk){const tok=++statsTok,p=$('stp');p.classList.remove('hide','out');p.classList.add('ld');$('stSrc').textContent='';$('stSrc').classList.remove('srv');
   $('stNick').textContent=nk||(pid?'':String(nick||''));
-  for(const k of ['stGrid','stDonut','stLeg','stKoL'])$(k).innerHTML='';$('stPct').textContent='…';$('stTot').textContent='';
+  for(const k of ['stGrid','stDonut','stLeg','stKoL'])$(k).innerHTML='';$('stFig').innerHTML='<span class="sfped"></span><span class="skload"></span>';$('stPct').textContent='…';$('stTot').textContent='';
   let D=null;
   if(pid&&/^b\d+$/.test(pid)){const B=LB_BOTS.find(x=>x.pid===pid);await new Promise(r=>setTimeout(r,250+Math.random()*450));   /* как запрос к серверу */
-    if(B){const i=lbLast.findIndex(x=>x.pid===pid);D={nick:B.nickname,st:B.st,streak:B.streak,best:B.best,tr:B.trophies,rank:i>=0?i+1:1+lbLast.filter(x=>x.trophies>B.trophies).length,fadeBest:B.fadeBest,fadeTotal:B.fadeTotal,fadeWkBest:B.fadeWkBest,me:false,src:'server',at:new Date(B.at).toISOString()};}}
+    if(B){const i=lbLast.findIndex(x=>x.pid===pid);D={look:lbBotLook(B),nick:B.nickname,st:B.st,streak:B.streak,best:B.best,tr:B.trophies,rank:i>=0?i+1:1+lbLast.filter(x=>x.trophies>B.trophies).length,fadeBest:B.fadeBest,fadeTotal:B.fadeTotal,fadeWkBest:B.fadeWkBest,me:false,src:'server',at:new Date(B.at).toISOString()};}}
   else if(acc.sb&&acc.user){try{if(!pid)await Promise.race([accFlush(),new Promise(r=>setTimeout(r,2500))]);
     const r=await Promise.race([acc.sb.rpc('player_stats',pid?{p_pid:pid}:{}),new Promise(r=>setTimeout(()=>r({error:'timeout'}),6000))]);
     if(!r.error&&r.data&&typeof r.data==='object')D=statsServer(r.data);}catch(e){console.warn('player_stats',e);}

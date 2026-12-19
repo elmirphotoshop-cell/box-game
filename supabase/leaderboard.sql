@@ -64,7 +64,8 @@ $$;
 create or replace view public.ffc_rating with (security_invoker = false) as
   select md5(p.id::text) as pid, p.id, p.nickname, p.trophies,
          greatest(p.best_trophies, p.trophies) as best, p.league, p.outfit, p.updated_at,
-         public.ffc_stats(public.ffc_prog(p.save)) as st
+         public.ffc_stats(public.ffc_prog(p.save)) as st,
+         case when jsonb_typeof(p.save->'bb_look') = 'string' then left(p.save->>'bb_look', 4000) end as look   -- внешность бойца (для страницы статистики)
   from public.profiles p
   where p.trophies between 0 and 9000;          -- явно невозможные значения в рейтинг не попадают
 revoke all on public.ffc_rating from public, anon, authenticated;   -- читать напрямую нельзя (там id), только через функции
@@ -113,7 +114,8 @@ returns jsonb language sql security definer set search_path = public stable as $
            'league', r.league, 'outfit', r.outfit, 'updated_at', r.updated_at, 'st', r.st,
            'rank', case when r.trophies > 0 or (r.st->>'f')::int > 0
                         then public.ffc_rank_of(r.trophies, (r.st->>'w')::int, r.updated_at) else 0 end,
-           'is_me', r.id = auth.uid())
+           'is_me', r.id = auth.uid(),
+           'look', r.look)
   from public.ffc_rating r
   where (p_pid is null and r.id = auth.uid()) or (p_pid is not null and r.pid = p_pid)
   limit 1;
