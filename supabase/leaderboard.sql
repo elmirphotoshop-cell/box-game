@@ -145,3 +145,6 @@ grant execute on function public.leaderboard(int)     to authenticated;
 grant execute on function public.my_rank()            to authenticated;
 grant execute on function public.player_stats(text)   to authenticated;
 grant execute on function public.search_players(text) to authenticated;
+
+-- обновить список функций и таблиц у API Supabase сразу, без ожидания
+notify pgrst, 'reload schema';

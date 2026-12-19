@@ -26,3 +26,6 @@ create policy "matches: read own" on public.matches for select to authenticated
   using ((select auth.uid()) in (winner, loser));
 revoke all on public.matches from anon;
 grant select on public.matches to authenticated;
+
+-- обновить список функций и таблиц у API Supabase сразу, без ожидания
+notify pgrst, 'reload schema';
