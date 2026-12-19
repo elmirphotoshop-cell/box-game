@@ -686,7 +686,15 @@ body.lefty #blk .bb{left:calc((1 - var(--x,.09))*100%)}
 #road .rnote{margin:0 16px 10px;font:500 12px/1.35 'Roboto Condensed',sans-serif;color:rgba(230,225,215,.55)}
 /* поиск соперника */
 #mm{position:fixed;inset:0;z-index:31;display:grid;place-items:center;background:rgba(0,0,0,.45)}
-#smm{position:fixed;inset:0;z-index:31;display:grid;place-items:center;background:rgba(0,0,0,.45)}#smm.hide{display:none}
+#smm{position:fixed;inset:0;z-index:31;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 42%,#221c15 0%,#0c0b0b 58%,#050505 100%)}#smm.hide{display:none}
+#smm::before{content:'';position:absolute;inset:0;background:var(--grunge,none);background-size:180px 180px;opacity:.3;pointer-events:none}
+#smm::after{content:'';position:absolute;left:50%;top:42%;width:min(70vh,520px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(255,190,60,.16),rgba(255,190,60,0) 62%);animation:smmPulse 2.4s ease-in-out infinite}
+@keyframes smmPulse{0%,100%{opacity:.55;transform:translate(-50%,-50%) scale(.92)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.06)}}
+#smm .mmbox{position:relative;z-index:1;background:none!important;border:none!important;box-shadow:none!important;gap:14px!important}
+#smm b{font-size:clamp(24px,8vh,40px)!important;letter-spacing:4px!important;color:#f4f1ea;text-shadow:0 2px 0 #000,0 0 24px rgba(255,190,60,.25)}
+#smm #smmInfo{font-size:clamp(13px,3.8vh,17px)!important}#smm #smmT{font-size:clamp(24px,7vh,34px)!important}
+#smm .mmspin{width:clamp(56px,16vh,84px)!important;height:clamp(56px,16vh,84px)!important;border-width:4px!important}
+#smm button{font-size:15px!important;padding:9px 26px!important;margin-top:4px}
 #smm .mmbox{display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 26px;border-radius:16px;color:#e9e6df;background:linear-gradient(160deg,rgba(28,27,26,.95),rgba(12,12,13,.97));border:1px solid rgba(255,255,255,.12);box-shadow:0 14px 40px rgba(0,0,0,.7);min-width:240px;max-width:min(92vw,420px);text-align:center}
 #smm b{font-size:clamp(17px,5vh,22px);letter-spacing:2px}#smm #smmInfo{font-size:13px;color:#ffd23a;letter-spacing:.5px;line-height:1.35}#smm #smmInfo.err{color:#ff8a7a}#smm #smmT{font:600 22px/1 ui-monospace,Menlo,monospace;color:#fff}
 #smm button{font:inherit;font-weight:700;letter-spacing:1px;font-size:14px;color:#e9e6df;padding:7px 18px;border-radius:10px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);cursor:pointer}
@@ -3004,7 +3012,7 @@ dd(d.clone().multiplyScalar(.575).add(V(0,.02,0)),.35+srand()*.45,.042+srand()*.
   }
   ko(target){
     const byP=!this.isP&&!!this.opp&&!!this.opp.isP;   // запоминаем ДО катсцены: она подменяет соперника двойником
-    if(!(fightMode==='fade'&&!this.isP))clearScreenFx();   // нокаут: гематомы, кровь и сечки с экрана пропадают; в «Стрелке» твои раны остаются на весь заход, даже когда ты нокаутировал соперника
+    if(fightMode!=='fade')clearScreenFx();   // нокаут: гематомы, кровь и сечки с экрана пропадают; в «Стрелке» твои раны остаются на весь заход, даже когда ты нокаутировал соперника
     if(mode==='fight'&&!this.cine&&!this.rp){const oa=this.opp?(this.opp.state==='punch'&&this.opp.atk?this.opp.atk:this.opp.lastAtk||null):null;   /* удар уже закончился — берём последний */rr.ko={t:time,vic:this.isP?'p':'e',target,A:oa};}
     this.state='ko';this.t=0;this.koType=target;this.koOff=undefined;this.koNod=0;this.koLeg=[0,0,0,0];this.koHd=0;const lh=this.hitInfo;this.koSide=lh&&lh.kind==='hook'?(lh.sd||1):(Math.random()<.5?-1:1);this.koKind=lh?lh.kind:'straight';   // падает туда, куда пришёл удар
     if(lh){this.kv.addScaledVector(lh.dir,.32);}this.buf=null;this.queue=[];this.wantBlock=null;
@@ -4152,7 +4160,7 @@ function setupFighters(){
   enemy.react=Math.min(.55,.08+level*.1);enemy.pAtt=Math.min(.82,.5+level*.08);
   player.reset();enemy.reset();recReset();rrReset();
   player.buffs=new Set(net.srv?(net.mybuffs||[]):PROG.kit.filter(Boolean));player.blv=net.srv?Object.assign({},net.myblv||{}):Object.assign({},PROG.blv);   /* PvP на сервере — баффы считает сервер, здесь они для таймингов и значков */enemy.buffs=new Set(net.on?(net.rbuffs||[]):[]);enemy.blv=net.on?(net.rblv||{}):{};
-  if(fd){const n=FADE.n,sk=Math.min(1,.3+.7*(1-Math.exp(-n/7)));enemy.sk=sk;enemy.dmgMul=1;enemy.windMul=1.12-.37*sk;enemy.react=.18+.62*sk;enemy.pAtt=.62+.35*sk;   /* «Стрелка»: заметно сильнее с самого начала и быстрее растёт */
+  if(fd){const n=FADE.n,sk=Math.min(1,.3+.7*(1-Math.exp(-n/7)));enemy.sk=sk;enemy.dmgMul=Math.min(1,.5+.05*n);enemy.windMul=1.12-.37*sk;enemy.react=.18+.62*sk;enemy.pAtt=.62+.35*sk;   /* «Стрелка»: заметно сильнее с самого начала и быстрее растёт */
     enemy.buffs=new Set();enemy.blv={};buffHud();}   /* в «Стрелке» у ботов баффов нет */   /* «Стрелка»: полный урон сразу; с КАЖДЫМ соперником растут частота атак, скорость замаха, реакция и парирования */   /* «Стрелка»: сначала урона намного меньше, каждый следующий соперник злее: сильнее бьёт, быстрее замахивается, чаще блокирует и атакует */
   if(rb){const rs=rankedSkill();enemy.sk=rs;enemy.rk=true;enemy.dmgMul=1;enemy.windMul=1;enemy.react=.1+.6*rs;enemy.pAtt=.5+.38*rs;}   /* как настоящий игрок: тот же урон и скорость, сильнее только «голова» — реакция, блоки, парирования, темп, приёмы */
   if(fightMode==='tut'&&!net.on){enemy.dmgMul=.3;enemy.windMul=1.35;enemy.react=.04;enemy.pAtt=.35;}   /* обучение: слабый соперник */
@@ -4214,8 +4222,8 @@ function endFight(){
   $('ov').classList.add('end');$('ov').classList.remove('hide');
   $('msg').className='';
   ovAction=won?()=>{level++;startFight(2300);eyeBlinkFromBlack();}:()=>{startFight(2300);eyeBlinkFromBlack();};
-  if(fightMode==='ranked'){$('ovB').textContent='ЕЩЁ БОЙ';ovAction=()=>{if(net.conn||net.peer)netClose();showScr('main');setTimeout(pvpSearch,250);};fightMode='done';}
-  else if(fightMode==='pvp'){$('ovB').textContent='ЕЩЁ БОЙ';ovAction=()=>{netClose(true);showScr('main');setTimeout(pvpSearch,250);};net.fighting=false;}   // PvP на сервере: новый поиск   // рейтинговый бой: новый поиск
+  if(fightMode==='ranked'){$('ovB').textContent='ЕЩЁ БОЙ';ovAction=againSearch;fightMode='done';}
+  else if(fightMode==='pvp'){$('ovB').textContent='ЕЩЁ БОЙ';ovAction=againSearch;net.fighting=false;}   // PvP на сервере: новый поиск   // рейтинговый бой: новый поиск
   else if(net.on){net.fighting=false;$('ovB').textContent='РЕВАНШ';ovAction=netRematch;if(net.themReady)$('ovP').innerHTML+='<br><b>'+net.rnick+'</b> хочет реванш!';}
 }
 /* полноэкранный режим: запрашивается при ПЕРВОМ касании в меню (браузер разрешает только по жесту пользователя) */
@@ -4232,6 +4240,7 @@ function saveCfg(){
   try{localStorage.setItem('bb_nick',nick);localStorage.setItem('bb_combos',JSON.stringify(comboSel));}catch(_){}
 }
 let ovAction=()=>{saveCfg();ovAction=()=>startFight();startFight();};
+function againSearch(){if(net.on||net.conn||net.peer||net.srv)netClose(true);$('ov').classList.add('hide');$('msg').className='';pvpSearch();}   /* «Ещё бой»: новый поиск прямо на месте, без выхода в лобби */
 $('ovB').addEventListener('click',()=>{
   initAudio();sfx.tap();vib(12);
   goFullscreen();
@@ -4251,7 +4260,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-20l';   // меняется с каждым обновлением игры
+const BUILD='2026-12-20m';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
@@ -4628,7 +4637,7 @@ function pvpTick(){const s=Math.floor((performance.now()-PVP.t0)/1000);$('smmT')
   pvpInfo('Ищем соперника…<br>любые лиги и фисты');}
 function pvpLeave(){const R=PVP.room,Q=PVP.queue;PVP.room=null;PVP.queue=null;PVP.searching=false;clearInterval(PVP.ti);clearTimeout(PVP.botT);
   try{if(Q)Q.leave();}catch(_){}try{if(R)R.leave();}catch(_){}}
-function pvpCancel(){pvpLeave();$('smm').classList.add('hide');}
+function pvpCancel(){pvpLeave();$('smm').classList.add('hide');if(appScr==='game')showScr('main');}   /* отмена поиска после боя — в лобби */
 function pvpFail(t){pvpLeave();$('smm').classList.remove('hide');pvpInfo(t,true);$('smmX').textContent=tr('ЗАКРЫТЬ');}
 /* поиск соперника */
 async function pvpSearch(){
@@ -5272,9 +5281,9 @@ const LB_BOTS=(()=>{let x=20261216;const rnd=()=>{x=(x*1664525+1013904223)>>>0;r
   for(let i=0;R.length<45&&i<800;i++){const nm=nick();if(used.has(nm.toLowerCase()))continue;used.add(nm.toLowerCase());
     const k=R.length,base=Math.round(4300*Math.exp(-k/11)+rnd()*60),grow=2+rnd()*9,tr=Math.min(8800,Math.round(base+grow*days));   // боты тоже растут — каждый день понемногу
     const q=[rnd(),rnd(),rnd(),rnd(),rnd(),rnd(),rnd(),rnd(),rnd(),rnd(),rnd()],wr=.5+.22*Math.min(1,tr/4500)+(q[0]-.5)*.12;   /* история боёв — как у живого игрока с такими фистами */
-    const w=3+Math.round(tr/8.5*(.85+q[1]*.3)),l=Math.round(w*(1-wr)/wr),dr=Math.round((w+l)*.02*q[2]),f=w+l+dr,h=Math.round(f*(18+q[3]*14)),bs=3+Math.floor(q[4]*(5+tr/650));
+    const w=3+Math.round(tr/8.5*(.85+q[1]*.3)),l=Math.round(w*(1-wr)/wr),dr=Math.round((w+l)*.004*q[2]),f=w+l+dr,h=Math.round(f*(18+q[3]*14)),bs=3+Math.floor(q[4]*(5+tr/650));
     R.push({nickname:nm,trophies:tr,bot:true,pid:'b'+k,wins:w,losses:l,
-      st:{f,w,l,dr,ko:Math.round(w*(.3+.35*q[5])),h,dmg:Math.round(h*(46+q[6]*22)),bs,pf:0,pw:0},streak:Math.floor(q[7]*Math.min(bs,6)),best:tr+Math.round(q[8]*140),
+      st:{f,w,l,dr,ko:Math.round(w*(.86+.11*q[5])),h,dmg:Math.round(h*(46+q[6]*22)),bs,pf:0,pw:0},streak:Math.floor(q[7]*Math.min(bs,6)),best:tr+Math.round(q[8]*140),
       fadeBest:tr>=300?Math.floor(q[9]*(4+tr/380)):0,fadeTotal:0,at:(today-(q[10]<.6?0:1))*864e5+Math.floor(q[10]*20)*36e5+((k*7)%60)*6e4});
     const B=R[R.length-1];B.fadeTotal=Math.round(B.fadeBest*(2+q[9]*7));B.fadeWkBest=Math.floor(B.fadeBest*q[2]);}
   return R;})();
@@ -5282,7 +5291,7 @@ let lbBusy=false,lbLast=[];
 const lbEsc=t=>String(t==null?'':t).replace(/[<>&"]/g,'');
 /* строка рейтинга. Живые игроки (с сервера) — с победами/поражениями, по нажатию открывается их статистика. Боты — как раньше. */
 function lbRow(x,rk){const li=leagueOf(x.trophies);const wl=' · '+(x.wins|0)+'W–'+(x.losses|0)+'L';
-  return '<div class="lbrow'+(rk<=3?' r'+rk:'')+(x.me?' me':'')+(x.pid||x.me?' tap':'')+'"'+(x.pid?' data-pid="'+lbEsc(x.pid)+'"':'')+(x.me?' data-me="1"':'')+' data-nk="'+lbEsc(x.nickname)+'"><span class="rk">'+rk+'</span><span class="bd">'+leagueBadge(li)+'</span><span class="nm">'+lbEsc(x.nickname)+(x.me?(LANG==='en'?' · YOU':' · ТЫ'):'')+'<small style="color:'+LEAGUES[li].c+'">'+LEAGUES[li].n+(x.wins===undefined?'':'<em>'+wl+'</em>')+'</small></span><span class="tr">'+TR_SVG+x.trophies+'</span></div>';}
+  return '<div class="lbrow'+(rk<=3?' r'+rk:'')+(x.me?' me':'')+(x.pid||x.me?' tap':'')+'"'+(x.pid?' data-pid="'+lbEsc(x.pid)+'"':'')+(x.me?' data-me="1"':'')+' data-nk="'+lbEsc(x.nickname)+'"><span class="rk">'+rk+'</span><span class="bd">'+leagueBadge(li)+'</span><span class="nm">'+lbEsc(x.nickname)+(x.me?(LANG==='en'?' · YOU':' · ТЫ'):'')+'<small style="color:'+LEAGUES[li].c+'">'+LEAGUES[li].n+''+'</small></span><span class="tr">'+TR_SVG+x.trophies+'</span></div>';}
 async function buildTop(){if(lbBusy)return;lbBusy=true;const L=$('lbList');L.innerHTML='<div class="lbsub">'+tr('Загрузка с сервера…')+'</div>';$('lbMe').innerHTML='';
   let real=[],online=false,myRealRank=0;
   if(acc.sb&&acc.user){try{await Promise.race([accFlush(),new Promise(r=>setTimeout(r,2500))]);   /* сначала свежий прогресс — на сервер */
@@ -6395,7 +6404,7 @@ setInterval(()=>{try{if(TUT.on||PROG.tutQ||(PROG.st.f|0)>0||appScr!=='main'||lob
   for(const id of['accp','dly','caseOv','stp','fdp','fgift','qp'])if($(id)&&!$(id).classList.contains('hide'))return;$('tutAsk').classList.remove('hide');}catch(_){}},1000);
 window.__tut=TUT;window.__mus=MUS;window.__rbot=()=>{window.__rbL=null;realBotCfg();return window.__rbL;};window.__custOpts=()=>{const o={};for(const sec of['skin','hair','beard','eyes','top','legs','shoes'])for(const [k,,only] of CUST_UI[sec])o[k]=(only||Object.keys(LOOK_OPTS[k])).filter(x=>{const v=LOOK_OPTS[k][x];return !(v&&typeof v==='object'&&(v.excl||v.item));});o.glove=BASE_KEYS;return o;};
 const rankedSkill=()=>1-Math.exp(-Math.max(0,PROG.tr|0)/1600);   /* 0 фистов → 0, 1000 → 0,46, 2500 → 0,79, 4000 → 0,92 */
-function rankedBot(){fightMode='ranked';level=Math.min(5,Math.round(rankedSkill()*5));enterFight(()=>{startFight(2300);});}
+function rankedBot(){fightMode='ranked';level=Math.min(5,Math.round(rankedSkill()*5));if(appScr==='game'){startFight(2300);eyeBlinkFromBlack();}else enterFight(()=>{startFight(2300);});}
 /* награды после рейтингового боя */
 const TR_WIN=[15,13,11,9,7,5],TR_LOSS=[5,7,8,9,9,9];
 function rankedReward(r){
