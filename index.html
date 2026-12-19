@@ -4238,7 +4238,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-20g';   // меняется с каждым обновлением игры
+const BUILD='2026-12-20h';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
@@ -6318,10 +6318,10 @@ function tutTick(dt){TUT.t+=dt;const t=TUT.t,E=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2
           if(d<.06){st.mode='watch';st.t=2.2+Math.random()*2;sp=0;ty=Math.atan2(x,z-1);}else{x+=dx/d*v;z+=dz/d*v;sp=v/Math.max(dt,1e-3);ty=Math.atan2(-dx,-dz);}}
         else{st.t-=dt;sp=0;ty=Math.atan2(x,z-1);if(st.t<=0){let n=st.i;while(n===st.i||Math.sign(TUT_WP[n][0])===Math.sign(x)&&Math.random()<.7)n=Math.floor(Math.random()*TUT_WP.length);st.i=n;st.mode='walk';}}
         npcPlace(rb,x,z);let dyw=ty-rb._by;while(dyw>Math.PI)dyw-=Math.PI*2;while(dyw<-Math.PI)dyw+=Math.PI*2;rb._by+=dyw*Math.min(1,dt*(st.mode==='walk'?2.4:1.6));rb.group.rotation.y=rb._by;rb._off=0;walk=clamp(sp/1.1,0,1);}
-      else{const A=TUT.ph==='intro'?.06:1,tx=REB.x+3.6*A*Math.sin(tt*.17),tz=REB.z+.6*A*Math.sin(tt*.23);   /* во время речи почти стоит на месте */const vx=tx-x,vz=tz-z;sp=Math.hypot(vx,vz)/Math.max(dt,1e-3);x=tx;z=tz;npcPlace(rb,x,z);
+      else{const At=TUT.ph==='intro'?(TUT.t>4.2?.7:0):1;rb._A=rb._A===undefined?At:rb._A+(At-rb._A)*Math.min(1,dt*.35);const A=rb._A,tx=REB.x+3.6*A*Math.sin(tt*.17),tz=REB.z+.6*A*Math.sin(tt*.23);   /* во время речи медленно прохаживается вдоль толпы (размах нарастает плавно, без рывка) */const vx=tx-x,vz=tz-z;sp=Math.hypot(vx,vz)/Math.max(dt,1e-3);x=tx;z=tz;npcPlace(rb,x,z);
       walk=clamp(sp/1.2,0,1);const cy=talk?Math.atan2(-(0-x),-(8-z)):Math.atan2(-(0-x),-(0-z)),my=sp>.05?Math.atan2(-vx,-vz):cy;let dy=my-cy;while(dy>Math.PI)dy-=Math.PI*2;while(dy<-Math.PI)dy+=Math.PI*2;
       rb._mt=(rb._mt||0)-dt;if(rb._mt<=0){const r=Math.random();rb._mode=r<.75?0:1;rb._off=rb._mode===0?(Math.random()-.5)*.2:(Math.random()<.5?-1:1)*(.3+Math.random()*.25);rb._mt=4+Math.random()*4;}   // почти всегда лицом к толпе, изредка — вполоборота
-      const by=cy+dy*.12+(rb._off||0);rb._by=rb._by===undefined?by:rb._by+(by-rb._by)*Math.min(1,dt*.3);rb.group.rotation.y=rb._by;}   /* плавный поворот корпуса */
+      const by=cy+dy*(talk?.06:.12)+(talk?(rb._off||0)*.4:(rb._off||0));   /* во время речи корпус и взгляд — к толпе, идёт приставным шагом */if(rb._by===undefined)rb._by=by;else{let dby=by-rb._by;while(dby>Math.PI)dby-=Math.PI*2;while(dby<-Math.PI)dby+=Math.PI*2;rb._by+=dby*Math.min(1,dt*.3);}rb.group.rotation.y=rb._by;}   /* поворот всегда коротким путём */   /* плавный поворот корпуса */
       rb._wp=(rb._wp||0)+dt*sp*3.4;const a=Math.sin(rb._wp)*.42*walk;for(let k=0;k<2;k++){const sg=k?1:-1;if(rb.legs[k])rb.legs[k].rotation.x=sg*a;if(rb.knees[k])rb.knees[k].rotation.x=-Math.max(0,sg*Math.sin(rb._wp))*.55*walk;}
       npcArms(rb,Math.sin(rb._wp)*.22*walk);
       rb._ht=(rb._ht===undefined?3+Math.random()*4:rb._ht)-dt;if(rb._ht<=0&&!rb._hk){rb._hk=Math.random()<.35?'hair':'gest';rb._hp=0;}
