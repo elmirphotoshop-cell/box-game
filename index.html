@@ -419,6 +419,25 @@ body.inmenu #trail,body.cine #trail,body.phonerep #trail{display:none}
 #stp .scard b{display:block;font-size:clamp(18px,6vh,26px);color:#fff;letter-spacing:.5px}#stp .scard span{display:block;font:500 11px/1.2 'Roboto Condensed',sans-serif;color:rgba(233,230,223,.62)}
 #stp .scard .mb{margin-top:6px;height:5px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden}#stp .scard .mb i{display:block;height:100%;width:0;border-radius:3px;background:#3aa0ff;transition:width 1s cubic-bezier(.2,.8,.2,1)}
 #stp .scard.gd b{color:#ffd23a}#stp .scard.gd .mb i{background:#ffd23a}#stp .scard.fd{border-color:rgba(230,72,78,.35);background:rgba(200,40,50,.07)}#stp .scard.fd b{color:#ff8a8e}#stp .shd{grid-column:1/-1;font:700 11px 'Oswald',sans-serif;letter-spacing:2px;color:rgba(233,230,223,.55);margin-top:4px}
+/* СТАТИСТИКА в стиле игры: тёмный гранж, ржавый отсвет, золото и красный */
+#stp .spage{background:radial-gradient(ellipse 60% 45% at 12% 0%,rgba(150,70,25,.28),transparent 70%),radial-gradient(ellipse 50% 40% at 95% 100%,rgba(120,40,20,.22),transparent 70%),linear-gradient(160deg,#1c1a17,#0c0b0b)!important}
+#stp .spage::before{content:'';position:absolute;inset:0;pointer-events:none;background:var(--grunge,none);background-size:180px 180px;opacity:.35}
+#stp .shead,#stp .sbody{position:relative}
+#stp .shead{border-bottom:1px solid rgba(255,200,90,.14)}
+#stp .shead b{color:#f4f1ea;text-shadow:0 2px 0 #000,0 0 18px rgba(255,190,60,.18)}
+#stp .snick{color:#ffc84a!important}
+#stp .dcen b{text-shadow:0 2px 0 #000}#stp .dcen span{color:#ffc84a!important}
+#stp .sleg{color:#e9e6df}
+#stp .sstt{color:#ffc84a!important}
+#stp .sbar{background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.08)}
+#stp .sbar i{background:linear-gradient(180deg,#ffd85a,#cf8f26)!important}#stp .sbar em{background:repeating-linear-gradient(135deg,#cf8f26 0 3px,rgba(207,143,38,.3) 3px 7px)!important}
+#stp .scard{background:linear-gradient(160deg,rgba(42,38,33,.9),rgba(16,15,14,.92))!important;border:1px solid rgba(255,200,90,.16)!important;box-shadow:0 6px 18px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.04)}
+#stp .scard::before{content:'';position:absolute;left:10px;right:10px;top:0;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,rgba(255,200,90,.55),transparent)}
+#stp .scard b{text-shadow:0 2px 0 #000}#stp .scard span{color:rgba(233,230,223,.62)!important}
+#stp .scard .mb{background:rgba(255,255,255,.07)!important}#stp .scard .mb i{background:linear-gradient(90deg,#cf8f26,#ffd85a)!important}
+#stp .scard.gd b{color:#ffc84a!important}
+#stp .scard.fd{border-color:rgba(230,72,60,.3)!important}#stp .scard.fd::before{background:linear-gradient(90deg,transparent,rgba(230,72,60,.7),transparent)}#stp .scard.fd b{color:#ff8a7a!important}
+#stp .shd{color:#ff6a5a!important;letter-spacing:3px;text-shadow:0 0 12px rgba(230,72,60,.35)}
 @media (max-width:560px){#stp .sbody{flex-direction:column}#stp .schart{width:100%}}
 #bgi{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:rgba(0,0,0,.6)}#bgi.hide{display:none}
 .bgpanel{position:relative;display:flex;flex-direction:column;gap:6px;padding:0 14px 12px;border-radius:16px;color:#e9e6df;width:min(94vw,620px);max-height:94vh;overflow:auto;background:linear-gradient(160deg,rgba(28,27,26,.97),rgba(12,12,13,.98));border:1px solid rgba(255,210,58,.4)}
@@ -1419,7 +1438,7 @@ function crowdUpdate(dt,ex){
 }
 /* ЗВУКОВОЙ ПАК: записанные удары, свисты кулака мимо и колокол. Тишина в начале файлов обрезается — звук совпадает с моментом удара */
 const SND={buf:{},off:{},loading:false,bag:[],last:'',sw:0,
-  files:{bell:'bell',sw1:'swoosh1',sw2:'swoosh2',p1:'punch1',p2:'punch2',p3:'punch3',p4:'punch4',p5:'punch5',p6:'punch6',p7:'punch7',p8:'punch8',steps:'steps',boo:'boo',tamb:'tut_amb',tclimax:'tut_climax',tspeech:'tut_speech'}};
+  files:{bell:'bell',sw1:'swoosh1',sw2:'swoosh2',p1:'punch1',p2:'punch2',p3:'punch3',p4:'punch4',p5:'punch5',p6:'punch6',p7:'punch7',p8:'punch8',steps:'steps',boo:'boo',tamb:'tut_amb',tclimax:'tut_climax',tspeech:'tut_speech',click:'click'}};
 function sndLoad(){if(SND.loading||!ac)return;SND.loading=true;
   for(const k in SND.files)fetch('assets/sfx/'+SND.files[k]+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(ab=>new Promise((ok,no)=>{const pr=ac.decodeAudioData(ab,ok,no);if(pr&&pr.catch)pr.catch(no);})).then(b=>{
     const d=b.getChannelData(0);let pk=0;for(let i=0;i<d.length;i++){const v=Math.abs(d[i]);if(v>pk)pk=v;}
@@ -1446,8 +1465,8 @@ function sndPunch(){const ks=['p1','p2','p3','p4','p5','p6','p7','p8'].filter(k=
 function inFightUi(){try{return appScr==='game'&&$('ov').classList.contains('hide')&&(mode==='fight'||mode==='intro'||mode==='over');}catch(_){return false;}}
 const sfx={
   groan(){tone('sawtooth',150,70,.5,.28);tone('sine',110,55,.6,.35);noise(.4,500,200,.35,'lowpass');},
-  tap(){if(inFightUi())return;tone('square',1100,600,.045,.1);},
-  buzz(){if(inFightUi())return;tone('sawtooth',150,80,.14,.22);},   // в бою — без «пиксельных» звуков управления
+  tap(){if(inFightUi())return;sndPlay('click',.55,.97+Math.random()*.06);},   /* нажатие кнопки — щелчок клавиши */
+  buzz(){if(inFightUi())return;sndPlay('click',.7,.72);},   /* «нельзя» — тот же щелчок, ниже */   // в бою — без «пиксельных» звуков управления
   whoosh(){noise(.16,500,2000,.35);},
   swing(){noise(.2,300,900,.25);},
   hit(){crowdAu.act=performance.now();const k=sndPunch();if(k&&sndPlay(k,.85,.96+Math.random()*.1))return;duckCrowd(.5,.3);tone('sine',190,45,.22,1);noise(.1,2600,400,.8,'lowpass');tone('square',420,120,.05,.2);},
@@ -4261,7 +4280,7 @@ const NET_PRE='bxbam-room-';   // формат комнат больше не м
       for(let i=0;i<10;i++){g.strokeStyle=`rgba(0,0,0,${.4+Math.random()*.5})`;g.lineWidth=.8+Math.random()*1.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*8);g.stroke();}});
     document.documentElement.style.setProperty('--grunge',gr);document.documentElement.style.setProperty('--wear',wr);}catch(_){}
 })();
-const BUILD='2026-12-20p';   // меняется с каждым обновлением игры
+const BUILD='2026-12-20r';   // меняется с каждым обновлением игры
 function freshReload(tag){   // перезагрузка в обход кэша: новый адрес страницы = браузер берёт её с сервера
   try{const q=new URLSearchParams(location.search);q.set('_v',tag||Date.now());location.replace(location.pathname+'?'+q.toString());}catch(_){location.reload();}
 }
@@ -5334,7 +5353,7 @@ function statsServer(j){const S=j.st||{},n=k=>Math.max(0,+S[k]||0);let wk=-1;try
   return {nick:String(j.nickname||''),st:{f:n('f'),w:n('w'),l:n('l'),dr:n('dr'),ko:n('ko'),h:n('h'),dmg:n('dmg'),bs:n('bs'),pf:n('pf'),pw:n('pw')},streak:n('streak'),best:Math.max(0,j.best|0),tr:Math.max(0,j.trophies|0),rank:(j.rank|0)?(j.rank|0)+LB_BOTS.filter(b=>b.trophies>(j.trophies|0)).length:0,   /* место — как во вкладке рейтинга, вместе с ботами */
     fadeBest:n('fadeBest'),fadeTotal:n('fadeTotal'),fadeWkBest:(S.fadeWk|0)===wk?n('fadeWkBest'):0,me:!!j.is_me,src:'server',at:j.updated_at||''};}
 function buildStats(D){D=D||statsLocal();const S=D.st,W=S.w|0,L=S.l|0,Dr=S.dr|0,tot=W+L+Dr,pct=tot?Math.round(W/tot*100):0,fmt=n=>n>=10000?(n/1000).toFixed(n>=100000?0:1)+'k':String(n);
-  const CW='#3aa0ff',CL='#f05a2a',CD='#7c818a';   /* победы — синий, поражения — оранжево-красный: различимы и при дальтонизме */
+  const CW='#cf8f26',CL='#c93a2c',CD='#7c818a';   /* цвета игры: победы — золото, поражения — красный (проверено на дальтонизм) */   /* победы — синий, поражения — оранжево-красный: различимы и при дальтонизме */
   $('stHow').textContent=D.me?tr('КАК ТЫ ПОБЕЖДАЕШЬ'):(LANG==='en'?'HOW THEY WIN':'КАК ПОБЕЖДАЕТ');$('stNick').textContent=D.nick+(D.me?(LANG==='en'?' · YOU':' · ТЫ'):'');
   {let t='';if(D.src==='server'){let hm='';try{const d=new Date(D.at);if(!isNaN(d))hm=' · '+d.toLocaleString(LANG==='en'?'en-GB':'ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});}catch(_){}t='';}else t=tr(D.src==='off'?'Нет связи':'Войди в аккаунт, чтобы сохранить прогресс');
    $('stSrc').textContent=t;$('stSrc').classList.toggle('srv',D.src==='server');}$('stp').querySelector('.dcen span').textContent=LANG==='en'?'WINS':'ПОБЕД';
