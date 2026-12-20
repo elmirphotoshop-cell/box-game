@@ -36,7 +36,7 @@ export const GUARD_BASE = 200;
 /** Зоны: челюсть ×1,4, печень и солнечное сплетение ×1,3. */
 export const HB = { jaw: 1.4, organ: 1.3 };
 /** Блок: пропускает 15% урона, тратит стамину 8 + 16% базы и прочность блока 110% базы. */
-export const BLOCK_CHIP = 0.15, GUARD_REGEN = 16, GUARD_DELAY = 1.2, GUARD_BREAK_DELAY = 1.6, GUARD_BREAK_STUN = 0.7, GUARD_UNLOCK = 30;
+export const BLOCK_CHIP = 0.15, GUARD_REGEN = 16 /* не используется: блок восстанавливается как стамина (REGEN × REGEN_MULT) */, GUARD_DELAY = 1.2, GUARD_BREAK_DELAY = 1.6, GUARD_BREAK_STUN = 0.7, GUARD_UNLOCK = 30;
 /** Промах бэкфистом / крутящимся локтем: 100 мс открыт, урон по тебе ×6 (двойной бэкфист ×7). */
 export const WHIFF_WINDOW = 0.1;
 /** Рывок (специальный приём): быстрый шаг к сопернику; следующий удар той же рукой ×2,5, встречный удар по рывку тоже ×2,5. */

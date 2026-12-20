@@ -3,7 +3,7 @@ import { BoxingState, FighterState } from "./schema/BoxingState";
 import {
   MD, MOVES, RANGE_BY, Target, TOT_MAX, BURST_MAX, REGEN_MULT, REGEN, LOW_STAMINA, EXHAUST_TIME, HP_MAX,
   FIGHT_TIME, ARENA_R, MINDIST, MOVE_SPEED, CH_EARLY, CH_LATE, PARRY_WIN, PARRY_COUNTER, PARRY_MULT, HB,
-  BLOCK_CHIP, GUARD_BASE, PARRY_OPEN, GUARD_REGEN, GUARD_DELAY, GUARD_BREAK_DELAY, GUARD_BREAK_STUN, GUARD_UNLOCK, WHIFF_WINDOW,
+  BLOCK_CHIP, GUARD_BASE, PARRY_OPEN, GUARD_DELAY, GUARD_BREAK_DELAY, GUARD_BREAK_STUN, GUARD_UNLOCK, WHIFF_WINDOW,
   NET_RANGE_TOLERANCE, DASH, SPIN_SP, pickZone, punchTiming, rankedReward, RewardOut, BUFF_LV, sanitizeKit, cutChance, CUT_MAX, CUT_DMG, RAGE_T, SNATCH_EVERY, REGEN_NEXT, REGEN_T,
 } from "../game/combat";
 import { applyResult, recordMatch, ProfileSnap } from "../supabase";
@@ -263,7 +263,7 @@ export class BoxingRoom extends Room<{ state: BoxingState }> {
     else fs.guard = "";
     if (fs.guard) { if (fs.guardE <= 0 && !this.bOn(s, "ironGuard")) this.guardBreak(s); }
     else if (s.guardDelay > 0) s.guardDelay -= dt;
-    else fs.guardE = Math.min(this.guardMax(s), fs.guardE + GUARD_REGEN * dt);
+    else fs.guardE = Math.min(this.guardMax(s), fs.guardE + (fs.state === "punch" ? 0 : (fs.mx !== 0 || fs.my !== 0) ? REGEN.moving : REGEN.idle) * REGEN_MULT * dt);   // блок восстанавливается как стамина
     if (fs.guardLock && fs.guardE >= GUARD_UNLOCK) fs.guardLock = false;
     // стамина и «взрыв»
     const moving = fs.mx !== 0 || fs.my !== 0;
