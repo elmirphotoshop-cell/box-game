@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">FIST FIGHT CLUB</string>
+    <string name="title_activity_main">FIST FIGHT CLUB</string>
+    <string name="package_name">com.explidestudio.fistfightclub</string>
+    <string name="custom_url_scheme">com.explidestudio.fistfightclub</string>
+</resources>
